@@ -18,6 +18,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 from pymongo.errors import DuplicateKeyError
 
+from .catalog import ensure_doctor_for_user
 from .db import get_db
 
 Role = Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin"]
@@ -185,6 +186,14 @@ def current_user(authorization: str | None = Header(default=None)) -> dict:
     return user
 
 
+def optional_user(authorization: str | None) -> dict | None:
+    """Like current_user, but None instead of 401 (for routes that also work signed out)."""
+    try:
+        return current_user(authorization)
+    except HTTPException:
+        return None
+
+
 def ensure_indexes():
     # One account per email (many accounts may have no email).
     get_db().users.create_index("emailLower", unique=True, partialFilterExpression={"emailLower": {"$type": "string"}})
@@ -220,6 +229,8 @@ def register(body: RegisterIn):
         users.insert_one(doc)
     except DuplicateKeyError:
         raise _err(409, "An account with these details already exists", "phone_taken")
+    # A doctor becomes bookable right away (doctors collection + queue), not only a user account.
+    ensure_doctor_for_user(doc)
     return {"token": _new_session(phone), "profile": profile}
 
 
@@ -274,6 +285,7 @@ def update_me(body: ProfilePatch, authorization: str | None = Header(default=Non
         raise _err(409, "An account with this email already exists", "email_taken")
     profile = {**user["profile"], **changes, "email": email}
     get_db().users.update_one({"_id": user["_id"]}, {"$set": {"profile": profile, "emailLower": email.lower() or None}})
+    ensure_doctor_for_user({**user, "profile": profile})  # keep the doctor's listing in step with the profile
     return profile
 
 
@@ -305,11 +317,11 @@ DEMO_USERS = [
      "age": "41", "gender": "female", "bmdc": "A-48213", "departmentId": "medicine", "hospitalId": "dhaka-medicare",
      "degrees": "MBBS, FCPS (Medicine)", "fee": "800"},
     {**_BASE, "role": "receptionist", "name": "Nasrin Akter", "phone": "01711000003", "age": "29", "gender": "female",
-     "organization": HOSPITAL, "staffId": "DMH-R-014"},
+     "organization": HOSPITAL, "hospitalId": "dhaka-medicare", "staffId": "DMH-R-014"},
     {**_BASE, "role": "pharmacist", "name": "Kamal Hossain", "phone": "01711000004", "age": "36", "gender": "male",
      "organization": "Rahman Pharmacy, Dhanmondi", "staffId": "RP-007"},
     {**_BASE, "role": "hospitalAdmin", "name": "Tanvir Rahman", "phone": "01711000005", "age": "45", "gender": "male",
-     "organization": HOSPITAL, "designation": "Hospital Manager"},
+     "organization": HOSPITAL, "hospitalId": "dhaka-medicare", "designation": "Hospital Manager"},
     {**_BASE, "role": "superAdmin", "name": "Sabrina Chowdhury", "phone": "01711000006", "email": "sabrina@example.com",
      "age": "39", "gender": "female", "area": "Gulshan", "organization": "ShuShastho Platform",
      "designation": "Platform Administrator"},
@@ -330,3 +342,14 @@ def seed_users() -> int:
             })
             added += 1
     return added
+
+
+def demo_session(role: str) -> dict | None:
+    """Role switcher: a real session for the seeded demo account of this role (or None if it is missing)."""
+    profile = next((p for p in DEMO_USERS if p["role"] == role), None)
+    if profile is None:
+        return None
+    user = get_db().users.find_one({"_id": profile["phone"]})
+    if user is None:
+        return None
+    return {"token": _new_session(user["_id"]), "profile": user["profile"]}

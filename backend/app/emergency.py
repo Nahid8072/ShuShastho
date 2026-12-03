@@ -2,16 +2,21 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
+from .accounts import optional_user
 from .db import get_db
 
 router = APIRouter(prefix="/v1/emergency", tags=["emergency"])
 
 
+UNKNOWN_PATIENT = "Unknown patient"
+
+
 class AlertIn(BaseModel):
-    patientName: str = "Rahim Uddin"
+    # Filled from the signed-in user when empty; never a made-up name.
+    patientName: str = ""
     phone: str | None = None
     message: str = "Emergency help requested"
     location: str | None = None
@@ -26,16 +31,20 @@ def _out(doc: dict) -> dict:
     return {**{k: v for k, v in doc.items() if k != "_id"}, "id": doc["_id"]}
 
 
-def create_alert(data: AlertIn) -> dict:
-    doc = {"_id": uuid.uuid4().hex[:12], **data.model_dump(), "status": "open",
+def create_alert(data: AlertIn, user: dict | None = None) -> dict:
+    values = data.model_dump()
+    profile = (user or {}).get("profile", {})
+    values["patientName"] = values["patientName"].strip() or profile.get("name") or UNKNOWN_PATIENT
+    values["phone"] = values["phone"] or profile.get("phone") or None
+    doc = {"_id": uuid.uuid4().hex[:12], **values, "status": "open",
            "createdAt": datetime.now(timezone.utc).isoformat(), "updatedAt": None}
     get_db().emergency_alerts.insert_one(doc)
     return _out(doc)
 
 
 @router.post("/alerts", status_code=201)
-def post_alert(body: AlertIn):
-    return create_alert(body)
+def post_alert(body: AlertIn, authorization: str | None = Header(default=None)):
+    return create_alert(body, optional_user(authorization))
 
 
 @router.get("/alerts")
