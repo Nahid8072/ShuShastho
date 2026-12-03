@@ -28,6 +28,8 @@ export default function DoctorQueueScreen() {
     .filter((p) => p.status === 'waiting')
     .sort((a, b) => Number(b.priority) - Number(a.priority) || a.serial - b.serial);
   const seen = desk.patients.filter((p) => p.status === 'done').length;
+  // Booked for today but not checked in yet: shown so the doctor knows who is expected.
+  const booked = desk.patients.filter((p) => p.status === 'notArrived');
   const focus = desk.serving ?? desk.nextCallable;
 
   const open = (serial: number) => router.push({ pathname: '/consult', params: { serial: String(serial) } });
@@ -47,6 +49,7 @@ export default function DoctorQueueScreen() {
 
       <View style={styles.stats}>
         <Stat label={t('areaWaiting')} value={nf(waiting.length)} />
+        <Stat label={t('areaNotArrived')} value={nf(booked.length)} />
         <Stat label={t('areaSeen')} value={nf(seen)} />
       </View>
 
@@ -88,6 +91,24 @@ export default function DoctorQueueScreen() {
         ))}
       </Card>
 
+      {booked.length > 0 ? (
+        <>
+          <BiText text={L('drBookedList')} style={styles.heading} />
+          <AppText style={styles.meta}>{t('drBookedHint')}</AppText>
+          <Card style={styles.list}>
+            {booked.map((patient, index) => (
+              <View key={patient.serial} style={[styles.row, index > 0 && styles.divider]}>
+                <View style={[styles.serial, styles.serialMuted]}><AppText style={styles.serialTextMuted}>#{nf(patient.serial)}</AppText></View>
+                <View style={styles.flex}>
+                  <AppText style={styles.name}>{patient.name[language]}</AppText>
+                  <AppText style={styles.meta} numberOfLines={1}>{patient.summary[language]}</AppText>
+                </View>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       {/* Visiting days, times and fee: saved on the server, so needs a backend. */}
       {isBackendConfigured() ? (
         <ActionButton label={t('schLink')} onPress={() => router.push('/schedule')} variant="secondary" />
@@ -117,6 +138,8 @@ const styles = StyleSheet.create({
   focusTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   serial: { minWidth: 46, paddingVertical: 4, borderRadius: 10, backgroundColor: colors.mint2, alignItems: 'center' },
   serialText: { color: colors.brand, fontSize: 13, fontWeight: '700' },
+  serialMuted: { backgroundColor: colors.grey },
+  serialTextMuted: { color: colors.muted, fontSize: 13, fontWeight: '700' },
   name: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '700' },
   meta: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 22 },
