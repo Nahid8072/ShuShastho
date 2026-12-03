@@ -16,10 +16,10 @@ import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, Field, Scre
 import { useLanguage } from '../context/LanguageContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import colors from '../constants/colors';
-import { ApiError, isBackendConfigured, RiskLevel, sendSymptomMessage } from '../services/api';
-import { setOffline, useOffline } from '../services/connection';
+import { isBackendConfigured, isDemoMode, RiskLevel, sendSymptomMessage } from '../services/api';
 import { delay, matchDepartment, mockAssistantReply } from '../services/mock';
 import { TranslationKey } from '../constants/i18n';
+import { apiErrorText } from '../utils/apiError';
 import { call999 } from '../utils/emergency';
 import { goBack } from '../utils/navigation';
 
@@ -54,8 +54,8 @@ export default function AssistantScreen() {
   const [error, setError] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const offline = useOffline();
-  const connected = isBackendConfigured() && !offline;
+  // Always ask the backend when one is configured: an earlier failure (the offline flag) never stops the chat.
+  const connected = isBackendConfigured();
   // In demo mode nothing leaves the device, so consent is only needed with a real backend.
   const consentOk = !connected || consentGiven;
   const onVoiceText = useCallback((text: string) => setInput((current) => (current ? `${current} ${text}` : text)), []);
@@ -71,7 +71,8 @@ export default function AssistantScreen() {
     const userMessageCount = messages.filter((item) => item.role === 'user').length + 1;
     setInput('');
     setError('');
-    setMessages((current) => [...current, { id: `${Date.now()}-user`, role: 'user', text: message }]);
+    const userMessageId = `${Date.now()}-user`;
+    setMessages((current) => [...current, { id: userMessageId, role: 'user', text: message }]);
     setSending(true);
 
     try {
@@ -79,10 +80,15 @@ export default function AssistantScreen() {
       if (connected) {
         try {
           live = await sendSymptomMessage({ conversationId, message, language });
-          setOffline(false);
-        } catch {
-          // Backend failed: fall back to the scripted demo reply.
-          setOffline(true);
+        } catch (reason) {
+          // Scripted replies only in demo mode (EXPO_PUBLIC_DEMO_MODE="true"). Otherwise show the error and put
+          // the message back in the box so the user can send it again.
+          if (!isDemoMode()) {
+            setMessages((current) => current.filter((item) => item.id !== userMessageId));
+            setInput(message);
+            setError(apiErrorText(reason, t));
+            return;
+          }
         }
       }
       if (!live) {
@@ -118,7 +124,7 @@ export default function AssistantScreen() {
         },
       ]);
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : t('connectionError'));
+      setError(apiErrorText(reason, t));
     } finally {
       setSending(false);
     }

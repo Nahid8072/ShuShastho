@@ -7,7 +7,7 @@ import type { TranslationKey } from '../constants/i18n';
 import { ROLE_META } from '../constants/roles';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { findDepartment, findHospital } from '../services/mock';
+import { catalogDepartment, catalogHospital, useCatalog } from '../services/catalog';
 import { formatTaka } from '../utils/format';
 import { CHRONIC } from './ProfileFields';
 import { ActionButton, AppText, BiText, Card } from './ui';
@@ -25,6 +25,7 @@ function initialsOf(name: string): string {
 export function ProfileView({ children }: { children?: React.ReactNode }) {
   const { language, t, tf, nf, L } = useLanguage();
   const { profile, session, signOut } = useAuth();
+  useCatalog(); // department / hospital names come from the catalog
   const none = t('pfNotAdded');
 
   if (!profile) {
@@ -41,8 +42,8 @@ export function ProfileView({ children }: { children?: React.ReactNode }) {
     );
   }
 
-  const department = findDepartment(profile.departmentId)?.name[language];
-  const hospital = profile.hospitalId ? findHospital(profile.hospitalId).name[language] : '';
+  const department = catalogDepartment(profile.departmentId)?.name[language];
+  const hospital = catalogHospital(profile.hospitalId)?.name[language] ?? '';
   const address = [profile.area, profile.district].filter(Boolean).join(', ');
   const ageGender = [
     profile.age ? tf('pfYears', { n: profile.age }) : '',

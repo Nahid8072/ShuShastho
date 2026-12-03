@@ -26,7 +26,13 @@ export default function ChangePasswordScreen() {
     if (next !== confirm) return setError(t('suPasswordMismatch'));
     if (next === current) return setError(t('cpSame'));
     setBusy(true);
-    const ok = await changePassword(current, next);
+    let ok: boolean;
+    try {
+      ok = await changePassword(current, next);
+    } catch {
+      setBusy(false);
+      return setError(t('connectionError'));
+    }
     setBusy(false);
     if (!ok) return setError(t('cpWrongCurrent'));
     setError('');

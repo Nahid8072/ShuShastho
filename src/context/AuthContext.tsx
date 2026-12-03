@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { setBackendRole } from '../services/api';
+import { ApiError, setBackendRole } from '../services/api';
 import {
   AuthError,
   clearAuthToken,
@@ -39,7 +39,12 @@ export const VISIBLE_ROLES: readonly Role[] = ROLES.filter((role) => Platform.OS
 export type { Profile };
 export { EMPTY_PROFILE } from '../services/data';
 
-export type LoginResult = { ok: true } | { ok: false; reason: 'invalid' } | { ok: false; reason: 'role'; actual: Role };
+export type LoginResult =
+  | { ok: true }
+  | { ok: false; reason: 'invalid' }
+  | { ok: false; reason: 'role'; actual: Role }
+  /** The server could not be reached or failed (network, timeout, 5xx): nothing was signed in. */
+  | { ok: false; reason: 'unavailable' };
 
 export type Session = {
   role: Role;
@@ -58,8 +63,11 @@ type AuthContextValue = {
   profile: Profile | null;
   /** Phone/email + password for the chosen role. Fails when the details are wrong or the account has another role. */
   login: (identifier: string, password: string, role: Role) => Promise<LoginResult>;
-  /** Create the account and sign in. Resolves to an error code when the phone/email is already used. */
-  signUp: (profile: Profile, password: string) => Promise<AuthErrorCode | null>;
+  /**
+   * Create the account and sign in. Resolves to an error code when the phone/email is already used, or
+   * 'unavailable' when the server could not be reached or failed (no account is created then).
+   */
+  signUp: (profile: Profile, password: string) => Promise<AuthErrorCode | 'unavailable' | null>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
   /** False when the current password is wrong. */
   changePassword: (current: string, next: string) => Promise<boolean>;
@@ -126,7 +134,13 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
 
   const login = useCallback(
     async (identifier: string, password: string, role: Role): Promise<LoginResult> => {
-      const me = await serviceLogin(identifier, password);
+      let me: Profile | null;
+      try {
+        me = await serviceLogin(identifier, password);
+      } catch (error) {
+        if (error instanceof ApiError) return { ok: false, reason: 'unavailable' };
+        throw error;
+      }
       if (!me) return { ok: false, reason: 'invalid' };
       if (me.role !== role) {
         clearAuthToken(); // right password, wrong role: do not stay signed in
@@ -146,6 +160,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
         return null;
       } catch (error) {
         if (error instanceof AuthError) return error.code;
+        if (error instanceof ApiError) return 'unavailable';
         throw error;
       }
     },

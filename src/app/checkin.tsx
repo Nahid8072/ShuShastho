@@ -3,15 +3,17 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, ScreenHeader } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import { useJourney } from '../context/JourneyContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
 import type { TranslationKey } from '../constants/i18n';
+import { daysBetween, submitCheckIn, type CheckInSymptom, type Mood } from '../services/care';
 import { CHECKIN, checkinSymptoms } from '../services/mock';
+import { apiErrorText } from '../utils/apiError';
+import { toIsoDate } from '../utils/format';
 import { call999 } from '../utils/emergency';
 import { goBack } from '../utils/navigation';
-
-type Mood = 'better' | 'same' | 'worse';
 
 const MOODS: { id: Mood; key: TranslationKey; bg: string; fg: string; border: string }[] = [
   { id: 'better', key: 'moodBetter', bg: colors.mint2, fg: colors.brand, border: colors.green2 },
@@ -19,9 +21,20 @@ const MOODS: { id: Mood; key: TranslationKey; bg: string; fg: string; border: st
   { id: 'worse', key: 'moodWorse', bg: colors.redSoft, fg: colors.danger, border: colors.danger },
 ];
 
+/**
+ * Recovery check-in: saved to the patient's records (linked to the latest prescription, so the day of the
+ * medicine course is known). Red-flag answers show the alert with 999 immediately, before anything is saved.
+ */
 export default function CheckInScreen() {
-  const { language, t, L, nf } = useLanguage();
+  const { language, t, tf, L, nf } = useLanguage();
   const journey = useJourney();
+  const { session } = useAuth();
+  const rx = journey.rx;
+  const day = rx ? daysBetween(rx.date, toIsoDate(new Date())) + 1 : null;
+  const inCourse = rx !== null && day !== null && rx.courseDays > 0 && day >= 1 && day <= rx.courseDays;
+  const firstName = session?.name[language].trim().split(/s+/)[0] ?? '';
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [mood, setMood] = useState<Mood>('same');
   const [temp, setTemp] = useState(CHECKIN.defaultTempF);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -31,9 +44,23 @@ export default function CheckInScreen() {
   // Any dengue warning symptom, or a very high fever, is a red flag.
   const redFlag = Object.values(checked).some(Boolean) || temp >= CHECKIN.redFlagTempF;
 
-  function submit() {
-    journey.completeCheckIn();
-    router.navigate('/(tabs)/records');
+  async function submit() {
+    setSaving(true);
+    setSaveError('');
+    try {
+      await submitCheckIn({
+        prescription: rx,
+        mood,
+        tempF: temp,
+        symptoms: checkinSymptoms.filter((s) => checked[s.id]).map((s) => s.id as CheckInSymptom),
+        tookMeds,
+      });
+      router.navigate('/(tabs)/records');
+    } catch (error) {
+      setSaveError(apiErrorText(error, t));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -41,15 +68,15 @@ export default function CheckInScreen() {
       header={
         <ScreenHeader
           title={L('ciTitle')}
-          extra={L('ciExtra', { n: CHECKIN.day, total: CHECKIN.totalDays }).en}
+          extra={inCourse && rx ? tf('ciExtra', { n: nf(day ?? 0), total: nf(rx.courseDays) }) : undefined}
           onBack={() => goBack('/(tabs)/records')}
         />
       }
-      footer={<View style={styles.flex}><ActionButton label={t('submit')} onPress={submit} /></View>}
+      footer={<View style={styles.flex}><ActionButton label={saving ? t('pleaseWait') : t('submit')} onPress={submit} disabled={saving} /></View>}
     >
       <DemoNotice compact />
       <BiText
-        text={L('ciHow', { name: L('ciName') })}
+        text={L('ciHow', { name: firstName })}
         style={styles.question}
       />
 
@@ -128,6 +155,8 @@ export default function CheckInScreen() {
         })}
       </View>
 
+      {saveError ? <AppText style={styles.saveError}>{t('ciSaveError')} {saveError}</AppText> : null}
+
       {redFlag ? (
         <View style={styles.alert} accessibilityLiveRegion="polite">
           <View style={styles.alertHead}>
@@ -194,5 +223,6 @@ const styles = StyleSheet.create({
   alertBody: { color: colors.text, fontSize: 13, lineHeight: 20 },
   alertButtons: { flexDirection: 'row', gap: 10 },
   sosButton: { minHeight: 48, minWidth: 84, borderRadius: 12, backgroundColor: colors.danger, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 14 },
+  saveError: { color: colors.danger, fontSize: 13, lineHeight: 20, textAlign: 'center' },
   sosText: { color: colors.surface, fontSize: 16, fontWeight: '700' },
 });

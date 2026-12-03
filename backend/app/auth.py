@@ -1,17 +1,14 @@
-import secrets
+"""Demo role switcher login: signs in as the seeded demo account of a role (a real session token)."""
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+
+from .accounts import demo_session
 
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
-Role = Literal["patient", "receptionist", "doctor"]
-NAMES = {
-    "patient": {"en": "Rahim Uddin", "bn": "রহিম উদ্দিন"},
-    "receptionist": {"en": "Nasrin Akter", "bn": "নাসরিন আক্তার"},
-    "doctor": {"en": "Dr. Farhana Ahmed", "bn": "ডা. ফারহানা আহমেদ"},
-}
+Role = Literal["patient", "receptionist", "doctor", "pharmacist", "hospitalAdmin", "superAdmin"]
 
 
 class DemoLogin(BaseModel):
@@ -20,6 +17,8 @@ class DemoLogin(BaseModel):
 
 @router.post("/demo-login")
 def demo_login(body: DemoLogin):
-    # Demo only: opaque token, not verified on other routes.
-    return {"token": f"demo-{body.role}-{secrets.token_hex(8)}", "role": body.role,
-            "name": NAMES[body.role]["en"], "nameBn": NAMES[body.role]["bn"]}
+    session = demo_session(body.role)
+    if session is None:
+        raise HTTPException(404, detail={"error": {"message": "Demo account not found", "code": "not_found"}})
+    profile = session["profile"]
+    return {"token": session["token"], "role": body.role, "name": profile["name"], "profile": profile}

@@ -1,39 +1,79 @@
-from datetime import datetime, timedelta
+"""Appointments and live queues.
 
-from fastapi import APIRouter, Header, HTTPException
+Every booking is a real row in the "queue" collection with the patient's own details, linked to the signed-in
+user (patientUserId). Serial numbers are per doctor per day and come from an atomic counter. Patients only see
+their own rows of a queue; staff see the whole list for their doctors.
+"""
+from datetime import date as Date, datetime, timedelta, timezone
+from typing import Literal
+
+from fastapi import APIRouter, Header, HTTPException, Query
+from pydantic import BaseModel
 from pymongo import ReturnDocument
 
+from .accounts import current_user
+from .catalog import bookable_doctor
 from .db import get_db
 from .schemas import AppointmentIn
 
 router = APIRouter(prefix="/v1", tags=["clinic"])
 
-
 DEFAULT_FEE = 800
+MINUTES_PER_PATIENT = 5
+STAFF_ROLES = {"doctor", "receptionist", "hospitalAdmin", "superAdmin"}
 
 
-def _err(status: int, message: str):
-    return HTTPException(status, detail={"error": {"message": message}})
+def _err(status: int, message: str, code: str | None = None):
+    error = {"message": message}
+    if code:
+        error["code"] = code
+    return HTTPException(status, detail={"error": error})
 
 
-def _fmt_time(dt: datetime) -> str:
-    return dt.strftime("%I:%M %p").lstrip("0")
+def _today() -> str:
+    # Bangladesh time (UTC+6), so "today" matches the clinic's day on a UTC server.
+    return (datetime.now(timezone.utc) + timedelta(hours=6)).date().isoformat()
+
+
+def _valid_date(value: str) -> str:
+    try:
+        return Date.fromisoformat(value).isoformat()
+    except ValueError:
+        raise _err(400, "Invalid date", "date_invalid")
+
+
+def _day_filter(doctor_id: str, day: str) -> dict:
+    # Rows without a date are the seeded waiting room; they belong to every day's list.
+    return {"doctorId": doctor_id, "$or": [{"date": day}, {"date": {"$exists": False}}]}
+
+
+def _now_serving(doctor_id: str, day: str) -> int:
+    state = get_db().queue_state.find_one({"_id": doctor_id})
+    if state is None:
+        return 0
+    # nowServing belongs to one day; a state without a date is the seeded demo state.
+    if state.get("date") not in (None, day):
+        return 0
+    return int(state.get("nowServing", 0))
+
+
+def _status(doc: dict, now_serving: int) -> str:
+    serial = doc["serialNumber"]
+    if doc.get("noShow"):
+        return "no_show"
+    if doc.get("visitDone") or serial < now_serving:
+        return "done"
+    if serial == now_serving:
+        return "serving"
+    return "waiting"
 
 
 def _item(doc: dict, now_serving: int) -> dict:
-    serial = doc["serialNumber"]
-    if doc.get("noShow"):
-        status = "no_show"
-    elif serial < now_serving:
-        status = "done"
-    elif serial == now_serving:
-        status = "serving"
-    else:
-        status = "waiting"
     return {
-        "appointmentId": doc["_id"], "serialNumber": serial, "patientName": doc["patientName"],
-        "phone": doc["phone"], "age": doc["age"], "summary": doc["summary"],
-        "checkedIn": doc["checkedIn"], "noShow": doc.get("noShow", False), "status": status,
+        "appointmentId": doc["_id"], "serialNumber": doc["serialNumber"], "patientName": doc["patientName"],
+        "phone": doc.get("phone", ""), "age": doc.get("age", 0), "summary": doc.get("summary", {"en": "", "bn": ""}),
+        "checkedIn": doc.get("checkedIn", False), "noShow": doc.get("noShow", False),
+        "walkIn": doc.get("walkIn", False), "status": _status(doc, now_serving), "time": doc.get("time"),
         "paymentMethod": doc.get("paymentMethod", "cash_at_chamber"),
         "paymentStatus": doc.get("paymentStatus", "pay_at_chamber"),
         "transactionId": doc.get("transactionId"),
@@ -41,109 +81,238 @@ def _item(doc: dict, now_serving: int) -> dict:
     }
 
 
-def _queue(doctor_id: str) -> dict:
+def _queue(doctor_id: str, day: str, viewer: dict | None = None) -> dict:
     db = get_db()
-    state = db.queue_state.find_one({"_id": doctor_id})
-    if state is None:
-        raise _err(404, "Doctor not found")
-    now = state["nowServing"]
-    docs = db.queue.find({"doctorId": doctor_id}).sort("serialNumber", 1)
-    return {"doctorId": doctor_id, "nowServing": now, "items": [_item(d, now) for d in docs]}
+    if db.doctors.find_one({"_id": doctor_id}) is None:
+        raise _err(404, "Doctor not found", "doctor_not_found")
+    now = _now_serving(doctor_id, day)
+    query = {**_day_filter(doctor_id, day), "status": {"$ne": "cancelled"}}
+    if viewer is not None and viewer.get("role") not in STAFF_ROLES:
+        query["patientUserId"] = viewer["_id"]  # patients only see their own place in the line
+    docs = db.queue.find(query).sort("serialNumber", 1)
+    return {"doctorId": doctor_id, "date": day, "nowServing": now, "items": [_item(d, now) for d in docs]}
 
 
-@router.get("/doctors")
-def list_doctors():
-    return [{**{k: v for k, v in d.items() if k != "_id"}, "id": d["_id"]} for d in get_db().doctors.find()]
+def _require_staff(user: dict):
+    if user.get("role") not in STAFF_ROLES:
+        raise _err(403, "Only clinic staff can do this", "forbidden")
 
 
-@router.post("/appointments")
-def create_appointment(body: AppointmentIn, idempotency_key: str | None = Header(default=None)):
-    db = get_db()
-    doctor = db.doctors.find_one({"_id": body.doctorId})
-    if doctor is None or not db.chambers.find_one({"_id": body.chamberId}):
-        raise _err(404, "Doctor or chamber not found")
+# ------------------------------- appointments -------------------------------
 
-    if idempotency_key:
-        existing = db.queue.find_one({"idempotencyKey": idempotency_key})
-        if existing:
-            return _confirmation(existing)
-
-    amount = doctor.get("fee", DEFAULT_FEE)
-    if body.amount is not None and body.amount != amount:
-        raise _err(422, "Amount does not match the consultation fee")
-    payment = {"paymentMethod": body.paymentMethod, "paymentStatus": body.paymentStatus,
-               "transactionId": body.transactionId, "amount": amount}
-    if body.paymentStatus == "paid":
-        payment["paidAt"] = datetime.now().isoformat(timespec="seconds")
-
-    # Demo story: the first booking claims the seeded slot #17 (Rahim Uddin).
-    doc = db.queue.find_one_and_update(
-        {"doctorId": body.doctorId, "demoSlot": True},
-        {"$set": {"idempotencyKey": idempotency_key, "date": body.date, **payment}, "$unset": {"demoSlot": ""}},
-        return_document=ReturnDocument.AFTER,
-    )
-    if doc is None:
-        last = db.queue.find_one({"doctorId": body.doctorId}, sort=[("serialNumber", -1)])
-        serial = (last["serialNumber"] if last else 0) + 1
-        doc = {
-            "_id": f"appt-{serial}-{int(datetime.now().timestamp())}", "doctorId": body.doctorId,
-            "chamberId": body.chamberId, "serialNumber": serial,
-            "patientName": {"en": "Rahim Uddin", "bn": "রহিম উদ্দিন"}, "phone": "1711234567", "age": 34,
-            "summary": {"en": "New booking", "bn": "নতুন বুকিং"}, "checkedIn": False, "noShow": False,
-            **payment, "idempotencyKey": idempotency_key, "date": body.date,
-        }
-        db.queue.insert_one(doc)
-    return _confirmation(doc)
+def _appointment_out(doc: dict) -> dict:
+    """Same shape as `Appointment` in src/services/data.ts."""
+    patient = doc.get("patient") or {
+        "forSelf": True, "name": doc["patientName"]["en"], "age": str(doc.get("age", "")),
+        "gender": "", "relation": "", "phone": doc.get("phone", ""),
+    }
+    payment = {"method": doc.get("paymentMethod", "cash_at_chamber"),
+               "status": doc.get("paymentStatus", "pay_at_chamber"),
+               "amount": doc.get("amount", DEFAULT_FEE)}
+    if doc.get("transactionId"):
+        payment["transactionId"] = doc["transactionId"]
+    if doc.get("paidAt"):
+        payment["paidAt"] = doc["paidAt"]
+    return {
+        "id": doc["_id"], "doctorId": doc["doctorId"], "hospitalId": doc.get("hospitalId", ""),
+        "departmentId": doc.get("departmentId", ""), "chamberId": doc.get("chamberId", ""),
+        "date": doc.get("date", _today()), "time": doc.get("time", ""), "serial": doc["serialNumber"],
+        "fee": doc.get("amount", DEFAULT_FEE), "patient": patient, "reason": doc.get("reason", ""),
+        "payment": payment,
+        "status": "cancelled" if doc.get("status") == "cancelled" else "completed" if doc.get("visitDone") else "upcoming",
+        "checkedIn": doc.get("checkedIn", False), "createdAt": doc.get("createdAt", ""),
+    }
 
 
 def _confirmation(doc: dict) -> dict:
-    chamber = get_db().chambers.find_one({"_id": doc["chamberId"]}) or {}
-    per = chamber.get("minutesPerPatient", 5)
-    base = datetime.strptime("10:30", "%H:%M") + timedelta(minutes=max(doc["serialNumber"] - 17, 0) * per)
+    time = doc.get("time") or "10:30"
+    base = datetime.strptime(time, "%H:%M")
     return {"appointmentId": doc["_id"], "serialNumber": str(doc["serialNumber"]),
-            "estimatedTime": _fmt_time(base)}
+            "estimatedTime": base.strftime("%I:%M %p").lstrip("0"), "appointment": _appointment_out(doc)}
 
+
+def _next_serial(doctor_id: str, day: str) -> int:
+    """Atomic per-doctor, per-day counter that starts after the highest serial already on that day's list."""
+    db = get_db()
+    last = db.queue.find_one(_day_filter(doctor_id, day), sort=[("serialNumber", -1)])
+    key = f"{doctor_id}|{day}"
+    db.counters.update_one({"_id": key}, {"$max": {"seq": last["serialNumber"] if last else 0}}, upsert=True)
+    counter = db.counters.find_one_and_update({"_id": key}, {"$inc": {"seq": 1}}, return_document=ReturnDocument.AFTER)
+    return int(counter["seq"])
+
+
+@router.post("/appointments", status_code=201)
+def create_appointment(body: AppointmentIn, idempotency_key: str | None = Header(default=None),
+                       authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    db = get_db()
+    doctor = db.doctors.find_one({"_id": body.doctorId})
+    if doctor is None or not bookable_doctor(doctor):
+        raise _err(404, "Doctor not found", "doctor_not_found")
+    chamber_ids = {c.get("chamberId") for c in doctor.get("chambers", [])}
+    if body.chamberId not in chamber_ids:
+        raise _err(404, "Chamber not found for this doctor", "chamber_not_found")
+    day = _valid_date(body.date)
+    if day < _today():
+        raise _err(400, "This date has already passed", "date_past")
+    if body.time not in doctor.get("slotTimes", []):
+        raise _err(400, "The doctor does not see patients at this time", "slot_invalid")
+
+    if idempotency_key:
+        existing = db.queue.find_one({"idempotencyKey": idempotency_key, "patientUserId": user["_id"]})
+        if existing:
+            return _confirmation(existing)
+
+    taken = db.queue.find_one({"doctorId": body.doctorId, "date": day, "time": body.time,
+                               "status": {"$ne": "cancelled"}})
+    if taken:
+        raise _err(409, "This time was just booked. Please choose another time.", "slot_taken")
+
+    amount = doctor.get("fee", DEFAULT_FEE)
+    if body.amount is not None and body.amount != amount:
+        raise _err(422, "Amount does not match the consultation fee", "amount_mismatch")
+    payment = {"paymentMethod": body.paymentMethod, "paymentStatus": body.paymentStatus,
+               "transactionId": body.transactionId, "amount": amount}
+    if body.paymentStatus == "paid":
+        payment["paidAt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    profile = user.get("profile", {})
+    patient = body.patient.model_dump()
+    if patient["forSelf"]:
+        patient.update(name=profile.get("name", "") or patient["name"], phone=profile.get("phone", user["_id"]),
+                       age=profile.get("age", "") or patient["age"], gender=profile.get("gender", "") or patient["gender"])
+    name = patient["name"].strip()
+    if not name:
+        raise _err(400, "Patient name is required", "patient_name_required")
+    try:
+        age = int(str(patient["age"]).strip() or 0)
+    except ValueError:
+        age = 0
+    reason = body.reason.strip()[:300]
+
+    serial = _next_serial(body.doctorId, day)
+    doc = {
+        "_id": f"appt-{body.doctorId}-{day}-{serial}", "doctorId": body.doctorId, "chamberId": body.chamberId,
+        "hospitalId": doctor.get("hospitalId", ""), "departmentId": doctor.get("departmentId", ""),
+        "serialNumber": serial, "date": day, "time": body.time,
+        "patientUserId": user["_id"], "patient": patient,
+        "patientName": {"en": name, "bn": name}, "phone": patient.get("phone") or profile.get("phone", ""), "age": age,
+        "summary": {"en": reason or "New booking", "bn": reason or "নতুন বুকিং"}, "reason": reason,
+        "checkedIn": False, "noShow": False, "status": "upcoming",
+        **payment, "idempotencyKey": idempotency_key, "createdAt": datetime.now(timezone.utc).isoformat(),
+    }
+    db.queue.insert_one(doc)
+    return _confirmation(doc)
+
+
+@router.get("/appointments/mine")
+def my_appointments(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    docs = get_db().queue.find({"patientUserId": user["_id"]}).sort([("date", -1), ("time", -1)])
+    return [_appointment_out(d) for d in docs]
+
+
+@router.post("/appointments/{appointment_id}/cancel")
+def cancel_appointment(appointment_id: str, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    db = get_db()
+    doc = db.queue.find_one({"_id": appointment_id})
+    if doc is None or (doc.get("patientUserId") != user["_id"] and user.get("role") not in STAFF_ROLES):
+        raise _err(404, "Appointment not found", "not_found")
+    if doc.get("checkedIn"):
+        raise _err(409, "You are already checked in. Please talk to the front desk.", "already_checked_in")
+    doc = db.queue.find_one_and_update({"_id": appointment_id}, {"$set": {"status": "cancelled"}},
+                                       return_document=ReturnDocument.AFTER)
+    return _appointment_out(doc)
+
+
+# ---------------------------------- queues ----------------------------------
 
 @router.get("/queue/{doctor_id}")
-def get_queue(doctor_id: str):
-    return _queue(doctor_id)
+def get_queue(doctor_id: str, date: str | None = Query(default=None),
+              authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    return _queue(doctor_id, _valid_date(date) if date else _today(), user)
 
 
-def _set_flag(appointment_id: str, fields: dict) -> dict:
+def _set_flag(appointment_id: str, fields: dict, authorization: str | None) -> dict:
+    user = current_user(authorization)
+    _require_staff(user)
     doc = get_db().queue.find_one_and_update({"_id": appointment_id}, {"$set": fields},
                                              return_document=ReturnDocument.AFTER)
     if doc is None:
-        raise _err(404, "Appointment not found")
-    return _queue(doc["doctorId"])
+        raise _err(404, "Appointment not found", "not_found")
+    return _queue(doc["doctorId"], doc.get("date", _today()), user)
 
 
 @router.post("/queue/{appointment_id}/check-in")
-def check_in(appointment_id: str):
-    return _set_flag(appointment_id, {"checkedIn": True, "noShow": False})
+def check_in(appointment_id: str, authorization: str | None = Header(default=None)):
+    return _set_flag(appointment_id, {"checkedIn": True, "noShow": False}, authorization)
 
 
 @router.post("/queue/{appointment_id}/no-show")
-def no_show(appointment_id: str):
-    return _set_flag(appointment_id, {"noShow": True})
+def no_show(appointment_id: str, authorization: str | None = Header(default=None)):
+    return _set_flag(appointment_id, {"noShow": True}, authorization)
 
 
 @router.post("/queue/{appointment_id}/restore")
-def restore(appointment_id: str):
-    return _set_flag(appointment_id, {"noShow": False})
+def restore(appointment_id: str, authorization: str | None = Header(default=None)):
+    return _set_flag(appointment_id, {"noShow": False}, authorization)
 
 
 @router.post("/queue/{doctor_id}/call-next")
-def call_next(doctor_id: str):
+def call_next(doctor_id: str, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    _require_staff(user)
     db = get_db()
-    state = db.queue_state.find_one({"_id": doctor_id})
-    if state is None:
-        raise _err(404, "Doctor not found")
+    day = _today()
+    now = _now_serving(doctor_id, day)
     nxt = db.queue.find_one(
-        {"doctorId": doctor_id, "serialNumber": {"$gt": state["nowServing"]}, "noShow": {"$ne": True},
-         "checkedIn": True},
+        {**_day_filter(doctor_id, day), "serialNumber": {"$gt": now}, "noShow": {"$ne": True},
+         "checkedIn": True, "visitDone": {"$ne": True}, "status": {"$ne": "cancelled"}},
         sort=[("serialNumber", 1)],
     )
     if nxt is None:
-        raise _err(409, "No checked-in patients waiting")
-    db.queue_state.update_one({"_id": doctor_id}, {"$set": {"nowServing": nxt["serialNumber"]}})
-    return _queue(doctor_id)
+        raise _err(409, "No checked-in patients waiting", "queue_empty")
+    db.queue_state.update_one({"_id": doctor_id}, {"$set": {"nowServing": nxt["serialNumber"], "date": day}},
+                              upsert=True)
+    return _queue(doctor_id, day, user)
+
+
+# --------------------------- staff: where they work ---------------------------
+
+class Workplace(BaseModel):
+    role: str
+    hospitalId: str | None
+    doctorIds: list[str]
+
+
+def _hospital_for(profile: dict) -> str | None:
+    db = get_db()
+    if profile.get("hospitalId") and db.hospitals.find_one({"_id": profile["hospitalId"]}):
+        return profile["hospitalId"]
+    org = (profile.get("organization") or "").strip().casefold()
+    if not org:
+        return None
+    for h in db.hospitals.find():
+        if org in (h["name"]["en"].casefold(), h["name"]["bn"].casefold()):
+            return h["_id"]
+    return None
+
+
+@router.get("/users/me/workplace", response_model=Workplace)
+def my_workplace(authorization: str | None = Header(default=None)):
+    """The doctors whose queue this staff member works with: a doctor -> themself; front desk / hospital
+    admin -> every doctor of their hospital; anyone else -> none."""
+    user = current_user(authorization)
+    role: Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"] = user["role"]
+    db = get_db()
+    if role == "doctor":
+        doc = db.doctors.find_one({"userId": user["_id"]})
+        return {"role": role, "hospitalId": doc.get("hospitalId") if doc else None,
+                "doctorIds": [doc["_id"]] if doc else []}
+    if role in ("receptionist", "hospitalAdmin"):
+        hospital = _hospital_for(user.get("profile", {}))
+        ids = [d["_id"] for d in db.doctors.find({"hospitalId": hospital}).sort("_id", 1) if bookable_doctor(d)] if hospital else []
+        return {"role": role, "hospitalId": hospital, "doctorIds": ids}
+    return {"role": role, "hospitalId": None, "doctorIds": []}

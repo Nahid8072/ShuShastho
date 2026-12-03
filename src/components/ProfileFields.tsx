@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import type { TranslationKey } from '../constants/i18n';
 import { useLanguage } from '../context/LanguageContext';
 import type { Profile } from '../services/data';
-import { CATALOG_HOSPITALS, DEPARTMENTS } from '../services/mock';
+import colors from '../constants/colors';
+import { useCatalog } from '../services/catalog';
 import { ageFromDob, formatDobInput, isValidEmail, normalizePhone, toAsciiDigits } from '../utils/format';
 import { Chip, FormField, FormInput, formStyles, PasswordInput } from './form';
 import { AppText } from './ui';
@@ -184,6 +185,8 @@ export function BasicFields({ draft, patch, errors, creating }: { draft: Draft; 
 /** Role-specific fields. */
 export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Patch; errors: Errors }) {
   const { language, t, L, nf } = useLanguage();
+  // Departments and hospitals a doctor can choose: the same catalog patients book from (GET /v1/...).
+  const catalog = useCatalog();
   const toggleChronic = (key: string) =>
     patch({ chronic: draft.chronic.includes(key) ? draft.chronic.filter((k) => k !== key) : [...draft.chronic, key] });
 
@@ -222,14 +225,15 @@ export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Pa
         <FormInput label={L('suBmdc')} value={draft.bmdc} onChangeText={(bmdc) => patch({ bmdc })} placeholder={t('suBmdcHint')} autoCapitalize="characters" error={errors.bmdc} />
         <FormField label={L('suDepartment')} error={errors.departmentId}>
           <View style={formStyles.chips}>
-            {DEPARTMENTS.map((d) => (
+            {catalog.status === 'error' ? <AppText style={{ color: colors.danger }}>{t('connectionError')}</AppText> : null}
+            {catalog.departments.map((d) => (
               <Chip key={d.id} label={d.name[language]} active={draft.departmentId === d.id} onPress={() => patch({ departmentId: d.id })} />
             ))}
           </View>
         </FormField>
         <FormField label={L('suHospital')} error={errors.hospitalId}>
           <View style={formStyles.chips}>
-            {CATALOG_HOSPITALS.map((h) => (
+            {catalog.hospitals.map((h) => (
               <Chip key={h.id} label={h.name[language]} active={draft.hospitalId === h.id} onPress={() => patch({ hospitalId: h.id })} />
             ))}
           </View>

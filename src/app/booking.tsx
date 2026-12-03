@@ -21,7 +21,9 @@ import {
   type PaymentInfo,
   type PaymentMethod,
 } from '../services/data';
-import { findDepartment, findDoctor, findHospital, matchDepartment, type DemoDoctor, type Hospital, type Slot } from '../services/mock';
+import { catalogDepartment, catalogDoctor, catalogHospital, useCatalog } from '../services/catalog';
+import { matchDepartment, type DemoDoctor, type Hospital, type Slot } from '../services/mock';
+import { apiErrorText } from '../utils/apiError';
 import { addDays, formatTaka, MONTHS_SHORT, toIsoDate, toAsciiDigits, WEEKDAYS } from '../utils/format';
 import { goBack } from '../utils/navigation';
 import { clockTime, METHOD_ICON, METHOD_NAME_KEY } from '../utils/payment';
@@ -54,13 +56,17 @@ export default function BookingScreen() {
 
   // Opened from a doctor card: hospital, department and doctor are known, so start at the date.
   // Opened from the AI assistant: the suggested department is highlighted on the department step.
-  const presetDoctor = typeof params.doctorId === 'string' ? findDoctor(params.doctorId) : undefined;
+  const catalog = useCatalog();
+  const presetId = typeof params.doctorId === 'string' ? params.doctorId : '';
+  const presetDoctor = catalogDoctor(presetId);
   const suggestedDepartment = useMemo(() => {
-    if (presetDoctor || typeof params.department !== 'string') return undefined;
-    return findDepartment(params.department)?.id ?? matchDepartment(params.department);
-  }, [presetDoctor, params.department]);
+    if (presetId || typeof params.department !== 'string') return undefined;
+    return catalogDepartment(params.department)?.id ?? matchDepartment(params.department);
+    // catalog.status: look the department up again once the catalog has loaded
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetId, params.department, catalog.status]);
 
-  const [step, setStep] = useState<number>(presetDoctor ? STEP.date : STEP.hospital);
+  const [step, setStep] = useState<number>(presetId ? STEP.date : STEP.hospital);
   const [hospitalId, setHospitalId] = useState(presetDoctor?.hospitalId ?? '');
   const [departmentId, setDepartmentId] = useState(presetDoctor?.departmentId ?? '');
   const [doctorId, setDoctorId] = useState(presetDoctor?.id ?? '');
@@ -83,6 +89,23 @@ export default function BookingScreen() {
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  /** Loading hospitals / departments / doctors / slots failed (shown instead of empty lists). */
+  const [loadError, setLoadError] = useState('');
+
+  // A preset doctor is only known once the catalog has loaded (from the server), so the wizard state is filled
+  // in from this effect when it arrives.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!presetId || doctorId) return;
+    if (presetDoctor) {
+      setHospitalId(presetDoctor.hospitalId);
+      setDepartmentId(presetDoctor.departmentId);
+      setDoctorId(presetDoctor.id);
+    } else if (catalog.status === 'ready' || catalog.status === 'error') {
+      setStep(STEP.hospital); // unknown doctor: choose from the list instead of booking someone else
+    }
+  }, [presetId, presetDoctor, doctorId, catalog.status]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [departments, setDepartments] = useState<DepartmentWithCount[]>([]);
@@ -98,25 +121,31 @@ export default function BookingScreen() {
   }, []);
   const selectedDate = date || days[0].value;
 
+  // Each list comes from the backend (catalog + slots); a failure shows the reason instead of an empty list.
+  const failed = (active: boolean) => (reason: unknown) => { if (active) setLoadError(apiErrorText(reason, t)); };
+
   useEffect(() => {
     let active = true;
-    getHospitals().then((list) => active && setHospitals(list));
+    getHospitals().then((list) => { if (active) { setHospitals(list); setLoadError(''); } }).catch(failed(active));
     return () => { active = false; };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog.status]);
 
   useEffect(() => {
     if (!hospitalId) return;
     let active = true;
-    getDepartments(hospitalId).then((list) => active && setDepartments(list));
+    getDepartments(hospitalId).then((list) => active && setDepartments(list)).catch(failed(active));
     return () => { active = false; };
-  }, [hospitalId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hospitalId, catalog.status]);
 
   useEffect(() => {
     if (!hospitalId || !departmentId) return;
     let active = true;
-    getDoctors({ hospitalId, departmentId }).then((list) => active && setDoctorList(list));
+    getDoctors({ hospitalId, departmentId }).then((list) => active && setDoctorList(list)).catch(failed(active));
     return () => { active = false; };
-  }, [hospitalId, departmentId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hospitalId, departmentId, catalog.status]);
 
   useEffect(() => {
     if (!doctorId) return;
@@ -124,15 +153,17 @@ export default function BookingScreen() {
     getSlots(doctorId, selectedDate).then((list) => {
       if (!active) return;
       setSlots(list);
+      setLoadError('');
       // Drop a chosen time that is not free on the newly selected day.
       setTime((current) => (list.some((slot) => slot.time === current && slot.available) ? current : ''));
-    });
+    }).catch(failed(active));
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doctorId, selectedDate]);
 
-  const doctor = doctorId ? findDoctor(doctorId) : undefined;
-  const hospital = hospitalId ? findHospital(hospitalId) : undefined;
-  const department = findDepartment(departmentId);
+  const doctor = catalogDoctor(doctorId);
+  const hospital = catalogHospital(hospitalId);
+  const department = catalogDepartment(departmentId);
   const fields = forSelf ? self : other;
   const setFields = forSelf ? setSelf : setOther;
   const patch = (changes: Partial<PatientFields>) => setFields((current) => ({ ...current, ...changes }));
@@ -228,10 +259,12 @@ export default function BookingScreen() {
         payment,
         idempotencyKey: idempotencyKey.current,
       });
-      queue.bookSerial({ doctorId: doctor.id, serial: appointment.serial });
+      queue.bookSerial({ doctorId: appointment.doctorId, serial: appointment.serial, date: appointment.date, time: appointment.time });
       router.replace('/(tabs)/serials');
-    } catch {
-      setError(t('connectionError'));
+    } catch (reason) {
+      // No fake success: nothing was saved and no serial is shown. The user stays on this step with every
+      // input intact and can retry (the same idempotency key, so a retry never books twice).
+      setError(`${t('bookingNotSaved')} ${apiErrorText(reason, t)}`);
       setSubmitting(false);
     }
   }
@@ -258,6 +291,14 @@ export default function BookingScreen() {
       }
       footer={footer ? <View style={styles.footer}>{footer}</View> : undefined}
     >
+      {loadError ? (
+        <Card style={styles.errorCard}>
+          <AppText style={styles.errorText} accessibilityRole="alert">{loadError}</AppText>
+        </Card>
+      ) : null}
+      {step === STEP.date && !doctor && presetId && catalog.status !== 'error' ? (
+        <AppText style={styles.meta}>…</AppText>
+      ) : null}
       {step === STEP.hospital && (
         <>
           <BiText text={L('bkChooseHospital')} style={styles.sectionTitle} />
@@ -280,7 +321,7 @@ export default function BookingScreen() {
           {suggestedDepartment && !departments.some((d) => d.id === suggestedDepartment) && departments.length > 0 ? (
             <View style={styles.warn}>
               <AppText style={styles.warnText}>
-                {t('bkDeptNotAtHospital').replace('{dept}', findDepartment(suggestedDepartment)?.name[language] ?? '')}
+                {t('bkDeptNotAtHospital').replace('{dept}', catalogDepartment(suggestedDepartment)?.name[language] ?? '')}
               </AppText>
             </View>
           ) : null}
@@ -536,7 +577,12 @@ export default function BookingScreen() {
               <AppText style={styles.fee}>{nf(formatTaka(doctor.fee))}</AppText>
             </View>
           </Card>
-          {error ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
+          {error ? (
+            <Card style={styles.errorCard}>
+              <AppText style={styles.errorText} accessibilityRole="alert">{error}</AppText>
+              <ActionButton label={submitting ? '…' : t('retry')} onPress={confirmBooking} variant="secondary" disabled={submitting} />
+            </Card>
+          ) : null}
         </>
       )}
       {sheetOpen && payMethod !== 'cash_at_chamber' ? (
@@ -576,7 +622,7 @@ function DoctorSummary({ doctor }: { doctor: DemoDoctor }) {
     <Card style={styles.summaryCard}>
       <BiText text={L('selectedDoctor')} style={styles.label} />
       <AppText style={styles.optionTitle}>{doctor.name[language]}</AppText>
-      <AppText style={styles.meta}>{doctor.specialty[language]} · {findHospital(doctor.hospitalId).name[language]}</AppText>
+      <AppText style={styles.meta}>{[doctor.specialty[language], catalogHospital(doctor.hospitalId)?.name[language]].filter(Boolean).join(' · ')}</AppText>
       <View style={styles.summaryRow}>
         <BiText text={L('consultationFee')} style={styles.meta} />
         <AppText style={styles.fee}>{nf(formatTaka(doctor.fee))}</AppText>

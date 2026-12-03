@@ -3,10 +3,23 @@ from typing import Literal
 from pydantic import BaseModel, model_validator
 
 
+class PatientIn(BaseModel):
+    """Who the visit is for. forSelf: the signed-in user (their profile name/phone/age are used)."""
+    forSelf: bool = True
+    name: str = ""
+    age: str = ""
+    gender: Literal["female", "male", "other", ""] = ""
+    relation: str = ""
+    phone: str = ""
+
+
 class AppointmentIn(BaseModel):
     doctorId: str
     chamberId: str
     date: str
+    time: str
+    patient: PatientIn = PatientIn()
+    reason: str = ""
     paymentMethod: Literal["cash_at_chamber", "bkash", "nagad", "card"] = "cash_at_chamber"
     paymentStatus: Literal["paid", "pay_at_chamber"] = "pay_at_chamber"
     transactionId: str | None = None

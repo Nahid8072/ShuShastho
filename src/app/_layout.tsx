@@ -10,10 +10,12 @@ import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 import { JourneyProvider } from '../context/JourneyContext';
 import { QueueProvider } from '../context/QueueContext';
 import colors from '../constants/colors';
-import { initDemoAuth } from '../services/api';
+import { initDemoAuth, warmUpBackend } from '../services/api';
 
 // Use the backend's demo-login token for every API request.
 initDemoAuth();
+// Wake the backend (Vercel cold start + MongoDB connection) while the app is still loading fonts and the session.
+warmUpBackend();
 
 function AppStack() {
   const { ready } = useLanguage();
@@ -85,15 +87,27 @@ export default function RootLayout() {
 
   return (
     <LanguageProvider>
-      <QueueProvider>
-        <DeskProvider>
-          <JourneyProvider>
-            <AuthProvider>
-              <AppStack />
-            </AuthProvider>
-          </JourneyProvider>
-        </DeskProvider>
-      </QueueProvider>
+      <AuthProvider>
+        <SessionProviders>
+          <AppStack />
+        </SessionProviders>
+      </AuthProvider>
     </LanguageProvider>
+  );
+}
+
+/**
+ * Queue, front desk and journey state belong to one signed-in user: the key re-creates them on every login,
+ * logout and role switch, so nobody sees the previous user's serial, queue or prescription.
+ */
+function SessionProviders({ children }: React.PropsWithChildren) {
+  const { session } = useAuth();
+  const key = session ? `${session.role}:${session.phone}` : 'signed-out';
+  return (
+    <QueueProvider key={key} role={session?.role}>
+      <DeskProvider>
+        <JourneyProvider role={session?.role}>{children}</JourneyProvider>
+      </DeskProvider>
+    </QueueProvider>
   );
 }

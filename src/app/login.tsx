@@ -55,7 +55,9 @@ export default function LoginScreen() {
       setError(
         result.reason === 'role'
           ? t('loginRoleMismatch').replace(/\{role\}/g, t(ROLE_META[result.actual].label))
-          : t('loginInvalid'),
+          : result.reason === 'unavailable'
+            ? t('connectionError')
+            : t('loginInvalid'),
       );
       setBusy(false);
     }

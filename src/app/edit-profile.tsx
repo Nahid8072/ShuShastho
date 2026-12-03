@@ -15,6 +15,7 @@ export default function EditProfileScreen() {
   const [draft, setDraft] = useState<Draft>(toDraft({ ...EMPTY_PROFILE, ...profile }));
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const patch = (changes: Partial<Draft>) => {
     setDraft((current) => ({ ...current, ...changes }));
@@ -29,7 +30,15 @@ export default function EditProfileScreen() {
     const found = { ...validateBasic(draft, t, false), ...validateDetails(draft, t) };
     if (Object.keys(found).length > 0) return setErrors(found);
     setSaving(true);
-    await updateProfile(toProfile(draft));
+    setSaveError('');
+    try {
+      await updateProfile(toProfile(draft));
+    } catch {
+      // Not saved on the server: stay here with the edits intact.
+      setSaveError(t('connectionError'));
+      setSaving(false);
+      return;
+    }
     goBack('/');
   };
 
@@ -41,6 +50,7 @@ export default function EditProfileScreen() {
     >
       <BiText text={L('editProfileSubtitle')} style={styles.subtitle} />
       <AppText style={styles.roleTag}>{t(ROLE_META[draft.role].label)}</AppText>
+      {saveError ? <AppText style={styles.error}>{saveError}</AppText> : null}
       <BasicFields draft={draft} patch={patch} errors={errors} creating={false} />
       <DetailFields draft={draft} patch={patch} errors={errors} />
     </AppScreen>
@@ -51,5 +61,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, gap: 16 },
   subtitle: { color: colors.muted, fontSize: 13, lineHeight: 20 },
+  error: { color: colors.danger, fontSize: 13, lineHeight: 19 },
   roleTag: { alignSelf: 'flex-start', color: colors.brand, backgroundColor: colors.mint2, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 4, fontSize: 12, fontWeight: '700' },
 });

@@ -1,21 +1,44 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import * as Location from 'expo-location';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
-import { sosHospitals } from '../services/mock';
+import { useCatalog } from '../services/catalog';
 import { call999 } from '../utils/emergency';
+import { distanceKm, type Coords } from '../utils/geo';
 import { goBack } from '../utils/navigation';
 
 const SOS_BACKGROUND = '#FFF6F7';
 
 export default function EmergencyScreen() {
-  const { language, t, L, nf } = useLanguage();
+  const { language, t, tf, L, nf } = useLanguage();
   const { session } = useAuth();
   const [error, setError] = useState('');
   const [demoNote, setDemoNote] = useState(false);
+  const { hospitals } = useCatalog();
+  const [origin, setOrigin] = useState<Coords | null>(null);
+
+  // Nearest first, but only when location is already allowed: a permission prompt must never cover the 999 button.
+  useEffect(() => {
+    let active = true;
+    Location.getForegroundPermissionsAsync()
+      .then((permission) => (permission.granted ? Location.getLastKnownPositionAsync() : null))
+      .then((position) => {
+        if (active && position) setOrigin({ lat: position.coords.latitude, lng: position.coords.longitude });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const nearby = hospitals
+    .map((hospital) => ({ hospital, km: origin ? distanceKm(origin, { lat: hospital.lat, lng: hospital.lng }) : null }))
+    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0))
+    .slice(0, 3);
 
   return (
     <AppScreen
@@ -59,17 +82,19 @@ export default function EmergencyScreen() {
 
       <Card style={styles.card}>
         <BiText text={L('nearestEmergency')} style={styles.nearTitle} />
-        {sosHospitals.map((hospital, index) => (
+        {nearby.map(({ hospital, km }, index) => (
           <View key={hospital.id} style={[styles.hospital, index > 0 && styles.hospitalDivider]}>
             <View style={styles.hospitalIcon}><Ionicons name="medkit-outline" size={18} color={colors.danger} /></View>
             <View style={styles.flex}>
-              <BiText text={L(hospital.nameKey)} style={styles.hospitalName} subStyle={styles.hospitalSub} />
-              <AppText style={styles.hospitalMeta}>{t(hospital.metaKey)}</AppText>
+              <BiText text={hospital.name} style={styles.hospitalName} subStyle={styles.hospitalSub} />
+              <AppText style={styles.hospitalMeta}>
+                {[hospital.area[language], km !== null ? tf('distanceKm', { km: nf(km.toFixed(1)) }) : ''].filter(Boolean).join(' · ')}
+              </AppText>
             </View>
             {/* Hospital numbers are fictional in the demo, so this does not dial. */}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${t('callLabel')} ${t(hospital.nameKey)}`}
+              accessibilityLabel={`${t('callLabel')} ${hospital.name[language]}`}
               onPress={() => setDemoNote(true)}
               style={styles.callButton}
             >

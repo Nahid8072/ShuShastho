@@ -11,7 +11,10 @@ import { useQueue } from '../../context/QueueContext';
 import colors from '../../constants/colors';
 import { cancelAppointment, getMyAppointments, subscribeAppointments, type Appointment } from '../../services/data';
 import { useDesk } from '../../context/DeskContext';
-import { DEMO, findDepartment, findDoctor, findHospital, timeLabel, type Localized } from '../../services/mock';
+import { isBackendConfigured } from '../../services/api';
+import { catalogDepartment, catalogDoctor, catalogHospital, useCatalog } from '../../services/catalog';
+import { DEMO, timeLabel, type Localized } from '../../services/mock';
+import { apiErrorText } from '../../utils/apiError';
 import { addDays, formatTaka, MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../utils/format';
 import { METHOD_NAME_KEY } from '../../utils/payment';
 
@@ -36,32 +39,50 @@ export default function SerialsScreen() {
     return `${label} · ${timeLabel(a.time)[language]}`;
   }
   useQueuePoll();
-  const doctor = findDoctor(queue.doctorId);
+  useCatalog(); // re-render once doctors and hospitals have loaded
+  const doctor = catalogDoctor(queue.doctorId);
   const journey = useJourney();
   const [consulting, setConsulting] = useState(false);
   const desk = useDesk();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [confirmCancel, setConfirmCancel] = useState('');
+  const [loadError, setLoadError] = useState('');
   // Reload the list whenever the tab is shown (e.g. right after booking) and after any change.
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      const load = () => { getMyAppointments().then((list) => active && setAppointments(list)); };
+      const load = () => {
+        getMyAppointments()
+          .then((list) => {
+            if (!active) return;
+            setAppointments(list);
+            setLoadError('');
+          })
+          .catch((error) => active && setLoadError(apiErrorText(error, t)));
+      };
       load();
       const unsubscribe = subscribeAppointments(load);
       return () => { active = false; unsubscribe(); };
-    }, []),
+    }, [t]),
   );
 
   const today = toIsoDate(new Date());
   const isTracked = (a: Appointment) => a.doctorId === queue.doctorId && a.serial === queue.serial;
+  // The visit is over: the doctor finished it / sent the prescription (server), or the simulated consultation ran (pure demo).
+  const consultedFor = (a: Appointment) =>
+    a.status === 'completed'
+    || journey.records.prescriptions.some((p) => p.appointmentId === a.id)
+    || (!isBackendConfigured() && isTracked(a) && journey.demoConsulted);
 
   function statusOf(a: Appointment): ApptStatus {
     if (a.status === 'cancelled') return 'cancelled';
     if (a.date < today) return 'done';
     if (isTracked(a)) {
-      if (journey.consulted || queue.nowServing > a.serial) return 'done';
-      const atDesk = a.doctorId === DEMO.doctorId && desk.patients.some((p) => p.serial === a.serial && p.checkedIn);
+      if (consultedFor(a) || queue.nowServing > a.serial) return 'done';
+      // Backend: the server says whether the desk checked this booking in. Demo: the shared local desk list.
+      const atDesk = isBackendConfigured()
+        ? Boolean(a.checkedIn || queue.remote?.items.some((p) => p.serialNumber === a.serial && p.checkedIn))
+        : a.doctorId === DEMO.doctorId && desk.patients.some((p) => p.serial === a.serial && p.checkedIn);
       if (atDesk || queue.nowServing >= a.serial) return 'checkedIn';
     }
     return 'booked';
@@ -70,26 +91,36 @@ export default function SerialsScreen() {
   // Upcoming (today or later, not cancelled), soonest first. The live queue card follows one of them.
   const upcoming = appointments.filter((a) => a.status !== 'cancelled' && a.date >= today).sort(byWhen);
   const selected = upcoming.find(isTracked);
+  const consulted = selected ? consultedFor(selected) : false;
   const firstUpcoming = upcoming[0];
   const trackedKey = `${queue.doctorId}#${queue.serial}`;
   useEffect(() => {
     // Nothing tracked (e.g. the tracked serial was cancelled): follow the next upcoming one.
-    if (!selected && firstUpcoming) queue.bookSerial({ doctorId: firstUpcoming.doctorId, serial: firstUpcoming.serial });
+    if (!selected && firstUpcoming) {
+      queue.bookSerial({ doctorId: firstUpcoming.doctorId, serial: firstUpcoming.serial, date: firstUpcoming.date, time: firstUpcoming.time });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id, firstUpcoming?.id, trackedKey]);
 
   async function cancel(id: string) {
     setConfirmCancel('');
-    await cancelAppointment(id);
+    try {
+      await cancelAppointment(id);
+      setLoadError('');
+    } catch (error) {
+      // Not cancelled on the server: the booking stays as it is and the reason shows.
+      setLoadError(apiErrorText(error, t));
+    }
   }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  // Simulated consultation: short pause, then the prescription opens.
+  // Pure demo only: simulated consultation, short pause, then the prescription opens. With a backend the doctor
+  // finishes the visit from their own app.
   function startConsultation() {
     setConsulting(true);
     timer.current = setTimeout(() => {
-      journey.completeConsultation();
+      journey.completeDemoConsultation();
       setConsulting(false);
       router.push('/prescription');
     }, DEMO.consultationMs);
@@ -100,7 +131,7 @@ export default function SerialsScreen() {
     { label: L('booked'), state: 'done' },
     { label: L('checkedIn'), state: 'done' },
     { label: L('waitingState'), state: queue.isMyTurn ? 'done' : 'current' },
-    { label: L('consultation'), state: journey.consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
+    { label: L('consultation'), state: consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
   ];
 
   return (
@@ -124,11 +155,11 @@ export default function SerialsScreen() {
                   key={a.id}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  onPress={() => queue.bookSerial({ doctorId: a.doctorId, serial: a.serial })}
+                  onPress={() => queue.bookSerial({ doctorId: a.doctorId, serial: a.serial, date: a.date, time: a.time })}
                   style={[styles.selectorChip, active && styles.selectorChipActive]}
                 >
                   <AppText style={[styles.selectorText, active && styles.selectorTextActive]}>
-                    #{nf(a.serial)} · {findDoctor(a.doctorId).name[language]}
+                    #{nf(a.serial)} · {catalogDoctor(a.doctorId)?.name[language] ?? ''}
                   </AppText>
                   <AppText style={[styles.selectorSub, active && styles.selectorTextActive]}>{shortDate(a)}</AppText>
                 </Pressable>
@@ -149,8 +180,8 @@ export default function SerialsScreen() {
               <Ionicons name="ellipse" size={8} color={colors.danger} />
               <AppText style={styles.liveLabel}>{t('queueLive')}</AppText>
             </View>
-            <AppText style={styles.queueTitle}>{doctor.name[language]}</AppText>
-            <AppText style={styles.meta}>{findHospital(doctor.hospitalId).name[language]}</AppText>
+            <AppText style={styles.queueTitle}>{doctor?.name[language] ?? ''}</AppText>
+            <AppText style={styles.meta}>{catalogHospital(doctor?.hospitalId)?.name[language] ?? ''}</AppText>
           </View>
           <View style={styles.queueNumber}>
             <BiText text={L('yourSerial')} style={styles.queueSmall} subStyle={styles.centerSub} />
@@ -164,17 +195,15 @@ export default function SerialsScreen() {
             <AppText style={styles.turnText}>{t('yourTurn')}</AppText>
           </View>
         )}
-        {queue.isMyTurn && (
-          journey.consulted ? (
-            <ActionButton label={t('viewPrescription')} onPress={() => router.push('/prescription')} />
-          ) : (
-            <ActionButton
-              label={consulting ? t('consultingNow') : t('startConsultation')}
-              onPress={startConsultation}
-              disabled={consulting}
-            />
-          )
-        )}
+        {consulted ? (
+          <ActionButton label={t('viewPrescription')} onPress={() => router.push('/prescription')} />
+        ) : queue.isMyTurn && !isBackendConfigured() ? (
+          <ActionButton
+            label={consulting ? t('consultingNow') : t('startConsultation')}
+            onPress={startConsultation}
+            disabled={consulting}
+          />
+        ) : null}
 
         <View style={styles.metrics}>
           <Metric label={L('nowServing')} value={`#${nf(queue.nowServing)}`} />
@@ -218,14 +247,19 @@ export default function SerialsScreen() {
       </Card>
 
       <BiText text={L('bkMyAppointments')} style={styles.listTitle} />
-      {appointments.length === 0 ? (
+      {loadError ? (
+        <Card style={styles.errorCard}>
+          <AppText style={styles.errorText} accessibilityRole="alert">{loadError}</AppText>
+        </Card>
+      ) : null}
+      {appointments.length === 0 && !loadError ? (
         <Card style={styles.infoCard}>
           <AppText style={styles.meta}>{t('bkNoAppointments')}</AppText>
           <ActionButton label={t('newSerial')} onPress={() => router.push('/new-serial')} />
         </Card>
       ) : null}
       {[...upcoming, ...appointments.filter((a) => !upcoming.includes(a)).sort((a, b) => byWhen(b, a))].map((appointment) => {
-        const apptDoctor = findDoctor(appointment.doctorId);
+        const apptDoctor = catalogDoctor(appointment.doctorId);
         const [y, m, d] = appointment.date.split('-').map(Number);
         const when = `${WEEKDAYS[language][new Date(y, m - 1, d).getDay()]}, ${nf(d)} ${MONTHS_SHORT[language][m - 1]} · ${timeLabel(appointment.time)[language]}`;
         const status = statusOf(appointment);
@@ -238,9 +272,10 @@ export default function SerialsScreen() {
           <Card key={appointment.id} style={styles.apptCard}>
             <View style={styles.apptTop}>
               <View style={styles.flex}>
-                <AppText style={styles.apptDoctor}>{apptDoctor.name[language]}</AppText>
+                <AppText style={styles.apptDoctor}>{apptDoctor?.name[language] ?? ''}</AppText>
                 <AppText style={styles.meta}>
-                  {findDepartment(appointment.departmentId)?.name[language]} · {findHospital(appointment.hospitalId).name[language]}
+                  {[catalogDepartment(appointment.departmentId)?.name[language], catalogHospital(appointment.hospitalId)?.name[language]]
+                    .filter(Boolean).join(' · ')}
                 </AppText>
               </View>
               <View style={styles.apptSerial}>
@@ -344,6 +379,8 @@ const styles = StyleSheet.create({
   notice: { backgroundColor: colors.yellow, padding: 11, borderRadius: 12 },
   noticeText: { color: colors.yellowText, fontSize: 11, lineHeight: 17 },
   infoCard: { gap: 6 },
+  errorCard: { backgroundColor: colors.yellow, borderColor: colors.yellow },
+  errorText: { color: colors.yellowText, fontSize: 13, lineHeight: 20 },
   listTitle: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700', marginTop: 4 },
   newSerial: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 56, borderRadius: 16, backgroundColor: colors.brand, paddingHorizontal: 16 },
   newSerialIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

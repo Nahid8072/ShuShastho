@@ -1,14 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { callNextPatient, checkInAppointment, isBackendConfigured, markNoShow, restoreAppointment, type PaymentInfo, type QueueResponse } from '../services/api';
-import { setOffline } from '../services/connection';
+import { callNextPatient, checkInAppointment, isBackendConfigured, isDemoMode, markNoShow, restoreAppointment, type PaymentInfo, type QueueResponse } from '../services/api';
 import { getMyAppointments, subscribeAppointments, type Appointment } from '../services/data';
+import { addWalkIn as addWalkInApi } from '../services/care';
+import { catalogDoctor } from '../services/catalog';
 import { DEMO, DEMO_QUEUE, DemoQueuePatient, Localized } from '../services/mock';
 import { useQueue } from './QueueContext';
 
 /**
- * Today's patient list for Dr. Farhana, shared by the front desk (check-in, no-show, walk-in)
- * and the doctor (call next, finish visit). With a backend the list comes from the polled queue
- * (QueueContext.remote) and the buttons call the API; offline it falls back to the local demo list.
+ * Today's patient list of the doctor selected in QueueContext, shared by the front desk (check-in, no-show,
+ * walk-in) and the doctor (call next, finish visit). With a backend the list comes from the polled queue
+ * (QueueContext.remote) and the buttons call the API; only demo mode uses the local demo list.
  */
 export type VisitStatus = 'done' | 'serving' | 'waiting' | 'notArrived' | 'noShow';
 
@@ -34,7 +35,8 @@ type DeskContextValue = {
   setNoShow: (serial: number, noShow: boolean) => void;
   /** Mock QR scan: checks in the next patient who has not arrived. Returns them, or null if none left. */
   scanQr: () => DeskPatient | null;
-  addWalkIn: (input: { name: string; phone: string; age: number; reason: string }) => DeskPatient;
+  /** Registers a walk-in for today (server: POST /v1/queue/{doctorId}/walk-in). Resolves to the new serial. */
+  addWalkIn: (input: { name: string; phone: string; age: number; reason: string }) => Promise<number>;
   callNext: () => DeskPatient | null;
   finishVisit: (serial: number) => void;
 };
@@ -46,18 +48,23 @@ const initialEntries: Entry[] = DEMO_QUEUE.map((patient) => ({ ...patient, walkI
 export function DeskProvider({ children }: React.PropsWithChildren) {
   const queue = useQueue();
   const [entries, setEntries] = useState<Entry[]>(initialEntries);
-  // Demo mode: the patient's own booking (#17) carries the payment chosen in the booking wizard.
+  // Demo mode only (one device plays every role): the patient's own booking carries the payment chosen in the
+  // booking wizard. With a backend the payment comes with each queue row from the server.
   const [myAppointments, setMyAppointments] = useState<Appointment[]>([]);
   useEffect(() => {
-    const load = () => { getMyAppointments().then(setMyAppointments); };
+    if (!isDemoMode()) return;
+    const load = () => { getMyAppointments().then(setMyAppointments).catch(() => undefined); };
     load();
     return subscribeAppointments(load);
   }, []);
   const { nowServing, callNext: queueCallNext, remote, applyRemote, refresh } = queue;
+  // Consultation fee of the selected doctor (catalog); the demo fee only when the doctor is unknown.
+  const fee = catalogDoctor(queue.doctorId)?.fee ?? DEMO.fee;
 
-  // Backend queue (when reachable) + local walk-ins; otherwise the local demo list.
+  // Backend queue (walk-ins included). Without server data: the local demo list in demo mode, otherwise nothing
+  // (the connection banner shows).
   const baseEntries = useMemo<Entry[]>(() => {
-    if (!remote) return entries;
+    if (!remote) return isDemoMode() ? entries : [];
     const doneLocally = new Set(entries.filter((e) => e.done).map((e) => e.serial));
     const fromServer: Entry[] = remote.items.map((item) => ({
       serial: item.serialNumber,
@@ -66,19 +73,19 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
       age: item.age,
       summary: item.summary,
       checkedIn: item.checkedIn,
-      walkIn: false,
+      walkIn: item.walkIn ?? false,
       noShow: item.noShow,
-      done: doneLocally.has(item.serialNumber),
+      done: item.status === 'done' || doneLocally.has(item.serialNumber),
       appointmentId: item.appointmentId,
       payment: {
         method: item.paymentMethod ?? 'cash_at_chamber',
         status: item.paymentStatus ?? 'pay_at_chamber',
         transactionId: item.transactionId ?? undefined,
-        amount: item.amount ?? DEMO.fee,
+        amount: item.amount ?? fee,
       },
     }));
-    return [...fromServer, ...entries.filter((e) => e.walkIn)];
-  }, [remote, entries]);
+    return fromServer;
+  }, [remote, entries, fee]);
 
   const myPayment = useMemo(
     () => myAppointments.find((a) => a.doctorId === queue.doctorId && a.serial === queue.serial && a.status !== 'cancelled')?.payment,
@@ -97,11 +104,11 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
           const payment: PaymentInfo = entry.payment
             ?? (entry.serial === queue.serial && myPayment
               ? myPayment
-              : { method: 'cash_at_chamber', status: 'pay_at_chamber', amount: DEMO.fee });
+              : { method: 'cash_at_chamber', status: 'pay_at_chamber', amount: fee });
           return { ...entry, payment, status };
         })
         .sort((a, b) => a.serial - b.serial),
-    [baseEntries, nowServing, queue.serial, myPayment],
+    [baseEntries, nowServing, queue.serial, myPayment, fee],
   );
 
   const serving = patients.find((p) => p.status === 'serving') ?? null;
@@ -124,10 +131,8 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     (serial: number, action: (appointmentId: string) => Promise<QueueResponse>) => {
       const appointmentId = remote?.items.find((item) => item.serialNumber === serial)?.appointmentId;
       if (!isBackendConfigured() || !appointmentId) return;
-      action(appointmentId).then(applyRemote).catch(() => {
-        setOffline(true);
-        refresh();
-      });
+      // On failure, reload the server's queue so the screen shows what was really saved.
+      action(appointmentId).then(applyRemote).catch(() => refresh());
     },
     [remote, applyRemote, refresh],
   );
@@ -156,25 +161,29 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   }, [patients, checkIn]);
 
   const addWalkIn = useCallback(
-    ({ name, phone, age, reason }: { name: string; phone: string; age: number; reason: string }) => {
+    async ({ name, phone, age, reason }: { name: string; phone: string; age: number; reason: string }) => {
+      if (isBackendConfigured()) {
+        // Saved on the server (next serial, checked in); errors reach the walk-in screen.
+        const result = await addWalkInApi(queue.doctorId, { name, phone, age, reason });
+        applyRemote(result.queue);
+        return result.serialNumber;
+      }
+      // Pure demo (no backend): the local demo list.
       const serial = baseEntries.reduce((max, e) => Math.max(max, e.serial), 0) + 1;
       const label: Localized = { en: name, bn: name };
       const summary: Localized = { en: reason || 'Walk-in visit', bn: reason || 'ওয়াক-ইন ভিজিট' };
       const entry: Entry = { serial, name: label, phone, age, summary, checkedIn: true, walkIn: true, noShow: false, done: false };
       setEntries((current) => [...current, entry]);
-      return { ...entry, payment: { method: 'cash_at_chamber' as const, status: 'pay_at_chamber' as const, amount: DEMO.fee }, status: 'waiting' as const };
+      return serial;
     },
-    [baseEntries],
+    [baseEntries, queue.doctorId, applyRemote],
   );
 
   const callNext = useCallback(() => {
     if (!nextCallable) return null;
     queueCallNext(nextCallable.serial);
     if (remote && isBackendConfigured()) {
-      callNextPatient(remote.doctorId).then(applyRemote).catch(() => {
-        setOffline(true);
-        refresh();
-      });
+      callNextPatient(remote.doctorId).then(applyRemote).catch(() => refresh());
     }
     return nextCallable;
   }, [nextCallable, queueCallNext, remote, applyRemote, refresh]);

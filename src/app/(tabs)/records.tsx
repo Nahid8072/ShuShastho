@@ -1,14 +1,17 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppScreen, AppText, BiText, DemoNotice, KanthaCard, ScreenHeader } from '../../components/ui';
-import { type PharmacyStatus, useJourney } from '../../context/JourneyContext';
+import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
-import { CHECKIN, DEMO, findDoctor, findPharmacy, type Localized } from '../../services/mock';
-import { addDays, MONTHS_SHORT, toBanglaDigits } from '../../utils/format';
+import { daysBetween, type OrderStatus } from '../../services/care';
+import { catalogDoctor, useCatalog } from '../../services/catalog';
+import { getMyAppointments, subscribeAppointments, type Appointment } from '../../services/data';
+import { timeLabel, type Localized } from '../../services/mock';
+import { MONTHS_SHORT, toBanglaDigits, toIsoDate } from '../../utils/format';
 
 type Filter = 'all' | 'visits' | 'reports' | 'medicines';
 type Kind = 'visits' | 'reports' | 'medicines';
@@ -19,8 +22,10 @@ type Item = {
   id: string;
   kind: Kind;
   icon: IconName;
-  /** Days from today (negative = past). */
-  dayOffset: number;
+  /** YYYY-MM-DD */
+  date: string;
+  /** Order within one day: visit, prescription, medicines, report, check-in, follow-up. */
+  rank: number;
   time?: Localized;
   title: Localized;
   tone: Tone;
@@ -37,7 +42,7 @@ const FILTERS: { id: Filter; key: TranslationKey }[] = [
   { id: 'medicines', key: 'medicines' },
 ];
 
-const PHARMACY_TAG_STYLE: Record<Exclude<PharmacyStatus, 'none'>, { key: TranslationKey; bg: string; fg: string }> = {
+const PHARMACY_TAG_STYLE: Record<OrderStatus, { key: TranslationKey; bg: string; fg: string }> = {
   requested: { key: 'phStatusRequested', bg: colors.yellow, fg: colors.yellowText },
   accepted: { key: 'phStatusAccepted', bg: colors.blue, fg: colors.blueText },
   partial: { key: 'phStatusPartial', bg: colors.yellow, fg: colors.yellowText },
@@ -45,79 +50,136 @@ const PHARMACY_TAG_STYLE: Record<Exclude<PharmacyStatus, 'none'>, { key: Transla
   ready: { key: 'phStatusReady', bg: colors.mint2, fg: colors.brand },
 };
 
-function pharmacyTag(status: PharmacyStatus, L: ReturnType<typeof useLanguage>['L']): Item['tag'] {
-  if (status === 'none') return undefined;
-  const style = PHARMACY_TAG_STYLE[status];
-  return { label: L(style.key), bg: style.bg, fg: style.fg };
-}
+const NO_NAME: Localized = { en: '', bn: '' };
 
-const TIMES = {
-  ai: { en: '5:40 PM', bn: 'বিকেল ৫:৪০' },
-  visit: { en: '6:40 PM', bn: 'সন্ধ্যা ৬:৪০' },
-  rx: { en: '7:05 PM', bn: 'সন্ধ্যা ৭:০৫' },
-  medicine: { en: '7:20 PM', bn: 'সন্ধ্যা ৭:২০' },
-  report: { en: '10:30 AM', bn: 'সকাল ১০:৩০' },
-  followUp: { en: '6:30 PM', bn: 'সন্ধ্যা ৬:৩০' },
-} satisfies Record<string, Localized>;
-
+/**
+ * The patient's whole journey in one list, built from their real data: visits (bookings), prescriptions,
+ * pharmacy reservations, lab reports, recovery check-ins (and today's due one) and the follow-up date.
+ */
 export default function RecordsScreen() {
   const { language, t, L } = useLanguage();
   const journey = useJourney();
+  useCatalog(); // doctor names
   const [filter, setFilter] = useState<Filter>('all');
-  const doctor = findDoctor(DEMO.doctorId);
-  const today = useMemo(() => new Date(), []);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const load = () => {
+        getMyAppointments().then((list) => active && setAppointments(list)).catch(() => undefined);
+      };
+      load();
+      journey.reload();
+      const unsubscribe = subscribeAppointments(load);
+      return () => {
+        active = false;
+        unsubscribe();
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
+
+  const today = toIsoDate(new Date());
+  const { records, rx: latestRx, checkInToday } = journey;
 
   const items = useMemo<Item[]>(() => {
-    const pharmacy = findPharmacy(journey.reservedPharmacyId);
-    const reserved = pharmacy !== undefined;
-    return [
-      { id: 'ai', kind: 'visits', icon: 'creation', dayOffset: -2, time: TIMES.ai, title: L('tlAi'), tone: 'plain', done: true },
-      { id: 'visit', kind: 'visits', icon: 'stethoscope', dayOffset: -2, time: TIMES.visit, title: L('tlVisit', { doctor: doctor.name }), tone: 'plain', done: true },
-      {
-        id: 'rx', kind: 'medicines', icon: 'file-document-outline', dayOffset: -2, time: TIMES.rx,
-        title: L('tlRx', { n: journey.rx.medicines.length }), tone: 'plain', done: true,
-        onPress: () => router.push('/prescription'),
-      },
-      {
-        id: 'medicine', kind: 'medicines', icon: 'pill', dayOffset: -2, time: TIMES.medicine,
-        title: reserved ? L('tlMedReserved', { pharmacy: pharmacy.name }) : L('tlMedPending'),
-        tone: reserved ? 'plain' : 'upcoming', done: reserved,
-        tag: reserved ? pharmacyTag(journey.pharmacyStatus, L) : undefined,
-        onPress: () => router.push('/prescription'),
-      },
-      {
-        id: 'report', kind: 'reports', icon: 'flask-outline', dayOffset: -1, time: TIMES.report,
-        title: L('tlReport'), tone: 'report', done: true,
-        tag: journey.reportViewed ? undefined : { label: L('tagNew'), bg: colors.blue, fg: colors.blueText },
-        action: { label: L('tlReportAction'), icon: 'creation' },
-        onPress: () => router.push('/report'),
-      },
-      {
-        id: 'checkin', kind: 'visits', icon: 'heart-outline', dayOffset: 0,
-        title: L('tlCheckin', { n: CHECKIN.day }),
-        tone: journey.checkInDone ? 'plain' : 'due', done: journey.checkInDone,
-        tag: journey.checkInDone
-          ? { label: L('tagDone'), bg: colors.mint2, fg: colors.brand }
-          : { label: L('tagDue'), bg: colors.yellow, fg: colors.yellowText },
-        action: journey.checkInDone ? undefined : { label: L('startNow'), icon: 'heart-outline' },
-        onPress: () => router.push('/checkin'),
-      },
-      { id: 'followup', kind: 'visits', icon: 'calendar-clock-outline', dayOffset: 1, time: TIMES.followUp, title: L('tlFollowup'), tone: 'upcoming', done: false },
-    ];
-  }, [L, doctor.name, journey.rx.medicines.length, journey.reservedPharmacyId, journey.pharmacyStatus, journey.reportViewed, journey.checkInDone]);
+    const list: Item[] = [];
+    for (const a of appointments) {
+      if (a.status === 'cancelled') continue;
+      const done = a.status === 'completed' || a.date < today;
+      list.push({
+        id: `visit-${a.id}`, kind: 'visits', icon: 'stethoscope', date: a.date, rank: 0,
+        time: a.time ? timeLabel(a.time) : undefined,
+        title: L('tlVisit', { doctor: catalogDoctor(a.doctorId)?.name ?? NO_NAME }),
+        tone: done ? 'plain' : 'upcoming', done,
+        onPress: done ? undefined : () => router.navigate('/(tabs)/serials'),
+      });
+    }
+    for (const rx of records.prescriptions) {
+      const open = () => router.push({ pathname: '/prescription', params: { id: rx.id } });
+      list.push({
+        id: `rx-${rx.id}`, kind: 'medicines', icon: 'file-document-outline', date: rx.date, rank: 1,
+        title: L('tlRx', { n: rx.medicines.length }), tone: 'plain', done: true, onPress: open,
+      });
+      if (rx.medicines.length === 0) continue;
+      const order = records.orders.find((o) => o.prescriptionId === rx.id);
+      if (order) {
+        const style = PHARMACY_TAG_STYLE[order.status];
+        list.push({
+          id: `order-${order.id}`, kind: 'medicines', icon: 'pill', date: toIsoDate(new Date(order.createdAt)), rank: 2,
+          title: L('tlMedReserved', { pharmacy: order.pharmacyName }), tone: 'plain', done: true,
+          tag: { label: L(style.key), bg: style.bg, fg: style.fg }, onPress: open,
+        });
+      } else if (rx.id === latestRx?.id) {
+        list.push({
+          id: `order-pending-${rx.id}`, kind: 'medicines', icon: 'pill', date: rx.date, rank: 2,
+          title: L('tlMedPending'), tone: 'upcoming', done: false, onPress: open,
+        });
+      }
+    }
+    for (const report of records.reports) {
+      list.push({
+        id: `report-${report.id}`, kind: 'reports', icon: 'flask-outline', date: report.date, rank: 3,
+        title: L('tlReport', { title: report.title }), tone: 'report', done: true,
+        tag: report.viewed ? undefined : { label: L('tagNew'), bg: colors.blue, fg: colors.blueText },
+        action: report.summary ? { label: L('tlReportAction'), icon: 'creation' } : undefined,
+        onPress: () => router.push({ pathname: '/report', params: { id: report.id } }),
+      });
+    }
+    for (const checkIn of records.checkins) {
+      list.push({
+        id: `checkin-${checkIn.id}`, kind: 'visits', icon: 'heart-outline', date: checkIn.date, rank: 4,
+        title: checkIn.day ? L('tlCheckin', { n: checkIn.day }) : L('tlCheckinPlain'), tone: 'plain', done: true,
+        tag: checkIn.redFlag
+          ? { label: L('ciAlertTitle'), bg: colors.redSoft, fg: colors.danger }
+          : { label: L('tagDone'), bg: colors.mint2, fg: colors.brand },
+      });
+    }
+    // Today's check-in is due while the latest medicine course is running.
+    if (latestRx && latestRx.courseDays > 0 && !checkInToday) {
+      const day = daysBetween(latestRx.date, today) + 1;
+      if (day >= 1 && day <= latestRx.courseDays) {
+        list.push({
+          id: 'checkin-due', kind: 'visits', icon: 'heart-outline', date: today, rank: 4,
+          title: L('tlCheckin', { n: day }), tone: 'due', done: false,
+          tag: { label: L('tagDue'), bg: colors.yellow, fg: colors.yellowText },
+          action: { label: L('startNow'), icon: 'heart-outline' },
+          onPress: () => router.push('/checkin'),
+        });
+      }
+    }
+    if (latestRx?.followUpDate && latestRx.followUpDate >= today) {
+      const doctorId = latestRx.doctorId;
+      list.push({
+        id: 'followup', kind: 'visits', icon: 'calendar-clock-outline', date: latestRx.followUpDate, rank: 5,
+        title: L('tlFollowup'), tone: 'upcoming', done: false,
+        onPress: () => router.push({ pathname: '/booking', params: { doctorId } }),
+      });
+    }
+    return list.sort((a, b) => a.date.localeCompare(b.date) || a.rank - b.rank);
+  }, [appointments, records, latestRx, checkInToday, today, L]);
 
   const visible = items.filter((item) => filter === 'all' || item.kind === filter);
   const doneCount = items.filter((item) => item.done).length;
 
-  function dateOf(offset: number) {
-    const date = addDays(today, offset);
-    const day = language === 'bn' ? toBanglaDigits(date.getDate()) : date.getDate();
-    return `${day} ${MONTHS_SHORT[language][date.getMonth()]}`;
+  function dateOf(iso: string) {
+    const [, m, d] = iso.split('-').map(Number);
+    return `${language === 'bn' ? toBanglaDigits(d) : d} ${MONTHS_SHORT[language][m - 1]}`;
   }
 
-  const monthYear = `${MONTHS_SHORT.en[today.getMonth()]} ${today.getFullYear()}`;
-  const monthYearBn = `${MONTHS_SHORT.bn[today.getMonth()]} ${toBanglaDigits(today.getFullYear())}`;
-  const caseTitle = L('caseDengue');
+  // The case card follows the latest prescription: its diagnosis (or the doctor) and the month of the visit.
+  const caseDoctor = latestRx ? catalogDoctor(latestRx.doctorId)?.name ?? NO_NAME : NO_NAME;
+  const caseTitle: Localized | null = latestRx
+    ? latestRx.diagnosis.en.trim() ? latestRx.diagnosis : L('tlVisit', { doctor: caseDoctor })
+    : null;
+  const caseMonth = (lang: 'en' | 'bn') => {
+    if (!latestRx) return '';
+    const [y, m] = latestRx.date.split('-').map(Number);
+    return `${MONTHS_SHORT[lang][m - 1]} ${lang === 'bn' ? toBanglaDigits(y) : y}`;
+  };
+  const caseOngoing = items.some((item) => !item.done);
+  const loading = journey.status === 'loading' && items.length === 0;
 
   return (
     <AppScreen
@@ -145,35 +207,41 @@ export default function RecordsScreen() {
     >
       <DemoNotice compact />
 
-      <KanthaCard style={styles.caseCard}>
-        <View style={styles.caseTop}>
-          <View style={styles.flex}>
-            <AppText style={styles.caseTitle}>
-              {caseTitle[language]} · {language === 'bn' ? monthYearBn : monthYear}
-            </AppText>
-            {language === 'bn' ? <AppText style={styles.caseSub}>{caseTitle.en} · {monthYear}</AppText> : null}
+      {caseTitle ? (
+        <KanthaCard style={styles.caseCard}>
+          <View style={styles.caseTop}>
+            <View style={styles.flex}>
+              <AppText style={styles.caseTitle}>{caseTitle[language]} · {caseMonth(language)}</AppText>
+              {language === 'bn' && caseTitle.en !== caseTitle.bn ? <AppText style={styles.caseSub}>{caseTitle.en} · {caseMonth('en')}</AppText> : null}
+            </View>
+            {caseOngoing ? <View style={styles.ongoing}><AppText style={styles.ongoingText}>{L('ongoing')[language]}</AppText></View> : null}
           </View>
-          <View style={styles.ongoing}><AppText style={styles.ongoingText}>{L('ongoing')[language]}</AppText></View>
-        </View>
-        <View style={styles.progressRow}>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${(doneCount / items.length) * 100}%` }]} />
+          <View style={styles.progressRow}>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${items.length ? (doneCount / items.length) * 100 : 0}%` }]} />
+            </View>
           </View>
-        </View>
-        <AppText style={styles.caseSub}>
-          {L('stepsProgress', { done: doneCount, total: items.length })[language]}
-        </AppText>
-      </KanthaCard>
+          <AppText style={styles.caseSub}>{L('stepsProgress', { done: doneCount, total: items.length })[language]}</AppText>
+        </KanthaCard>
+      ) : null}
 
-      {visible.length === 0 ? <AppText style={styles.empty}>{t('timelineEmpty')}</AppText> : null}
+      {loading ? (
+        <View style={styles.loading}><ActivityIndicator color={colors.brand} /><AppText style={styles.empty}>{t('loadingRecords')}</AppText></View>
+      ) : journey.status === 'error' && items.length === 0 ? (
+        <AppText style={styles.empty}>{t('connectionError')}</AppText>
+      ) : items.length === 0 ? (
+        <AppText style={styles.empty}>{t('recordsEmpty')}</AppText>
+      ) : visible.length === 0 ? (
+        <AppText style={styles.empty}>{t('timelineEmpty')}</AppText>
+      ) : null}
 
       <View>
         {visible.map((item, index) => (
           <TimelineRow
             key={item.id}
             item={item}
-            date={dateOf(item.dayOffset)}
-            isToday={item.dayOffset === 0}
+            date={dateOf(item.date)}
+            isToday={item.date === today}
             last={index === visible.length - 1}
           />
         ))}
@@ -256,7 +324,8 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row' },
   progressTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.mint3, overflow: 'hidden' },
   progressFill: { height: 6, borderRadius: 3, backgroundColor: colors.brand },
-  empty: { color: colors.muted, textAlign: 'center', fontSize: 13, paddingVertical: 20 },
+  empty: { color: colors.muted, textAlign: 'center', fontSize: 13, lineHeight: 20, paddingVertical: 20 },
+  loading: { alignItems: 'center', paddingTop: 20 },
   row: { flexDirection: 'row', gap: 8, minHeight: 64 },
   dateCol: { width: 52, alignItems: 'flex-end', paddingTop: 6 },
   date: { color: colors.text, fontSize: 11, fontWeight: '700' },

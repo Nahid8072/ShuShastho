@@ -89,7 +89,11 @@ export default function SignupScreen() {
     setBusy(true);
     const problem = await signUp(toProfile(draft), draft.password);
     // On success the session changes and the root layout opens the role's home.
-    if (problem) {
+    if (problem === 'unavailable') {
+      // Server unreachable or failed: no account was created. Stay on this step so the user can try again.
+      setBusy(false);
+      setCodeError(t('connectionError'));
+    } else if (problem) {
       setBusy(false);
       setStep(STEP.basic);
       setErrors(problem === 'phone_taken' ? { phone: t('suPhoneTaken') } : { email: t('suEmailTaken') });

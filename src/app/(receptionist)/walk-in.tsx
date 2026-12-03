@@ -5,6 +5,7 @@ import { ActionButton, AppScreen, AppText, BiText, FONT_FAMILIES, KanthaCard, Sc
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { apiErrorText } from '../../utils/apiError';
 import { toAsciiDigits } from '../../utils/format';
 import { goBack } from '../../utils/navigation';
 
@@ -18,14 +19,24 @@ export default function WalkInScreen() {
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const [issued, setIssued] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const nameMissing = name.trim().length === 0;
 
-  const submit = () => {
+  const submit = async () => {
     setTouched(true);
-    if (nameMissing) return;
-    const patient = desk.addWalkIn({ name: name.trim(), phone, age: Number(age) || 0, reason: reason.trim() });
-    setIssued(patient.serial);
+    if (nameMissing || saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      setIssued(await desk.addWalkIn({ name: name.trim(), phone, age: Number(age) || 0, reason: reason.trim() }));
+    } catch (e) {
+      // No serial was issued: the form stays filled in so the desk can try again.
+      setError(apiErrorText(e, t));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -35,7 +46,7 @@ export default function WalkInScreen() {
       footer={
         <View style={styles.flex}>
           {issued === null
-            ? <ActionButton label={t('wiIssue')} onPress={submit} />
+            ? <ActionButton label={saving ? t('pleaseWait') : t('wiIssue')} onPress={submit} disabled={saving} />
             : <ActionButton label={t('wiBack')} onPress={() => goBack('/(receptionist)')} />}
         </View>
       }
@@ -86,6 +97,7 @@ export default function WalkInScreen() {
               style={styles.input}
             />
           </Field>
+          {error ? <AppText style={styles.error}>{error}</AppText> : null}
         </>
       )}
     </AppScreen>

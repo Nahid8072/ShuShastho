@@ -1,7 +1,7 @@
 import type { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import type { TranslationKey } from '../constants/i18n';
-import type { AppointmentConfirmation, CreateAppointmentInput, RiskLevel } from './api';
+import type { RiskLevel } from './api';
 
 // Demo mode data (used when EXPO_PUBLIC_API_URL is not set). Fictional data only.
 
@@ -346,140 +346,101 @@ export function mockAssistantReply(message: string, userMessageCount: number): M
   };
 }
 
-/* ---------------------------------- Booking --------------------------------- */
+/* ------------------- Prescription, pharmacies, lab reports ------------------- */
+/* Pure demo mode only (no backend): the same shapes the API returns (see services/care.ts). */
 
-export async function mockCreateAppointment(
-  input: CreateAppointmentInput,
-): Promise<AppointmentConfirmation> {
-  await delay(700);
-  return {
-    appointmentId: `demo-${input.idempotencyKey}`,
-    serialNumber: String(DEMO.serial),
-    estimatedTime: DEMO.visitTime.en,
-  };
-}
+export type DemoMedicine = { id: string; name: Localized; schedule: Localized; days: number };
 
-/* ------------------------- Prescription & pharmacies ------------------------ */
+/** Medicines a doctor can prescribe (backend: GET /v1/medicines). */
+export const MEDICINES: DemoMedicine[] = [
+  { id: 'paracetamol', name: { en: 'Paracetamol 500 mg', bn: 'প্যারাসিটামল ৫০০ মি.গ্রা.' }, schedule: { en: 'Morning · Noon · Night · 5 days', bn: 'সকাল · দুপুর · রাত · ৫ দিন' }, days: 5 },
+  { id: 'ors', name: { en: 'ORS saline', bn: 'ওআরএস স্যালাইন' }, schedule: { en: '6 times a day · 3 days', bn: 'দিনে ৬ বার · ৩ দিন' }, days: 3 },
+  { id: 'cetirizine', name: { en: 'Cetirizine 10 mg', bn: 'সেটিরিজিন ১০ মি.গ্রা.' }, schedule: { en: 'Night · 7 days', bn: 'রাত · ৭ দিন' }, days: 7 },
+  { id: 'omeprazole', name: { en: 'Omeprazole 20 mg', bn: 'ওমিপ্রাজল ২০ মি.গ্রা.' }, schedule: { en: 'Before breakfast · 14 days', bn: 'নাস্তার আগে · ১৪ দিন' }, days: 14 },
+  { id: 'amoxicillin', name: { en: 'Amoxicillin 500 mg', bn: 'অ্যামোক্সিসিলিন ৫০০ মি.গ্রা.' }, schedule: { en: 'Morning · Noon · Night · 7 days', bn: 'সকাল · দুপুর · রাত · ৭ দিন' }, days: 7 },
+  { id: 'metformin', name: { en: 'Metformin 500 mg', bn: 'মেটফরমিন ৫০০ মি.গ্রা.' }, schedule: { en: 'After breakfast and dinner · 30 days', bn: 'নাস্তা ও রাতের খাবারের পরে · ৩০ দিন' }, days: 30 },
+];
 
-export type DemoMedicine = { id: string; name: Localized; schedule: Localized };
+export const TESTS = ['CBC', 'NS1', 'Urine R/E', 'Blood sugar', 'Lipid profile', 'Chest X-ray'];
 
+/** The demo patient's prescription (the doctor can replace it from the consultation screen). */
 export const prescription = {
-  id: 'rx-001',
   diagnosis: { en: 'Suspected dengue fever', bn: 'সন্দেহজনক ডেঙ্গু জ্বর' } satisfies Localized,
-  medicines: [
-    {
-      id: 'paracetamol',
-      name: { en: 'Paracetamol 500 mg', bn: 'প্যারাসিটামল ৫০০ মি.গ্রা.' },
-      schedule: { en: 'Morning · Noon · Night · 5 days', bn: 'সকাল · দুপুর · রাত · ৫ দিন' },
-    },
-    {
-      id: 'ors',
-      name: { en: 'ORS saline', bn: 'ওআরএস স্যালাইন' },
-      schedule: { en: '6 times a day · 3 days', bn: 'দিনে ৬ বার · ৩ দিন' },
-    },
-    {
-      id: 'cetirizine',
-      name: { en: 'Cetirizine 10 mg', bn: 'সেটিরিজিন ১০ মি.গ্রা.' },
-      schedule: { en: 'Night · 7 days', bn: 'রাত · ৭ দিন' },
-    },
-  ] satisfies DemoMedicine[],
+  medicineIds: ['paracetamol', 'ors', 'cetirizine'],
   tests: ['CBC', 'NS1'],
-  /** Follow-up is this many days from today. */
-  followUpInDays: 1,
+  /** Follow-up is this many days after the visit. */
+  followUpInDays: 3,
 };
 
-export type DemoPharmacy = {
-  id: string;
-  name: Localized;
-  detail: Localized;
-  price: number;
-  inStock: number;
-  /** Shown on the stock chip when something is missing. */
-  missing?: Localized;
-};
+/** Price (৳) of each medicine a pharmacy has in stock; a missing medicine is out of stock there. */
+export type DemoPharmacy = { id: string; name: Localized; detail: Localized; stock: Record<string, number> };
 
 export const pharmacies: DemoPharmacy[] = [
   {
     id: 'hospital',
     name: { en: 'Hospital Pharmacy', bn: 'হাসপাতাল ফার্মেসি' },
     detail: { en: 'Dhaka Medicare · Same building', bn: 'ঢাকা মেডিকেয়ার · একই ভবনে' },
-    price: 285,
-    inStock: 3,
+    stock: { paracetamol: 60, ors: 150, cetirizine: 75, omeprazole: 120, amoxicillin: 210, metformin: 180 },
   },
   {
     id: 'rahman',
     name: { en: 'Rahman Pharmacy, Dhanmondi', bn: 'রহমান ফার্মেসি, ধানমন্ডি' },
     detail: { en: '0.6 km · Open until 11 PM', bn: '০.৬ কি.মি. · খোলা রাত ১১টা পর্যন্ত' },
-    price: 260,
-    inStock: 3,
+    stock: { paracetamol: 50, ors: 140, cetirizine: 70, omeprazole: 110, amoxicillin: 200 },
   },
   {
     id: 'seba',
     name: { en: 'Seba Pharmacy, Kalabagan', bn: 'সেবা ফার্মেসি, কলাবাগান' },
-    detail: { en: '1.4 km · No Cetirizine', bn: '১.৪ কি.মি. · সেটিরিজিন নেই' },
-    price: 190,
-    inStock: 2,
-    missing: { en: 'Cetirizine', bn: 'সেটিরিজিন' },
+    detail: { en: '1.4 km · Open until 10 PM', bn: '১.৪ কি.মি. · খোলা রাত ১০টা পর্যন্ত' },
+    stock: { paracetamol: 45, ors: 145, metformin: 170 },
   },
 ];
 
-export function findPharmacy(id?: string | null): DemoPharmacy | undefined {
-  return pharmacies.find((pharmacy) => pharmacy.id === id);
-}
-
-/* ------------------------------ Report (CBC/NS1) ---------------------------- */
-
-export type ReportStatus = 'low' | 'normal' | 'positive';
-
-export const report = {
-  lab: 'Niramoy Diagnostics',
-  rows: [
-    {
-      id: 'platelets',
-      test: { en: 'Platelets', bn: 'প্লেটলেট' } satisfies Localized,
-      result: 95000,
-      resultText: null as Localized | null,
-      /** `en-IN` grouping gives lakh style: 1,50,000. */
-      normal: { en: '1.5–4.5 lakh', bn: '১.৫–৪.৫ লাখ' } satisfies Localized,
-      status: 'low' as ReportStatus,
-    },
-    {
-      id: 'wbc',
-      test: { en: 'WBC', bn: 'ডব্লিউবিসি' } satisfies Localized,
-      result: 3800,
-      resultText: null as Localized | null,
-      normal: { en: '4,000–11,000', bn: '৪,০০০–১১,০০০' } satisfies Localized,
-      status: 'low' as ReportStatus,
-    },
-    {
-      id: 'hb',
-      test: { en: 'Hemoglobin', bn: 'হিমোগ্লোবিন' } satisfies Localized,
-      result: 13.8,
-      resultText: null as Localized | null,
-      normal: { en: '13–17 g/dL', bn: '১৩–১৭ g/dL' } satisfies Localized,
-      status: 'normal' as ReportStatus,
-    },
-    {
-      id: 'ns1',
-      test: { en: 'NS1 antigen', bn: 'এনএস১ অ্যান্টিজেন' } satisfies Localized,
-      result: 0,
-      resultText: { en: 'Positive', bn: 'পজিটিভ' } satisfies Localized,
-      normal: { en: 'Negative', bn: 'নেগেটিভ' } satisfies Localized,
-      status: 'positive' as ReportStatus,
-    },
-  ],
-  plateletHistory: [
-    { label: { en: 'Mar 2026', bn: 'মার্চ ২০২৬' } satisfies Localized, value: 180000 },
-    { label: { en: 'Nov 2026', bn: 'নভেম্বর ২০২৬' } satisfies Localized, value: 95000 },
-  ],
+export type ReportStatus = 'low' | 'normal' | 'high' | 'positive' | 'negative';
+export type DemoReportRow = {
+  id: string;
+  test: Localized;
+  /** Numeric result, or null when the result is text (resultText). */
+  result: number | null;
+  resultText: Localized | null;
+  normal: Localized;
+  status: ReportStatus;
 };
+
+/** The demo patient's two lab reports: an older normal CBC and the latest CBC + NS1 (dated from today). */
+export function demoReports(latestDate: string) {
+  return [
+    {
+      id: 'report-demo-2', lab: 'Niramoy Diagnostics', title: { en: 'CBC & NS1 report', bn: 'সিবিসি ও এনএস১ রিপোর্ট' },
+      date: latestDate, viewed: false, sharedWithDoctorId: null as string | null,
+      summary: {
+        en: 'Platelets are a little low (95,000). This can happen in dengue. Drink plenty of fluids — your doctor will review this report.',
+        bn: 'প্লেটলেট কিছুটা কম (৯৫,০০০)। ডেঙ্গুতে এমন হতে পারে। প্রচুর পানি পান করুন — ডাক্তার রিপোর্টটি দেখবেন।',
+      } as Localized | null,
+      rows: [
+        { id: 'platelets', test: { en: 'Platelets', bn: 'প্লেটলেট' }, result: 95000, resultText: null, normal: { en: '1.5–4.5 lakh', bn: '১.৫–৪.৫ লাখ' }, status: 'low' },
+        { id: 'wbc', test: { en: 'WBC', bn: 'ডব্লিউবিসি' }, result: 3800, resultText: null, normal: { en: '4,000–11,000', bn: '৪,০০০–১১,০০০' }, status: 'low' },
+        { id: 'hb', test: { en: 'Hemoglobin', bn: 'হিমোগ্লোবিন' }, result: 13.8, resultText: null, normal: { en: '13–17 g/dL', bn: '১৩–১৭ g/dL' }, status: 'normal' },
+        { id: 'ns1', test: { en: 'NS1 antigen', bn: 'এনএস১ অ্যান্টিজেন' }, result: null, resultText: { en: 'Positive', bn: 'পজিটিভ' }, normal: { en: 'Negative', bn: 'নেগেটিভ' }, status: 'positive' },
+      ] satisfies DemoReportRow[] as DemoReportRow[],
+    },
+    {
+      id: 'report-demo-1', lab: 'Niramoy Diagnostics', title: { en: 'CBC report', bn: 'সিবিসি রিপোর্ট' },
+      date: '2026-03-14', viewed: true, sharedWithDoctorId: null as string | null,
+      summary: { en: 'All results are in the normal range.', bn: 'সব ফলাফল স্বাভাবিক সীমার মধ্যে আছে।' } as Localized | null,
+      rows: [
+        { id: 'platelets', test: { en: 'Platelets', bn: 'প্লেটলেট' }, result: 180000, resultText: null, normal: { en: '1.5–4.5 lakh', bn: '১.৫–৪.৫ লাখ' }, status: 'normal' },
+        { id: 'wbc', test: { en: 'WBC', bn: 'ডব্লিউবিসি' }, result: 6500, resultText: null, normal: { en: '4,000–11,000', bn: '৪,০০০–১১,০০০' }, status: 'normal' },
+      ] satisfies DemoReportRow[] as DemoReportRow[],
+    },
+  ];
+}
 
 /* --------------------------------- Check-in --------------------------------- */
 
+/** Check-in form limits (app rules, not patient data). */
 export const CHECKIN = {
-  day: 2,
-  totalDays: 5,
-  defaultTempF: 100,
+  defaultTempF: 98.6,
   minTempF: 96,
   maxTempF: 106,
   /** Temperature at or above this is a warning sign on its own. */
@@ -492,13 +453,6 @@ export const checkinSymptoms = [
   { id: 'vomiting', labelKey: 'symVomiting' },
   { id: 'weakness', labelKey: 'symWeakness' },
 ] as const satisfies readonly { id: string; labelKey: TranslationKey }[];
-
-/* ------------------------------------ SOS ----------------------------------- */
-
-export const sosHospitals = [
-  { id: 'medicare', nameKey: 'hospitalOne', metaKey: 'hospitalOneMeta' },
-  { id: 'citycare', nameKey: 'hospitalTwo', metaKey: 'hospitalTwoMeta' },
-] as const satisfies readonly { id: string; nameKey: TranslationKey; metaKey: TranslationKey }[];
 
 /** Maps an AI "suggested specialty" (any language) to a department id; undefined when unknown. */
 export function matchDepartment(text?: string | null): string | undefined {

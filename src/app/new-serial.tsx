@@ -10,7 +10,10 @@ import { useLanguage } from '../context/LanguageContext';
 import { useQueue } from '../context/QueueContext';
 import { useDoctors } from '../hooks/usePolling';
 import { createAppointment, getSlots, type Appointment, type PaymentInfo, type PaymentMethod } from '../services/data';
-import { DEMO, findDepartment, findHospital, mockSerial, timeLabel, type DemoDoctor, type Slot } from '../services/mock';
+import { isBackendConfigured } from '../services/api';
+import { catalogDepartment, catalogHospital } from '../services/catalog';
+import { mockSerial, timeLabel, type DemoDoctor, type Slot } from '../services/mock';
+import { apiErrorText } from '../utils/apiError';
 import { addDays, formatTaka, MONTHS_SHORT, toAsciiDigits, toIsoDate, WEEKDAYS } from '../utils/format';
 import { goBack } from '../utils/navigation';
 import { METHOD_ICON, METHOD_NAME_KEY } from '../utils/payment';
@@ -61,14 +64,16 @@ export default function NewSerialScreen() {
   const selectedDate = date || days[0].value;
 
   const doctor: DemoDoctor | undefined = doctors.find((d) => d.id === doctorId);
-  const hospital = doctor ? findHospital(doctor.hospitalId) : undefined;
+  const hospital = catalogHospital(doctor?.hospitalId);
   const slot = slots.find((s) => s.time === time);
-  const serial = doctor && time ? mockSerial(doctor, selectedDate, time) : 0;
+  // Only the server gives serial numbers. Without a backend (pure demo) the mock serial is shown as a preview.
+  const previewSerials = !isBackendConfigured();
+  const serial = previewSerials && doctor && time ? mockSerial(doctor, selectedDate, time) : 0;
 
   const query = search.trim().toLowerCase();
   const visibleDoctors = doctors.filter((d) =>
-    [d.name, d.specialty, d.degrees, findHospital(d.hospitalId).name, findHospital(d.hospitalId).area]
-      .flatMap((text) => [text.en, text.bn])
+    [d.name, d.specialty, d.degrees, catalogHospital(d.hospitalId)?.name, catalogHospital(d.hospitalId)?.area]
+      .flatMap((text) => (text ? [text.en, text.bn] : []))
       .join(' ')
       .toLowerCase()
       .includes(query),
@@ -81,8 +86,11 @@ export default function NewSerialScreen() {
       if (!active) return;
       setSlots(list);
       setTime((current) => (list.some((s) => s.time === current && s.available) ? current : ''));
+    }).catch((reason) => {
+      if (active) setError(apiErrorText(reason, t));
     });
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doctorId, selectedDate]);
 
   function dayLabel(day: (typeof days)[number]) {
@@ -112,7 +120,7 @@ export default function NewSerialScreen() {
   const otherAgeNumber = Number(otherAge);
   const otherOk = otherName.trim().length > 0 && Number.isInteger(otherAgeNumber) && otherAgeNumber > 0 && otherAgeNumber < 120
     && otherRelation.trim().length > 0;
-  const selfName = profile?.name || DEMO.patient[language];
+  const selfName = profile?.name ?? '';
 
   async function book(payment: PaymentInfo) {
     if (!doctor || booking) return;
@@ -122,7 +130,7 @@ export default function NewSerialScreen() {
       const patient = forSelf
         ? {
           forSelf: true,
-          name: profile?.name || DEMO.patient.en,
+          name: profile?.name ?? '',
           age: profile?.age || '',
           gender: profile?.gender ?? '',
           relation: '',
@@ -138,13 +146,14 @@ export default function NewSerialScreen() {
         payment,
         idempotencyKey: idempotencyKey.current,
       });
-      queue.bookSerial({ doctorId: doctor.id, serial: appointment.serial });
+      queue.bookSerial({ doctorId: appointment.doctorId, serial: appointment.serial, date: appointment.date, time: appointment.time });
       setBooked(appointment);
       setConfirmOpen(false);
       setPayOpen(false);
       setStep('success');
-    } catch {
-      setError(t('connectionError'));
+    } catch (reason) {
+      // No fake success: nothing was saved and no serial is shown; the confirm sheet reopens so the user can retry.
+      setError(`${t('bookingNotSaved')} ${apiErrorText(reason, t)}`);
       setConfirmOpen(true);
       setPayOpen(false);
     } finally {
@@ -193,7 +202,7 @@ export default function NewSerialScreen() {
           <BiText text={L('nsPickDoctor')} style={styles.sectionTitle} />
           <Field value={search} onChangeText={setSearch} placeholder={t('nsSearch')} />
           {visibleDoctors.map((item) => {
-            const h = findHospital(item.hospitalId);
+            const h = catalogHospital(item.hospitalId);
             return (
               <Pressable
                 key={item.id}
@@ -215,7 +224,7 @@ export default function NewSerialScreen() {
                   </View>
                   <View style={styles.detailRow}>
                     <Ionicons name="location-outline" size={15} color={colors.muted} />
-                    <AppText style={styles.detailText}>{h.name[language]} · {h.area[language]}</AppText>
+                    <AppText style={styles.detailText}>{h ? `${h.name[language]} · ${h.area[language]}` : ''}</AppText>
                   </View>
                   <View style={styles.row}>
                     <AppText style={styles.fee}>
@@ -234,9 +243,10 @@ export default function NewSerialScreen() {
 
       {step === 'time' && doctor && hospital && (
         <>
+          {error && !confirmOpen ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
           <Card style={styles.summaryCard}>
             <AppText style={styles.doctorName}>{doctor.name[language]}</AppText>
-            <AppText style={styles.specialty}>{doctor.specialty[language]} · {findDepartment(doctor.departmentId)?.name[language]}</AppText>
+            <AppText style={styles.specialty}>{[doctor.specialty[language], catalogDepartment(doctor.departmentId)?.name[language]].filter(Boolean).join(' · ')}</AppText>
             <AppText style={styles.meta}>{hospital.name[language]} · {hospital.area[language]}</AppText>
           </Card>
 
@@ -287,7 +297,7 @@ export default function NewSerialScreen() {
                   style={[styles.slot, selected && styles.chipActive, !s.available && styles.slotOff]}
                 >
                   <AppText style={[styles.chipText, selected && styles.chipTextActive, !s.available && styles.slotOffText]}>
-                    #{nf(mockSerial(doctor, selectedDate, s.time))} · {s.label[language]}
+                    {previewSerials ? `#${nf(mockSerial(doctor, selectedDate, s.time))} · ` : ''}{s.label[language]}
                   </AppText>
                   {!s.available ? <AppText style={styles.slotOffNote}>{t('bkSlotBooked')}</AppText> : null}
                 </Pressable>
@@ -343,7 +353,7 @@ export default function NewSerialScreen() {
                     <View style={styles.flex}><Row label={t('nsTime')} value={slot?.label[language] ?? ''} /></View>
                   </View>
                   <View style={styles.row}>
-                    <View style={styles.flex}><Row label={t('nsSerialNo')} value={`#${nf(serial)}`} /></View>
+                    {serial > 0 ? <View style={styles.flex}><Row label={t('nsSerialNo')} value={`#${nf(serial)}`} /></View> : null}
                     <View style={styles.flex}><Row label={t('consultationFee')} value={nf(formatTaka(doctor.fee))} /></View>
                   </View>
                 </Card>

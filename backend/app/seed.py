@@ -1,90 +1,79 @@
-"""Seeds demo data (same story as src/services/mock.ts) on first run only."""
+"""Seeds the starting data into MongoDB. Safe to run on every start: it only adds what is missing.
+
+- Catalog (hospitals, departments, the 15 catalog doctors): inserted if missing, so older databases that only
+  had 2 doctors get the full catalog too. Existing documents are left as they are.
+- Dr. Farhana's waiting room (serials 12-16, now serving 12): only on a fresh database.
+- Medicines, pharmacy stock lists and the demo patient's lab reports (care.py): inserted if missing.
+  Rahim's #17 is no longer pre-seeded: the first real booking for Dr. Farhana on a day gets the next serial.
+"""
+from .care import seed_care
+from .catalog import DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
 from .db import get_db
 
-HOSPITAL = {"en": "Dhaka Medicare Hospital, Dhanmondi", "bn": "ঢাকা মেডিকেয়ার হাসপাতাল, ধানমন্ডি"}
-VISIT_TIME = {"en": "10:30 AM", "bn": "সকাল ১০:৩০"}
-
-DOCTORS = [
-    {
-        "_id": "doctor-farhana",
-        "name": {"en": "Dr. Farhana Ahmed", "bn": "ডা. ফারহানা আহমেদ"},
-        "initials": {"en": "FA", "bn": "ফা"},
-        "specialty": {"en": "Medicine Specialist", "bn": "মেডিসিন বিশেষজ্ঞ"},
-        "degrees": {"en": "MBBS, FCPS (Medicine)", "bn": "এমবিবিএস, এফসিপিএস (মেডিসিন)"},
-        "rating": 4.9, "fee": 800, "nextSlot": VISIT_TIME, "slots": 2,
-        "chamberIds": ["dhaka-medicare-hospital-dhanmondi"],
-    },
-    {
-        "_id": "doctor-tanvir",
-        "name": {"en": "Dr. Tanvir Karim", "bn": "ডা. তানভীর করিম"},
-        "initials": {"en": "TK", "bn": "তা"},
-        "specialty": {"en": "Cardiology", "bn": "হৃদরোগ বিশেষজ্ঞ"},
-        "degrees": {"en": "MBBS, MD (Cardiology)", "bn": "এমবিবিএস, এমডি (কার্ডিওলজি)"},
-        "rating": 4.8, "fee": 1000, "nextSlot": {"en": "12:00 PM", "bn": "দুপুর ১২:০০"}, "slots": 4,
-        "chamberIds": ["dhaka-medicare-hospital-dhanmondi"],
-    },
-]
-
-CHAMBERS = [
-    {"_id": "dhaka-medicare-hospital-dhanmondi", "name": HOSPITAL, "visitTime": VISIT_TIME, "minutesPerPatient": 5},
-]
-
-# Rahim Uddin is serial 17 in Dr. Farhana's list; now serving 12.
+# Patients already in Dr. Farhana's waiting room (no date: they appear on every day's list).
 _PATIENTS = [
-    (12, "Rafiq Mia", "রফিক মিয়া", "1711000012", 58, True,
+    (12, "Rafiq Mia", "রফিক মিয়া", "01711000012", 58, True,
      "Blood pressure review · no new symptoms", "রক্তচাপ পর্যালোচনা · নতুন উপসর্গ নেই"),
-    (13, "Sultana Begum", "সুলতানা বেগম", "1711000013", 41, True,
+    (13, "Sultana Begum", "সুলতানা বেগম", "01711000013", 41, True,
      "Cough 5 days, mild fever · Low risk", "৫ দিনের কাশি, হালকা জ্বর · কম ঝুঁকি"),
-    (14, "Jahid Hasan", "জাহিদ হাসান", "1711000014", 29, True,
+    (14, "Jahid Hasan", "জাহিদ হাসান", "01711000014", 29, True,
      "Lower back pain 2 weeks · Low risk", "২ সপ্তাহ ধরে কোমরে ব্যথা · কম ঝুঁকি"),
-    (15, "Mitu Akter", "মিতু আক্তার", "1711000015", 24, True,
+    (15, "Mitu Akter", "মিতু আক্তার", "01711000015", 24, True,
      "Skin itching and rash · Low risk", "ত্বকে চুলকানি ও ফুসকুড়ি · কম ঝুঁকি"),
-    (16, "Anwar Hossain", "আনোয়ার হোসেন", "1711000016", 63, False,
+    (16, "Anwar Hossain", "আনোয়ার হোসেন", "01711000016", 63, False,
      "Diabetes follow-up · sugar chart attached", "ডায়াবেটিস ফলো-আপ · সুগারের চার্ট সংযুক্ত"),
-    (17, "Rahim Uddin", "রহিম উদ্দিন", "1711234567", 34, False,
-     "Fever 3 days, rash · Medium risk · consider dengue / viral fever. Suggested tests: CBC, NS1.",
-     "জ্বর ৩ দিন, র‍্যাশ · মাঝারি ঝুঁকি · ডেঙ্গু / ভাইরাল জ্বর বিবেচনা করুন। প্রস্তাবিত পরীক্ষা: সিবিসি, এনএস১।"),
 ]
-
-PHARMACIES = [
-    {"_id": "hospital", "name": {"en": "Hospital Pharmacy", "bn": "হাসপাতাল ফার্মেসি"},
-     "detail": {"en": "Dhaka Medicare · Same building", "bn": "ঢাকা মেডিকেয়ার · একই ভবনে"},
-     "price": 285, "inStock": 3},
-    {"_id": "rahman", "name": {"en": "Rahman Pharmacy, Dhanmondi", "bn": "রহমান ফার্মেসি, ধানমন্ডি"},
-     "detail": {"en": "0.6 km · Open until 11 PM", "bn": "০.৬ কি.মি. · খোলা রাত ১১টা পর্যন্ত"},
-     "price": 260, "inStock": 3},
-    {"_id": "seba", "name": {"en": "Seba Pharmacy, Kalabagan", "bn": "সেবা ফার্মেসি, কলাবাগান"},
-     "detail": {"en": "1.4 km · No Cetirizine", "bn": "১.৪ কি.মি. · সেটিরিজিন নেই"},
-     "price": 190, "inStock": 2, "missing": {"en": "Cetirizine", "bn": "সেটিরিজিন"}},
-]
-
 
 def queue_docs() -> list[dict]:
     return [
         {
             "_id": f"appt-demo-{serial}", "doctorId": "doctor-farhana",
-            "chamberId": "dhaka-medicare-hospital-dhanmondi",
-            "serialNumber": serial, "patientName": {"en": en, "bn": bn}, "phone": phone, "age": age,
+            "chamberId": "dhaka-medicare-hospital-dhanmondi", "serialNumber": serial,
+            "patientName": {"en": en, "bn": bn}, "phone": phone, "age": age,
             "summary": {"en": s_en, "bn": s_bn}, "checkedIn": checked, "noShow": False,
-            "paymentMethod": "cash_at_chamber",
-            **({"demoSlot": True} if serial == 17 else {}),
+            "paymentMethod": "cash_at_chamber", "paymentStatus": "pay_at_chamber", "status": "upcoming",
         }
         for serial, en, bn, phone, age, checked, s_en, s_bn in _PATIENTS
     ]
 
 
+def _insert_missing(collection, docs: list[dict]) -> int:
+    added = 0
+    for d in docs:
+        fields = {k: v for k, v in d.items() if k != "_id"}
+        result = collection.update_one({"_id": d["_id"]}, {"$setOnInsert": fields}, upsert=True)
+        added += 1 if result.upserted_id is not None else 0
+    return added
+
+
 def seed() -> bool:
-    """Insert demo data if the database is empty. Returns True if it seeded."""
+    """Add missing starting data. Returns True if anything was added."""
     db = get_db()
-    if db.doctors.estimated_document_count() > 0:
-        return False
-    db.doctors.insert_many(DOCTORS)
-    db.chambers.insert_many(CHAMBERS)
-    db.queue.insert_many(queue_docs())
-    db.pharmacies.insert_many(PHARMACIES)
-    # nowServing state per doctor: Farhana's list starts at #12.
-    db.queue_state.insert_many([
-        {"_id": "doctor-farhana", "nowServing": 12},
-        {"_id": "doctor-tanvir", "nowServing": 0},
-    ])
-    return True
+    fresh = db.doctors.estimated_document_count() == 0
+    added = _insert_missing(db.hospitals, HOSPITALS) + _insert_missing(db.departments, DEPARTMENTS)
+    # Older databases have Farhana/Tanvir without the full catalog fields: fill only the missing ones.
+    for doctor in DOCTORS:
+        existing = db.doctors.find_one({"_id": doctor["_id"]})
+        if existing is None:
+            db.doctors.insert_one(dict(doctor))
+            added += 1
+        else:
+            missing = {k: v for k, v in doctor.items() if k != "_id" and k not in existing}
+            if missing:
+                db.doctors.update_one({"_id": doctor["_id"]}, {"$set": missing})
+                added += 1
+    for phone, doctor_id in DOCTOR_USERS.items():
+        db.doctors.update_one({"_id": doctor_id}, {"$set": {"userId": phone}})
+    for doctor in DOCTORS:
+        start = 12 if doctor["_id"] == "doctor-farhana" else 0
+        db.queue_state.update_one({"_id": doctor["_id"]}, {"$setOnInsert": {"nowServing": start}}, upsert=True)
+    if fresh:
+        db.queue.insert_many(queue_docs())
+        added += 1
+    added += seed_care(_insert_missing)
+    # The old seed pre-booked Rahim as #17 (demoSlot); that placeholder is no longer used.
+    db.queue.delete_many({"demoSlot": True})
+    # Doctors who signed up before sign-up created a bookable doctor: create it now.
+    for user in db.users.find({"role": "doctor"}):
+        ensure_doctor_for_user(user)
+    return added > 0
