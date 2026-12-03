@@ -1,5 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { callNextPatient, checkInAppointment, isBackendConfigured, isDemoMode, markNoShow, restoreAppointment, type PaymentInfo, type QueueResponse } from '../services/api';
+import {
+  callNextPatient,
+  checkInAppointment,
+  clearUrgent as clearUrgentApi,
+  isBackendConfigured,
+  isDemoMode,
+  markNoShow,
+  restoreAppointment,
+  setUrgent as setUrgentApi,
+  type PaymentInfo,
+  type QueueItem,
+  type QueueResponse,
+  type UrgentReason,
+} from '../services/api';
 import { getMyAppointments, subscribeAppointments, type Appointment } from '../services/data';
 import { addWalkIn as addWalkInApi } from '../services/care';
 import { catalogDoctor } from '../services/catalog';
@@ -20,23 +33,43 @@ export type DeskPatient = DemoQueuePatient & {
   walkIn: boolean;
   noShow: boolean;
   status: VisitStatus;
+  /** Urgent priority: called before the others (serial unchanged). */
+  priority: boolean;
+  priorityReason: UrgentReason | null;
 };
 
-type Entry = DemoQueuePatient & { payment?: PaymentInfo; walkIn: boolean; noShow: boolean; done: boolean; appointmentId?: string };
+type Entry = DemoQueuePatient & {
+  payment?: PaymentInfo;
+  walkIn: boolean;
+  noShow: boolean;
+  done: boolean;
+  appointmentId?: string;
+  priority?: boolean;
+  priorityReason?: UrgentReason | null;
+  priorityAt?: string | null;
+  /** The server's status for this row (backend only). */
+  serverStatus?: QueueItem['status'];
+};
+
+/** Calling order: urgent patients first (in the order they were marked), then by serial. */
+const byCallOrder = (a: DeskPatient & { priorityAt?: string | null }, b: DeskPatient & { priorityAt?: string | null }) =>
+  Number(b.priority) - Number(a.priority) || (a.priorityAt ?? '').localeCompare(b.priorityAt ?? '') || a.serial - b.serial;
 
 type DeskContextValue = {
   patients: DeskPatient[];
   counts: { waiting: number; notArrived: number; noShow: number };
   /** Patient with the doctor right now, if any. */
   serving: DeskPatient | null;
-  /** Next patient the doctor can call (checked in, not a no-show, after the current serial). */
+  /** Next patient the doctor can call: checked in, urgent ones first, then by serial. */
   nextCallable: DeskPatient | null;
   checkIn: (serial: number) => void;
   setNoShow: (serial: number, noShow: boolean) => void;
   /** Mock QR scan: checks in the next patient who has not arrived. Returns them, or null if none left. */
   scanQr: () => DeskPatient | null;
   /** Registers a walk-in for today (server: POST /v1/queue/{doctorId}/walk-in). Resolves to the new serial. */
-  addWalkIn: (input: { name: string; phone: string; age: number; reason: string }) => Promise<number>;
+  addWalkIn: (input: { name: string; phone: string; age: number; reason: string; urgentReason?: UrgentReason | null }) => Promise<number>;
+  /** Mark / unmark a waiting patient as urgent (backend). Rejects with the server's error. */
+  setUrgent: (serial: number, reason: UrgentReason | null) => Promise<void>;
   callNext: () => DeskPatient | null;
   finishVisit: (serial: number) => void;
 };
@@ -77,6 +110,10 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
       noShow: item.noShow,
       done: item.status === 'done' || doneLocally.has(item.serialNumber),
       appointmentId: item.appointmentId,
+      priority: item.priority ?? false,
+      priorityReason: item.priorityReason ?? null,
+      priorityAt: item.priorityAt ?? null,
+      serverStatus: item.status,
       payment: {
         method: item.paymentMethod ?? 'cash_at_chamber',
         status: item.paymentStatus ?? 'pay_at_chamber',
@@ -98,21 +135,24 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
         .map((entry) => {
           let status: VisitStatus;
           if (entry.noShow) status = 'noShow';
-          else if (entry.done || entry.serial < nowServing) status = 'done';
+          // Server rows: patients can be called out of serial order, so trust the server's status.
+          else if (entry.done || (entry.serverStatus ? entry.serverStatus === 'done' : entry.serial < nowServing)) status = 'done';
           else if (entry.serial === nowServing) status = 'serving';
           else status = entry.checkedIn ? 'waiting' : 'notArrived';
           const payment: PaymentInfo = entry.payment
             ?? (entry.serial === queue.serial && myPayment
               ? myPayment
               : { method: 'cash_at_chamber', status: 'pay_at_chamber', amount: fee });
-          return { ...entry, payment, status };
+          return { ...entry, payment, status, priority: entry.priority ?? false, priorityReason: entry.priorityReason ?? null };
         })
         .sort((a, b) => a.serial - b.serial),
     [baseEntries, nowServing, queue.serial, myPayment, fee],
   );
 
   const serving = patients.find((p) => p.status === 'serving') ?? null;
-  const nextCallable = patients.find((p) => p.serial > nowServing && p.status === 'waiting') ?? null;
+  const nextCallable = remote
+    ? [...patients].filter((p) => p.status === 'waiting').sort(byCallOrder)[0] ?? null
+    : patients.find((p) => p.serial > nowServing && p.status === 'waiting') ?? null;
   const counts = useMemo(
     () => ({
       waiting: patients.filter((p) => p.status === 'waiting').length,
@@ -161,10 +201,10 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   }, [patients, checkIn]);
 
   const addWalkIn = useCallback(
-    async ({ name, phone, age, reason }: { name: string; phone: string; age: number; reason: string }) => {
+    async ({ name, phone, age, reason, urgentReason }: { name: string; phone: string; age: number; reason: string; urgentReason?: UrgentReason | null }) => {
       if (isBackendConfigured()) {
-        // Saved on the server (next serial, checked in); errors reach the walk-in screen.
-        const result = await addWalkInApi(queue.doctorId, { name, phone, age, reason });
+        // Saved on the server (next serial, checked in, urgent if asked); errors reach the walk-in screen.
+        const result = await addWalkInApi(queue.doctorId, { name, phone, age, reason, urgentReason: urgentReason ?? null });
         applyRemote(result.queue);
         return result.serialNumber;
       }
@@ -179,6 +219,15 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     [baseEntries, queue.doctorId, applyRemote],
   );
 
+  const setUrgent = useCallback(
+    async (serial: number, reason: UrgentReason | null) => {
+      const appointmentId = remote?.items.find((item) => item.serialNumber === serial)?.appointmentId;
+      if (!appointmentId) throw new Error('not on the server');
+      applyRemote(await (reason ? setUrgentApi(appointmentId, reason) : clearUrgentApi(appointmentId)));
+    },
+    [remote, applyRemote],
+  );
+
   const callNext = useCallback(() => {
     if (!nextCallable) return null;
     queueCallNext(nextCallable.serial);
@@ -189,8 +238,8 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   }, [nextCallable, queueCallNext, remote, applyRemote, refresh]);
 
   const value = useMemo<DeskContextValue>(
-    () => ({ patients, counts, serving, nextCallable, checkIn, setNoShow, scanQr, addWalkIn, callNext, finishVisit }),
-    [patients, counts, serving, nextCallable, checkIn, setNoShow, scanQr, addWalkIn, callNext, finishVisit],
+    () => ({ patients, counts, serving, nextCallable, checkIn, setNoShow, scanQr, addWalkIn, setUrgent, callNext, finishVisit }),
+    [patients, counts, serving, nextCallable, checkIn, setNoShow, scanQr, addWalkIn, setUrgent, callNext, finishVisit],
   );
 
   return <DeskContext.Provider value={value}>{children}</DeskContext.Provider>;

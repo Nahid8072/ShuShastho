@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { ActionButton, AppScreen, AppText, BiText, FONT_FAMILIES, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { UrgentPicker } from '../../components/UrgentPicker';
+import { isBackendConfigured, type UrgentReason } from '../../services/api';
 import { apiErrorText } from '../../utils/apiError';
 import { toAsciiDigits } from '../../utils/format';
 import { goBack } from '../../utils/navigation';
@@ -20,6 +22,8 @@ export default function WalkInScreen() {
   const [touched, setTouched] = useState(false);
   const [issued, setIssued] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [urgentOn, setUrgentOn] = useState(false);
+  const [urgentReason, setUrgentReason] = useState<UrgentReason | null>(null);
   const [error, setError] = useState('');
 
   const nameMissing = name.trim().length === 0;
@@ -30,7 +34,10 @@ export default function WalkInScreen() {
     setSaving(true);
     setError('');
     try {
-      setIssued(await desk.addWalkIn({ name: name.trim(), phone, age: Number(age) || 0, reason: reason.trim() }));
+      setIssued(await desk.addWalkIn({
+        name: name.trim(), phone, age: Number(age) || 0, reason: reason.trim(),
+        urgentReason: urgentOn ? urgentReason ?? 'other' : null,
+      }));
     } catch (e) {
       // No serial was issued: the form stays filled in so the desk can try again.
       setError(apiErrorText(e, t));
@@ -97,6 +104,18 @@ export default function WalkInScreen() {
               style={styles.input}
             />
           </Field>
+          {isBackendConfigured() ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: urgentOn }}
+              onPress={() => setUrgentOn((on) => !on)}
+              style={styles.urgentRow}
+            >
+              <Ionicons name={urgentOn ? 'checkbox' : 'square-outline'} size={22} color={urgentOn ? colors.danger : colors.muted} />
+              <AppText style={[styles.urgentLabel, urgentOn && { color: colors.danger }]}>{t('wiUrgent')}</AppText>
+            </Pressable>
+          ) : null}
+          {urgentOn ? <UrgentPicker selected={urgentReason} onPick={setUrgentReason} /> : null}
           {error ? <AppText style={styles.error}>{error}</AppText> : null}
         </>
       )}
@@ -119,6 +138,8 @@ function Field({ label, optional, children }: { label: { en: string; bn: string 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingTop: 16, gap: 16 },
+  urgentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 },
+  urgentLabel: { color: colors.text, fontSize: 14, fontWeight: '700' },
   field: { gap: 8 },
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: { color: colors.text, fontSize: 13, lineHeight: 20, fontWeight: '700' },

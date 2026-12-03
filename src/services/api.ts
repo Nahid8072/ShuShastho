@@ -488,6 +488,15 @@ export type QueueItem = {
   noShow: boolean;
   /** Registered at the front desk without a booking. */
   walkIn?: boolean;
+  /** Urgent priority: called before the others (the serial number never changes). */
+  priority?: boolean;
+  priorityReason?: UrgentReason | null;
+  priorityAt?: string | null;
+  /** From the server's calling order (urgent first, then serial): patients called before this one. */
+  ahead?: number;
+  estimatedMinutes?: number;
+  /** Extra wait caused by urgent patients with a later serial who are seen first. */
+  delayMinutes?: number;
   status: 'done' | 'serving' | 'waiting' | 'no_show';
   /** 24h "HH:mm" of the booking (missing for walk-ins / older rows). */
   time?: string | null;
@@ -523,6 +532,17 @@ export function markNoShow(appointmentId: string): Promise<QueueResponse> {
 
 export function restoreAppointment(appointmentId: string): Promise<QueueResponse> {
   return request(`/v1/queue/${enc(appointmentId)}/restore`, { method: 'POST' }, isQueueResponse);
+}
+
+export type UrgentReason = 'high_fever' | 'severe_pain' | 'breathing' | 'very_weak' | 'abnormal_report' | 'other';
+
+/** Front desk / doctor: see this patient first. Patients whose wait gets longer are notified by the server. */
+export function setUrgent(appointmentId: string, reason: UrgentReason): Promise<QueueResponse> {
+  return request(`/v1/queue/${enc(appointmentId)}/priority`, { method: 'POST', body: JSON.stringify({ reason }) }, isQueueResponse);
+}
+
+export function clearUrgent(appointmentId: string): Promise<QueueResponse> {
+  return request(`/v1/queue/${enc(appointmentId)}/priority/remove`, { method: 'POST' }, isQueueResponse);
 }
 
 export function callNextPatient(doctorId: string): Promise<QueueResponse> {

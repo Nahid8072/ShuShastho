@@ -11,6 +11,7 @@ import { useQueue } from '../../context/QueueContext';
 import colors from '../../constants/colors';
 import { cancelAppointment, getMyAppointments, subscribeAppointments, type Appointment } from '../../services/data';
 import { useDesk } from '../../context/DeskContext';
+import { QueueNotices } from '../../components/QueueNotices';
 import { isBackendConfigured } from '../../services/api';
 import { catalogDepartment, catalogDoctor, catalogHospital, useCatalog } from '../../services/catalog';
 import { DEMO, timeLabel, type Localized } from '../../services/mock';
@@ -78,12 +79,18 @@ export default function SerialsScreen() {
     if (a.status === 'cancelled') return 'cancelled';
     if (a.date < today) return 'done';
     if (isTracked(a)) {
-      if (consultedFor(a) || queue.nowServing > a.serial) return 'done';
-      // Backend: the server says whether the desk checked this booking in. Demo: the shared local desk list.
-      const atDesk = isBackendConfigured()
-        ? Boolean(a.checkedIn || queue.remote?.items.some((p) => p.serialNumber === a.serial && p.checkedIn))
-        : a.doctorId === DEMO.doctorId && desk.patients.some((p) => p.serial === a.serial && p.checkedIn);
-      if (atDesk || queue.nowServing >= a.serial) return 'checkedIn';
+      if (isBackendConfigured()) {
+        // The server's row for this booking: patients can be called out of serial order (urgent priority),
+        // so "now serving" being past this serial says nothing about this patient.
+        const row = queue.remote?.items.find((p) => p.serialNumber === a.serial);
+        if (consultedFor(a) || row?.status === 'done') return 'done';
+        if (a.checkedIn || row?.checkedIn || row?.status === 'serving') return 'checkedIn';
+      } else {
+        // Demo: the shared local desk list and the demo timer.
+        if (consultedFor(a) || queue.nowServing > a.serial) return 'done';
+        const atDesk = a.doctorId === DEMO.doctorId && desk.patients.some((p) => p.serial === a.serial && p.checkedIn);
+        if (atDesk || queue.nowServing >= a.serial) return 'checkedIn';
+      }
     }
     return 'booked';
   }
@@ -127,10 +134,13 @@ export default function SerialsScreen() {
   }
 
   // Booked + checked in are always done; waiting is current until the turn arrives; then consultation.
+  const trackedStatus = selected ? statusOf(selected) : 'booked';
+  const arrived = trackedStatus === 'checkedIn' || trackedStatus === 'done' || queue.isMyTurn;
   const steps: { label: Localized; state: StepState }[] = [
     { label: L('booked'), state: 'done' },
-    { label: L('checkedIn'), state: 'done' },
-    { label: L('waitingState'), state: queue.isMyTurn ? 'done' : 'current' },
+    // Ticked only once the front desk has checked the patient in (or they are already with the doctor).
+    { label: L('checkedIn'), state: arrived ? 'done' : 'current' },
+    { label: L('waitingState'), state: queue.isMyTurn || consulted ? 'done' : arrived ? 'current' : 'upcoming' },
     { label: L('consultation'), state: consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
   ];
 
@@ -143,6 +153,7 @@ export default function SerialsScreen() {
       }
     >
       <DemoNotice compact />
+      <QueueNotices />
       <NewSerialButton />
       {upcoming.length > 1 ? (
         <View style={styles.selector}>
@@ -203,6 +214,13 @@ export default function SerialsScreen() {
             onPress={startConsultation}
             disabled={consulting}
           />
+        ) : null}
+
+        {queue.delayMinutes > 0 && !queue.isMyTurn ? (
+          <View style={styles.delayBanner}>
+            <Ionicons name="time-outline" size={18} color={colors.yellowText} />
+            <AppText style={styles.delayText}>{tf('queueDelayed', { n: nf(queue.delayMinutes), serial: nf(queue.serial) })}</AppText>
+          </View>
         ) : null}
 
         <View style={styles.metrics}>
@@ -362,6 +380,8 @@ const styles = StyleSheet.create({
   queueNumber: { borderRadius: 14, backgroundColor: colors.brandSoft, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8 },
   queueSmall: { color: colors.brand, fontSize: 10, fontWeight: '700' },
   number: { color: colors.brand, fontSize: 26, lineHeight: 34, fontWeight: '700' },
+  delayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.yellow, borderRadius: 12, padding: 12 },
+  delayText: { flex: 1, color: colors.yellowText, fontSize: 13, lineHeight: 19, fontWeight: '600' },
   turnBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.mint2, borderRadius: 12, padding: 12 },
   turnText: { color: colors.brand, fontSize: 15, fontWeight: '700' },
   metrics: { flexDirection: 'row', borderRadius: 14, backgroundColor: colors.mint, paddingVertical: 14 },

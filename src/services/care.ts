@@ -5,6 +5,7 @@ import {
   isRecord,
   type ApiDoctor,
   type QueueResponse,
+  type UrgentReason,
 } from './api';
 import {
   DEMO,
@@ -371,10 +372,38 @@ export async function saveSchedule(input: { weekdays: number[]; slotTimes: strin
 /** Registers a walk-in for today (backend). Returns the new serial and the updated queue. */
 export async function addWalkIn(
   doctorId: string,
-  input: { name: string; phone: string; age: number; reason: string },
+  input: { name: string; phone: string; age: number; reason: string; urgentReason?: UrgentReason | null },
 ): Promise<{ serialNumber: number; appointmentId: string; queue: QueueResponse }> {
   return changed(await apiRequest(`/v1/queue/${enc(doctorId)}/walk-in`, json('POST', input),
     (v): v is { serialNumber: number; appointmentId: string; queue: QueueResponse } => isRecord(v) && typeof v.serialNumber === 'number'));
+}
+
+/* ------------------------------- notifications ------------------------------- */
+
+/** "Your wait got longer because an urgent patient is seen first" (serial unchanged). */
+export type QueueNotice = {
+  id: string;
+  type: 'queue_delay';
+  doctorId: string;
+  appointmentId: string;
+  date: string;
+  serial: number;
+  reason: UrgentReason;
+  delayMinutes: number;
+  estimatedMinutes: number;
+  read: boolean;
+  createdAt: string;
+};
+
+/** The signed-in patient's notices, newest first (none without a backend). */
+export async function fetchNotifications(): Promise<QueueNotice[]> {
+  if (!isBackendConfigured()) return [];
+  return apiRequest('/v1/notifications/mine', json('GET'), isList<QueueNotice>);
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  await apiRequest(`/v1/notifications/${enc(id)}/read`, json('POST'), isRecord);
+  changed(undefined);
 }
 
 /* --------------------------------- pharmacist --------------------------------- */

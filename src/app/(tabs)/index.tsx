@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { QueueNotices } from '../../components/QueueNotices';
 import { AppScreen, AppText, BiText, Card, DemoNotice, KanthaCard, ScreenHeader, SectionTitle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -40,6 +41,7 @@ export default function HomeScreen() {
       }
     >
       <DemoNotice compact />
+      <QueueNotices />
 
       <Pressable
         accessibilityRole="button"

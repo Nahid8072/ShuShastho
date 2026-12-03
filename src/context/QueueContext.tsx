@@ -29,6 +29,8 @@ type QueueContextValue = QueueState & {
   /** True once the patient's serial is being served. */
   isMyTurn: boolean;
   estimatedMinutes: number;
+  /** Extra minutes because urgent patients are seen first (0 = none). The serial itself never changes. */
+  delayMinutes: number;
   /** Staff: the doctors whose queue they can open (a doctor: themself; front desk / admin: their hospital). */
   staffDoctorIds: string[];
   /** Staff: their hospital (from the server), when known. */
@@ -205,13 +207,18 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
 
   const value = useMemo<QueueContextValue>(() => {
     const remaining = Math.max(0, state.serial - nowServing);
+    // With a backend the patient's own row carries the server's calling order (urgent patients first), so the
+    // place in line and the wait come from there; serial arithmetic is only the demo-mode fallback.
+    const mine = state.serial > 0 ? remote?.items.find((item) => item.serialNumber === state.serial) : undefined;
+    const fromServer = mine !== undefined && typeof mine.ahead === 'number';
     return {
       ...state,
       nowServing,
       remote,
-      ahead: Math.max(0, remaining - 1),
-      isMyTurn: state.serial > 0 && remaining === 0,
-      estimatedMinutes: remaining * DEMO.minutesPerPatient,
+      ahead: fromServer ? mine.ahead ?? 0 : Math.max(0, remaining - 1),
+      isMyTurn: fromServer ? mine.status === 'serving' || mine.status === 'done' : state.serial > 0 && remaining === 0,
+      estimatedMinutes: fromServer ? mine.estimatedMinutes ?? 0 : remaining * DEMO.minutesPerPatient,
+      delayMinutes: fromServer ? mine.delayMinutes ?? 0 : 0,
       staffDoctorIds,
       staffHospitalId,
       selectDoctor,
