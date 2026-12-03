@@ -11,6 +11,9 @@ import { DeskPatient, useDesk, VisitStatus } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
+import { UrgentBadge, UrgentPicker } from '../../components/UrgentPicker';
+import { isBackendConfigured, type UrgentReason } from '../../services/api';
+import { apiErrorText } from '../../utils/apiError';
 
 const SCAN_MS = 1200;
 
@@ -83,6 +86,7 @@ export default function FrontDeskScreen() {
 
       <BiText text={L('fdQueue')} style={styles.heading} />
       <Card style={styles.list}>
+        {desk.patients.length === 0 ? <AppText style={styles.emptyList}>{t('fdQueueEmpty')}</AppText> : null}
         {desk.patients.map((patient, index) => (
           <PatientRow key={patient.serial} patient={patient} first={index === 0} />
         ))}
@@ -95,6 +99,25 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
   const { t, nf, language } = useLanguage();
   const desk = useDesk();
   const style = STATUS_STYLE[patient.status];
+  const [picking, setPicking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  // Urgent priority is saved on the server (it reorders the doctor's calling order and notifies patients).
+  const canUrgent = isBackendConfigured() && Boolean(patient.appointmentId)
+    && (patient.status === 'waiting' || patient.status === 'notArrived');
+
+  async function urgent(reason: UrgentReason | null) {
+    setBusy(true);
+    setError('');
+    try {
+      await desk.setUrgent(patient.serial, reason);
+      setPicking(false);
+    } catch (e) {
+      setError(apiErrorText(e, t));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <View style={[styles.row, !first && styles.divider]}>
@@ -107,6 +130,7 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
           </AppText>
         </View>
         <View style={styles.chips}>
+          {patient.priority ? <UrgentBadge reason={patient.priorityReason} /> : null}
           <View style={[styles.chip, { backgroundColor: style.bg }]}>
             <AppText style={[styles.chipText, { color: style.fg }]}>{t(style.label)}</AppText>
           </View>
@@ -128,20 +152,31 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
           {patient.status === 'noShow'
             ? <SmallButton label={t('fdRestore')} onPress={() => desk.setNoShow(patient.serial, false)} primary />
             : <SmallButton label={t('fdNoShow')} onPress={() => desk.setNoShow(patient.serial, true)} />}
+          {canUrgent && !picking
+            ? patient.priority
+              ? <SmallButton label={t('urgentRemove')} onPress={() => urgent(null)} />
+              : <SmallButton label={t('urgentMark')} onPress={() => setPicking(true)} danger />
+            : null}
         </View>
       ) : null}
+      {picking ? (
+        <View style={styles.picker}>
+          <UrgentPicker onPick={urgent} onCancel={() => setPicking(false)} busy={busy} />
+        </View>
+      ) : null}
+      {error ? <AppText style={styles.error}>{error}</AppText> : null}
     </View>
   );
 }
 
-function SmallButton({ label, onPress, primary = false }: { label: string; onPress: () => void; primary?: boolean }) {
+function SmallButton({ label, onPress, primary = false, danger = false }: { label: string; onPress: () => void; primary?: boolean; danger?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.small, primary && styles.smallPrimary, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.small, primary && styles.smallPrimary, danger && styles.smallDanger, pressed && styles.pressed]}
     >
-      <AppText style={[styles.smallText, primary && styles.smallTextPrimary]}>{label}</AppText>
+      <AppText style={[styles.smallText, primary && styles.smallTextPrimary, danger && styles.smallTextDanger]}>{label}</AppText>
     </Pressable>
   );
 }
@@ -187,4 +222,9 @@ const styles = StyleSheet.create({
   smallText: { color: colors.text, fontSize: 12, fontWeight: '600' },
   smallTextPrimary: { color: colors.surface },
   pressed: { opacity: 0.8 },
+  smallDanger: { borderColor: colors.danger },
+  smallTextDanger: { color: colors.danger },
+  picker: { paddingLeft: 56 },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 18, paddingLeft: 56 },
+  emptyList: { color: colors.muted, fontSize: 13, textAlign: 'center', paddingVertical: 18 },
 });

@@ -4,6 +4,7 @@ Every booking is a real row in the "queue" collection with the patient's own det
 user (patientUserId). Serial numbers are per doctor per day and come from an atomic counter. Patients only see
 their own rows of a queue; staff see the whole list for their doctors.
 """
+import uuid
 from datetime import date as Date, datetime, timedelta, timezone
 from typing import Literal
 
@@ -58,14 +59,23 @@ def _now_serving(doctor_id: str, day: str) -> int:
 
 
 def _status(doc: dict, now_serving: int) -> str:
-    serial = doc["serialNumber"]
+    """Patients are not always called in serial order (urgent priority), so "done" means "was called" (calledAt)
+    or "visit finished", never "serial below now serving"."""
     if doc.get("noShow"):
         return "no_show"
-    if doc.get("visitDone") or serial < now_serving:
+    if doc.get("visitDone"):
         return "done"
-    if serial == now_serving:
+    if doc["serialNumber"] == now_serving:
         return "serving"
+    if doc.get("calledAt"):
+        return "done"
     return "waiting"
+
+
+def _call_order(docs: list[dict], now_serving: int) -> list[dict]:
+    """Who is called next: urgent patients first (in the order they were marked), then by serial."""
+    waiting = [d for d in docs if _status(d, now_serving) == "waiting"]
+    return sorted(waiting, key=lambda d: (0 if d.get("priority") else 1, d.get("priorityAt") or "", d["serialNumber"]))
 
 
 def _item(doc: dict, now_serving: int) -> dict:
@@ -74,6 +84,8 @@ def _item(doc: dict, now_serving: int) -> dict:
         "phone": doc.get("phone", ""), "age": doc.get("age", 0), "summary": doc.get("summary", {"en": "", "bn": ""}),
         "checkedIn": doc.get("checkedIn", False), "noShow": doc.get("noShow", False),
         "walkIn": doc.get("walkIn", False), "status": _status(doc, now_serving), "time": doc.get("time"),
+        "priority": bool(doc.get("priority")), "priorityReason": doc.get("priorityReason"),
+        "priorityAt": doc.get("priorityAt"),
         "paymentMethod": doc.get("paymentMethod", "cash_at_chamber"),
         "paymentStatus": doc.get("paymentStatus", "pay_at_chamber"),
         "transactionId": doc.get("transactionId"),
@@ -86,11 +98,26 @@ def _queue(doctor_id: str, day: str, viewer: dict | None = None) -> dict:
     if db.doctors.find_one({"_id": doctor_id}) is None:
         raise _err(404, "Doctor not found", "doctor_not_found")
     now = _now_serving(doctor_id, day)
-    query = {**_day_filter(doctor_id, day), "status": {"$ne": "cancelled"}}
-    if viewer is not None and viewer.get("role") not in STAFF_ROLES:
-        query["patientUserId"] = viewer["_id"]  # patients only see their own place in the line
-    docs = db.queue.find(query).sort("serialNumber", 1)
-    return {"doctorId": doctor_id, "date": day, "nowServing": now, "items": [_item(d, now) for d in docs]}
+    docs = list(db.queue.find({**_day_filter(doctor_id, day), "status": {"$ne": "cancelled"}}).sort("serialNumber", 1))
+    order = _call_order(docs, now)
+    position = {d["_id"]: i for i, d in enumerate(order)}
+    someone_inside = any(_status(d, now) == "serving" for d in docs)
+    patient_view = viewer is not None and viewer.get("role") not in STAFF_ROLES
+    items = []
+    for d in docs:
+        if patient_view and d.get("patientUserId") != viewer["_id"]:
+            continue  # patients only see their own place in the line
+        item = _item(d, now)
+        ahead = position.get(d["_id"])
+        if ahead is None:
+            item.update(ahead=0, estimatedMinutes=0, delayMinutes=0)
+        else:
+            # Urgent patients with a later serial who are called before this one.
+            jumped = sum(1 for o in order[:ahead] if o.get("priority") and o["serialNumber"] > d["serialNumber"])
+            item.update(ahead=ahead, estimatedMinutes=(ahead + (1 if someone_inside else 0)) * MINUTES_PER_PATIENT,
+                        delayMinutes=jumped * MINUTES_PER_PATIENT)
+        items.append(item)
+    return {"doctorId": doctor_id, "date": day, "nowServing": now, "items": items}
 
 
 def _require_staff(user: dict):
@@ -267,16 +294,119 @@ def call_next(doctor_id: str, authorization: str | None = Header(default=None)):
     db = get_db()
     day = _today()
     now = _now_serving(doctor_id, day)
-    nxt = db.queue.find_one(
-        {**_day_filter(doctor_id, day), "serialNumber": {"$gt": now}, "noShow": {"$ne": True},
-         "checkedIn": True, "visitDone": {"$ne": True}, "status": {"$ne": "cancelled"}},
-        sort=[("serialNumber", 1)],
-    )
+    docs = list(db.queue.find({**_day_filter(doctor_id, day), "status": {"$ne": "cancelled"}}))
+    # Urgent patients first, then by serial; only patients who are at the chamber (checked in).
+    nxt = next((d for d in _call_order(docs, now) if d.get("checkedIn")), None)
     if nxt is None:
         raise _err(409, "No checked-in patients waiting", "queue_empty")
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if now:
+        # The patient leaving the room counts as seen.
+        db.queue.update_many({**_day_filter(doctor_id, day), "serialNumber": now, "calledAt": {"$exists": False}},
+                             {"$set": {"calledAt": stamp}})
+    db.queue.update_one({"_id": nxt["_id"]}, {"$set": {"calledAt": stamp}})
     db.queue_state.update_one({"_id": doctor_id}, {"$set": {"nowServing": nxt["serialNumber"], "date": day}},
                               upsert=True)
     return _queue(doctor_id, day, user)
+
+
+# ------------------------------ urgent priority ------------------------------
+
+UrgentReason = Literal["high_fever", "severe_pain", "breathing", "very_weak", "abnormal_report", "other"]
+MAX_URGENT_PER_DAY = 5
+
+
+class PriorityIn(BaseModel):
+    reason: UrgentReason
+    note: str = ""
+
+
+def apply_priority(appointment_id: str, reason: str, note: str, user: dict) -> dict:
+    """Front desk / doctor: see this patient before the others. Serial numbers never change; only the calling
+    order. Every waiting patient whose wait gets longer receives an in-app notification with the new estimate."""
+    _require_staff(user)
+    db = get_db()
+    doc = db.queue.find_one({"_id": appointment_id})
+    if doc is None or doc.get("status") == "cancelled":
+        raise _err(404, "Appointment not found", "not_found")
+    day = doc.get("date") or _today()
+    now = _now_serving(doc["doctorId"], day)
+    if doc.get("priority"):
+        return _queue(doc["doctorId"], day, user)
+    if _status(doc, now) != "waiting":
+        raise _err(409, "This patient is not waiting any more", "not_waiting")
+    urgent_today = db.queue.count_documents({**_day_filter(doc["doctorId"], day), "priority": True,
+                                             "status": {"$ne": "cancelled"}})
+    if urgent_today >= MAX_URGENT_PER_DAY:
+        raise _err(409, f"At most {MAX_URGENT_PER_DAY} urgent patients a day per doctor", "priority_limit")
+
+    before = {i["appointmentId"]: i for i in _queue(doc["doctorId"], day, user)["items"]}
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    db.queue.update_one({"_id": appointment_id}, {"$set": {
+        "priority": True, "priorityReason": reason, "priorityNote": note.strip()[:120], "priorityAt": stamp,
+        "priorityBy": user["_id"], "checkedIn": True, "noShow": False}})
+    after = _queue(doc["doctorId"], day, user)
+
+    for item in after["items"]:
+        old = before.get(item["appointmentId"])
+        if item["status"] != "waiting" or old is None or item["estimatedMinutes"] <= old["estimatedMinutes"]:
+            continue
+        row = db.queue.find_one({"_id": item["appointmentId"]}, {"patientUserId": 1})
+        if not row or not row.get("patientUserId"):
+            continue  # walk-in without an account: the front desk tells them in person
+        db.notifications.insert_one({
+            "_id": f"note-{uuid.uuid4().hex[:12]}", "userId": row["patientUserId"], "type": "queue_delay",
+            "doctorId": doc["doctorId"], "appointmentId": item["appointmentId"], "date": day,
+            "serial": item["serialNumber"], "reason": reason,
+            "delayMinutes": item["estimatedMinutes"] - old["estimatedMinutes"],
+            "estimatedMinutes": item["estimatedMinutes"], "read": False, "createdAt": stamp,
+        })
+    return after
+
+
+@router.post("/queue/{appointment_id}/priority")
+def set_priority(appointment_id: str, body: PriorityIn, authorization: str | None = Header(default=None)):
+    return apply_priority(appointment_id, body.reason, body.note, current_user(authorization))
+
+
+@router.post("/queue/{appointment_id}/priority/remove")
+def remove_priority(appointment_id: str, authorization: str | None = Header(default=None)):
+    """Undo a mistaken urgent mark (only while the patient is still waiting)."""
+    user = current_user(authorization)
+    _require_staff(user)
+    db = get_db()
+    doc = db.queue.find_one({"_id": appointment_id})
+    if doc is None:
+        raise _err(404, "Appointment not found", "not_found")
+    day = doc.get("date") or _today()
+    if _status(doc, _now_serving(doc["doctorId"], day)) != "waiting":
+        raise _err(409, "This patient is not waiting any more", "not_waiting")
+    db.queue.update_one({"_id": appointment_id}, {"$unset": {"priority": "", "priorityReason": "", "priorityNote": "",
+                                                             "priorityAt": "", "priorityBy": ""}})
+    return _queue(doc["doctorId"], day, user)
+
+
+# ------------------------------- notifications -------------------------------
+
+def _note_out(doc: dict) -> dict:
+    return {k: doc.get(k) for k in ("type", "doctorId", "appointmentId", "date", "serial", "reason", "delayMinutes",
+                                    "estimatedMinutes", "read", "createdAt")} | {"id": doc["_id"]}
+
+
+@router.get("/notifications/mine")
+def my_notifications(authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    docs = get_db().notifications.find({"userId": user["_id"]}).sort("createdAt", -1).limit(20)
+    return [_note_out(d) for d in docs]
+
+
+@router.post("/notifications/{note_id}/read")
+def read_notification(note_id: str, authorization: str | None = Header(default=None)):
+    user = current_user(authorization)
+    result = get_db().notifications.update_one({"_id": note_id, "userId": user["_id"]}, {"$set": {"read": True}})
+    if result.matched_count == 0:
+        raise _err(404, "Notification not found", "not_found")
+    return {"ok": True}
 
 
 # --------------------------- staff: where they work ---------------------------

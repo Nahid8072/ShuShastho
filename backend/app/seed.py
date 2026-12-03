@@ -7,7 +7,7 @@
   Rahim's #17 is no longer pre-seeded: the first real booking for Dr. Farhana on a day gets the next serial.
 """
 from .care import seed_care
-from .catalog import DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
+from .catalog import EVERY_DAY, DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
 from .db import get_db
 
 # Patients already in Dr. Farhana's waiting room (no date: they appear on every day's list).
@@ -46,6 +46,31 @@ def _insert_missing(collection, docs: list[dict]) -> int:
     return added
 
 
+def _open_every_day(db) -> bool:
+    """One-time migration: every doctor (catalog and signed up) sees patients every day for now."""
+    if db.migrations.find_one({"_id": "every-day-2026-12"}):
+        return False
+    for doctor in db.doctors.find({}, {"chambers": 1}):
+        chambers = [{**c, **EVERY_DAY} for c in doctor.get("chambers", [])]
+        db.doctors.update_one({"_id": doctor["_id"]}, {"$set": {"chambers": chambers}})
+    db.migrations.insert_one({"_id": "every-day-2026-12"})
+    return True
+
+
+def _mark_called(db) -> bool:
+    """One-time migration: "done" used to mean "serial below now serving". Now patients can be called out of
+    order (urgent priority), so rows that were already passed get calledAt and stay done."""
+    if db.migrations.find_one({"_id": "called-at-2026-12"}):
+        return False
+    for state in db.queue_state.find({"nowServing": {"$gt": 0}}):
+        day = state.get("date")
+        rows = {"doctorId": state["_id"], "serialNumber": {"$lt": state["nowServing"]}, "calledAt": {"$exists": False}}
+        rows["date"] = day if day else {"$exists": False}
+        db.queue.update_many(rows, {"$set": {"calledAt": "before-priority"}})
+    db.migrations.insert_one({"_id": "called-at-2026-12"})
+    return True
+
+
 def seed() -> bool:
     """Add missing starting data. Returns True if anything was added."""
     db = get_db()
@@ -76,4 +101,6 @@ def seed() -> bool:
     # Doctors who signed up before sign-up created a bookable doctor: create it now.
     for user in db.users.find({"role": "doctor"}):
         ensure_doctor_for_user(user)
+    added += 1 if _open_every_day(db) else 0
+    added += 1 if _mark_called(db) else 0
     return added > 0

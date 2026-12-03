@@ -445,3 +445,31 @@ There is no frontend test runner in the project (no jest), so this check is manu
 - All 22 backend tests pass.
 - The app's own `care.ts` and `api.ts` were run end to end against the backend on in-memory MongoDB, through new patient → doctor e-Rx → reserve → pharmacist accept and ready → check-in → walk-in → schedule → admin. They were also run in pure demo mode.
 - `backend/reset_demo.py` now also clears the new collections.
+
+---
+
+## Step 4: every-day schedule, check-in fix, urgent priority (branch `fix-4-urgent-priority`)
+
+### What changed
+- **Every doctor is open every day for now.** The catalog and new doctors use `EVERY_DAY`, and a one-time migration (`every-day-2026-12`) opens existing doctors too. Each doctor's own Sat–Thu / Sun–Thu schedule is still in the specs, and doctors can change theirs in *Edit visiting hours*.
+- **The "Checked in" step** on the patient's live queue is ticked only after the front desk checks them in. The front desk shows "No patients in today's queue yet" when its list is empty.
+- **Urgent priority** (front desk; the API also allows doctors):
+  - "Mark urgent" with a reason (high fever, severe pain, breathing difficulty, very weak / elderly, abnormal report, other), or a walk-in registered as urgent.
+  - **Serial numbers never change.** Only the calling order does: urgent patients first, then by serial.
+  - The server computes each patient's place in line (`ahead`), `estimatedMinutes` and `delayMinutes`. The patient sees "about N min later, your serial stays #17".
+  - Every patient whose wait gets longer gets an in-app notice (`GET /v1/notifications/mine`), shown on Home and Serials.
+  - At most 5 urgent patients per doctor per day. A mistaken mark can be undone while the patient is still waiting.
+  - The reason picker always says that life-threatening cases must call 999, not wait in a chamber queue.
+- **Queue model:** "done" now means *called* (`calledAt`) or *visit finished*, no longer "serial below now serving". A one-time migration (`called-at-2026-12`) keeps already-passed rows done. A patient who checks in late is called next in serial order instead of being skipped.
+
+### Not yet
+- **Email and SMS for delays.** These come with the OTP step, which uses the same email service. Today the notice is in the app only.
+- **A "Call the chamber" button for patients.** This needs verified chamber phone numbers.
+
+### Tests
+- `backend/tests/test_priority.py` covers:
+  - every-day slots, including a Friday;
+  - an urgent walk-in is called first, the delayed patient keeps #17 and gets a notice;
+  - permissions, reasons, removing a mark, the daily limit;
+  - the migration.
+- All 26 backend tests pass.

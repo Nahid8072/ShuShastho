@@ -18,7 +18,7 @@ from pymongo import ReturnDocument
 
 from .accounts import current_user
 from .catalog import bookable_doctor
-from .clinic import DEFAULT_FEE, STAFF_ROLES, _err, _next_serial, _queue, _require_staff, _today
+from .clinic import DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_staff, _today, apply_priority
 from .db import get_db
 
 router = APIRouter(prefix="/v1", tags=["care"])
@@ -439,6 +439,8 @@ class WalkInIn(BaseModel):
     phone: str = Field(default="", max_length=20)
     age: int = Field(default=0, ge=0, le=130)
     reason: str = Field(default="", max_length=300)
+    # Set when the patient must be seen before the others (urgent priority).
+    urgentReason: UrgentReason | None = None
 
 
 @router.post("/queue/{doctor_id}/walk-in", status_code=201)
@@ -472,7 +474,8 @@ def walk_in(doctor_id: str, body: WalkInIn, authorization: str | None = Header(d
         "amount": doctor.get("fee", DEFAULT_FEE), "createdAt": _now(),
     }
     db.queue.insert_one(doc)
-    return {"serialNumber": serial, "appointmentId": doc["_id"], "queue": _queue(doctor_id, day, user)}
+    queue = apply_priority(doc["_id"], body.urgentReason, "", user) if body.urgentReason else _queue(doctor_id, day, user)
+    return {"serialNumber": serial, "appointmentId": doc["_id"], "queue": queue}
 
 
 # ------------------------------ doctor schedule ------------------------------

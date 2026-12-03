@@ -14,6 +14,9 @@ router = APIRouter(prefix="/v1", tags=["catalog"])
 
 SAT_THU = {"weekdays": [6, 0, 1, 2, 3, 4], "days": {"en": "Sat – Thu", "bn": "শনি – বৃহ"}}
 SUN_THU = {"weekdays": [0, 1, 2, 3, 4], "days": {"en": "Sun – Thu", "bn": "রবি – বৃহ"}}
+# For now every doctor sees patients every day (so a booking for "today" always works while testing).
+# The per-doctor schedules above stay in the specs; doctors can still change theirs in "Edit visiting hours".
+EVERY_DAY = {"weekdays": [0, 1, 2, 3, 4, 5, 6], "days": {"en": "Every day", "bn": "প্রতিদিন"}}
 MORNING = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30"]
 EVENING = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30"]
 
@@ -88,13 +91,13 @@ _CHAMBER_IDS = {"doctor-farhana": "dhaka-medicare-hospital-dhanmondi"}
 
 
 def _doctor(spec) -> dict:
-    did, en, bn, init, dept, hospital, deg_en, deg_bn, rating, fee, room, schedule, times = spec
+    did, en, bn, init, dept, hospital, deg_en, deg_bn, rating, fee, room, _schedule, times = spec
     return {
         "_id": did, "name": {"en": en, "bn": bn}, "initials": {"en": init[0], "bn": init[1]},
         "specialty": SPECIALTY[dept], "degrees": {"en": deg_en, "bn": deg_bn}, "rating": rating, "fee": fee,
         "hospitalId": hospital, "departmentId": dept,
         "chambers": [{"hospitalId": hospital, "chamberId": _CHAMBER_IDS.get(did, f"{hospital}-{did}"),
-                      "room": {"en": room[0], "bn": room[1]}, **schedule}],
+                      "room": {"en": room[0], "bn": room[1]}, **EVERY_DAY}],
         "slotTimes": times,
     }
 
@@ -210,7 +213,7 @@ def ensure_doctor_for_user(user: dict) -> str | None:
     chamber = (current.get("chambers") or [None])[0]
     if chamber is None:
         fields["chambers"] = [{"hospitalId": hospital_id, "chamberId": f"{hospital_id}-{doctor_id}",
-                               "room": {"en": "", "bn": ""}, **SAT_THU}]
+                               "room": {"en": "", "bn": ""}, **EVERY_DAY}]
     elif chamber.get("hospitalId") != hospital_id:
         # Keep the schedule; move the chamber to the new hospital.
         fields["chambers"] = [{**chamber, "hospitalId": hospital_id, "chamberId": f"{hospital_id}-{doctor_id}"}]

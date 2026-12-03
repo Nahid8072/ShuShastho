@@ -12,6 +12,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
+import { UrgentBadge } from '../../components/UrgentPicker';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 
 /** Doctor's "today" screen: who is with the doctor, who is next (with AI pre-visit summary), Call next. */
@@ -22,7 +23,10 @@ export default function DoctorQueueScreen() {
   const workplace = useWorkplaceName();
   useQueuePoll();
 
-  const waiting = desk.patients.filter((p) => p.status === 'waiting');
+  // In calling order: urgent patients first, then by serial (serial numbers never change).
+  const waiting = desk.patients
+    .filter((p) => p.status === 'waiting')
+    .sort((a, b) => Number(b.priority) - Number(a.priority) || a.serial - b.serial);
   const seen = desk.patients.filter((p) => p.status === 'done').length;
   const focus = desk.serving ?? desk.nextCallable;
 
@@ -55,6 +59,7 @@ export default function DoctorQueueScreen() {
               <AppText style={styles.name}>{focus.name[language]}</AppText>
               <AppText style={styles.meta}>{tf('csAge', { n: focus.age })}</AppText>
             </View>
+            {focus.priority ? <UrgentBadge reason={focus.priorityReason} /> : null}
           </View>
           <AiSummary summary={focus.summary} />
           {desk.serving
@@ -78,6 +83,7 @@ export default function DoctorQueueScreen() {
               <AppText style={styles.name}>{patient.name[language]}</AppText>
               <AppText style={styles.meta} numberOfLines={1}>{patient.summary[language]}</AppText>
             </View>
+            {patient.priority ? <UrgentBadge reason={patient.priorityReason} /> : null}
           </View>
         ))}
       </Card>

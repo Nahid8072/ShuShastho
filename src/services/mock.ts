@@ -158,10 +158,10 @@ export type DemoDoctor = {
 const MORNING = ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
 const EVENING = ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30'];
 
-const WEEKDAYS_SAT_THU = [6, 0, 1, 2, 3, 4];
-const WEEKDAYS_SUN_THU = [0, 1, 2, 3, 4];
 const DAYS_SAT_THU: Localized = { en: 'Sat – Thu', bn: 'শনি – বৃহ' };
 const DAYS_SUN_THU: Localized = { en: 'Sun – Thu', bn: 'রবি – বৃহ' };
+/** For now every doctor sees patients every day (same as the backend); the per-doctor days stay in the specs. */
+const EVERY_DAY = { days: { en: 'Every day', bn: 'প্রতিদিন' } satisfies Localized, weekdays: [0, 1, 2, 3, 4, 5, 6] };
 
 type DoctorSpec = {
   id: string; en: string; bn: string; init: [string, string]; dept: string; hospital: string;
@@ -263,8 +263,8 @@ export const doctors: DemoDoctor[] = DOCTOR_SPECS.map((spec) => ({
     // The demo doctor keeps the chamber id the backend already knows.
     chamberId: spec.id === DEMO.doctorId ? DEMO.chamberId : `${spec.hospital}-${spec.id}`,
     room: { en: spec.room[0], bn: spec.room[1] },
-    days: spec.days,
-    weekdays: spec.days === DAYS_SAT_THU ? WEEKDAYS_SAT_THU : WEEKDAYS_SUN_THU,
+    // spec.days is the doctor's own schedule (Sat–Thu [6,0,1,2,3,4] / Sun–Thu [0,1,2,3,4]) for when this goes back.
+    ...EVERY_DAY,
   }],
   slotTimes: spec.times,
   nextSlot: timeLabel(spec.times[0]),
