@@ -10,7 +10,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useQueue } from '../../context/QueueContext';
 import colors from '../../constants/colors';
 import { cancelAppointment, getMyAppointments, subscribeAppointments, type Appointment } from '../../services/data';
-import { useDesk } from '../../context/DeskContext';
 import { QueueNotices } from '../../components/QueueNotices';
 import { isBackendConfigured } from '../../services/api';
 import { catalogDepartment, catalogDoctor, catalogHospital, useCatalog } from '../../services/catalog';
@@ -20,11 +19,11 @@ import { addDays, formatTaka, MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../ut
 import { METHOD_NAME_KEY } from '../../utils/payment';
 
 type StepState = 'done' | 'current' | 'upcoming';
-type ApptStatus = 'booked' | 'checkedIn' | 'done' | 'cancelled';
+type ApptStatus = 'booked' | 'withDoctor' | 'done' | 'cancelled';
 
 const STATUS_STYLE: Record<ApptStatus, { label: TranslationKey; bg: string; fg: string }> = {
   booked: { label: 'stBooked', bg: colors.blue, fg: colors.blueText },
-  checkedIn: { label: 'stCheckedIn', bg: colors.mint2, fg: colors.brand },
+  withDoctor: { label: 'fdWithDoctor', bg: colors.mint2, fg: colors.brand },
   done: { label: 'stDone', bg: colors.grey, fg: colors.muted },
   cancelled: { label: 'stCancelled', bg: colors.redSoft, fg: colors.danger },
 };
@@ -44,7 +43,6 @@ export default function SerialsScreen() {
   const doctor = catalogDoctor(queue.doctorId);
   const journey = useJourney();
   const [consulting, setConsulting] = useState(false);
-  const desk = useDesk();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [confirmCancel, setConfirmCancel] = useState('');
   const [loadError, setLoadError] = useState('');
@@ -85,12 +83,11 @@ export default function SerialsScreen() {
         // so "now serving" being past this serial says nothing about this patient.
         const row = queue.remote?.items.find((p) => p.serialNumber === a.serial);
         if (consultedFor(a) || row?.status === 'done') return 'done';
-        if (a.checkedIn || row?.checkedIn || row?.status === 'serving') return 'checkedIn';
+        if (row?.status === 'serving') return 'withDoctor';
       } else {
-        // Demo: the shared local desk list and the demo timer.
+        // Demo: the demo timer.
         if (consultedFor(a) || queue.nowServing > a.serial) return 'done';
-        const atDesk = a.doctorId === DEMO.doctorId && desk.patients.some((p) => p.serial === a.serial && p.checkedIn);
-        if (atDesk || queue.nowServing >= a.serial) return 'checkedIn';
+        if (queue.nowServing === a.serial) return 'withDoctor';
       }
     }
     return 'booked';
@@ -134,14 +131,11 @@ export default function SerialsScreen() {
     }, DEMO.consultationMs);
   }
 
-  // Booked + checked in are always done; waiting is current until the turn arrives; then consultation.
-  const trackedStatus = selected ? statusOf(selected) : 'booked';
-  const arrived = trackedStatus === 'checkedIn' || trackedStatus === 'done' || queue.isMyTurn;
+  // Booked is always done; a booking puts the patient in line straight away (no front-desk check-in), so
+  // waiting is current until the turn arrives; then consultation.
   const steps: { label: Localized; state: StepState }[] = [
     { label: L('booked'), state: 'done' },
-    // Ticked only once the front desk has checked the patient in (or they are already with the doctor).
-    { label: L('checkedIn'), state: arrived ? 'done' : 'current' },
-    { label: L('waitingState'), state: queue.isMyTurn || consulted ? 'done' : arrived ? 'current' : 'upcoming' },
+    { label: L('waitingState'), state: queue.isMyTurn || consulted ? 'done' : 'current' },
     { label: L('consultation'), state: consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
   ];
 

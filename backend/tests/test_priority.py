@@ -102,3 +102,19 @@ def test_old_rows_below_now_serving_stay_done(client):
     seed()
     q = client.get(f"/v1/queue/{FARHANA}", headers=_login(client, "01711000003")).json()
     assert [_row(q, s)["status"] for s in (12, 13, 14, 15, 16)] == ["done", "done", "done", "serving", "waiting"]
+
+
+def test_booked_patients_are_called_without_check_in(client):
+    patient = _register(client, "patient", "01999333010", "Nasrin Sultana")
+    booked, _ = _book(client, patient, FARHANA)
+    appt = booked.json()["appointmentId"]
+    doctor = _login(client, "01711000002")
+    # Seeded #16 and the new #17 never checked in: the doctor still reaches them in serial order.
+    for expected in (13, 14, 15, 16, 17):
+        q = client.post(f"/v1/queue/{FARHANA}/call-next", headers=doctor).json()
+        assert q["nowServing"] == expected
+    assert _row(q, 17)["checkedIn"] is False and _row(q, 17)["status"] == "serving"
+    # Once called, the patient can no longer cancel from the app.
+    r = client.post(f"/v1/appointments/{appt}/cancel", headers=patient)
+    assert r.status_code == 409 and r.json()["error"]["code"] == "already_called"
+    assert client.post(f"/v1/queue/{FARHANA}/call-next", headers=doctor).json()["error"]["code"] == "queue_empty"
