@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import colors from '../constants/colors';
 import type { TranslationKey } from '../constants/i18n';
@@ -28,9 +28,14 @@ function timeOf(iso: string) {
 
 /** Emergency alerts from the backend, polled every 3 s. Shown on the doctor and hospital-admin screens. */
 export function EmergencyAlerts() {
-  const { t, L, nf } = useLanguage();
+  const { t, tf, L, nf } = useLanguage();
   const { alerts, refresh } = useEmergencyAlerts();
+  const [showResolved, setShowResolved] = useState(false);
   if (!isBackendConfigured()) return null;
+  // Open and acknowledged alerts first; resolved ones are folded away so today's patients stay in view.
+  const active = alerts.filter((a) => a.status !== 'resolved');
+  const resolved = alerts.filter((a) => a.status === 'resolved');
+  const shown = showResolved ? [...active, ...resolved.slice(0, 6)] : active;
 
   const update = (id: string, status: 'acknowledged' | 'resolved') => {
     // On failure the next poll shows the real status (the API client sets the connection banner).
@@ -40,10 +45,9 @@ export function EmergencyAlerts() {
   return (
     <View style={styles.wrap}>
       <BiText text={L('alertsTitle')} style={styles.heading} />
-      {alerts.length === 0 ? (
-        <Card style={styles.empty}><AppText style={styles.meta}>{t('alertsNone')}</AppText></Card>
-      ) : (
-        alerts.slice(0, 6).map((alert) => (
+      {active.length === 0 ? <AppText style={styles.meta}>{t('alertsNone')}</AppText> : null}
+      {shown.length === 0 ? null : (
+        shown.map((alert) => (
           <Card key={alert.id} style={[styles.card, alert.status === 'open' && styles.cardOpen, alert.status === 'resolved' && styles.dim]}>
             <View style={styles.top}>
               <Ionicons name="warning" size={18} color={colors.danger} />
@@ -65,6 +69,13 @@ export function EmergencyAlerts() {
           </Card>
         ))
       )}
+      {resolved.length > 0 ? (
+        <Pressable accessibilityRole="button" onPress={() => setShowResolved((v) => !v)} style={styles.toggle}>
+          <AppText style={styles.toggleText}>
+            {showResolved ? t('alertsHideResolved') : tf('alertsShowResolved', { n: nf(resolved.length) })}
+          </AppText>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -81,7 +92,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   wrap: { gap: 10 },
   heading: { color: colors.danger, fontSize: 16, lineHeight: 24, fontWeight: '700' },
-  empty: { alignItems: 'center', paddingVertical: 16 },
+  toggle: { alignSelf: 'flex-start', paddingVertical: 4 },
+  toggleText: { color: colors.muted, fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' },
   card: { gap: 8 },
   cardOpen: { borderColor: colors.danger, backgroundColor: colors.redSoft },
   dim: { opacity: 0.55 },
