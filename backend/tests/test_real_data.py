@@ -35,6 +35,15 @@ def _register(client, role, phone, name, **extra):
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
 
+def _staff(client, role, phone, name, **extra):
+    """Staff accounts are created by the super admin (self sign-up is patients only); returns their headers."""
+    admin = _login(client, "01711000006")
+    profile = {"role": role, "name": name, "phone": phone, **extra}
+    r = client.post("/v1/admin/staff", headers=admin, json={"password": "secret1", "profile": profile})
+    assert r.status_code == 201, r.text
+    return _login(client, phone, "secret1")
+
+
 def _open_day(client, doctor_id):
     """The next date (from today) the doctor's chamber is open, and its first visiting time."""
     for offset in range(8):
@@ -63,7 +72,7 @@ def test_catalog_comes_from_the_database(client):
 
 
 def test_new_doctor_appears_and_can_be_booked(client):
-    _register(client, "doctor", "01999000001", "Dr. Test Doctor", hospitalId="city-care",
+    _staff(client, "doctor", "01999000001", "Dr. Test Doctor", hospitalId="city-care",
               departmentId="dermatology", degrees="MBBS", fee="700")
     ids = {d["id"] for d in client.get("/v1/doctors").json()}
     assert "doctor-01999000001" in ids
@@ -156,3 +165,22 @@ def test_demo_login_is_a_real_session(client):
     assert r.status_code == 200
     headers = {"Authorization": f"Bearer {r.json()['token']}"}
     assert client.get("/v1/users/me/workplace", headers=headers).json()["doctorIds"] == ["doctor-farhana"]
+
+
+def test_only_patients_can_sign_up(client):
+    for role in ("doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"):
+        r = client.post("/v1/auth/register", json={"password": "secret1",
+                                                   "profile": {"role": role, "name": "Someone", "phone": "01999000050"}})
+        assert r.status_code in (403, 422), (role, r.text)
+        if r.status_code == 403:
+            assert r.json()["error"]["code"] == "staff_signup_closed"
+    _register(client, "patient", "01999000050", "Real Patient")  # patients still sign up
+
+    # Only the super admin creates staff, and only staff roles.
+    patient = _login(client, "01999000050", "secret1")
+    staff_body = {"password": "secret1", "profile": {"role": "receptionist", "name": "Desk", "phone": "01999000051"}}
+    assert client.post("/v1/admin/staff", headers=patient, json=staff_body).status_code == 403
+    admin = _login(client, "01711000006")
+    bad = {"password": "secret1", "profile": {"role": "patient", "name": "X", "phone": "01999000052"}}
+    assert client.post("/v1/admin/staff", headers=admin, json=bad).status_code == 400
+    assert client.post("/v1/admin/staff", headers=admin, json=staff_body).status_code == 201

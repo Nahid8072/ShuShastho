@@ -30,6 +30,7 @@ MIN_PASSWORD = 6
 
 router = APIRouter(prefix="/v1/auth", tags=["accounts"])
 users_router = APIRouter(prefix="/v1/users", tags=["users"])
+admin_router = APIRouter(prefix="/v1", tags=["admin"])
 
 
 def _err(status: int, message: str, code: str | None = None):
@@ -201,8 +202,30 @@ def ensure_indexes():
 
 # ------------------------------- auth routes -------------------------------
 
+STAFF_SIGNUP_ROLES = ("doctor", "receptionist", "pharmacist", "hospitalAdmin")
+
+
 @router.post("/register", status_code=201)
 def register(body: RegisterIn):
+    """Self sign-up is for patients only: staff accounts can see other people's health data."""
+    if body.profile.role != "patient":
+        raise _err(403, "Staff accounts are created by the ShuShastho team. Please sign up as a patient.",
+                   "staff_signup_closed")
+    doc = _create_account(body)
+    return {"token": _new_session(doc["_id"]), "profile": doc["profile"]}
+
+
+@admin_router.post("/admin/staff", status_code=201)
+def create_staff(body: RegisterIn, authorization: str | None = Header(default=None)):
+    """Super admin: create a doctor / front desk / pharmacist / hospital admin account."""
+    if current_user(authorization).get("role") != "superAdmin":
+        raise _err(403, "Only the super admin can create staff accounts", "forbidden")
+    if body.profile.role not in STAFF_SIGNUP_ROLES:
+        raise _err(400, "Choose a staff role", "role_invalid")
+    return {"profile": _create_account(body)["profile"]}
+
+
+def _create_account(body: RegisterIn) -> dict:
     profile = body.profile.model_dump()
     phone = normalize_phone(profile["phone"])
     if phone is None:
@@ -231,7 +254,7 @@ def register(body: RegisterIn):
         raise _err(409, "An account with these details already exists", "phone_taken")
     # A doctor becomes bookable right away (doctors collection + queue), not only a user account.
     ensure_doctor_for_user(doc)
-    return {"token": _new_session(phone), "profile": profile}
+    return doc
 
 
 @router.post("/login")

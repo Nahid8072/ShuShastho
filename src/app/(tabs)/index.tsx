@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { QueueNotices } from '../../components/QueueNotices';
 import { AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader, SectionTitle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueue } from '../../context/QueueContext';
 import colors from '../../constants/colors';
@@ -24,6 +25,10 @@ export default function HomeScreen() {
   const doctor = queue.serial > 0 ? catalogDoctor(queue.doctorId) : undefined;
   const hospital = catalogHospital(doctor?.hospitalId);
   const weekday = WEEKDAYS[language][new Date().getDay()];
+  // Medicine reminder only from the patient's own latest prescription, while its course is running.
+  const { rx } = useJourney();
+  const courseEnd = rx ? new Date(new Date(`${rx.date}T00:00:00`).getTime() + rx.courseDays * 86_400_000) : null;
+  const reminders = rx && courseEnd && toIsoDate(courseEnd) >= toIsoDate(new Date()) ? rx.medicines.slice(0, 2) : [];
   const [, month, day] = queue.date.split('-').map(Number);
   const dayLabel = queue.date === toIsoDate(new Date()) ? t('today') : `${nf(day)} ${MONTHS_SHORT[language][month - 1]}`;
   const visit = [dayLabel, queue.time ? timeLabel(queue.time)[language] : ''].filter(Boolean).join(' · ');
@@ -108,14 +113,19 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <Card style={styles.reminderCard}>
-        <View style={styles.reminderIcon}><Ionicons name="alarm-outline" size={22} color={colors.yellowText} /></View>
-        <View style={styles.flex}>
-          <BiText text={L('reminder')} style={styles.reminderTitle} />
-          <AppText style={styles.meta}>{t('reminderMeta')}</AppText>
-        </View>
-        <AppText style={styles.reminderTime}>{t('reminderTime')}</AppText>
-      </Card>
+      {reminders.length > 0 ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/prescription')}>
+          <Card style={styles.reminderCard}>
+            <View style={styles.reminderIcon}><Ionicons name="alarm-outline" size={22} color={colors.yellowText} /></View>
+            <View style={styles.flex}>
+              <BiText text={L('reminder')} style={styles.reminderTitle} />
+              {reminders.map((med) => (
+                <AppText key={med.id} style={styles.meta}>{med.name[language]} · {med.schedule[language]}</AppText>
+              ))}
+            </View>
+          </Card>
+        </Pressable>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -193,7 +203,6 @@ const styles = StyleSheet.create({
   reminderCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   reminderIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' },
   reminderTitle: { color: colors.text, fontSize: 14, lineHeight: 22, fontWeight: '700' },
-  reminderTime: { color: colors.muted, fontSize: 11, fontWeight: '500' },
   sosCard: { borderRadius: 16, padding: 15, backgroundColor: colors.redSoft, flexDirection: 'row', alignItems: 'center', gap: 12 },
   sosIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   sosTitle: { color: '#A73D47', fontSize: 14, lineHeight: 22, fontWeight: '700' },

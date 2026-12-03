@@ -39,8 +39,10 @@ const ROLE_DESC: Record<string, TranslationKey> = {
 export default function SignupScreen() {
   const { t, L, nf } = useLanguage();
   const { signUp } = useAuth();
-  const [step, setStep] = useState<number>(STEP.role);
-  const [draft, setDraft] = useState<Draft>(toDraft(EMPTY_PROFILE));
+  // With a single sign-up role (patient) the role step is skipped.
+  const singleRole = SIGNUP_ROLES.length === 1;
+  const [step, setStep] = useState<number>(singleRole ? STEP.basic : STEP.role);
+  const [draft, setDraft] = useState<Draft>(toDraft({ ...EMPTY_PROFILE, role: SIGNUP_ROLES[0] }));
   const [errors, setErrors] = useState<Errors>({});
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
@@ -61,7 +63,7 @@ export default function SignupScreen() {
   };
 
   const back = () => {
-    if (step === STEP.role) goBack('/splash');
+    if (step === STEP.role || (singleRole && step === STEP.basic)) goBack('/splash');
     else setStep((current) => current - 1);
   };
 
