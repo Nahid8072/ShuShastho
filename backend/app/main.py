@@ -37,6 +37,7 @@ async def http_error(_: Request, exc: HTTPException):
 app.include_router(auth.router)
 app.include_router(accounts.router)
 app.include_router(accounts.users_router)
+app.include_router(accounts.admin_router)
 app.include_router(catalog.router)
 app.include_router(clinic.router)
 app.include_router(care.router)

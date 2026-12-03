@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app import accounts, clinic, db, main
 from app.seed import seed
 
-from test_real_data import _book, _login, _register
+from test_real_data import _book, _login, _register, _staff
 
 FARHANA = "doctor-farhana"
 
@@ -54,7 +54,7 @@ def test_only_the_appointments_doctor_can_prescribe(client):
     patient = _register(client, "patient", "01999000001", "Karim Ali")
     r, _ = _book(client, patient, FARHANA)
     body = {"appointmentId": r.json()["appointmentId"], "medicineIds": ["ors"]}
-    other_doctor = _register(client, "doctor", "01999000009", "Dr. Other", hospitalId="city-care",
+    other_doctor = _staff(client, "doctor", "01999000009", "Dr. Other", hospitalId="city-care",
                              departmentId="medicine")
     assert client.post("/v1/prescriptions", headers=other_doctor, json=body).status_code == 404
     assert client.post("/v1/prescriptions", headers=patient, json=body).status_code == 403

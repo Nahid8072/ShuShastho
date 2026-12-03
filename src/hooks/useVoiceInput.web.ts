@@ -13,6 +13,7 @@ type Recognition = {
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort: () => void;
 };
 type RecognitionCtor = new () => Recognition;
 
@@ -21,15 +22,45 @@ function getCtor(): RecognitionCtor | undefined {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
 }
 
+/** Longest a recording may run; a stop that the browser never finishes is forced after STOP_GRACE_MS. */
+const MAX_LISTEN_MS = 15_000;
+const STOP_GRACE_MS = 2_500;
+
 export function useVoiceInput(language: Language, onText: (text: string) => void) {
   const [state, setState] = useState<VoiceState>('idle');
   const [error, setError] = useState<VoiceError>(null);
   const recognition = useRef<Recognition | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const supported = Boolean(getCtor());
+
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+
+  // Ask the browser to finish (it then delivers the text). Some browsers never end a Bangla session, so after
+  // a short grace period the session is aborted and the button always returns to idle.
+  const finish = useCallback((rec: Recognition) => {
+    try {
+      rec.stop();
+    } catch {
+      // already stopped
+    }
+    timers.current.push(setTimeout(() => {
+      if (recognition.current !== rec) return;
+      try {
+        rec.abort();
+      } catch {
+        // ignore
+      }
+      recognition.current = null;
+      setState('idle');
+    }, STOP_GRACE_MS));
+  }, []);
 
   const toggle = useCallback(async () => {
     if (recognition.current) {
-      recognition.current.stop();
+      finish(recognition.current);
       return;
     }
     const Ctor = getCtor();
@@ -39,28 +70,43 @@ export function useVoiceInput(language: Language, onText: (text: string) => void
     rec.lang = language === 'bn' ? 'bn-BD' : 'en-US';
     rec.interimResults = false;
     rec.continuous = false;
+    let heard = false;
     rec.onresult = (event) => {
       const text = Array.from(event.results).map((result) => result[0]?.transcript ?? '').join(' ').trim();
-      if (text) onText(text);
+      if (text) {
+        heard = true;
+        onText(text);
+      }
     };
     rec.onerror = (event) => {
+      if (event.error === 'aborted') return;
       setError(event.error === 'not-allowed' || event.error === 'service-not-allowed' ? 'permission' : 'failed');
     };
     rec.onend = () => {
+      if (recognition.current !== rec) return;
+      clearTimers();
       recognition.current = null;
       setState('idle');
+      // Ended without any words (nothing heard, or the language is not available): say so instead of nothing.
+      if (!heard) setError((current) => current ?? 'failed');
     };
     recognition.current = rec;
     try {
       rec.start();
       setState('listening');
+      timers.current.push(setTimeout(() => {
+        if (recognition.current === rec) finish(rec);
+      }, MAX_LISTEN_MS));
     } catch {
       recognition.current = null;
       setError('failed');
     }
-  }, [language, onText]);
+  }, [language, onText, finish]);
 
-  useEffect(() => () => recognition.current?.stop(), []);
+  useEffect(() => () => {
+    clearTimers();
+    recognition.current?.abort();
+  }, []);
 
   return { supported, state, error, toggle };
 }

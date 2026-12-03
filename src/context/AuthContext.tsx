@@ -29,8 +29,11 @@ export type Role = 'patient' | 'doctor' | 'receptionist' | 'pharmacist' | 'hospi
 
 export const ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
 
-/** Roles a person can sign up as. */
-export const SIGNUP_ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+/**
+ * Roles a person can sign up as: patients only. Staff accounts (doctor, front desk, pharmacy, admins) see
+ * other people's health data, so they are created by the platform, never by self sign-up.
+ */
+export const SIGNUP_ROLES: readonly Role[] = ['patient'];
 
 /** Admin dashboards are laid out for wide screens, so the demo switcher only offers them on web. */
 export const WEB_ONLY_ROLES: readonly Role[] = ['hospitalAdmin', 'superAdmin'];
