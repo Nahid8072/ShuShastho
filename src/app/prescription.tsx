@@ -1,121 +1,231 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, DemoNotice, KanthaCard, ScreenHeader } from '../components/ui';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, KanthaCard, ScreenHeader } from '../components/ui';
 import { useJourney } from '../context/JourneyContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
-import { DEMO, findDoctor, pharmacies, prescription } from '../services/mock';
-import { addDays, formatTaka, MONTHS_SHORT, toBanglaDigits } from '../utils/format';
+import type { TranslationKey } from '../constants/i18n';
+import { fetchRxPharmacies, reservePharmacy, type OrderStatus, type PharmacyOption } from '../services/care';
+import { catalogDoctor, useCatalog } from '../services/catalog';
+import type { Localized } from '../services/mock';
+import { apiErrorText } from '../utils/apiError';
+import { formatTaka, MONTHS_SHORT, toBanglaDigits } from '../utils/format';
 import { goBack } from '../utils/navigation';
 
+const ORDER_STYLE: Record<OrderStatus, { key: TranslationKey; bg: string; fg: string }> = {
+  requested: { key: 'phStatusRequested', bg: colors.yellow, fg: colors.yellowText },
+  accepted: { key: 'phStatusAccepted', bg: colors.blue, fg: colors.blueText },
+  partial: { key: 'phStatusPartial', bg: colors.yellow, fg: colors.yellowText },
+  rejected: { key: 'phStatusRejected', bg: colors.redSoft, fg: colors.danger },
+  ready: { key: 'phStatusReady', bg: colors.mint2, fg: colors.brand },
+};
+
+/** "12 Nov" / "১২ নভে" from YYYY-MM-DD. */
+function dayLabel(iso: string): Localized {
+  const [, m, d] = iso.split('-').map(Number);
+  return { en: `${d} ${MONTHS_SHORT.en[m - 1]}`, bn: `${toBanglaDigits(d)} ${MONTHS_SHORT.bn[m - 1]}` };
+}
+
+/**
+ * The patient's prescription (from the doctor's "Send & finish"), with stock and price at each pharmacy from the
+ * pharmacies' own stock lists, and "Reserve for pickup". `?id=` opens an older prescription.
+ */
 export default function PrescriptionScreen() {
-  const { language, t, L, nf } = useLanguage();
+  const { language, t, tf, L, nf } = useLanguage();
   const journey = useJourney();
-  const [selected, setSelected] = useState(journey.reservedPharmacyId ?? pharmacies[0].id);
-  const doctor = findDoctor(DEMO.doctorId);
-  const total = journey.rx.medicines.length;
+  useCatalog();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const rx = (params.id ? journey.records.prescriptions.find((p) => p.id === params.id) : null) ?? journey.rx;
+  const order = rx ? journey.records.orders.find((o) => o.prescriptionId === rx.id) ?? null : null;
+  const locked = order !== null && ['accepted', 'partial', 'ready'].includes(order.status);
 
-  const followUp = useMemo(() => addDays(new Date(), prescription.followUpInDays), []);
-  const now = new Date();
-  const todayLabel = `${language === 'bn' ? toBanglaDigits(now.getDate()) : now.getDate()} ${MONTHS_SHORT[language][now.getMonth()]}`;
-  const followUpDate = {
-    en: `${followUp.getDate()} ${MONTHS_SHORT.en[followUp.getMonth()]}`,
-    bn: `${toBanglaDigits(followUp.getDate())} ${MONTHS_SHORT.bn[followUp.getMonth()]}`,
-  };
+  const [options, setOptions] = useState<PharmacyOption[] | null>(null);
+  const [loadError, setLoadError] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  function reserve() {
-    journey.reservePharmacy(selected);
-    // Reserve → Timeline (Records tab).
-    router.navigate('/(tabs)/records');
+  useEffect(() => {
+    if (!rx) return;
+    let active = true;
+    fetchRxPharmacies(rx)
+      .then((list) => {
+        if (!active) return;
+        setOptions(list);
+        setLoadError('');
+      })
+      .catch((error) => active && setLoadError(apiErrorText(error, t)));
+    return () => {
+      active = false;
+    };
+  }, [rx, t]);
+
+  const selected = picked ?? order?.pharmacyId ?? options?.[0]?.id ?? null;
+
+  async function reserve() {
+    if (!rx || !selected || locked) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      await reservePharmacy(rx, selected);
+      router.navigate('/(tabs)/records');
+    } catch (error) {
+      setSaveError(apiErrorText(error, t));
+    } finally {
+      setSaving(false);
+    }
   }
+
+  const back = () => goBack('/(tabs)/records');
+
+  if (!rx) {
+    return (
+      <AppScreen header={<ScreenHeader title={L('rxTitle')} onBack={back} />}>
+        {journey.status === 'loading' ? (
+          <ActivityIndicator color={colors.brand} />
+        ) : (
+          <Card style={styles.empty}>
+            <MaterialCommunityIcons name="file-document-outline" size={28} color={colors.muted} />
+            <AppText style={styles.emptyTitle}>{t(journey.status === 'error' ? 'connectionError' : 'rxNone')}</AppText>
+            {journey.status !== 'error' ? <AppText style={styles.note}>{t('rxNoneHint')}</AppText> : null}
+          </Card>
+        )}
+      </AppScreen>
+    );
+  }
+
+  const doctor = catalogDoctor(rx.doctorId);
+  const total = rx.medicines.length;
+  const diagnosis = rx.diagnosis[language].trim();
+  const orderStyle = order ? ORDER_STYLE[order.status] : null;
 
   return (
     <AppScreen
       header={
         <ScreenHeader
           title={L('rxTitle')}
-          extra={`${doctor.name[language]} · ${todayLabel}`}
-          onBack={() => goBack('/(tabs)/records')}
+          extra={[doctor?.name[language], dayLabel(rx.date)[language]].filter(Boolean).join(' · ')}
+          onBack={back}
         />
       }
-      footer={<View style={styles.flex}><ActionButton label={t('reserveForPickup')} onPress={reserve} /></View>}
+      footer={
+        total > 0 ? (
+          <View style={styles.flex}>
+            <ActionButton
+              label={saving ? t('pleaseWait') : t('reserveForPickup')}
+              onPress={reserve}
+              disabled={saving || locked || !selected}
+            />
+          </View>
+        ) : undefined
+      }
     >
       <DemoNotice compact />
 
       <KanthaCard style={styles.rxCard}>
         <View style={styles.rxTop}>
           <AppText style={styles.rxMark}>Rx</AppText>
-          <View style={styles.newTag}><AppText style={styles.newTagText}>{L('rxNew')[language]}{language === 'bn' ? ' · New' : ''}</AppText></View>
+          {rx.id === journey.rx?.id ? (
+            <View style={styles.newTag}><AppText style={styles.newTagText}>{L('rxNew')[language]}{language === 'bn' ? ' · New' : ''}</AppText></View>
+          ) : null}
         </View>
-        <BiText text={prescription.diagnosis} style={styles.diagnosis} />
+        {diagnosis ? (
+          rx.diagnosis.en === rx.diagnosis.bn
+            ? <AppText style={styles.diagnosis}>{diagnosis}</AppText>
+            : <BiText text={rx.diagnosis} style={styles.diagnosis} />
+        ) : null}
 
-        {journey.rx.medicines.map((medicine) => (
+        {total === 0 ? <AppText style={styles.note}>{t('rxNoMedicines')}</AppText> : null}
+        {rx.medicines.map((medicine) => (
           <View key={medicine.id} style={styles.medRow}>
             <MaterialCommunityIcons name="pill" size={20} color={colors.green2} />
             <View style={styles.flex}>
               <AppText style={styles.medName}>{medicine.name[language]}</AppText>
-              <AppText style={styles.medSchedule}>
-                {medicine.schedule[language]}
-              </AppText>
+              <AppText style={styles.medSchedule}>{medicine.schedule[language]}</AppText>
             </View>
           </View>
         ))}
 
         <View style={styles.chips}>
-          {journey.rx.tests.map((test) => (
+          {rx.tests.map((test) => (
             <View key={test} style={[styles.chip, { backgroundColor: colors.blue }]}>
               <MaterialCommunityIcons name="flask-outline" size={14} color={colors.blueText} />
               <AppText style={[styles.chipText, { color: colors.blueText }]}>{test}</AppText>
             </View>
           ))}
-          <View style={[styles.chip, { backgroundColor: colors.yellow }]}>
-            <Ionicons name="calendar-outline" size={14} color={colors.yellowText} />
-            <AppText style={[styles.chipText, { color: colors.yellowText }]}>
-              {L('rxFollowUp', { date: followUpDate })[language]}
-            </AppText>
-          </View>
+          {rx.followUpDate ? (
+            <View style={[styles.chip, { backgroundColor: colors.yellow }]}>
+              <Ionicons name="calendar-outline" size={14} color={colors.yellowText} />
+              <AppText style={[styles.chipText, { color: colors.yellowText }]}>
+                {L('rxFollowUp', { date: dayLabel(rx.followUpDate) })[language]}
+              </AppText>
+            </View>
+          ) : null}
         </View>
       </KanthaCard>
 
-      <View style={styles.titleBlock}>
-        <BiText text={L('rxWhereTitle')} style={styles.sectionTitle} />
-        <AppText style={styles.sectionSub}>
-          {L('rxWhereSubtitle', { n: total })[language]}
-        </AppText>
-      </View>
+      {order && orderStyle ? (
+        <Card style={styles.orderCard}>
+          <View style={styles.flex}>
+            <AppText style={styles.pharmacyName}>{tf('rxReservedAt', { pharmacy: order.pharmacyName[language] })}</AppText>
+            {locked ? <AppText style={styles.note}>{t('rxInProgress')}</AppText> : null}
+          </View>
+          <View style={[styles.stock, { backgroundColor: orderStyle.bg, marginTop: 0 }]}>
+            <AppText style={[styles.stockText, { color: orderStyle.fg }]}>{t(orderStyle.key)}</AppText>
+          </View>
+        </Card>
+      ) : null}
 
-      {pharmacies.map((pharmacy) => {
-        const active = pharmacy.id === selected;
-        const full = pharmacy.inStock === total;
-        return (
-          <Pressable
-            key={pharmacy.id}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: active }}
-            onPress={() => setSelected(pharmacy.id)}
-            style={[styles.pharmacy, active && styles.pharmacyActive]}
-          >
-            <Ionicons
-              name={active ? 'radio-button-on' : 'radio-button-off'}
-              size={26}
-              color={active ? colors.brand : colors.border}
-            />
-            <View style={styles.flex}>
-              <AppText style={styles.pharmacyName}>{pharmacy.name[language]}</AppText>
-              <AppText style={styles.pharmacyDetail}>{pharmacy.detail[language]}</AppText>
-              <View style={[styles.stock, full ? styles.stockFull : styles.stockPartial]}>
-                <AppText style={[styles.stockText, { color: full ? colors.success : colors.yellowText }]}>
-                  {L(full ? 'stockFull' : 'stockPartial', { a: pharmacy.inStock, b: total })[language]}
-                </AppText>
-              </View>
-            </View>
-            <AppText style={styles.price}>{nf(formatTaka(pharmacy.price))}</AppText>
-          </Pressable>
-        );
-      })}
-      <AppText style={styles.note}>{t('pharmacyReserveNote')}</AppText>
+      {total > 0 && !locked ? (
+        <>
+          <View style={styles.titleBlock}>
+            <BiText text={L('rxWhereTitle')} style={styles.sectionTitle} />
+            <AppText style={styles.sectionSub}>{L('rxWhereSubtitle', { n: total })[language]}</AppText>
+          </View>
+
+          {loadError ? (
+            <Card style={styles.errorCard}>
+              <AppText style={styles.errorText}>{t('rxPharmaciesError')} {loadError}</AppText>
+            </Card>
+          ) : null}
+          {!options && !loadError ? <ActivityIndicator color={colors.brand} /> : null}
+
+          {(options ?? []).map((pharmacy) => {
+            const active = pharmacy.id === selected;
+            const full = pharmacy.inStock === pharmacy.total;
+            return (
+              <Pressable
+                key={pharmacy.id}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                onPress={() => setPicked(pharmacy.id)}
+                style={[styles.pharmacy, active && styles.pharmacyActive]}
+              >
+                <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={26} color={active ? colors.brand : colors.border} />
+                <View style={styles.flex}>
+                  <AppText style={styles.pharmacyName}>{pharmacy.name[language]}</AppText>
+                  <AppText style={styles.pharmacyDetail}>{pharmacy.detail[language]}</AppText>
+                  <View style={[styles.stock, full ? styles.stockFull : styles.stockPartial]}>
+                    <AppText style={[styles.stockText, { color: full ? colors.success : colors.yellowText }]}>
+                      {L(full ? 'stockFull' : 'stockPartial', { a: pharmacy.inStock, b: pharmacy.total })[language]}
+                    </AppText>
+                  </View>
+                  {pharmacy.missing.length > 0 ? (
+                    <AppText style={styles.pharmacyDetail}>
+                      {t('phMissing').replace('{names}', rx.medicines.filter((m) => pharmacy.missing.includes(m.id)).map((m) => m.name[language]).join(', '))}
+                    </AppText>
+                  ) : null}
+                </View>
+                <AppText style={styles.price}>{nf(formatTaka(pharmacy.price))}</AppText>
+              </Pressable>
+            );
+          })}
+          {saveError ? <AppText style={styles.errorInline}>{saveError}</AppText> : null}
+          <AppText style={styles.note}>{t('pharmacyReserveNote')}</AppText>
+        </>
+      ) : null}
     </AppScreen>
   );
 }
@@ -149,5 +259,11 @@ const styles = StyleSheet.create({
   stockPartial: { backgroundColor: colors.yellow },
   stockText: { fontSize: 12, fontWeight: '600' },
   price: { color: colors.brand, fontSize: 20, fontWeight: '700' },
-  note: { color: colors.muted, fontSize: 11, textAlign: 'center' },
+  note: { color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center' },
+  orderCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  empty: { alignItems: 'center', gap: 8, paddingVertical: 28 },
+  emptyTitle: { color: colors.text, fontSize: 15, fontWeight: '700', textAlign: 'center' },
+  errorCard: { backgroundColor: colors.yellow, borderColor: colors.yellow },
+  errorText: { color: colors.yellowText, fontSize: 13, lineHeight: 19 },
+  errorInline: { color: colors.danger, fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });

@@ -11,6 +11,7 @@ import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { useQueuePoll } from '../../hooks/usePolling';
+import { isBackendConfigured } from '../../services/api';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 
 /** Doctor's "today" screen: who is with the doctor, who is next (with AI pre-visit summary), Call next. */
@@ -80,6 +81,11 @@ export default function DoctorQueueScreen() {
           </View>
         ))}
       </Card>
+
+      {/* Visiting days, times and fee: saved on the server, so needs a backend. */}
+      {isBackendConfigured() ? (
+        <ActionButton label={t('schLink')} onPress={() => router.push('/schedule')} variant="secondary" />
+      ) : null}
     </AppScreen>
   );
 }

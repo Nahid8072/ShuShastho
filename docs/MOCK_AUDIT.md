@@ -369,3 +369,79 @@ There is no frontend test runner in the project (no jest), so this check is manu
   - (d) an AI failure is an error, not dengue text;
   - slot taken and cancel, sign-in required, red-flag alert names, and the demo-login session.
 - The frontend API client was also checked end to end against the backend on in-memory MongoDB.
+
+---
+
+## Step 3 fix: clinical records on the server (branch `fix-3-clinical-data`)
+
+### What changed
+- **New backend module `backend/app/care.py`.** It stores everything in MongoDB, and each collection is seeded only when missing:
+  - `medicines`
+  - `prescriptions`
+  - `pharmacy_orders`
+  - `checkins`
+  - `reports`
+- **Consultation → prescription.**
+  - The doctor's "Send & finish" calls `POST /v1/prescriptions`. Only the appointment's own doctor may send it.
+  - The prescription is stored and linked to the patient's account, and the visit is finished. The booking then shows as `completed`, and the queue row as done.
+  - The doctor picks medicines from `GET /v1/medicines`, never from AI text. Diagnosis is free text, and there's an optional follow-up of 3, 7 or 14 days.
+  - With nothing filled in, the visit is just finished with `POST /v1/queue/{id}/finish`.
+  - The diagnosis and medicines are no longer pre-filled with the dengue example.
+- **Pharmacy stock and prices** come from each pharmacy's own per-medicine stock list. `GET /v1/prescriptions/{id}/pharmacies` computes, for each pharmacy:
+  - how many of the prescribed medicines it has in stock;
+  - the price;
+  - which medicines are missing.
+- **Pharmacy orders.**
+  - The patient reserves with `POST /v1/pharmacy-orders`. A new request replaces one that's still waiting. Once a pharmacy has accepted, the patient can't move the order elsewhere.
+  - The pharmacist sees the orders for **their own** pharmacy, matched by `profile.pharmacyId` or the organization name, via `GET /v1/pharmacy/orders`. The screen polls every 5 s.
+  - The pharmacist can accept, partly accept (the price is recomputed), reject, and then mark ready. Each answer can be given only once.
+- **Recovery check-in** is saved with `POST /v1/checkins`, including the day of the medicine course and a red flag. A red flag is any warning symptom or a temperature of 103 °F or more. The 999 alert still shows at once, before anything is saved.
+- **Lab reports.**
+  - The patient reads their own reports from `GET /v1/records/mine`. "Viewed" and "Share with doctor" are saved; sharing goes to the doctor of their latest visit.
+  - A patient with no reports sees an empty state.
+  - The comparison with the last report is computed from the patient's own older report with the same test.
+  - The demo patient account (01711000001) gets 2 fictional seeded reports. No one else gets them.
+  - The fake "Save PDF" button, which only said "Saved", has been removed.
+- **Records timeline** is built from the patient's real data, with an empty state when there's nothing yet:
+  - bookings
+  - prescriptions
+  - pharmacy orders
+  - reports
+  - check-ins, including today's due one while the medicine course runs
+  - the follow-up date
+
+  The fixed "AI check" step and the "safety check OK" claim are gone.
+- **Walk-in** is saved with `POST /v1/queue/{doctorId}/walk-in`. It gets the next serial, is already checked in, and is linked to the patient's account if that phone number has one.
+- **Doctor schedule**: a new screen, *Edit visiting hours* (`src/app/(doctor)/schedule.tsx`), calls `PUT /v1/doctors/me/schedule` to save days, times and fee. Booking uses the new times at once.
+- **Super admin** figures are counted live by `GET /v1/admin/overview`: hospitals, bookable doctors, patient accounts, AI chats today, and per-hospital doctors and patients today. Approving a hospital is saved.
+- **SOS** lists the catalog hospitals, nearest first when location permission was **already** granted. It never asks for permission, so no prompt can cover the 999 button.
+- **Frontend**:
+  - `src/services/care.ts` holds every call for the above.
+  - `JourneyContext` now loads the patient's records and reloads after each change and on Retry.
+  - "Consultation done" on the Serials tab now comes from the server.
+- **Pure demo mode** (no `EXPO_PUBLIC_API_URL`): `care.ts` uses a small local store with the demo story, so the one-device role switcher still shows doctor → patient → pharmacist. Without a backend, the schedule editor is hidden.
+
+### Still not real (later steps)
+- **OTP** is still the fixed `123456`. This is the next step (email first, then SMS).
+- **Lab reports** have no upload or lab integration yet. Only the demo patient's seeded reports exist, and their summary is stored text, not generated. A shared report isn't shown on the doctor's side yet.
+- **Prescriptions** use the fixed dose and schedule from the medicine list; the doctor can't change the dose yet.
+- **Hospital approval** is stored but doesn't hide unapproved hospitals from booking.
+- **SOS hospital call buttons** don't dial, because there are no verified hospital numbers. The 999 button dials at once.
+- **"AI chats today"** counts conversations that sent a message today. Conversations aren't linked to patients, so the timeline has no "AI check" step.
+
+### Tests
+- `backend/tests/test_care.py` adds 11 mongomock tests:
+  - a prescription reaches only that patient;
+  - only the appointment's doctor can prescribe;
+  - pharmacy stock and price, and the order flow, including partial answers and double answers;
+  - a new request replaces a waiting one;
+  - check-in red flag;
+  - reports belong to their patient, and sharing a report;
+  - walk-in serial and account link;
+  - finish visit, and call-next skips finished patients;
+  - the schedule editor;
+  - the super admin overview and its permissions;
+  - the medicine list.
+- All 22 backend tests pass.
+- The app's own `care.ts` and `api.ts` were run end to end against the backend on in-memory MongoDB, through new patient → doctor e-Rx → reserve → pharmacist accept and ready → check-in → walk-in → schedule → admin. They were also run in pure demo mode.
+- `backend/reset_demo.py` now also clears the new collections.

@@ -68,12 +68,17 @@ export default function SerialsScreen() {
 
   const today = toIsoDate(new Date());
   const isTracked = (a: Appointment) => a.doctorId === queue.doctorId && a.serial === queue.serial;
+  // The visit is over: the doctor finished it / sent the prescription (server), or the simulated consultation ran (pure demo).
+  const consultedFor = (a: Appointment) =>
+    a.status === 'completed'
+    || journey.records.prescriptions.some((p) => p.appointmentId === a.id)
+    || (!isBackendConfigured() && isTracked(a) && journey.demoConsulted);
 
   function statusOf(a: Appointment): ApptStatus {
     if (a.status === 'cancelled') return 'cancelled';
     if (a.date < today) return 'done';
     if (isTracked(a)) {
-      if (journey.consulted || queue.nowServing > a.serial) return 'done';
+      if (consultedFor(a) || queue.nowServing > a.serial) return 'done';
       // Backend: the server says whether the desk checked this booking in. Demo: the shared local desk list.
       const atDesk = isBackendConfigured()
         ? Boolean(a.checkedIn || queue.remote?.items.some((p) => p.serialNumber === a.serial && p.checkedIn))
@@ -86,6 +91,7 @@ export default function SerialsScreen() {
   // Upcoming (today or later, not cancelled), soonest first. The live queue card follows one of them.
   const upcoming = appointments.filter((a) => a.status !== 'cancelled' && a.date >= today).sort(byWhen);
   const selected = upcoming.find(isTracked);
+  const consulted = selected ? consultedFor(selected) : false;
   const firstUpcoming = upcoming[0];
   const trackedKey = `${queue.doctorId}#${queue.serial}`;
   useEffect(() => {
@@ -109,11 +115,12 @@ export default function SerialsScreen() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  // Simulated consultation: short pause, then the prescription opens.
+  // Pure demo only: simulated consultation, short pause, then the prescription opens. With a backend the doctor
+  // finishes the visit from their own app.
   function startConsultation() {
     setConsulting(true);
     timer.current = setTimeout(() => {
-      journey.completeConsultation();
+      journey.completeDemoConsultation();
       setConsulting(false);
       router.push('/prescription');
     }, DEMO.consultationMs);
@@ -124,7 +131,7 @@ export default function SerialsScreen() {
     { label: L('booked'), state: 'done' },
     { label: L('checkedIn'), state: 'done' },
     { label: L('waitingState'), state: queue.isMyTurn ? 'done' : 'current' },
-    { label: L('consultation'), state: journey.consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
+    { label: L('consultation'), state: consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
   ];
 
   return (
@@ -188,17 +195,15 @@ export default function SerialsScreen() {
             <AppText style={styles.turnText}>{t('yourTurn')}</AppText>
           </View>
         )}
-        {queue.isMyTurn && (
-          journey.consulted ? (
-            <ActionButton label={t('viewPrescription')} onPress={() => router.push('/prescription')} />
-          ) : (
-            <ActionButton
-              label={consulting ? t('consultingNow') : t('startConsultation')}
-              onPress={startConsultation}
-              disabled={consulting}
-            />
-          )
-        )}
+        {consulted ? (
+          <ActionButton label={t('viewPrescription')} onPress={() => router.push('/prescription')} />
+        ) : queue.isMyTurn && !isBackendConfigured() ? (
+          <ActionButton
+            label={consulting ? t('consultingNow') : t('startConsultation')}
+            onPress={startConsultation}
+            disabled={consulting}
+          />
+        ) : null}
 
         <View style={styles.metrics}>
           <Metric label={L('nowServing')} value={`#${nf(queue.nowServing)}`} />

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { callNextPatient, checkInAppointment, isBackendConfigured, isDemoMode, markNoShow, restoreAppointment, type PaymentInfo, type QueueResponse } from '../services/api';
 import { getMyAppointments, subscribeAppointments, type Appointment } from '../services/data';
+import { addWalkIn as addWalkInApi } from '../services/care';
 import { catalogDoctor } from '../services/catalog';
 import { DEMO, DEMO_QUEUE, DemoQueuePatient, Localized } from '../services/mock';
 import { useQueue } from './QueueContext';
@@ -34,7 +35,8 @@ type DeskContextValue = {
   setNoShow: (serial: number, noShow: boolean) => void;
   /** Mock QR scan: checks in the next patient who has not arrived. Returns them, or null if none left. */
   scanQr: () => DeskPatient | null;
-  addWalkIn: (input: { name: string; phone: string; age: number; reason: string }) => DeskPatient;
+  /** Registers a walk-in for today (server: POST /v1/queue/{doctorId}/walk-in). Resolves to the new serial. */
+  addWalkIn: (input: { name: string; phone: string; age: number; reason: string }) => Promise<number>;
   callNext: () => DeskPatient | null;
   finishVisit: (serial: number) => void;
 };
@@ -59,10 +61,10 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   // Consultation fee of the selected doctor (catalog); the demo fee only when the doctor is unknown.
   const fee = catalogDoctor(queue.doctorId)?.fee ?? DEMO.fee;
 
-  // Backend queue (when reachable) + local walk-ins. Without server data: the local demo list in demo mode,
-  // otherwise only the local walk-ins (the connection banner shows).
+  // Backend queue (walk-ins included). Without server data: the local demo list in demo mode, otherwise nothing
+  // (the connection banner shows).
   const baseEntries = useMemo<Entry[]>(() => {
-    if (!remote) return isDemoMode() ? entries : entries.filter((e) => e.walkIn);
+    if (!remote) return isDemoMode() ? entries : [];
     const doneLocally = new Set(entries.filter((e) => e.done).map((e) => e.serial));
     const fromServer: Entry[] = remote.items.map((item) => ({
       serial: item.serialNumber,
@@ -71,9 +73,9 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
       age: item.age,
       summary: item.summary,
       checkedIn: item.checkedIn,
-      walkIn: false,
+      walkIn: item.walkIn ?? false,
       noShow: item.noShow,
-      done: doneLocally.has(item.serialNumber),
+      done: item.status === 'done' || doneLocally.has(item.serialNumber),
       appointmentId: item.appointmentId,
       payment: {
         method: item.paymentMethod ?? 'cash_at_chamber',
@@ -82,7 +84,7 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
         amount: item.amount ?? fee,
       },
     }));
-    return [...fromServer, ...entries.filter((e) => e.walkIn)];
+    return fromServer;
   }, [remote, entries, fee]);
 
   const myPayment = useMemo(
@@ -159,15 +161,22 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   }, [patients, checkIn]);
 
   const addWalkIn = useCallback(
-    ({ name, phone, age, reason }: { name: string; phone: string; age: number; reason: string }) => {
+    async ({ name, phone, age, reason }: { name: string; phone: string; age: number; reason: string }) => {
+      if (isBackendConfigured()) {
+        // Saved on the server (next serial, checked in); errors reach the walk-in screen.
+        const result = await addWalkInApi(queue.doctorId, { name, phone, age, reason });
+        applyRemote(result.queue);
+        return result.serialNumber;
+      }
+      // Pure demo (no backend): the local demo list.
       const serial = baseEntries.reduce((max, e) => Math.max(max, e.serial), 0) + 1;
       const label: Localized = { en: name, bn: name };
       const summary: Localized = { en: reason || 'Walk-in visit', bn: reason || 'ওয়াক-ইন ভিজিট' };
       const entry: Entry = { serial, name: label, phone, age, summary, checkedIn: true, walkIn: true, noShow: false, done: false };
       setEntries((current) => [...current, entry]);
-      return { ...entry, payment: { method: 'cash_at_chamber' as const, status: 'pay_at_chamber' as const, amount: fee }, status: 'waiting' as const };
+      return serial;
     },
-    [baseEntries, fee],
+    [baseEntries, queue.doctorId, applyRemote],
   );
 
   const callNext = useCallback(() => {

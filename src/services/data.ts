@@ -445,7 +445,8 @@ export type Appointment = {
   reason: string;
   /** Missing on appointments saved before payments existed (treated as pay at chamber). */
   payment?: PaymentInfo;
-  status: 'upcoming' | 'cancelled';
+  /** 'completed' once the doctor has finished the visit. */
+  status: 'upcoming' | 'cancelled' | 'completed';
   /** Backend only: the front desk has checked this patient in. */
   checkedIn?: boolean;
   /** Replaced by a newer booking of the same demo slot; never shown. */

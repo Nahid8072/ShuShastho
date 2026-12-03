@@ -106,7 +106,7 @@ function SessionProviders({ children }: React.PropsWithChildren) {
   return (
     <QueueProvider key={key} role={session?.role}>
       <DeskProvider>
-        <JourneyProvider>{children}</JourneyProvider>
+        <JourneyProvider role={session?.role}>{children}</JourneyProvider>
       </DeskProvider>
     </QueueProvider>
   );

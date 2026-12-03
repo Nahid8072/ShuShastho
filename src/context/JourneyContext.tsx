@@ -1,90 +1,89 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { DemoMedicine, prescription } from '../services/mock';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { Role } from './AuthContext';
+import { subscribeRetry } from '../services/connection';
+import {
+  fetchRecords,
+  isDemoConsulted,
+  markDemoConsulted,
+  subscribeCare,
+  type CheckIn,
+  type LabReport,
+  type PharmacyOrder,
+  type Prescription,
+  type Records,
+} from '../services/care';
+import { toIsoDate } from '../utils/format';
 
 /**
- * Demo patient journey shared by several screens:
- * consultation done → prescription → medicine reserved → report → check-in.
- * With a real backend this would come from the API instead.
+ * The signed-in patient's records after the booking: prescriptions, pharmacy orders, recovery check-ins and lab
+ * reports (services/care.ts: the server, or the local demo store without a backend). Reloads after every change
+ * and on Retry. Only loads for patients; staff screens call care.ts directly.
  */
-/** What the doctor actually sent from the consultation screen ("Send & finish"). */
-export type SentRx = { medicineIds: string[]; tests: string[] };
+export type RecordsStatus = 'loading' | 'ready' | 'error';
 
-/** Pharmacy's answer to the patient's pickup reservation. */
-export type PharmacyStatus = 'none' | 'requested' | 'accepted' | 'partial' | 'rejected' | 'ready';
-
-type JourneyState = {
-  consulted: boolean;
-  pharmacyStatus: PharmacyStatus;
-  /** Medicines the pharmacy could not supply (only for a partial answer). */
-  unavailableMedicineIds: string[];
-  sentRx: SentRx | null;
-  reservedPharmacyId: string | null;
-  reportViewed: boolean;
-  reportShared: boolean;
-  checkInDone: boolean;
+type JourneyContextValue = {
+  status: RecordsStatus;
+  records: Records;
+  /** The latest prescription, if any. */
+  rx: Prescription | null;
+  /** The latest pharmacy order for that prescription, if any. */
+  order: PharmacyOrder | null;
+  /** The latest lab report, if any. */
+  report: LabReport | null;
+  /** Today's check-in for the latest prescription, once submitted. */
+  checkInToday: CheckIn | null;
+  /** Pure demo only: the simulated consultation on the live-queue card is over. */
+  demoConsulted: boolean;
+  completeDemoConsultation: () => void;
+  reload: () => void;
 };
 
-type JourneyContextValue = JourneyState & {
-  /** The prescription the patient sees: the doctor's selection once sent, otherwise the demo default. */
-  rx: { medicines: DemoMedicine[]; tests: string[] };
-  completeConsultation: () => void;
-  /** Doctor sends the e-prescription: marks the consultation done and makes this Rx visible to the patient. */
-  sendPrescription: (rx: SentRx) => void;
-  reservePharmacy: (id: string) => void;
-  /** Pharmacist answers the request. `unavailableIds` only applies to 'partial'. */
-  respondPharmacy: (status: 'accepted' | 'partial' | 'rejected', unavailableIds?: string[]) => void;
-  markPharmacyReady: () => void;
-  markReportViewed: () => void;
-  shareReport: () => void;
-  completeCheckIn: () => void;
-};
+const EMPTY: Records = { prescriptions: [], orders: [], checkins: [], reports: [] };
 
 const JourneyContext = createContext<JourneyContextValue | null>(null);
 
-const initial: JourneyState = {
-  consulted: false,
-  pharmacyStatus: 'none',
-  unavailableMedicineIds: [],
-  sentRx: null,
-  reservedPharmacyId: null,
-  reportViewed: false,
-  reportShared: false,
-  checkInDone: false,
-};
+export function JourneyProvider({ role, children }: React.PropsWithChildren<{ role?: Role }>) {
+  const [records, setRecords] = useState<Records>(EMPTY);
+  const [status, setStatus] = useState<RecordsStatus>('loading');
+  const isPatient = role === 'patient';
 
-export function JourneyProvider({ children }: React.PropsWithChildren) {
-  const [state, setState] = useState<JourneyState>(initial);
+  const reload = useCallback(() => {
+    if (!isPatient) return;
+    fetchRecords()
+      .then((next) => {
+        setRecords(next);
+        setStatus('ready');
+      })
+      .catch(() => setStatus((current) => (current === 'ready' ? 'ready' : 'error')));
+  }, [isPatient]);
 
-  const completeConsultation = useCallback(() => setState((s) => ({ ...s, consulted: true })), []);
-  const sendPrescription = useCallback((rx: SentRx) => setState((s) => ({ ...s, consulted: true, sentRx: rx })), []);
-  const reservePharmacy = useCallback(
-    (id: string) => setState((s) => ({ ...s, reservedPharmacyId: id, pharmacyStatus: 'requested', unavailableMedicineIds: [] })),
-    [],
-  );
-  const respondPharmacy = useCallback(
-    (status: 'accepted' | 'partial' | 'rejected', unavailableIds: string[] = []) =>
-      setState((s) => ({ ...s, pharmacyStatus: status, unavailableMedicineIds: status === 'partial' ? unavailableIds : [] })),
-    [],
-  );
-  const markPharmacyReady = useCallback(
-    () => setState((s) => (s.pharmacyStatus === 'accepted' || s.pharmacyStatus === 'partial' ? { ...s, pharmacyStatus: 'ready' } : s)),
-    [],
-  );
-  const markReportViewed = useCallback(() => setState((s) => (s.reportViewed ? s : { ...s, reportViewed: true })), []);
-  const shareReport = useCallback(() => setState((s) => ({ ...s, reportShared: true })), []);
-  const completeCheckIn = useCallback(() => setState((s) => ({ ...s, checkInDone: true })), []);
+  useEffect(() => {
+    reload();
+    const offCare = subscribeCare(reload);
+    const offRetry = subscribeRetry(reload);
+    return () => {
+      offCare();
+      offRetry();
+    };
+  }, [reload]);
 
   const value = useMemo<JourneyContextValue>(() => {
-    const sent = state.sentRx;
-    const rx = {
-      medicines: sent ? prescription.medicines.filter((m) => sent.medicineIds.includes(m.id)) : prescription.medicines,
-      tests: sent ? sent.tests : prescription.tests,
-    };
+    const rx = records.prescriptions[0] ?? null;
+    const today = toIsoDate(new Date());
     return {
-      ...state, rx, completeConsultation, sendPrescription, reservePharmacy, respondPharmacy, markPharmacyReady,
-      markReportViewed, shareReport, completeCheckIn,
+      status: isPatient ? status : 'ready',
+      records,
+      rx,
+      order: rx ? records.orders.find((o) => o.prescriptionId === rx.id) ?? null : null,
+      report: records.reports[0] ?? null,
+      checkInToday: rx ? records.checkins.find((c) => c.prescriptionId === rx.id && c.date === today) ?? null : null,
+      // Module state of the demo store; every change to it also replaces `records` (subscribeCare -> reload).
+      demoConsulted: isDemoConsulted(),
+      completeDemoConsultation: markDemoConsulted,
+      reload,
     };
-  }, [state, completeConsultation, sendPrescription, reservePharmacy, respondPharmacy, markPharmacyReady, markReportViewed, shareReport, completeCheckIn]);
+  }, [records, status, isPatient, reload]);
+
   return <JourneyContext.Provider value={value}>{children}</JourneyContext.Provider>;
 }
 

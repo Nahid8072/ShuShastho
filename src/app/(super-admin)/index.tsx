@@ -1,21 +1,49 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { StaffFooter } from '../../components/StaffFooter';
 import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { HOSPITALS, PLATFORM } from '../../services/mock';
+import { usePoll } from '../../hooks/usePolling';
+import { isBackendConfigured } from '../../services/api';
+import { approveHospital, fetchAdminOverview, type AdminOverview } from '../../services/care';
+import { apiErrorText } from '../../utils/apiError';
 
-/** Super admin dashboard (web): platform totals and hospital approvals. All figures are fictional demo data. */
+/**
+ * Super admin dashboard (web): platform totals and hospital approvals, counted live from the database
+ * (GET /v1/admin/overview). Only pure demo mode (no backend) shows the fictional demo figures.
+ */
 export default function SuperAdminScreen() {
   const { t, tf, L, nf, language } = useLanguage();
   const { session } = useAuth();
-  const [approved, setApproved] = useState<Record<string, boolean>>(
-    Object.fromEntries(HOSPITALS.map((h) => [h.id, h.approved])),
-  );
+  const [overview, setOverview] = useState<AdminOverview | null>(null);
+  const [error, setError] = useState('');
+  const [approving, setApproving] = useState('');
 
-  const totalDoctors = HOSPITALS.reduce((sum, h) => sum + h.doctors, 0);
+  const load = useCallback(() => {
+    fetchAdminOverview()
+      .then((next) => {
+        setOverview(next);
+        setError('');
+      })
+      .catch((e) => setError(apiErrorText(e, t)));
+  }, [t]);
+  usePoll(load, 30_000);
+
+  async function approve(id: string) {
+    setApproving(id);
+    try {
+      setOverview(await approveHospital(id));
+      setError('');
+    } catch (e) {
+      setError(apiErrorText(e, t));
+    } finally {
+      setApproving('');
+    }
+  }
+
+  const totals = overview?.totals;
 
   return (
     <AppScreen
@@ -23,24 +51,29 @@ export default function SuperAdminScreen() {
       contentStyle={styles.content}
       footer={<StaffFooter />}
     >
-      <View style={styles.grid}>
-        <Kpi label={t('saHospitals')} value={nf(HOSPITALS.length)} bg={colors.mint2} fg={colors.brand} />
-        <Kpi label={t('saDoctors')} value={nf(totalDoctors)} bg={colors.blue} fg={colors.blueText} />
-        <Kpi label={t('saPatients')} value={nf(PLATFORM.patients.toLocaleString('en-US'))} bg={colors.pink} fg={colors.pinkText} />
-        <Kpi label={t('saAiChats')} value={nf(PLATFORM.aiChatsToday)} bg={colors.yellow} fg={colors.yellowText} />
-      </View>
-      <AppText style={styles.note}>{t('saDemoFigures')}</AppText>
+      {error ? <Card style={styles.warn}><AppText style={styles.warnText}>{t('saLoadError')} {error}</AppText></Card> : null}
+      {!overview && !error ? <ActivityIndicator color={colors.brand} /> : null}
+
+      {totals ? (
+        <View style={styles.grid}>
+          <Kpi label={t('saHospitals')} value={nf(totals.hospitals)} bg={colors.mint2} fg={colors.brand} />
+          <Kpi label={t('saDoctors')} value={nf(totals.doctors)} bg={colors.blue} fg={colors.blueText} />
+          <Kpi label={t('saPatients')} value={nf(totals.patients.toLocaleString('en-US'))} bg={colors.pink} fg={colors.pinkText} />
+          <Kpi label={t('saAiChats')} value={nf(totals.aiChatsToday)} bg={colors.yellow} fg={colors.yellowText} />
+        </View>
+      ) : null}
+      {!isBackendConfigured() ? <AppText style={styles.note}>{t('saDemoFigures')}</AppText> : null}
 
       <BiText text={L('saHospitals')} style={styles.heading} />
       <Card style={styles.table}>
-        {HOSPITALS.map((hospital, index) => {
-          const ok = approved[hospital.id];
+        {(overview?.hospitals ?? []).map((hospital, index) => {
+          const ok = hospital.approved;
           return (
             <View key={hospital.id} style={[styles.row, index > 0 && styles.divider]}>
               <View style={styles.flex}>
                 <AppText style={styles.name}>{hospital.name[language]}</AppText>
                 <AppText style={styles.meta}>
-                  {tf('saDoctorsCount', { n: hospital.doctors })} · {tf('saPatientsToday', { n: hospital.patientsToday })}
+                  {tf('saDoctorsCount', { n: nf(hospital.doctors) })} · {tf('saPatientsToday', { n: nf(hospital.patientsToday) })}
                 </AppText>
               </View>
               <View style={[styles.chip, { backgroundColor: ok ? colors.mint2 : colors.yellow }]}>
@@ -51,8 +84,9 @@ export default function SuperAdminScreen() {
               {!ok ? (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => setApproved((current) => ({ ...current, [hospital.id]: true }))}
-                  style={({ pressed }) => [styles.approve, pressed && styles.pressed]}
+                  disabled={approving === hospital.id}
+                  onPress={() => approve(hospital.id)}
+                  style={({ pressed }) => [styles.approve, (pressed || approving === hospital.id) && styles.pressed]}
                 >
                   <AppText style={styles.approveText}>{t('saApprove')}</AppText>
                 </Pressable>
@@ -93,4 +127,6 @@ const styles = StyleSheet.create({
   approve: { backgroundColor: colors.brand, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
   approveText: { color: colors.surface, fontSize: 12, fontWeight: '700' },
   pressed: { opacity: 0.8 },
+  warn: { backgroundColor: colors.yellow, borderColor: colors.yellow },
+  warnText: { color: colors.yellowText, fontSize: 13, lineHeight: 19 },
 });

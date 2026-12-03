@@ -77,7 +77,8 @@ export type ApiAppointment = {
   patient: ApiPatient;
   reason: string;
   payment: PaymentInfo;
-  status: 'upcoming' | 'cancelled';
+  /** 'completed' once the doctor has finished the visit. */
+  status: 'upcoming' | 'cancelled' | 'completed';
   checkedIn?: boolean;
   createdAt: string;
 };
@@ -485,6 +486,8 @@ export type QueueItem = {
   summary: Localized;
   checkedIn: boolean;
   noShow: boolean;
+  /** Registered at the front desk without a booking. */
+  walkIn?: boolean;
   status: 'done' | 'serving' | 'waiting' | 'no_show';
   /** 24h "HH:mm" of the booking (missing for walk-ins / older rows). */
   time?: string | null;
@@ -599,3 +602,9 @@ export function apiUpdateMe(patch: Partial<ApiProfile>): Promise<ApiProfile> {
 export function apiChangePassword(currentPassword: string, newPassword: string) {
   return request('/v1/users/me/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }, isOk);
 }
+
+/* ------------------------- shared with other services ------------------------- */
+
+/** The same client (timeouts, GET retry, typed ApiError, offline flag) for the other service modules (care.ts). */
+export { isRecord, request as apiRequest };
+export type { RequestOptions };

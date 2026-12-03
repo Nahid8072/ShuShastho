@@ -1,44 +1,84 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AiSummary } from '../../components/AiSummary';
 import { ActionButton, AppScreen, AppText, BiText, FONT_FAMILIES, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
-import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { DEMO, prescription } from '../../services/mock';
+import { useQueue } from '../../context/QueueContext';
+import { isBackendConfigured } from '../../services/api';
+import { demoAppointmentId, fetchMedicines, finishVisit, sendPrescription, type Medicine } from '../../services/care';
+import { DEMO, prescription as demoRx } from '../../services/mock';
+import { apiErrorText } from '../../utils/apiError';
 import { goBack } from '../../utils/navigation';
 
-const TEST_OPTIONS = ['CBC', 'NS1', 'Urine R/E'] as const;
+const FOLLOW_UP_DAYS = [null, 3, 7, 14] as const;
 
 /**
- * Consultation + e-prescription. For the demo patient (serial #17) "Send & finish" stores the selected
- * Rx in JourneyContext, so it appears on the patient's side; other patients are just marked done.
+ * Consultation + e-prescription. "Send & finish" stores the prescription for this visit on the server (the
+ * patient sees it in their app) and finishes the visit; with nothing filled in it only finishes the visit.
+ * Medicines come from the medicine list (GET /v1/medicines), never from AI text.
  */
 export default function ConsultScreen() {
   const { t, tf, L, nf, language } = useLanguage();
   const desk = useDesk();
-  const journey = useJourney();
+  const queue = useQueue();
   const params = useLocalSearchParams<{ serial?: string }>();
   const patient = desk.patients.find((p) => String(p.serial) === params.serial);
-  const isDemoPatient = patient?.serial === DEMO.serial;
+  // Pure demo only: the demo patient's visit starts from the demo prescription.
+  const demoStory = !isBackendConfigured() && patient?.serial === DEMO.serial;
 
-  const [medicineIds, setMedicineIds] = useState<string[]>(prescription.medicines.map((m) => m.id));
-  const [tests, setTests] = useState<string[]>([...prescription.tests]);
-  const [diagnosis, setDiagnosis] = useState('');
+  const [catalog, setCatalog] = useState<{ medicines: Medicine[]; tests: string[] } | null>(null);
+  const [catalogError, setCatalogError] = useState('');
+  const [medicineIds, setMedicineIds] = useState<string[]>(demoStory ? demoRx.medicineIds : []);
+  const [tests, setTests] = useState<string[]>(demoStory ? demoRx.tests : []);
+  const [diagnosis, setDiagnosis] = useState(demoStory ? demoRx.diagnosis[language] : '');
+  const [followUp, setFollowUp] = useState<number | null>(demoStory ? demoRx.followUpInDays : null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [sent, setSent] = useState(false);
 
-  const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  const hasContent = isDemoPatient ? medicineIds.length + tests.length > 0 : true;
+  useEffect(() => {
+    let active = true;
+    fetchMedicines()
+      .then((list) => active && setCatalog(list))
+      .catch((error) => active && setCatalogError(apiErrorText(error, t)));
+    return () => {
+      active = false;
+    };
+  }, [t]);
 
-  const sendAndFinish = () => {
-    if (!patient || !hasContent) return;
-    if (isDemoPatient) journey.sendPrescription({ medicineIds, tests });
-    desk.finishVisit(patient.serial);
-    setSent(true);
-  };
+  const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
+  const hasRx = medicineIds.length + tests.length > 0 || diagnosis.trim().length > 0;
+
+  async function sendAndFinish() {
+    if (!patient || sending) return;
+    const appointmentId = patient.appointmentId ?? demoAppointmentId(patient.serial);
+    if (isBackendConfigured() && !patient.appointmentId) {
+      setSendError(t('connectionError'));
+      return;
+    }
+    setSending(true);
+    setSendError('');
+    try {
+      if (hasRx) {
+        await sendPrescription({ appointmentId, diagnosis: diagnosis.trim(), medicineIds, tests, followUpDays: followUp });
+        queue.refresh();
+      } else {
+        const updated = await finishVisit(appointmentId);
+        if (updated) queue.applyRemote(updated);
+      }
+      desk.finishVisit(patient.serial);
+      setSent(true);
+    } catch (error) {
+      // Not saved: the form stays as it is so the doctor can try again.
+      setSendError(apiErrorText(error, t));
+    } finally {
+      setSending(false);
+    }
+  }
 
   if (!patient) {
     return (
@@ -56,7 +96,7 @@ export default function ConsultScreen() {
         <View style={styles.flex}>
           {sent
             ? <ActionButton label={t('csBackToQueue')} onPress={() => goBack('/(doctor)')} />
-            : <ActionButton label={t('csSendFinish')} onPress={sendAndFinish} disabled={!hasContent} />}
+            : <ActionButton label={sending ? t('pleaseWait') : t('csSendFinish')} onPress={sendAndFinish} disabled={sending} />}
         </View>
       }
     >
@@ -76,67 +116,84 @@ export default function ConsultScreen() {
 
           <View style={styles.section}>
             <BiText text={L('csDiagnosis')} style={styles.heading} />
-            {isDemoPatient ? (
-              <BiText text={prescription.diagnosis} style={styles.diagnosis} />
-            ) : (
-              <TextInput
-                accessibilityLabel={t('csDiagnosis')}
-                value={diagnosis}
-                onChangeText={setDiagnosis}
-                placeholder={t('csDiagnosisPlaceholder')}
-                placeholderTextColor={colors.muted}
-                style={styles.input}
-              />
-            )}
+            <TextInput
+              accessibilityLabel={t('csDiagnosis')}
+              value={diagnosis}
+              onChangeText={setDiagnosis}
+              placeholder={t('csDiagnosisPlaceholder')}
+              placeholderTextColor={colors.muted}
+              maxLength={300}
+              style={styles.input}
+            />
           </View>
 
-          {isDemoPatient ? (
-            <>
-              <View style={styles.section}>
-                <BiText text={L('csMedicines')} style={styles.heading} />
-                {prescription.medicines.map((medicine) => {
-                  const on = medicineIds.includes(medicine.id);
-                  return (
-                    <Pressable
-                      key={medicine.id}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: on }}
-                      onPress={() => setMedicineIds((list) => toggle(list, medicine.id))}
-                      style={[styles.pick, on && styles.pickOn]}
-                    >
-                      <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? colors.brand : colors.muted} />
-                      <MaterialCommunityIcons name="pill" size={18} color={colors.green2} />
-                      <View style={styles.flex}>
-                        <AppText style={styles.pickName}>{medicine.name[language]}</AppText>
-                        <AppText style={styles.meta}>{medicine.schedule[language]}</AppText>
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
+          <View style={styles.section}>
+            <BiText text={L('csMedicines')} style={styles.heading} />
+            {catalogError ? <AppText style={styles.error}>{t('csLoadMedicines')} {catalogError}</AppText> : null}
+            {!catalog && !catalogError ? <ActivityIndicator color={colors.brand} /> : null}
+            {(catalog?.medicines ?? []).map((medicine) => {
+              const on = medicineIds.includes(medicine.id);
+              return (
+                <Pressable
+                  key={medicine.id}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  onPress={() => setMedicineIds((list) => toggle(list, medicine.id))}
+                  style={[styles.pick, on && styles.pickOn]}
+                >
+                  <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? colors.brand : colors.muted} />
+                  <MaterialCommunityIcons name="pill" size={18} color={colors.green2} />
+                  <View style={styles.flex}>
+                    <AppText style={styles.pickName}>{medicine.name[language]}</AppText>
+                    <AppText style={styles.meta}>{medicine.schedule[language]}</AppText>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
 
-              <View style={styles.section}>
-                <BiText text={L('csTests')} style={styles.heading} />
-                <View style={styles.chips}>
-                  {TEST_OPTIONS.map((test) => {
-                    const on = tests.includes(test);
-                    return (
-                      <Pressable
-                        key={test}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: on }}
-                        onPress={() => setTests((list) => toggle(list, test))}
-                        style={[styles.chip, on && styles.chipOn]}
-                      >
-                        <AppText style={[styles.chipText, on && styles.chipTextOn]}>{test}</AppText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-              {!hasContent ? <AppText style={styles.error}>{t('csNeedOne')}</AppText> : null}
-            </>
-          ) : null}
+          <View style={styles.section}>
+            <BiText text={L('csTests')} style={styles.heading} />
+            <View style={styles.chips}>
+              {(catalog?.tests ?? []).map((test) => {
+                const on = tests.includes(test);
+                return (
+                  <Pressable
+                    key={test}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    onPress={() => setTests((list) => toggle(list, test))}
+                    style={[styles.chip, on && styles.chipOn]}
+                  >
+                    <AppText style={[styles.chipText, on && styles.chipTextOn]}>{test}</AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <BiText text={L('csFollowUp')} style={styles.heading} />
+            <View style={styles.chips}>
+              {FOLLOW_UP_DAYS.map((days) => {
+                const on = followUp === days;
+                return (
+                  <Pressable
+                    key={String(days)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setFollowUp(days)}
+                    style={[styles.chip, on && styles.chipOn]}
+                  >
+                    <AppText style={[styles.chipText, on && styles.chipTextOn]}>
+                      {days === null ? t('csFollowUpNone') : tf('csFollowUpDays', { n: nf(days) })}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+          {sendError ? <AppText style={styles.error}>{sendError}</AppText> : null}
         </>
       )}
     </AppScreen>
