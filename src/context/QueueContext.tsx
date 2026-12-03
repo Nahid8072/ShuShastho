@@ -64,12 +64,13 @@ function initialState(): QueueState {
 }
 
 /** The booking the live queue should follow: the current one if still upcoming, else the soonest upcoming. */
-function pickTracked(list: Appointment[], current: { doctorId: string; serial: number }): Appointment | undefined {
+function pickTracked(list: Appointment[], current: { doctorId: string; serial: number; date: string }): Appointment | undefined {
   const today = toIsoDate(new Date());
   const upcoming = list
     .filter((a) => a.status !== 'cancelled' && a.date >= today)
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
-  return upcoming.find((a) => a.doctorId === current.doctorId && a.serial === current.serial) ?? upcoming[0];
+  // Doctor + serial + day: the same serial can exist with the same doctor on two days.
+  return upcoming.find((a) => a.doctorId === current.doctorId && a.serial === current.serial && a.date === current.date) ?? upcoming[0];
 }
 
 /**

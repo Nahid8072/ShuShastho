@@ -68,7 +68,8 @@ export default function SerialsScreen() {
   );
 
   const today = toIsoDate(new Date());
-  const isTracked = (a: Appointment) => a.doctorId === queue.doctorId && a.serial === queue.serial;
+  // A booking is doctor + serial + day: the same serial (e.g. #1) can exist with the same doctor on two days.
+  const isTracked = (a: Appointment) => a.doctorId === queue.doctorId && a.serial === queue.serial && a.date === queue.date;
   // The visit is over: the doctor finished it / sent the prescription (server), or the simulated consultation ran (pure demo).
   const consultedFor = (a: Appointment) =>
     a.status === 'completed'
