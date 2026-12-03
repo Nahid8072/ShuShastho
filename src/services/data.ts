@@ -7,22 +7,25 @@ import {
   apiRegister,
   apiResetPassword,
   apiUpdateMe,
+  cancelAppointmentApi,
   createAppointment as apiCreateAppointment,
+  fetchMyAppointments,
+  fetchSlots,
+  type ApiAppointment,
   type PaymentInfo,
   hasAuthToken,
   isBackendConfigured,
+  isDemoMode,
   setAuthToken,
 } from './api';
+import { catalogDoctor, loadCatalog } from './catalog';
 import type { Role } from '../context/AuthContext';
 import { normalizePhone, toIsoDate } from '../utils/format';
 import {
-  CATALOG_HOSPITALS,
   DEMO,
   DEMO_OTP,
   DEMO_STAFF,
-  DEPARTMENTS,
   delay,
-  doctors,
   findDoctor,
   mockSerial,
   mockSlots,
@@ -36,23 +39,34 @@ import {
 
 /**
  * Data access for the app. Screens only call these functions.
- * Today they read mock data and keep accounts/appointments on the device (AsyncStorage);
- * later each one can call the real API instead, without changing any screen.
+ * With EXPO_PUBLIC_API_URL set, everything comes from the backend (MongoDB) and failures are thrown.
+ * Without a backend (pure demo mode) the mock data in mock.ts and the device storage are used.
  */
+
+/** True when there is no backend at all: the app runs entirely on mock data and device storage. */
+const offlineDemo = () => !isBackendConfigured();
 
 /* --------------------------------- Catalog --------------------------------- */
 
 export type { Department, Hospital, Slot };
 
+/** The loaded catalog; throws when it could not be loaded (and demo mode has no mock to fall back to). */
+async function readyCatalog() {
+  const catalog = await loadCatalog();
+  if (catalog.status !== 'ready') throw new ApiError('Could not load hospitals and doctors.', 'network');
+  return catalog;
+}
+
 export async function getHospitals(): Promise<Hospital[]> {
-  return CATALOG_HOSPITALS;
+  return (await readyCatalog()).hospitals;
 }
 
 export type DepartmentWithCount = Department & { doctorCount: number };
 
 /** Departments that have doctors, with the doctor count; limited to one hospital when given. */
 export async function getDepartments(hospitalId?: string): Promise<DepartmentWithCount[]> {
-  return DEPARTMENTS.map((department) => ({
+  const { departments, doctors } = await readyCatalog();
+  return departments.map((department) => ({
     ...department,
     doctorCount: doctors.filter(
       (doctor) => doctor.departmentId === department.id && (!hospitalId || doctor.hospitalId === hospitalId),
@@ -61,6 +75,7 @@ export async function getDepartments(hospitalId?: string): Promise<DepartmentWit
 }
 
 export async function getDoctors(filter: { hospitalId?: string; departmentId?: string } = {}): Promise<DemoDoctor[]> {
+  const { doctors } = await readyCatalog();
   return doctors.filter(
     (doctor) =>
       (!filter.hospitalId || doctor.hospitalId === filter.hospitalId) &&
@@ -68,11 +83,22 @@ export async function getDoctors(filter: { hospitalId?: string; departmentId?: s
   );
 }
 
+/** Visiting times on a date. Backend: GET /v1/doctors/{id}/slots (booked times are unavailable). */
 export async function getSlots(doctorId: string, date: string): Promise<Slot[]> {
+  if (!offlineDemo()) {
+    try {
+      const slots = await fetchSlots(doctorId, date);
+      return slots.map((slot) => ({ time: slot.time, label: timeLabel(slot.time), available: slot.available }));
+    } catch (error) {
+      if (!isDemoMode()) throw error;
+    }
+  }
+  const doctor = catalogDoctor(doctorId);
+  if (!doctor) return [];
   const mine = (await readAppointments())
     .filter((a) => a.doctorId === doctorId && a.date === date && a.status === 'upcoming')
     .map((a) => a.time);
-  return mockSlots(findDoctor(doctorId), date, mine);
+  return mockSlots(doctor, date, mine);
 }
 
 /* --------------------------------- Account --------------------------------- */
@@ -420,6 +446,8 @@ export type Appointment = {
   /** Missing on appointments saved before payments existed (treated as pay at chamber). */
   payment?: PaymentInfo;
   status: 'upcoming' | 'cancelled';
+  /** Backend only: the front desk has checked this patient in. */
+  checkedIn?: boolean;
   /** Replaced by a newer booking of the same demo slot; never shown. */
   hidden?: boolean;
   createdAt: string;
@@ -437,12 +465,17 @@ export type CreateAppointmentInput = {
 
 const appointmentListeners = new Set<() => void>();
 
-/** Lets the front desk / admin screens (demo mode) notice a new booking and its payment. */
+/** Lets screens (Serials, Home, the live queue) reload after a booking or a cancellation. */
 export function subscribeAppointments(listener: () => void) {
   appointmentListeners.add(listener);
   return () => { appointmentListeners.delete(listener); };
 }
 
+function notifyAppointments() {
+  appointmentListeners.forEach((listener) => listener());
+}
+
+/* Device storage: only used without a backend (pure demo mode). */
 async function readAppointments(): Promise<Appointment[]> {
   try {
     const raw = await AsyncStorage.getItem(APPOINTMENTS_KEY);
@@ -452,36 +485,42 @@ async function readAppointments(): Promise<Appointment[]> {
   }
 }
 
+function fromApi(appointment: ApiAppointment): Appointment {
+  return { ...appointment, patient: { ...appointment.patient } };
+}
+
 /**
- * Book a slot. With a backend configured the booking only succeeds when the server answers 2xx with a serial;
- * any failure is thrown (ApiError) and nothing is saved, so the screen can show an error and offer Retry.
- * Without a backend (pure demo mode) the serial comes from the mock data.
+ * Book a slot.
+ * Backend: POST /v1/appointments with the patient, time and reason. Only the server's answer counts: any failure
+ * is thrown (ApiError) and nothing is saved, so the screen shows an error and can retry with the same key.
+ * No backend (pure demo mode): the serial comes from the mock data and the booking is kept on the device.
  */
 export async function createAppointment(input: CreateAppointmentInput): Promise<Appointment> {
-  const doctor = findDoctor(input.doctorId);
-  const chamber = doctor.chambers[0];
-  let serial: number;
-
-  if (isBackendConfigured()) {
+  if (!offlineDemo()) {
+    await loadCatalog();
+    const doctor = catalogDoctor(input.doctorId);
+    if (!doctor) throw new ApiError('Doctor not found', 'http', 404, 'doctor_not_found');
     const result = await apiCreateAppointment({
       doctorId: doctor.id,
-      chamberId: chamber.chamberId,
+      chamberId: doctor.chambers[0]?.chamberId ?? '',
       date: input.date,
+      time: input.time,
+      patient: input.patient,
+      reason: input.reason,
       paymentMethod: input.payment.method,
       paymentStatus: input.payment.status,
       transactionId: input.payment.transactionId,
       amount: input.payment.amount,
       idempotencyKey: input.idempotencyKey,
     });
-    const parsed = Number.parseInt(result.serialNumber, 10);
-    if (!Number.isFinite(parsed)) {
-      throw new ApiError('Health service returned an unexpected serial number.', 'invalid_response');
-    }
-    serial = parsed;
-  } else {
-    await delay(700);
-    serial = mockSerial(doctor, input.date, input.time);
+    notifyAppointments();
+    return fromApi(result.appointment);
   }
+
+  const doctor = findDoctor(input.doctorId);
+  const chamber = doctor.chambers[0];
+  await delay(700);
+  const serial = mockSerial(doctor, input.date, input.time);
 
   const existing = await readAppointments();
   const duplicate = existing.find((a) => a.id === `apt-${input.idempotencyKey}`);
@@ -503,20 +542,20 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
     status: 'upcoming',
     createdAt: new Date().toISOString(),
   };
-  // A new booking of the demo slot (#17) replaces the always-present demo appointment.
+  // A new booking of the demo slot (#17) replaces the demo appointment.
   const supersedes = doctor.id === DEMO.doctorId && serial === DEMO.serial
     && !existing.some((a) => a.id === DEMO_APPOINTMENT_ID);
   const stubs = supersedes ? [{ ...demoAppointment(), status: 'cancelled' as const, hidden: true }] : [];
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify([appointment, ...stubs, ...existing]));
-  appointmentListeners.forEach((listener) => listener());
+  notifyAppointments();
   return appointment;
 }
 
 const DEMO_APPOINTMENT_ID = 'apt-demo-17';
 
 /**
- * The demo story's current booking (Rahim Uddin · Dr. Farhana · #17, today). It is always dated today, and is
- * only stored once the user cancels it or books a new #17 over it.
+ * Pure demo mode only (no backend): the demo story's booking (Rahim Uddin · Dr. Farhana · #17, today).
+ * It is only stored once the user cancels it or books a new #17 over it.
  */
 function demoAppointment(): Appointment {
   const doctor = findDoctor(DEMO.doctorId);
@@ -538,15 +577,34 @@ function demoAppointment(): Appointment {
   };
 }
 
-/** My appointments: the current demo booking (#17) first, then every booking made in the app, newest first. */
-export async function getMyAppointments(): Promise<Appointment[]> {
+async function localAppointments(): Promise<Appointment[]> {
   const stored = await readAppointments();
   const visible = stored.filter((a) => !a.hidden);
   return stored.some((a) => a.id === DEMO_APPOINTMENT_ID) ? visible : [demoAppointment(), ...visible];
 }
 
-/** Cancel a future appointment (this device only; the demo backend keeps its queue unchanged). */
+/**
+ * The signed-in patient's appointments.
+ * Backend: GET /v1/appointments/mine (only this user's bookings; nothing added). Throws on failure, unless
+ * EXPO_PUBLIC_DEMO_MODE="true". No backend: the device list plus the demo booking.
+ */
+export async function getMyAppointments(): Promise<Appointment[]> {
+  if (offlineDemo()) return localAppointments();
+  try {
+    return (await fetchMyAppointments()).map(fromApi);
+  } catch (error) {
+    if (isDemoMode()) return localAppointments();
+    throw error;
+  }
+}
+
+/** Cancel a future appointment. Backend: POST /v1/appointments/{id}/cancel (throws on failure). */
 export async function cancelAppointment(id: string): Promise<void> {
+  if (!offlineDemo()) {
+    await cancelAppointmentApi(id);
+    notifyAppointments();
+    return;
+  }
   const stored = await readAppointments();
   const found = stored.find((a) => a.id === id);
   const next = found
@@ -555,7 +613,7 @@ export async function cancelAppointment(id: string): Promise<void> {
       ? [{ ...demoAppointment(), status: 'cancelled' as const }, ...stored]
       : stored;
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(next));
-  appointmentListeners.forEach((listener) => listener());
+  notifyAppointments();
 }
 
 export function appointmentTimeLabel(appointment: Pick<Appointment, 'time'>): Localized {

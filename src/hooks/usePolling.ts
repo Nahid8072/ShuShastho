@@ -1,9 +1,10 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueue } from '../context/QueueContext';
-import { fetchDoctors, fetchEmergencyAlerts, isBackendConfigured, isDemoMode, type EmergencyAlert } from '../services/api';
+import { fetchEmergencyAlerts, isBackendConfigured, type EmergencyAlert } from '../services/api';
+import { useCatalog } from '../services/catalog';
 import { subscribeRetry } from '../services/connection';
-import { doctors as demoDoctors, type DemoDoctor } from '../services/mock';
+import type { DemoDoctor } from '../services/mock';
 
 export const POLL_MS = 3000;
 
@@ -33,36 +34,11 @@ export function useQueuePoll() {
 }
 
 /**
- * Doctors from GET /v1/doctors. In demo mode the demo list shows while loading and stays when the backend fails;
- * otherwise the list is empty until the server answers, and a failure leaves it empty (the banner shows).
+ * Every doctor in the catalog (GET /v1/doctors; doctors who signed up included). Demo mode: the mock list.
+ * Empty while loading or when the backend fails (the connection banner shows; Retry reloads it).
  */
 export function useDoctors(): DemoDoctor[] {
-  const [list, setList] = useState<DemoDoctor[]>(() => (isDemoMode() ? demoDoctors : []));
-  useEffect(() => {
-    if (!isBackendConfigured()) return;
-    let active = true;
-    const load = () => {
-      fetchDoctors()
-        .then((result) => {
-          if (!active) return;
-          if (result.length > 0) {
-            // Overlay what the server knows (fee, rating, ...) on the catalog; ignore doctors it has but the catalog
-            // lacks. (Showing server-only doctors is a later step, see docs/MOCK_AUDIT.md.)
-            setList(demoDoctors.map((doctor) => ({ ...doctor, ...(result.find((r) => r.id === doctor.id) ?? {}) })));
-          }
-        })
-        .catch(() => {
-          if (active && !isDemoMode()) setList([]);
-        });
-    };
-    load();
-    const unsubscribe = subscribeRetry(load);
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
-  return list;
+  return useCatalog().doctors;
 }
 
 /** Emergency alerts (newest first), polled every 3 s. Empty when the backend is not reachable. */

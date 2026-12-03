@@ -325,3 +325,47 @@ There is no frontend test runner in the project (no jest), so this check is manu
 3. Book any doctor up to the review step and press **Confirm booking**.
 4. Expected: at once for a refused connection, or after up to 20 s if the server hangs (a booking is a POST, so it is not retried), a yellow card says "Your booking was not saved and no serial was given. Could not reach the health service…" and shows a **Retry** button. The **Connection problem — Retry** banner shows at the top. The app stays on the review step, the patient details are unchanged, no serial appears, and Serials has no new booking.
 5. Start the backend again and press **Retry**. With Dr. Farhana Ahmed the booking succeeds with the server's serial. Other doctors get the server's 404 message "Doctor or chamber not found" (no chamber is seeded for them; see section 5), and still no fake serial.
+
+---
+
+## Step 2 fix: real catalog, real bookings, per-user data (branch `fix-2-real-data`)
+
+### What changed
+- **Catalog from MongoDB.** Hospitals, departments, doctors and their visiting times now come from `GET /v1/hospitals`, `/v1/departments`, `/v1/doctors` and `/v1/doctors/{id}/slots?date=`.
+  - The frontend keeps them in `src/services/catalog.ts`. The booking wizard, quick booking, Doctors tab, profile pickers, Home and Serials all read from it.
+  - A lookup of an unknown doctor returns nothing; it no longer falls back to Dr. Farhana.
+  - The seed adds the 15 catalog doctors to existing databases too.
+- **New doctors appear.** Signing up as a doctor (or editing the profile) creates a bookable doctor with a chamber, a default schedule (Sat–Thu, 10:00–12:30) and a queue. Doctors who signed up before this fix are added at backend startup.
+- **Bookings are real.**
+  - `POST /v1/appointments` needs sign-in, and sends the patient, time and reason. The backend stores the real name, phone and age.
+  - Serials are per doctor per day, from an atomic counter. Dr. Farhana's waiting room is #12–#16, so the first real booking of a day gets #17.
+  - No "Rahim Uddin" rows are created, and the seeded #17 placeholder is gone; startup deletes an unclaimed one.
+  - A time already booked is unavailable to the next patient.
+- **Per-user data.**
+  - "My appointments" comes from `GET /v1/appointments/mine`; there is no always-present #17. Cancel uses `POST /v1/appointments/{id}/cancel`.
+  - A patient polling a queue only gets their own row back.
+  - Queue, front desk and journey state are re-created on every login, logout and role switch.
+- **Staff see their own doctors.** `GET /v1/users/me/workplace` returns:
+  - for a doctor: their own queue;
+  - for the front desk or a hospital admin: every doctor of their hospital, with a doctor picker.
+
+  Headers show their real hospital. Check-in, no-show and call-next need a staff account.
+- **The role switcher** (`/v1/auth/demo-login`) now signs in as the seeded demo account with a real session.
+- **AI**: there is no scripted fallback any more. When Gemini fails, the API answers `503 ai_unavailable` and the app shows that message in the user's language. Red-flag rules still answer at once.
+- **Emergency alerts** use the signed-in user's name, or "Unknown patient". The "Rahim Uddin" default is gone.
+
+### Still mock (later steps)
+- These screens still have no endpoint: Records / timeline, Prescription, Consultation e-Rx, Report, Recovery check-in, Pharmacy, Super admin, and the SOS hospital list (`sosHospitals`).
+- These writes are still local only: walk-in, finish visit, prescription send, pharmacy actions and recovery check-in.
+- The OTP is still the fixed `123456`. The 6 demo accounts and the role switcher remain, but they now use real server sessions.
+- The Doctors tab's "available today" uses the doctor's schedule only. Bookings are checked when a time is picked.
+- New doctors get a default schedule; editing the schedule needs a later step.
+
+### Tests
+- `backend/tests/test_real_data.py` (mongomock, so no real database) covers:
+  - (a) a booking reaches the receptionist with the real name;
+  - (b) a new doctor appears and can be booked;
+  - (c) patients only see their own data, and patients can't check anyone in;
+  - (d) an AI failure is an error, not dengue text;
+  - slot taken and cancel, sign-in required, red-flag alert names, and the demo-login session.
+- The frontend API client was also checked end to end against the backend on in-memory MongoDB.

@@ -7,7 +7,9 @@ import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, Field, Scre
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
 import { useDoctors } from '../../hooks/usePolling';
-import { findHospital, mockSlots, type DemoDoctor } from '../../services/mock';
+import { isBackendConfigured } from '../../services/api';
+import { catalogHospital, useCatalog } from '../../services/catalog';
+import { mockSlots, type DemoDoctor } from '../../services/mock';
 import { formatTaka, toIsoDate } from '../../utils/format';
 import { AREAS, distanceKm, type Coords } from '../../utils/geo';
 
@@ -23,11 +25,17 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-/** Has a chamber session today and at least one free slot that has not passed yet. */
+/**
+ * Has a chamber session today and a visiting time that has not passed yet. With a backend this uses the
+ * doctor's real schedule (bookings are checked when a time is picked); without one, the mock availability.
+ */
 function isAvailableToday(doctor: DemoDoctor, now: Date): boolean {
   if (!doctor.chambers.some((chamber) => chamber.weekdays.includes(now.getDay()))) return false;
   const minutesNow = now.getHours() * 60 + now.getMinutes();
-  return mockSlots(doctor, toIsoDate(now)).some((slot) => {
+  const times = isBackendConfigured()
+    ? doctor.slotTimes.map((time) => ({ time, available: true }))
+    : mockSlots(doctor, toIsoDate(now));
+  return times.some((slot) => {
     const [h, m] = slot.time.split(':').map(Number);
     return slot.available && h * 60 + m > minutesNow;
   });
@@ -36,6 +44,7 @@ function isAvailableToday(doctor: DemoDoctor, now: Date): boolean {
 export default function DoctorsScreen() {
   const { language, t, tf, nf, L } = useLanguage();
   const doctors = useDoctors();
+  const catalog = useCatalog();
   const [search, setSearch] = useState('');
   const [todayOnly, setTodayOnly] = useState(false);
   const [nearby, setNearby] = useState(false);
@@ -88,14 +97,14 @@ export default function DoctorsScreen() {
   const now = new Date();
   const sorting = nearby && origin !== null;
   const km = (doctor: DemoDoctor) => {
-    const hospital = findHospital(doctor.hospitalId);
-    return origin ? distanceKm(origin.coords, { lat: hospital.lat, lng: hospital.lng }) : 0;
+    const hospital = catalogHospital(doctor.hospitalId);
+    return origin && hospital ? distanceKm(origin.coords, { lat: hospital.lat, lng: hospital.lng }) : 0;
   };
   const visibleDoctors = doctors
     .filter((doctor) => {
-      const hospital = findHospital(doctor.hospitalId);
-      const matches = [doctor.name, doctor.specialty, doctor.degrees, hospital.name, hospital.area]
-        .flatMap((text) => [text.en, text.bn])
+      const hospital = catalogHospital(doctor.hospitalId);
+      const matches = [doctor.name, doctor.specialty, doctor.degrees, hospital?.name, hospital?.area]
+        .flatMap((text) => (text ? [text.en, text.bn] : []))
         .join(' ')
         .toLowerCase()
         .includes(query);
@@ -159,16 +168,18 @@ export default function DoctorsScreen() {
               <AppText style={styles.doctorName}>{doctor.name[language]}</AppText>
               <AppText style={styles.specialty}>{doctor.specialty[language]}</AppText>
             </View>
-            <View style={styles.rating}>
-              <Ionicons name="star" size={12} color={colors.yellowText} />
-              <AppText style={styles.ratingText}>{nf(doctor.rating.toFixed(1))}</AppText>
-            </View>
+            {doctor.rating > 0 ? (
+              <View style={styles.rating}>
+                <Ionicons name="star" size={12} color={colors.yellowText} />
+                <AppText style={styles.ratingText}>{nf(doctor.rating.toFixed(1))}</AppText>
+              </View>
+            ) : null}
           </View>
           <AppText style={styles.degrees}>{doctor.degrees[language]}</AppText>
           <View style={styles.details}>
             <View style={styles.detailRow}>
               <Ionicons name="location-outline" size={15} color={colors.muted} />
-              <AppText style={styles.detailText}>{findHospital(doctor.hospitalId).name[language]}</AppText>
+              <AppText style={styles.detailText}>{catalogHospital(doctor.hospitalId)?.name[language] ?? ''}</AppText>
             </View>
             {origin ? (
               <View style={styles.detailRow}>
@@ -197,7 +208,13 @@ export default function DoctorsScreen() {
       ))}
       {visibleDoctors.length === 0 && (
         <View style={styles.emptyBox}>
-          <AppText style={styles.empty}>{todayOnly && !query ? t('noDoctorsToday') : t('noDoctorMatches')}</AppText>
+          <AppText style={styles.empty}>
+            {catalog.status === 'loading' || catalog.status === 'idle'
+              ? '…'
+              : catalog.status === 'error'
+                ? t('connectionError')
+                : todayOnly && !query ? t('noDoctorsToday') : t('noDoctorMatches')}
+          </AppText>
           {anyFilter ? <ActionButton label={t('clearFilters')} onPress={clearFilters} variant="secondary" /> : null}
         </View>
       )}

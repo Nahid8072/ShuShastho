@@ -1,7 +1,7 @@
 import type { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import type { TranslationKey } from '../constants/i18n';
-import type { AppointmentConfirmation, CreateAppointmentInput, RiskLevel } from './api';
+import type { RiskLevel } from './api';
 
 // Demo mode data (used when EXPO_PUBLIC_API_URL is not set). Fictional data only.
 
@@ -343,19 +343,6 @@ export function mockAssistantReply(message: string, userMessageCount: number): M
     requiresUrgentCare: false,
     specialtyKey: 'specialtyMedicine',
     sourceKeys: ['sourceDghsDengue'],
-  };
-}
-
-/* ---------------------------------- Booking --------------------------------- */
-
-export async function mockCreateAppointment(
-  input: CreateAppointmentInput,
-): Promise<AppointmentConfirmation> {
-  await delay(700);
-  return {
-    appointmentId: `demo-${input.idempotencyKey}`,
-    serialNumber: String(DEMO.serial),
-    estimatedTime: DEMO.visitTime.en,
   };
 }
 

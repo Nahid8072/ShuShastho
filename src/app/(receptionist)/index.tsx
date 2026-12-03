@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { DeskPatient, useDesk, VisitStatus } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueuePoll } from '../../hooks/usePolling';
-import { DEMO } from '../../services/mock';
+import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 
 const SCAN_MS = 1200;
 
@@ -29,6 +29,7 @@ export default function FrontDeskScreen() {
   const { t, tf, L, nf, language } = useLanguage();
   const { session } = useAuth();
   const desk = useDesk();
+  const workplace = useWorkplaceName();
   useQueuePoll();
   const [scan, setScan] = useState<ScanState>({ phase: 'idle' });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,10 +47,11 @@ export default function FrontDeskScreen() {
 
   return (
     <AppScreen
-      header={<ScreenHeader title={L('destReceptionist')} extra={[DEMO.hospital[language], session?.name[language]].filter(Boolean).join(' · ')} />}
+      header={<ScreenHeader title={L('destReceptionist')} extra={[workplace, session?.name[language]].filter(Boolean).join(' · ')} />}
       contentStyle={styles.content}
       footer={<StaffFooter />}
     >
+      <StaffDoctorPicker />
       <View style={styles.stats}>
         <Stat label={t('areaWaiting')} value={nf(desk.counts.waiting)} bg={colors.mint2} fg={colors.brand} />
         <Stat label={t('areaNotArrived')} value={nf(desk.counts.notArrived)} bg={colors.yellow} fg={colors.yellowText} />

@@ -38,10 +38,24 @@ export type PaymentInfo = {
   paidAt?: string;
 };
 
+/** Who the visit is for. forSelf: the signed-in user (the server uses their profile). */
+export type ApiPatient = {
+  forSelf: boolean;
+  name: string;
+  age: string;
+  gender: 'female' | 'male' | 'other' | '';
+  relation: string;
+  phone: string;
+};
+
 export type CreateAppointmentInput = {
   doctorId: string;
   chamberId: string;
   date: string;
+  /** 24h "HH:mm", one of the doctor's visiting times. */
+  time: string;
+  patient: ApiPatient;
+  reason: string;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   transactionId?: string;
@@ -49,10 +63,30 @@ export type CreateAppointmentInput = {
   idempotencyKey: string;
 };
 
+/** Same shape as `Appointment` in src/services/data.ts (built by the server). */
+export type ApiAppointment = {
+  id: string;
+  doctorId: string;
+  hospitalId: string;
+  departmentId: string;
+  chamberId: string;
+  date: string;
+  time: string;
+  serial: number;
+  fee: number;
+  patient: ApiPatient;
+  reason: string;
+  payment: PaymentInfo;
+  status: 'upcoming' | 'cancelled';
+  checkedIn?: boolean;
+  createdAt: string;
+};
+
 export type AppointmentConfirmation = {
   appointmentId: string;
   serialNumber: string;
   estimatedTime: string;
+  appointment: ApiAppointment;
 };
 
 /**
@@ -225,11 +259,17 @@ function isSymptomAgentReply(value: unknown): value is SymptomAgentReply {
       && (source.url === undefined || typeof source.url === 'string'));
 }
 
+function isApiAppointment(value: unknown): value is ApiAppointment {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.doctorId === 'string'
+    && typeof value.serial === 'number' && typeof value.date === 'string' && isRecord(value.patient);
+}
+
 function isAppointmentConfirmation(value: unknown): value is AppointmentConfirmation {
   return isRecord(value)
     && typeof value.appointmentId === 'string'
     && typeof value.serialNumber === 'string'
-    && typeof value.estimatedTime === 'string';
+    && typeof value.estimatedTime === 'string'
+    && isApiAppointment(value.appointment);
 }
 
 export function isBackendConfigured() {
@@ -305,15 +345,26 @@ export function createAppointment(input: CreateAppointmentInput): Promise<Appoin
   );
 }
 
+/** The signed-in patient's own appointments (newest first). */
+export function fetchMyAppointments(): Promise<ApiAppointment[]> {
+  return request('/v1/appointments/mine', { method: 'GET' },
+    (value): value is ApiAppointment[] => Array.isArray(value) && value.every(isApiAppointment));
+}
+
+export function cancelAppointmentApi(id: string): Promise<ApiAppointment> {
+  return request(`/v1/appointments/${encodeURIComponent(id)}/cancel`, { method: 'POST' }, isApiAppointment);
+}
+
 /* ------------------------- Demo auth (backend demo-login) ------------------------ */
 
-type BackendRole = 'patient' | 'receptionist' | 'doctor';
+type BackendRole = 'patient' | 'receptionist' | 'doctor' | 'pharmacist' | 'hospitalAdmin' | 'superAdmin';
+const BACKEND_ROLES: readonly BackendRole[] = ['patient', 'receptionist', 'doctor', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
 let backendRole: BackendRole = 'patient';
 let cachedToken: { role: BackendRole; token: string } | null = null;
 
-/** The backend only knows three demo roles; the other staff roles use the receptionist token. */
+/** Role switcher: without a user token, requests use the seeded demo account of this role (a real session). */
 export function setBackendRole(role: string | null | undefined) {
-  const next: BackendRole = role === 'doctor' ? 'doctor' : role === 'patient' || !role ? 'patient' : 'receptionist';
+  const next: BackendRole = BACKEND_ROLES.find((r) => r === role) ?? 'patient';
   if (next !== backendRole) cachedToken = null;
   backendRole = next;
 }
@@ -361,6 +412,14 @@ export function initDemoAuth() {
 
 type Localized = { en: string; bn: string };
 
+export type ApiChamber = {
+  hospitalId: string;
+  chamberId: string;
+  room: Localized;
+  days: Localized;
+  weekdays: number[];
+};
+
 export type ApiDoctor = {
   id: string;
   name: Localized;
@@ -369,12 +428,50 @@ export type ApiDoctor = {
   degrees: Localized;
   rating: number;
   fee: number;
-  nextSlot: Localized;
-  slots: number;
+  hospitalId: string;
+  departmentId: string;
+  chambers: ApiChamber[];
+  /** 24h "HH:mm" visiting times. */
+  slotTimes: string[];
 };
 
+export type ApiHospital = { id: string; name: Localized; area: Localized; address: Localized; lat: number; lng: number };
+export type ApiDepartment = { id: string; name: Localized };
+export type ApiSlot = { time: string; available: boolean };
+
+const isArrayOf = <T,>(check: (item: unknown) => boolean) => (value: unknown): value is T[] =>
+  Array.isArray(value) && value.every(check);
+
+const isApiDoctor = (value: unknown) => isRecord(value) && typeof value.id === 'string' && isRecord(value.name)
+  && Array.isArray(value.chambers) && Array.isArray(value.slotTimes);
+
+/* The catalog is public: it is also needed on the sign-up screen, before anyone is signed in. */
+
 export function fetchDoctors(): Promise<ApiDoctor[]> {
-  return request('/v1/doctors', { method: 'GET' }, (value): value is ApiDoctor[] => Array.isArray(value));
+  return request('/v1/doctors', { method: 'GET' }, isArrayOf<ApiDoctor>(isApiDoctor), { auth: false });
+}
+
+export function fetchHospitals(): Promise<ApiHospital[]> {
+  return request('/v1/hospitals', { method: 'GET' },
+    isArrayOf<ApiHospital>((v) => isRecord(v) && typeof v.id === 'string' && isRecord(v.name)), { auth: false });
+}
+
+export function fetchDepartments(): Promise<ApiDepartment[]> {
+  return request('/v1/departments', { method: 'GET' },
+    isArrayOf<ApiDepartment>((v) => isRecord(v) && typeof v.id === 'string' && isRecord(v.name)), { auth: false });
+}
+
+export function fetchSlots(doctorId: string, date: string): Promise<ApiSlot[]> {
+  return request(`/v1/doctors/${encodeURIComponent(doctorId)}/slots?date=${encodeURIComponent(date)}`, { method: 'GET' },
+    isArrayOf<ApiSlot>((v) => isRecord(v) && typeof v.time === 'string' && typeof v.available === 'boolean'), { auth: false });
+}
+
+/** Staff: the doctors whose queue this user works with (a doctor: themself; front desk / admin: their hospital). */
+export type Workplace = { role: string; hospitalId: string | null; doctorIds: string[] };
+
+export function fetchWorkplace(): Promise<Workplace> {
+  return request('/v1/users/me/workplace', { method: 'GET' },
+    (v): v is Workplace => isRecord(v) && Array.isArray(v.doctorIds));
 }
 
 /* ----------------------------------- Queue ----------------------------------- */
@@ -389,13 +486,16 @@ export type QueueItem = {
   checkedIn: boolean;
   noShow: boolean;
   status: 'done' | 'serving' | 'waiting' | 'no_show';
+  /** 24h "HH:mm" of the booking (missing for walk-ins / older rows). */
+  time?: string | null;
   paymentMethod?: PaymentMethod;
   paymentStatus?: PaymentStatus;
   transactionId?: string | null;
   amount?: number;
 };
 
-export type QueueResponse = { doctorId: string; nowServing: number; items: QueueItem[] };
+/** One doctor's list for one day. Patients only get their own rows in `items`. */
+export type QueueResponse = { doctorId: string; date?: string; nowServing: number; items: QueueItem[] };
 
 function isQueueResponse(value: unknown): value is QueueResponse {
   return isRecord(value) && typeof value.doctorId === 'string' && typeof value.nowServing === 'number'
@@ -404,8 +504,10 @@ function isQueueResponse(value: unknown): value is QueueResponse {
 
 const enc = encodeURIComponent;
 
-export function fetchQueue(doctorId: string): Promise<QueueResponse> {
-  return request(`/v1/queue/${enc(doctorId)}`, { method: 'GET' }, isQueueResponse);
+/** `date` (YYYY-MM-DD) defaults to today on the server. */
+export function fetchQueue(doctorId: string, date?: string): Promise<QueueResponse> {
+  const query = date ? `?date=${enc(date)}` : '';
+  return request(`/v1/queue/${enc(doctorId)}${query}`, { method: 'GET' }, isQueueResponse);
 }
 
 export function checkInAppointment(appointmentId: string): Promise<QueueResponse> {

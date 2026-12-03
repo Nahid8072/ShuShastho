@@ -8,6 +8,8 @@ export function apiErrorText(error: unknown, t: (key: TranslationKey) => string)
     case 'timeout':
       return t('requestTimedOut');
     case 'http':
+      // The AI's own "unavailable" message is already in the user's language.
+      if (error.code === 'ai_unavailable') return error.message;
       return (error.status ?? 0) >= 500
         ? t('serverError').replace('{status}', String(error.status))
         : error.message;

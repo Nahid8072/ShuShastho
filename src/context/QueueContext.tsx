@@ -1,10 +1,19 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { fetchQueue, isBackendConfigured, isDemoMode, type QueueResponse } from '../services/api';
+import type { Role } from './AuthContext';
+import { fetchQueue, fetchWorkplace, isBackendConfigured, isDemoMode, type QueueResponse } from '../services/api';
+import { getMyAppointments, subscribeAppointments, type Appointment } from '../services/data';
 import { DEMO } from '../services/mock';
+import { toIsoDate } from '../utils/format';
 
 type QueueState = {
+  /** Doctor whose queue is shown ('' = none: the patient has no upcoming booking / staff without a doctor). */
   doctorId: string;
+  /** Patient: their serial in that queue (0 = none). */
   serial: number;
+  /** Patient: day of the tracked booking (YYYY-MM-DD); staff: today. */
+  date: string;
+  /** Patient: booked time, 24h "HH:mm" ('' when unknown). */
+  time: string;
   nowServing: number;
   /** Bumped on every (re)booking so the timer restarts. */
   version: number;
@@ -13,19 +22,26 @@ type QueueState = {
 };
 
 type QueueContextValue = QueueState & {
-  /** Latest queue from the backend, or null in demo mode / while the backend is unreachable. */
+  /** Latest queue from the backend, or null in demo mode / until it has loaded. */
   remote: QueueResponse | null;
   /** People between "now serving" and the patient. */
   ahead: number;
   /** True once the patient's serial is being served. */
   isMyTurn: boolean;
   estimatedMinutes: number;
-  bookSerial: (input: { doctorId: string; serial: number }) => void;
+  /** Staff: the doctors whose queue they can open (a doctor: themself; front desk / admin: their hospital). */
+  staffDoctorIds: string[];
+  /** Staff: their hospital (from the server), when known. */
+  staffHospitalId: string | null;
+  /** Staff: switch to another doctor's queue. */
+  selectDoctor: (doctorId: string) => void;
+  /** Patient: follow this booking in the live queue. */
+  bookSerial: (input: { doctorId: string; serial: number; date?: string; time?: string }) => void;
   /** Doctor calls a specific serial: "now serving" jumps to it and the demo timer stops (demo mode). */
   callNext: (serial: number) => void;
   /**
-   * Fetches GET /v1/queue/{doctorId}. On failure, demo mode (EXPO_PUBLIC_DEMO_MODE) switches to the demo timer;
-   * otherwise the last server queue stays and the connection banner shows. No-op without a backend.
+   * Fetches GET /v1/queue/{doctorId}?date=. On failure, demo mode (EXPO_PUBLIC_DEMO_MODE) switches to the demo
+   * timer; otherwise the last server queue stays and the connection banner shows. No-op without a backend.
    */
   refresh: () => void;
   /** Use a queue the backend just returned from an action (check-in, no-show, call-next). */
@@ -34,28 +50,49 @@ type QueueContextValue = QueueState & {
 
 const QueueContext = createContext<QueueContextValue | null>(null);
 
-const initialState: QueueState = {
-  doctorId: DEMO.doctorId,
-  serial: DEMO.serial,
-  nowServing: DEMO.startServing,
-  version: 0,
-  manual: false,
-};
+const STAFF_ROLES: readonly Role[] = ['doctor', 'receptionist', 'hospitalAdmin'];
+
+function initialState(): QueueState {
+  const today = toIsoDate(new Date());
+  // Demo mode starts on the demo story (Dr. Farhana, #17, now serving #12); otherwise on nothing until the
+  // patient's bookings (or the staff member's workplace) have loaded from the server.
+  return isDemoMode()
+    ? { doctorId: DEMO.doctorId, serial: DEMO.serial, date: today, time: DEMO.visitTime24, nowServing: DEMO.startServing, version: 0, manual: false }
+    : { doctorId: '', serial: 0, date: today, time: '', nowServing: 0, version: 0, manual: false };
+}
+
+/** The booking the live queue should follow: the current one if still upcoming, else the soonest upcoming. */
+function pickTracked(list: Appointment[], current: { doctorId: string; serial: number }): Appointment | undefined {
+  const today = toIsoDate(new Date());
+  const upcoming = list
+    .filter((a) => a.status !== 'cancelled' && a.date >= today)
+    .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+  return upcoming.find((a) => a.doctorId === current.doctorId && a.serial === current.serial) ?? upcoming[0];
+}
 
 /**
- * Live queue. With a backend, screens poll GET /v1/queue/{doctorId} every 3 s (see usePoll) and "now serving"
- * comes from the server. Without one, or when it is unreachable, the demo timer advances "now serving"
- * every few seconds until it reaches the patient's serial.
+ * Live queue for the signed-in user (the provider is re-created on every login / role switch).
+ * - Patient: follows their own upcoming booking from the server; polls GET /v1/queue/{doctorId}?date=.
+ * - Doctor / front desk / hospital admin: the queue of their own doctor(s) from GET /v1/users/me/workplace.
+ * - Demo mode only: the demo timer advances "now serving" every few seconds until it reaches the serial.
  */
-export function QueueProvider({ children }: React.PropsWithChildren) {
+export function QueueProvider({ role, children }: React.PropsWithChildren<{ role?: Role }>) {
   const [state, setState] = useState<QueueState>(initialState);
   const [remote, setRemote] = useState<QueueResponse | null>(null);
+  const [staffDoctorIds, setStaffDoctorIds] = useState<string[]>([]);
+  const [staffHospitalId, setStaffHospitalId] = useState<string | null>(null);
   const nowServing = remote ? remote.nowServing : state.nowServing;
   // The demo timer only runs in demo mode; with a live backend "now serving" comes from the server alone.
   const finished = nowServing >= state.serial || state.manual || remote !== null || !isDemoMode();
-  const { doctorId } = state;
+  const { doctorId, date } = state;
+  const isStaff = role !== undefined && STAFF_ROLES.includes(role);
   // Polls run every 3 s but one request can take up to 20 s (+ a retry): never stack them.
   const inFlight = useRef(false);
+  // What the queue follows right now, for async callbacks (updated after each render).
+  const watched = useRef({ doctorId, date, serial: state.serial });
+  useEffect(() => {
+    watched.current = { doctorId, date, serial: state.serial };
+  }, [doctorId, date, state.serial]);
 
   useEffect(() => {
     if (finished) return;
@@ -67,33 +104,99 @@ export function QueueProvider({ children }: React.PropsWithChildren) {
     return () => clearInterval(timer);
   }, [finished, state.version]);
 
+  const bookSerial = useCallback(
+    ({ doctorId: id, serial, date: day, time }: { doctorId: string; serial: number; date?: string; time?: string }) => {
+      const gap = DEMO.serial - DEMO.startServing;
+      setRemote(null);
+      setState((current) => ({
+        doctorId: id,
+        serial,
+        date: day ?? toIsoDate(new Date()),
+        time: time ?? '',
+        nowServing: isDemoMode() ? Math.max(0, serial - gap) : 0,
+        version: current.version + 1,
+        manual: false,
+      }));
+    },
+    [],
+  );
+
+  // Patient: follow their own booking (reloaded after every booking / cancellation).
+  useEffect(() => {
+    if (role !== 'patient') return;
+    let active = true;
+    const load = () => {
+      getMyAppointments()
+        .then((list) => {
+          if (!active) return;
+          const current = watched.current;
+          const next = pickTracked(list, current);
+          if (!next) {
+            // No upcoming booking: show nothing rather than someone else's serial.
+            setRemote(null);
+            setState((s) => ({ ...s, doctorId: '', serial: 0, time: '', nowServing: 0, version: s.version + 1 }));
+          } else if (next.doctorId === current.doctorId && next.serial === current.serial && next.date === current.date) {
+            setState((s) => (s.time === next.time ? s : { ...s, time: next.time }));
+          } else {
+            bookSerial({ doctorId: next.doctorId, serial: next.serial, date: next.date, time: next.time });
+          }
+        })
+        .catch(() => undefined); // the screens show the error; the queue keeps what it had
+    };
+    load();
+    const unsubscribe = subscribeAppointments(load);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [role, bookSerial]);
+
+  // Staff: the doctors they work with.
+  useEffect(() => {
+    if (!isStaff || !isBackendConfigured()) return;
+    let active = true;
+    fetchWorkplace()
+      .then((workplace) => {
+        if (!active) return;
+        setStaffDoctorIds(workplace.doctorIds);
+        setStaffHospitalId(workplace.hospitalId);
+        setRemote(null);
+        setState((current) => ({
+          ...current,
+          doctorId: workplace.doctorIds.includes(current.doctorId) ? current.doctorId : workplace.doctorIds[0] ?? '',
+          date: toIsoDate(new Date()),
+          serial: 0,
+        }));
+      })
+      .catch(() => undefined); // demo mode keeps the demo doctor; otherwise the banner shows
+    return () => {
+      active = false;
+    };
+  }, [isStaff]);
+
+  const selectDoctor = useCallback((id: string) => {
+    setRemote(null);
+    setState((current) => ({ ...current, doctorId: id, nowServing: 0, manual: false }));
+  }, []);
+
   const refresh = useCallback(() => {
-    if (!isBackendConfigured() || inFlight.current) return;
+    if (!isBackendConfigured() || !doctorId || inFlight.current) return;
     inFlight.current = true;
-    fetchQueue(doctorId)
-      .then(setRemote)
+    fetchQueue(doctorId, isStaff ? undefined : date)
+      .then((queue) => {
+        // Ignore an answer for a doctor/day we have switched away from meanwhile.
+        if (queue.doctorId === watched.current.doctorId) setRemote(queue);
+      })
       .catch(() => {
         if (isDemoMode()) setRemote(null);
       })
       .finally(() => {
         inFlight.current = false;
       });
-  }, [doctorId]);
+  }, [doctorId, date, isStaff]);
 
   const applyRemote = useCallback((queue: QueueResponse) => {
-    setRemote(queue);
-  }, []);
-
-  const bookSerial = useCallback(({ doctorId: id, serial }: { doctorId: string; serial: number }) => {
-    const gap = DEMO.serial - DEMO.startServing;
-    setRemote(null);
-    setState((current) => ({
-      doctorId: id,
-      serial,
-      nowServing: Math.max(0, serial - gap),
-      version: current.version + 1,
-      manual: false,
-    }));
+    if (queue.doctorId === watched.current.doctorId) setRemote(queue);
   }, []);
 
   const callNext = useCallback((serial: number) => {
@@ -107,14 +210,17 @@ export function QueueProvider({ children }: React.PropsWithChildren) {
       nowServing,
       remote,
       ahead: Math.max(0, remaining - 1),
-      isMyTurn: remaining === 0,
+      isMyTurn: state.serial > 0 && remaining === 0,
       estimatedMinutes: remaining * DEMO.minutesPerPatient,
+      staffDoctorIds,
+      staffHospitalId,
+      selectDoctor,
       bookSerial,
       callNext,
       refresh,
       applyRemote,
     };
-  }, [state, nowServing, remote, bookSerial, callNext, refresh, applyRemote]);
+  }, [state, nowServing, remote, staffDoctorIds, staffHospitalId, selectDoctor, bookSerial, callNext, refresh, applyRemote]);
 
   return <QueueContext.Provider value={value}>{children}</QueueContext.Provider>;
 }

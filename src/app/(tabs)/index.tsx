@@ -7,8 +7,9 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueue } from '../../context/QueueContext';
 import colors from '../../constants/colors';
-import { DEMO, findDoctor, findHospital, type Localized } from '../../services/mock';
-import { WEEKDAYS } from '../../utils/format';
+import { catalogDoctor, catalogHospital, useCatalog } from '../../services/catalog';
+import { timeLabel, type Localized } from '../../services/mock';
+import { MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../utils/format';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -17,8 +18,14 @@ export default function HomeScreen() {
   const queue = useQueue();
   const { session } = useAuth();
   const firstName = session?.name[language].trim().split(/\s+/)[0] ?? '';
-  const doctor = findDoctor(queue.doctorId);
+  useCatalog(); // re-render once doctors and hospitals have loaded
+  // The signed-in patient's own tracked booking (none: no card with someone else's serial).
+  const doctor = queue.serial > 0 ? catalogDoctor(queue.doctorId) : undefined;
+  const hospital = catalogHospital(doctor?.hospitalId);
   const weekday = WEEKDAYS[language][new Date().getDay()];
+  const [, month, day] = queue.date.split('-').map(Number);
+  const dayLabel = queue.date === toIsoDate(new Date()) ? t('today') : `${nf(day)} ${MONTHS_SHORT[language][month - 1]}`;
+  const visit = [dayLabel, queue.time ? timeLabel(queue.time)[language] : ''].filter(Boolean).join(' · ');
 
   return (
     <AppScreen
@@ -51,12 +58,23 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <SectionTitle text={L('appointment')} action={t('preview')} />
+        {!doctor ? (
+          <Card style={styles.reminderCard}>
+            <View style={styles.flex}>
+              <AppText style={styles.meta}>{t('noUpcomingSerial')}</AppText>
+            </View>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/new-serial')} style={styles.statusRow}>
+              <AppText style={styles.linkText}>{t('newSerial')}</AppText>
+              <Ionicons name="chevron-forward" size={14} color={colors.brand} />
+            </Pressable>
+          </Card>
+        ) : (
         <KanthaCard style={styles.appointmentCard}>
           <View style={styles.appointmentTop}>
             <View style={styles.flex}>
               <AppText style={styles.doctorName}>{doctor.name[language]}</AppText>
-              <AppText style={styles.meta}>{findHospital(doctor.hospitalId).name[language]}</AppText>
-              <AppText style={styles.meta}>{DEMO.visitTime[language]}</AppText>
+              {hospital ? <AppText style={styles.meta}>{hospital.name[language]}</AppText> : null}
+              <AppText style={styles.meta}>{visit}</AppText>
             </View>
             <View style={styles.serialBadge}>
               <AppText style={styles.serialLabel}>{t('yourSerial')}</AppText>
@@ -76,6 +94,7 @@ export default function HomeScreen() {
             </Pressable>
           </View>
         </KanthaCard>
+        )}
       </View>
 
       <View style={styles.section}>

@@ -87,15 +87,27 @@ export default function RootLayout() {
 
   return (
     <LanguageProvider>
-      <QueueProvider>
-        <DeskProvider>
-          <JourneyProvider>
-            <AuthProvider>
-              <AppStack />
-            </AuthProvider>
-          </JourneyProvider>
-        </DeskProvider>
-      </QueueProvider>
+      <AuthProvider>
+        <SessionProviders>
+          <AppStack />
+        </SessionProviders>
+      </AuthProvider>
     </LanguageProvider>
+  );
+}
+
+/**
+ * Queue, front desk and journey state belong to one signed-in user: the key re-creates them on every login,
+ * logout and role switch, so nobody sees the previous user's serial, queue or prescription.
+ */
+function SessionProviders({ children }: React.PropsWithChildren) {
+  const { session } = useAuth();
+  const key = session ? `${session.role}:${session.phone}` : 'signed-out';
+  return (
+    <QueueProvider key={key} role={session?.role}>
+      <DeskProvider>
+        <JourneyProvider>{children}</JourneyProvider>
+      </DeskProvider>
+    </QueueProvider>
   );
 }
