@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, KanthaCard, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
 import type { TranslationKey } from '../../constants/i18n';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { useJourney } from '../../context/JourneyContext';
@@ -147,7 +147,6 @@ export default function SerialsScreen() {
         </ScreenHeader>
       }
     >
-      <DemoNotice compact />
       <QueueNotices />
       <NewSerialButton />
       {upcoming.length > 1 ? (

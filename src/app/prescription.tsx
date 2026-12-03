@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, KanthaCard, ScreenHeader } from '../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../components/ui';
 import { useJourney } from '../context/JourneyContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
@@ -122,7 +122,6 @@ export default function PrescriptionScreen() {
         ) : undefined
       }
     >
-      <DemoNotice compact />
 
       <KanthaCard style={styles.rxCard}>
         <View style={styles.rxTop}>

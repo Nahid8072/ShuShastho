@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, ScreenHeader } from '../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ScreenHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useJourney } from '../context/JourneyContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -74,7 +74,6 @@ export default function CheckInScreen() {
       }
       footer={<View style={styles.flex}><ActionButton label={saving ? t('pleaseWait') : t('submit')} onPress={submit} disabled={saving} /></View>}
     >
-      <DemoNotice compact />
       <BiText
         text={L('ciHow', { name: firstName })}
         style={styles.question}

@@ -91,7 +91,7 @@ export default function EmergencyScreen() {
                 {[hospital.area[language], km !== null ? tf('distanceKm', { km: nf(km.toFixed(1)) }) : ''].filter(Boolean).join(' · ')}
               </AppText>
             </View>
-            {/* Hospital numbers are fictional in the demo, so this does not dial. */}
+            {/* Hospital numbers are not verified yet, so this does not dial: 999 is the emergency line. */}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${t('callLabel')} ${hospital.name[language]}`}

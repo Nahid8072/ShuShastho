@@ -531,9 +531,6 @@ export default function BookingScreen() {
               {paid?.method === method ? <Ionicons name="checkmark-circle" size={20} color={colors.brand} /> : null}
             </Option>
           ))}
-          <View style={styles.warn}>
-            <BiText text={L('payDemoBanner')} style={styles.warnText} />
-          </View>
         </>
       )}
 
