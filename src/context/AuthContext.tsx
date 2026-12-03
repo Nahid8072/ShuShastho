@@ -45,7 +45,6 @@ export { EMPTY_PROFILE } from '../services/data';
 export type LoginResult =
   | { ok: true }
   | { ok: false; reason: 'invalid' }
-  | { ok: false; reason: 'role'; actual: Role }
   /** The server could not be reached or failed (network, timeout, 5xx): nothing was signed in. */
   | { ok: false; reason: 'unavailable' };
 
@@ -65,7 +64,7 @@ type AuthContextValue = {
   /** Profile of the signed-in user (null for the demo super-admin, who has no account). */
   profile: Profile | null;
   /** Phone/email + password for the chosen role. Fails when the details are wrong or the account has another role. */
-  login: (identifier: string, password: string, role: Role) => Promise<LoginResult>;
+  login: (identifier: string, password: string) => Promise<LoginResult>;
   /**
    * Create the account and sign in. Resolves to an error code when the phone/email is already used, or
    * 'unavailable' when the server could not be reached or failed (no account is created then).
@@ -136,7 +135,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   }, []);
 
   const login = useCallback(
-    async (identifier: string, password: string, role: Role): Promise<LoginResult> => {
+    async (identifier: string, password: string): Promise<LoginResult> => {
       let me: Profile | null;
       try {
         me = await serviceLogin(identifier, password);
@@ -145,10 +144,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
         throw error;
       }
       if (!me) return { ok: false, reason: 'invalid' };
-      if (me.role !== role) {
-        clearAuthToken(); // right password, wrong role: do not stay signed in
-        return { ok: false, reason: 'role', actual: me.role };
-      }
+      // The account's own role (chosen at sign-up, or set for staff) decides which home opens.
       start(me, sessionFor(me));
       return { ok: true };
     },
