@@ -6,56 +6,36 @@ import { Alpana } from '../components/Alpana';
 import { FormInput, PasswordInput } from '../components/form';
 import { ActionButton, AppScreen, AppText, BackButton, BiText, LanguagePill, Logo } from '../components/ui';
 import colors from '../constants/colors';
-import { ROLE_META } from '../constants/roles';
-import { Role, useAuth, VISIBLE_ROLES } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { call999 } from '../utils/emergency';
 import { goBack } from '../utils/navigation';
 
-/** Log in: choose a role → phone/email + password → that role's home. */
+/** Log in: phone/email + password → the home of the role the account was created with (no role picker). */
 export default function LoginScreen() {
   const { language, t, L } = useLanguage();
   const { login } = useAuth();
   const { reset } = useLocalSearchParams<{ reset?: string }>();
-  const [role, setRole] = useState<Role | null>(null);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [callError, setCallError] = useState(false);
 
-  const chooseRole = (next: Role) => {
-    setRole(next);
-    setError('');
-  };
-
-  const back = () => {
-    if (role) {
-      setRole(null);
-      setError('');
-    } else {
-      goBack('/splash');
-    }
-  };
+  const back = () => goBack('/splash');
 
   const submit = async () => {
-    if (busy || !role) return;
+    if (busy) return;
     if (!identifier.trim() || !password) {
       setError(t('loginRequired'));
       return;
     }
     setError('');
     setBusy(true);
-    const result = await login(identifier, password, role);
-    // On success the session changes and the root layout opens that role's home.
+    const result = await login(identifier, password);
+    // On success the session changes and the root layout opens the home of the account's own role.
     if (!result.ok) {
-      setError(
-        result.reason === 'role'
-          ? t('loginRoleMismatch').replace(/\{role\}/g, t(ROLE_META[result.actual].label))
-          : result.reason === 'unavailable'
-            ? t('connectionError')
-            : t('loginInvalid'),
-      );
+      setError(result.reason === 'unavailable' ? t('connectionError') : t('loginInvalid'));
       setBusy(false);
     }
   };
@@ -83,68 +63,40 @@ export default function LoginScreen() {
         </View>
       ) : null}
 
-      {role === null ? (
-        <>
-          <BiText text={L('loginAsTitle')} style={styles.heading} subStyle={styles.headingSub} />
-          <View style={styles.roles}>
-            {VISIBLE_ROLES.map((key) => (
-              <Pressable
-                key={key}
-                accessibilityRole="button"
-                onPress={() => chooseRole(key)}
-                style={({ pressed }) => [styles.roleCard, pressed && styles.pressed]}
-              >
-                <View style={styles.roleIcon}><Ionicons name={ROLE_META[key].icon} size={28} color={colors.brand} /></View>
-                <BiText text={L(ROLE_META[key].label)} style={styles.roleName} subStyle={styles.roleSub} />
-                <Ionicons name="chevron-forward" size={18} color={colors.brand} />
-              </Pressable>
-            ))}
+      <BiText text={L('logIn')} style={styles.heading} subStyle={styles.headingSub} />
+
+      <View style={styles.form}>
+        <FormInput
+          label={L('loginIdentifier')}
+          value={identifier}
+          onChangeText={(text) => { setIdentifier(text); setError(''); }}
+          placeholder={t('loginIdentifierHint')}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="username"
+        />
+        <PasswordInput
+          label={L('password')}
+          value={password}
+          onChangeText={(text) => { setPassword(text); setError(''); }}
+          onSubmitEditing={submit}
+          returnKeyType="go"
+        />
+        {error ? (
+          <View style={styles.errorBox}>
+            <Ionicons name="alert-circle-outline" size={20} color={colors.danger} />
+            <AppText style={styles.errorText}>{error}</AppText>
           </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.chosen}>
-            <View style={styles.roleIconSmall}><Ionicons name={ROLE_META[role].icon} size={22} color={colors.brand} /></View>
-            <BiText text={L(ROLE_META[role].label)} style={styles.chosenName} subStyle={styles.roleSub} />
-            <Pressable accessibilityRole="link" onPress={back} hitSlop={8}>
-              <AppText style={styles.change}>{t('loginChange')}</AppText>
-            </Pressable>
-          </View>
+        ) : null}
+      </View>
 
-          <View style={styles.form}>
-            <FormInput
-              label={L('loginIdentifier')}
-              value={identifier}
-              onChangeText={(text) => { setIdentifier(text); setError(''); }}
-              placeholder={t('loginIdentifierHint')}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              textContentType="username"
-            />
-            <PasswordInput
-              label={L('password')}
-              value={password}
-              onChangeText={(text) => { setPassword(text); setError(''); }}
-              onSubmitEditing={submit}
-              returnKeyType="go"
-            />
-            {error ? (
-              <View style={styles.errorBox}>
-                <Ionicons name="alert-circle-outline" size={20} color={colors.danger} />
-                <AppText style={styles.errorText}>{error}</AppText>
-              </View>
-            ) : null}
-          </View>
+      <ActionButton label={busy ? '…' : t('logIn')} onPress={submit} disabled={busy} />
 
-          <ActionButton label={busy ? '…' : t('logIn')} onPress={submit} disabled={busy} />
+      <Pressable accessibilityRole="link" onPress={() => router.push('/forgot-password')} hitSlop={8} style={styles.forgot}>
+        <AppText style={styles.forgotText}>{t('forgotPassword')}</AppText>
+      </Pressable>
 
-          <Pressable accessibilityRole="link" onPress={() => router.push('/forgot-password')} hitSlop={8} style={styles.forgot}>
-            <AppText style={styles.forgotText}>{t('forgotPassword')}</AppText>
-          </Pressable>
-
-        </>
-      )}
 
       <View style={styles.dividerRow}>
         <View style={styles.line} />
@@ -183,18 +135,6 @@ const styles = StyleSheet.create({
   headingSub: { color: colors.muted, fontSize: 15, lineHeight: 22 },
   success: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.mint2 },
   successText: { flex: 1, color: colors.brand, fontSize: 13, lineHeight: 20, fontWeight: '600' },
-  roles: { gap: 12 },
-  roleCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 76, padding: 14, borderRadius: 18, borderWidth: 1,
-    borderColor: colors.border, backgroundColor: colors.surface,
-  },
-  roleIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
-  roleIconSmall: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
-  roleName: { flex: 1, color: colors.text, fontSize: 17, lineHeight: 25, fontWeight: '700' },
-  roleSub: { color: colors.muted, fontSize: 11, lineHeight: 15 },
-  chosen: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: colors.mint, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.green2 },
-  chosenName: { flex: 1, color: colors.brand, fontSize: 17, lineHeight: 25, fontWeight: '700' },
-  change: { color: colors.brand, fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
   form: { gap: 14 },
   errorBox: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.redSoft },
   errorText: { flex: 1, color: colors.danger, fontSize: 13, lineHeight: 20 },

@@ -644,9 +644,6 @@ export const messages = {
     cpSave: 'Save password',
     profileSaved: 'Profile updated',
     // --- Log in: choose role first ---
-    loginAsTitle: 'Log in as',
-    loginChange: 'Change',
-    loginRoleMismatch: 'This account is registered as {role}. Please log in as {role}.',
   },
   bn: {
     home: 'হোম',
@@ -1285,9 +1282,6 @@ export const messages = {
     cpSave: 'পাসওয়ার্ড সংরক্ষণ করুন',
     profileSaved: 'প্রোফাইল হালনাগাদ হয়েছে',
     // --- Log in: choose role first ---
-    loginAsTitle: 'লগইন করুন যে হিসেবে',
-    loginChange: 'বদলান',
-    loginRoleMismatch: 'এই অ্যাকাউন্টটি {role} হিসেবে নিবন্ধিত। অনুগ্রহ করে {role} হিসেবে লগইন করুন।',
   },
 } as const;
 
