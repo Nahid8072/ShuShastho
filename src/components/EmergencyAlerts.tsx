@@ -6,7 +6,6 @@ import type { TranslationKey } from '../constants/i18n';
 import { useLanguage } from '../context/LanguageContext';
 import { useEmergencyAlerts } from '../hooks/usePolling';
 import { isBackendConfigured, updateEmergencyAlert, type EmergencyAlert } from '../services/api';
-import { setOffline } from '../services/connection';
 import { AppText, BiText, Card } from './ui';
 
 const SOURCE_LABEL: Record<EmergencyAlert['source'], TranslationKey> = {
@@ -34,7 +33,8 @@ export function EmergencyAlerts() {
   if (!isBackendConfigured()) return null;
 
   const update = (id: string, status: 'acknowledged' | 'resolved') => {
-    updateEmergencyAlert(id, status).then(refresh).catch(() => setOffline(true));
+    // On failure the next poll shows the real status (the API client sets the connection banner).
+    updateEmergencyAlert(id, status).then(refresh).catch(() => refresh());
   };
 
   return (

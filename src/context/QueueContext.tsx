@@ -1,6 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { fetchQueue, isBackendConfigured, type QueueResponse } from '../services/api';
-import { setOffline } from '../services/connection';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchQueue, isBackendConfigured, isDemoMode, type QueueResponse } from '../services/api';
 import { DEMO } from '../services/mock';
 
 type QueueState = {
@@ -24,7 +23,10 @@ type QueueContextValue = QueueState & {
   bookSerial: (input: { doctorId: string; serial: number }) => void;
   /** Doctor calls a specific serial: "now serving" jumps to it and the demo timer stops (demo mode). */
   callNext: (serial: number) => void;
-  /** Fetches GET /v1/queue/{doctorId}. Failure switches to demo mode. Safe to call in demo mode (no-op). */
+  /**
+   * Fetches GET /v1/queue/{doctorId}. On failure, demo mode (EXPO_PUBLIC_DEMO_MODE) switches to the demo timer;
+   * otherwise the last server queue stays and the connection banner shows. No-op without a backend.
+   */
   refresh: () => void;
   /** Use a queue the backend just returned from an action (check-in, no-show, call-next). */
   applyRemote: (queue: QueueResponse) => void;
@@ -49,8 +51,11 @@ export function QueueProvider({ children }: React.PropsWithChildren) {
   const [state, setState] = useState<QueueState>(initialState);
   const [remote, setRemote] = useState<QueueResponse | null>(null);
   const nowServing = remote ? remote.nowServing : state.nowServing;
-  const finished = nowServing >= state.serial || state.manual || remote !== null;
+  // The demo timer only runs in demo mode; with a live backend "now serving" comes from the server alone.
+  const finished = nowServing >= state.serial || state.manual || remote !== null || !isDemoMode();
   const { doctorId } = state;
+  // Polls run every 3 s but one request can take up to 20 s (+ a retry): never stack them.
+  const inFlight = useRef(false);
 
   useEffect(() => {
     if (finished) return;
@@ -63,20 +68,19 @@ export function QueueProvider({ children }: React.PropsWithChildren) {
   }, [finished, state.version]);
 
   const refresh = useCallback(() => {
-    if (!isBackendConfigured()) return;
+    if (!isBackendConfigured() || inFlight.current) return;
+    inFlight.current = true;
     fetchQueue(doctorId)
-      .then((queue) => {
-        setOffline(false);
-        setRemote(queue);
-      })
+      .then(setRemote)
       .catch(() => {
-        setOffline(true);
-        setRemote(null);
+        if (isDemoMode()) setRemote(null);
+      })
+      .finally(() => {
+        inFlight.current = false;
       });
   }, [doctorId]);
 
   const applyRemote = useCallback((queue: QueueResponse) => {
-    setOffline(false);
     setRemote(queue);
   }, []);
 

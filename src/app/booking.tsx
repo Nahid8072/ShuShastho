@@ -22,6 +22,7 @@ import {
   type PaymentMethod,
 } from '../services/data';
 import { findDepartment, findDoctor, findHospital, matchDepartment, type DemoDoctor, type Hospital, type Slot } from '../services/mock';
+import { apiErrorText } from '../utils/apiError';
 import { addDays, formatTaka, MONTHS_SHORT, toIsoDate, toAsciiDigits, WEEKDAYS } from '../utils/format';
 import { goBack } from '../utils/navigation';
 import { clockTime, METHOD_ICON, METHOD_NAME_KEY } from '../utils/payment';
@@ -230,8 +231,10 @@ export default function BookingScreen() {
       });
       queue.bookSerial({ doctorId: doctor.id, serial: appointment.serial });
       router.replace('/(tabs)/serials');
-    } catch {
-      setError(t('connectionError'));
+    } catch (reason) {
+      // No fake success: nothing was saved and no serial is shown. The user stays on this step with every
+      // input intact and can retry (the same idempotency key, so a retry never books twice).
+      setError(`${t('bookingNotSaved')} ${apiErrorText(reason, t)}`);
       setSubmitting(false);
     }
   }
@@ -536,7 +539,12 @@ export default function BookingScreen() {
               <AppText style={styles.fee}>{nf(formatTaka(doctor.fee))}</AppText>
             </View>
           </Card>
-          {error ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
+          {error ? (
+            <Card style={styles.errorCard}>
+              <AppText style={styles.errorText} accessibilityRole="alert">{error}</AppText>
+              <ActionButton label={submitting ? '…' : t('retry')} onPress={confirmBooking} variant="secondary" disabled={submitting} />
+            </Card>
+          ) : null}
         </>
       )}
       {sheetOpen && payMethod !== 'cash_at_chamber' ? (

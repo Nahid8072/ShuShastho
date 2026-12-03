@@ -1,0 +1,21 @@
+import type { TranslationKey } from '../constants/i18n';
+import { ApiError } from '../services/api';
+
+/** A message for the user from a failed API call: network/timeout/5xx in their language, a 4xx as the server said it. */
+export function apiErrorText(error: unknown, t: (key: TranslationKey) => string): string {
+  if (!(error instanceof ApiError)) return t('connectionError');
+  switch (error.kind) {
+    case 'timeout':
+      return t('requestTimedOut');
+    case 'http':
+      return (error.status ?? 0) >= 500
+        ? t('serverError').replace('{status}', String(error.status))
+        : error.message;
+    case 'network':
+    case 'not_configured':
+    case 'unauthorized':
+    case 'invalid_response':
+    default:
+      return t('connectionError');
+  }
+}

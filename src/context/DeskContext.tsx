@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { callNextPatient, checkInAppointment, isBackendConfigured, markNoShow, restoreAppointment, type PaymentInfo, type QueueResponse } from '../services/api';
-import { setOffline } from '../services/connection';
+import { callNextPatient, checkInAppointment, isBackendConfigured, isDemoMode, markNoShow, restoreAppointment, type PaymentInfo, type QueueResponse } from '../services/api';
 import { getMyAppointments, subscribeAppointments, type Appointment } from '../services/data';
 import { DEMO, DEMO_QUEUE, DemoQueuePatient, Localized } from '../services/mock';
 import { useQueue } from './QueueContext';
@@ -55,9 +54,10 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   }, []);
   const { nowServing, callNext: queueCallNext, remote, applyRemote, refresh } = queue;
 
-  // Backend queue (when reachable) + local walk-ins; otherwise the local demo list.
+  // Backend queue (when reachable) + local walk-ins. Without server data: the local demo list in demo mode,
+  // otherwise only the local walk-ins (the connection banner shows).
   const baseEntries = useMemo<Entry[]>(() => {
-    if (!remote) return entries;
+    if (!remote) return isDemoMode() ? entries : entries.filter((e) => e.walkIn);
     const doneLocally = new Set(entries.filter((e) => e.done).map((e) => e.serial));
     const fromServer: Entry[] = remote.items.map((item) => ({
       serial: item.serialNumber,
@@ -124,10 +124,8 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     (serial: number, action: (appointmentId: string) => Promise<QueueResponse>) => {
       const appointmentId = remote?.items.find((item) => item.serialNumber === serial)?.appointmentId;
       if (!isBackendConfigured() || !appointmentId) return;
-      action(appointmentId).then(applyRemote).catch(() => {
-        setOffline(true);
-        refresh();
-      });
+      // On failure, reload the server's queue so the screen shows what was really saved.
+      action(appointmentId).then(applyRemote).catch(() => refresh());
     },
     [remote, applyRemote, refresh],
   );
@@ -171,10 +169,7 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     if (!nextCallable) return null;
     queueCallNext(nextCallable.serial);
     if (remote && isBackendConfigured()) {
-      callNextPatient(remote.doctorId).then(applyRemote).catch(() => {
-        setOffline(true);
-        refresh();
-      });
+      callNextPatient(remote.doctorId).then(applyRemote).catch(() => refresh());
     }
     return nextCallable;
   }, [nextCallable, queueCallNext, remote, applyRemote, refresh]);

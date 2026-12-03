@@ -15,7 +15,6 @@ import {
 } from './api';
 import type { Role } from '../context/AuthContext';
 import { normalizePhone, toIsoDate } from '../utils/format';
-import { setOffline } from './connection';
 import {
   CATALOG_HOSPITALS,
   DEMO,
@@ -217,10 +216,11 @@ export async function isTaken(phone: string, email: string): Promise<AuthErrorCo
 }
 
 /* ---- Backend wiring ----
- * With EXPO_PUBLIC_API_URL set, each call below goes to the backend first (POST /v1/auth/..., /v1/users/me).
- * A definite answer from the server (wrong password, phone already used ...) is final. If the server cannot be
- * reached (or is older and lacks the endpoint) the call falls back to the accounts saved on this device, so the
- * demo keeps working offline. Accounts the server knows are also copied to the device.
+ * With EXPO_PUBLIC_API_URL set, each call below goes to the backend only (POST /v1/auth/..., /v1/users/me).
+ * Only a 2xx answer counts as success. A definite refusal (wrong password, phone already used ...) is returned
+ * as such; any other failure (network, timeout, 5xx) is thrown as an ApiError so the screen can show it.
+ * There is no fallback to device accounts then. Accounts the server knows are copied to the device (cache).
+ * Without EXPO_PUBLIC_API_URL (pure demo mode) the accounts saved on this device are used.
  */
 
 const TOKEN_KEY = 'shushastho.token';
@@ -254,11 +254,6 @@ function definite(error: unknown, ...codes: string[]): boolean {
   return error instanceof ApiError && error.code !== undefined && codes.includes(error.code);
 }
 
-function noteNetwork(error: unknown) {
-  // No status = the request never got an answer.
-  if (error instanceof ApiError && error.status === undefined) setOffline(true);
-}
-
 /** Keep a local copy of an account the server knows (so it also logs in offline). */
 async function saveLocal(profile: Profile, password: string): Promise<void> {
   const full: Profile = { ...EMPTY_PROFILE, ...profile };
@@ -274,18 +269,18 @@ async function setLocalPassword(phone: string, password: string): Promise<void> 
 /** Create an account (after OTP). Throws AuthError when the phone or email is already used. */
 export async function register(profile: Profile, password: string): Promise<Profile> {
   if (isBackendConfigured()) {
+    let session;
     try {
-      const session = await apiRegister(profile, password);
-      setOffline(false);
-      await saveLocal(session.profile, password);
-      await rememberToken(session.token);
-      return { ...EMPTY_PROFILE, ...session.profile };
+      session = await apiRegister(profile, password);
     } catch (error) {
       if (definite(error, 'phone_taken', 'email_taken')) {
         throw new AuthError((error as ApiError).code === 'email_taken' ? 'email_taken' : 'phone_taken');
       }
-      noteNetwork(error);
+      throw error;
     }
+    await saveLocal(session.profile, password);
+    await rememberToken(session.token);
+    return { ...EMPTY_PROFILE, ...session.profile };
   }
   const taken = await isTaken(profile.phone, profile.email);
   if (taken) throw new AuthError(taken);
@@ -298,16 +293,16 @@ export async function register(profile: Profile, password: string): Promise<Prof
 /** Log in with phone or email + password. Resolves to the profile, or null when the details are wrong. */
 export async function login(identifier: string, password: string): Promise<Profile | null> {
   if (isBackendConfigured()) {
+    let session;
     try {
-      const session = await apiLogin(identifier, password);
-      setOffline(false);
-      await saveLocal(session.profile, password);
-      await rememberToken(session.token);
-      return { ...EMPTY_PROFILE, ...session.profile };
+      session = await apiLogin(identifier, password);
     } catch (error) {
       if (definite(error, 'invalid_credentials')) return null;
-      noteNetwork(error);
+      throw error;
     }
+    await saveLocal(session.profile, password);
+    await rememberToken(session.token);
+    return { ...EMPTY_PROFILE, ...session.profile };
   }
   const users = await readUsers();
   const user = users.find((u) => matches(u, identifier));
@@ -321,11 +316,10 @@ export async function accountExists(identifier: string): Promise<boolean> {
   if (isBackendConfigured()) {
     try {
       await apiForgotPassword(identifier);
-      setOffline(false);
       return true;
     } catch (error) {
       if (definite(error, 'not_found')) return false;
-      noteNetwork(error);
+      throw error;
     }
   }
   return (await readUsers()).some((u) => matches(u, identifier));
@@ -338,13 +332,12 @@ export async function resetPassword(identifier: string, newPassword: string): Pr
   if (isBackendConfigured()) {
     try {
       await apiResetPassword(identifier, DEMO_OTP, newPassword);
-      setOffline(false);
-      if (local) await setLocalPassword(local.phone, newPassword);
-      return true;
     } catch (error) {
       if (definite(error, 'not_found')) return false;
-      noteNetwork(error);
+      throw error;
     }
+    if (local) await setLocalPassword(local.phone, newPassword);
+    return true;
   }
   if (!local) return false;
   await setLocalPassword(local.phone, newPassword);
@@ -356,13 +349,12 @@ export async function changePassword(phone: string, current: string, next: strin
   if (isBackendConfigured() && hasAuthToken()) {
     try {
       await apiChangePassword(current, next);
-      setOffline(false);
-      await setLocalPassword(phone, next);
-      return true;
     } catch (error) {
       if (definite(error, 'wrong_password')) return false;
-      noteNetwork(error);
+      throw error;
     }
+    await setLocalPassword(phone, next);
+    return true;
   }
   const users = await readUsers();
   const user = users.find((u) => u.phone === phone);
@@ -375,18 +367,21 @@ export async function getMe(phone: string): Promise<Profile | null> {
   return (await readUsers()).find((u) => u.phone === phone)?.profile ?? null;
 }
 
-/** Save profile changes. The role and phone number cannot be changed here. */
+/**
+ * Save profile changes. The role and phone number cannot be changed here.
+ * Signed in to the backend: saved on the server first (throws ApiError on failure), then on the device.
+ */
 export async function updateMe(phone: string, patch: Partial<Profile>): Promise<Profile | null> {
   const users = await readUsers();
   const user = users.find((u) => u.phone === phone);
   if (!user) return null;
-  const profile: Profile = { ...user.profile, ...patch, role: user.profile.role, phone: user.profile.phone };
-  await writeUsers(users.map((u) => (u === user ? { ...u, email: profile.email.trim().toLowerCase(), profile } : u)));
+  let profile: Profile = { ...user.profile, ...patch, role: user.profile.role, phone: user.profile.phone };
   if (isBackendConfigured() && hasAuthToken()) {
-    // Best effort: the device copy above is already saved.
     const { role: _role, phone: _phone, ...editable } = profile;
-    apiUpdateMe(editable).catch((error) => noteNetwork(error));
+    const saved = await apiUpdateMe(editable);
+    profile = { ...profile, ...saved, role: user.profile.role, phone: user.profile.phone };
   }
+  await writeUsers(users.map((u) => (u === user ? { ...u, email: profile.email.trim().toLowerCase(), profile } : u)));
   return profile;
 }
 
@@ -457,32 +452,33 @@ async function readAppointments(): Promise<Appointment[]> {
   }
 }
 
-/** Book a slot. Tries the backend when one is configured, otherwise (or on failure) books in demo mode. */
+/**
+ * Book a slot. With a backend configured the booking only succeeds when the server answers 2xx with a serial;
+ * any failure is thrown (ApiError) and nothing is saved, so the screen can show an error and offer Retry.
+ * Without a backend (pure demo mode) the serial comes from the mock data.
+ */
 export async function createAppointment(input: CreateAppointmentInput): Promise<Appointment> {
   const doctor = findDoctor(input.doctorId);
   const chamber = doctor.chambers[0];
-  let serial: number | null = null;
+  let serial: number;
 
   if (isBackendConfigured()) {
-    try {
-      const result = await apiCreateAppointment({
-        doctorId: doctor.id,
-        chamberId: chamber.chamberId,
-        date: input.date,
-        paymentMethod: input.payment.method,
-        paymentStatus: input.payment.status,
-        transactionId: input.payment.transactionId,
-        amount: input.payment.amount,
-        idempotencyKey: input.idempotencyKey,
-      });
-      setOffline(false);
-      const parsed = Number.parseInt(result.serialNumber, 10);
-      if (Number.isFinite(parsed)) serial = parsed;
-    } catch {
-      setOffline(true);
+    const result = await apiCreateAppointment({
+      doctorId: doctor.id,
+      chamberId: chamber.chamberId,
+      date: input.date,
+      paymentMethod: input.payment.method,
+      paymentStatus: input.payment.status,
+      transactionId: input.payment.transactionId,
+      amount: input.payment.amount,
+      idempotencyKey: input.idempotencyKey,
+    });
+    const parsed = Number.parseInt(result.serialNumber, 10);
+    if (!Number.isFinite(parsed)) {
+      throw new ApiError('Health service returned an unexpected serial number.', 'invalid_response');
     }
-  }
-  if (serial === null) {
+    serial = parsed;
+  } else {
     await delay(700);
     serial = mockSerial(doctor, input.date, input.time);
   }

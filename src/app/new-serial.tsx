@@ -11,6 +11,7 @@ import { useQueue } from '../context/QueueContext';
 import { useDoctors } from '../hooks/usePolling';
 import { createAppointment, getSlots, type Appointment, type PaymentInfo, type PaymentMethod } from '../services/data';
 import { DEMO, findDepartment, findHospital, mockSerial, timeLabel, type DemoDoctor, type Slot } from '../services/mock';
+import { apiErrorText } from '../utils/apiError';
 import { addDays, formatTaka, MONTHS_SHORT, toAsciiDigits, toIsoDate, WEEKDAYS } from '../utils/format';
 import { goBack } from '../utils/navigation';
 import { METHOD_ICON, METHOD_NAME_KEY } from '../utils/payment';
@@ -143,8 +144,9 @@ export default function NewSerialScreen() {
       setConfirmOpen(false);
       setPayOpen(false);
       setStep('success');
-    } catch {
-      setError(t('connectionError'));
+    } catch (reason) {
+      // No fake success: nothing was saved and no serial is shown; the confirm sheet reopens so the user can retry.
+      setError(`${t('bookingNotSaved')} ${apiErrorText(reason, t)}`);
       setConfirmOpen(true);
       setPayOpen(false);
     } finally {

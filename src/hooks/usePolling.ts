@@ -1,13 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueue } from '../context/QueueContext';
-import { fetchDoctors, fetchEmergencyAlerts, isBackendConfigured, type EmergencyAlert } from '../services/api';
-import { setOffline } from '../services/connection';
+import { fetchDoctors, fetchEmergencyAlerts, isBackendConfigured, isDemoMode, type EmergencyAlert } from '../services/api';
+import { subscribeRetry } from '../services/connection';
 import { doctors as demoDoctors, type DemoDoctor } from '../services/mock';
 
 export const POLL_MS = 3000;
 
-/** Runs `task` now and then every `ms` while the screen is focused. */
+/** Runs `task` now, then every `ms` while the screen is focused, and again when Retry is pressed in the banner. */
 export function usePoll(task: () => void, ms: number = POLL_MS) {
   const saved = useRef(task);
   useEffect(() => {
@@ -17,7 +17,11 @@ export function usePoll(task: () => void, ms: number = POLL_MS) {
     useCallback(() => {
       saved.current();
       const timer = setInterval(() => saved.current(), ms);
-      return () => clearInterval(timer);
+      const unsubscribe = subscribeRetry(() => saved.current());
+      return () => {
+        clearInterval(timer);
+        unsubscribe();
+      };
     }, [ms]),
   );
 }
@@ -28,24 +32,34 @@ export function useQueuePoll() {
   usePoll(refresh);
 }
 
-/** Doctors from GET /v1/doctors; falls back to the demo list when the backend is not reachable. */
+/**
+ * Doctors from GET /v1/doctors. In demo mode the demo list shows while loading and stays when the backend fails;
+ * otherwise the list is empty until the server answers, and a failure leaves it empty (the banner shows).
+ */
 export function useDoctors(): DemoDoctor[] {
-  const [list, setList] = useState<DemoDoctor[]>(demoDoctors);
+  const [list, setList] = useState<DemoDoctor[]>(() => (isDemoMode() ? demoDoctors : []));
   useEffect(() => {
     if (!isBackendConfigured()) return;
     let active = true;
-    fetchDoctors()
-      .then((result) => {
-        if (!active) return;
-        setOffline(false);
-        if (result.length > 0) {
-          // Overlay what the server knows (fee, rating, ...) on the catalog; ignore doctors it has but the catalog lacks.
-          setList(demoDoctors.map((doctor) => ({ ...doctor, ...(result.find((r) => r.id === doctor.id) ?? {}) })));
-        }
-      })
-      .catch(() => setOffline(true));
+    const load = () => {
+      fetchDoctors()
+        .then((result) => {
+          if (!active) return;
+          if (result.length > 0) {
+            // Overlay what the server knows (fee, rating, ...) on the catalog; ignore doctors it has but the catalog
+            // lacks. (Showing server-only doctors is a later step, see docs/MOCK_AUDIT.md.)
+            setList(demoDoctors.map((doctor) => ({ ...doctor, ...(result.find((r) => r.id === doctor.id) ?? {}) })));
+          }
+        })
+        .catch(() => {
+          if (active && !isDemoMode()) setList([]);
+        });
+    };
+    load();
+    const unsubscribe = subscribeRetry(load);
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
   return list;
@@ -54,14 +68,17 @@ export function useDoctors(): DemoDoctor[] {
 /** Emergency alerts (newest first), polled every 3 s. Empty when the backend is not reachable. */
 export function useEmergencyAlerts() {
   const [alerts, setAlerts] = useState<EmergencyAlert[]>([]);
+  const inFlight = useRef(false);
   const refresh = useCallback(() => {
-    if (!isBackendConfigured()) return;
+    if (!isBackendConfigured() || inFlight.current) return;
+    inFlight.current = true;
+    // A failure keeps the last list; the API client turns the connection banner on for network problems.
     fetchEmergencyAlerts()
-      .then((result) => {
-        setOffline(false);
-        setAlerts(result);
-      })
-      .catch(() => setOffline(true));
+      .then(setAlerts)
+      .catch(() => undefined)
+      .finally(() => {
+        inFlight.current = false;
+      });
   }, []);
   usePoll(refresh);
   return { alerts, refresh };

@@ -45,3 +45,6 @@ __pycache__/
 
 # local backend address (machine specific)
 .env
+
+# pytest
+.pytest_cache/

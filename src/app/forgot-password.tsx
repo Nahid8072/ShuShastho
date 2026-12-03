@@ -35,7 +35,14 @@ export default function ForgotPasswordScreen() {
   const sendCode = async () => {
     if (busy) return;
     setBusy(true);
-    const found = identifier.trim() !== '' && (await accountExists(identifier));
+    let found: boolean;
+    try {
+      found = identifier.trim() !== '' && (await accountExists(identifier));
+    } catch {
+      setBusy(false);
+      setError(t('connectionError'));
+      return;
+    }
     setBusy(false);
     if (!found) {
       setError(t('fpNotFound'));
@@ -61,7 +68,19 @@ export default function ForgotPasswordScreen() {
     if (password.length < MIN_PASSWORD) return setError(t('suPasswordShort'));
     if (password !== confirm) return setError(t('suPasswordMismatch'));
     setBusy(true);
-    await resetPassword(identifier, password);
+    let changed: boolean;
+    try {
+      changed = await resetPassword(identifier, password);
+    } catch {
+      setBusy(false);
+      setError(t('connectionError'));
+      return;
+    }
+    if (!changed) {
+      setBusy(false);
+      setError(t('fpNotFound'));
+      return;
+    }
     router.replace({ pathname: '/login', params: { reset: '1' } });
   };
 

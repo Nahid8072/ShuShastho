@@ -10,10 +10,12 @@ import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 import { JourneyProvider } from '../context/JourneyContext';
 import { QueueProvider } from '../context/QueueContext';
 import colors from '../constants/colors';
-import { initDemoAuth } from '../services/api';
+import { initDemoAuth, warmUpBackend } from '../services/api';
 
 // Use the backend's demo-login token for every API request.
 initDemoAuth();
+// Wake the backend (Vercel cold start + MongoDB connection) while the app is still loading fonts and the session.
+warmUpBackend();
 
 function AppStack() {
   const { ready } = useLanguage();

@@ -45,8 +45,11 @@ app.include_router(transcribe.router)
 
 @app.get("/health")
 def health():
+    """Liveness + MongoDB ping. The app calls it on load to wake the server (Vercel cold start) and from Retry."""
     try:
         get_db().command("ping")
     except Exception as exc:
-        raise HTTPException(503, detail={"error": {"message": f"MongoDB unreachable: {type(exc).__name__}"}})
-    return {"status": "ok", "mongo": "ok"}
+        raise HTTPException(
+            503, detail={"ok": False, "error": {"message": f"MongoDB unreachable: {type(exc).__name__}"}}
+        )
+    return {"ok": True, "status": "ok", "mongo": "ok"}
