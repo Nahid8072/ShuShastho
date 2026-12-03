@@ -17,6 +17,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, ValidationError
 
 from .accounts import optional_user
+from .clinic import _today
 from .db import get_db
 from .emergency import AlertIn, create_alert
 
@@ -121,7 +122,7 @@ def send_message(body: MessageIn, authorization: str | None = Header(default=Non
                 "emergencyNumber": "999", "alertId": alert["id"]}
 
     conv = get_db().conversations.find_one_and_update(
-        {"_id": cid}, {"$inc": {"userMessages": 1}, "$push": {"history": {"role": "user", "parts": [{"text": body.message[:2000]}]}}},
+        {"_id": cid}, {"$inc": {"userMessages": 1}, "$set": {"day": _today()}, "$push": {"history": {"role": "user", "parts": [{"text": body.message[:2000]}]}}},
         upsert=True, return_document=True)
 
     ai = ask_gemini(conv["history"][-12:], body.language)

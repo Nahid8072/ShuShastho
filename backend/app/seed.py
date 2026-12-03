@@ -2,9 +2,11 @@
 
 - Catalog (hospitals, departments, the 15 catalog doctors): inserted if missing, so older databases that only
   had 2 doctors get the full catalog too. Existing documents are left as they are.
-- Dr. Farhana's waiting room (serials 12-16, now serving 12) and the pharmacies: only on a fresh database.
+- Dr. Farhana's waiting room (serials 12-16, now serving 12): only on a fresh database.
+- Medicines, pharmacy stock lists and the demo patient's lab reports (care.py): inserted if missing.
   Rahim's #17 is no longer pre-seeded: the first real booking for Dr. Farhana on a day gets the next serial.
 """
+from .care import seed_care
 from .catalog import DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
 from .db import get_db
 
@@ -21,19 +23,6 @@ _PATIENTS = [
     (16, "Anwar Hossain", "আনোয়ার হোসেন", "01711000016", 63, False,
      "Diabetes follow-up · sugar chart attached", "ডায়াবেটিস ফলো-আপ · সুগারের চার্ট সংযুক্ত"),
 ]
-
-PHARMACIES = [
-    {"_id": "hospital", "name": {"en": "Hospital Pharmacy", "bn": "হাসপাতাল ফার্মেসি"},
-     "detail": {"en": "Dhaka Medicare · Same building", "bn": "ঢাকা মেডিকেয়ার · একই ভবনে"},
-     "price": 285, "inStock": 3},
-    {"_id": "rahman", "name": {"en": "Rahman Pharmacy, Dhanmondi", "bn": "রহমান ফার্মেসি, ধানমন্ডি"},
-     "detail": {"en": "0.6 km · Open until 11 PM", "bn": "০.৬ কি.মি. · খোলা রাত ১১টা পর্যন্ত"},
-     "price": 260, "inStock": 3},
-    {"_id": "seba", "name": {"en": "Seba Pharmacy, Kalabagan", "bn": "সেবা ফার্মেসি, কলাবাগান"},
-     "detail": {"en": "1.4 km · No Cetirizine", "bn": "১.৪ কি.মি. · সেটিরিজিন নেই"},
-     "price": 190, "inStock": 2, "missing": {"en": "Cetirizine", "bn": "সেটিরিজিন"}},
-]
-
 
 def queue_docs() -> list[dict]:
     return [
@@ -81,7 +70,7 @@ def seed() -> bool:
     if fresh:
         db.queue.insert_many(queue_docs())
         added += 1
-    added += _insert_missing(db.pharmacies, PHARMACIES)
+    added += seed_care(_insert_missing)
     # The old seed pre-booked Rahim as #17 (demoSlot); that placeholder is no longer used.
     db.queue.delete_many({"demoSlot": True})
     # Doctors who signed up before sign-up created a bookable doctor: create it now.

@@ -61,7 +61,7 @@ def _status(doc: dict, now_serving: int) -> str:
     serial = doc["serialNumber"]
     if doc.get("noShow"):
         return "no_show"
-    if serial < now_serving:
+    if doc.get("visitDone") or serial < now_serving:
         return "done"
     if serial == now_serving:
         return "serving"
@@ -73,7 +73,7 @@ def _item(doc: dict, now_serving: int) -> dict:
         "appointmentId": doc["_id"], "serialNumber": doc["serialNumber"], "patientName": doc["patientName"],
         "phone": doc.get("phone", ""), "age": doc.get("age", 0), "summary": doc.get("summary", {"en": "", "bn": ""}),
         "checkedIn": doc.get("checkedIn", False), "noShow": doc.get("noShow", False),
-        "status": _status(doc, now_serving), "time": doc.get("time"),
+        "walkIn": doc.get("walkIn", False), "status": _status(doc, now_serving), "time": doc.get("time"),
         "paymentMethod": doc.get("paymentMethod", "cash_at_chamber"),
         "paymentStatus": doc.get("paymentStatus", "pay_at_chamber"),
         "transactionId": doc.get("transactionId"),
@@ -118,7 +118,8 @@ def _appointment_out(doc: dict) -> dict:
         "departmentId": doc.get("departmentId", ""), "chamberId": doc.get("chamberId", ""),
         "date": doc.get("date", _today()), "time": doc.get("time", ""), "serial": doc["serialNumber"],
         "fee": doc.get("amount", DEFAULT_FEE), "patient": patient, "reason": doc.get("reason", ""),
-        "payment": payment, "status": "cancelled" if doc.get("status") == "cancelled" else "upcoming",
+        "payment": payment,
+        "status": "cancelled" if doc.get("status") == "cancelled" else "completed" if doc.get("visitDone") else "upcoming",
         "checkedIn": doc.get("checkedIn", False), "createdAt": doc.get("createdAt", ""),
     }
 
@@ -268,7 +269,7 @@ def call_next(doctor_id: str, authorization: str | None = Header(default=None)):
     now = _now_serving(doctor_id, day)
     nxt = db.queue.find_one(
         {**_day_filter(doctor_id, day), "serialNumber": {"$gt": now}, "noShow": {"$ne": True},
-         "checkedIn": True, "status": {"$ne": "cancelled"}},
+         "checkedIn": True, "visitDone": {"$ne": True}, "status": {"$ne": "cancelled"}},
         sort=[("serialNumber", 1)],
     )
     if nxt is None:
