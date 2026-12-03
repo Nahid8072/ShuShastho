@@ -246,8 +246,8 @@ def cancel_appointment(appointment_id: str, authorization: str | None = Header(d
     doc = db.queue.find_one({"_id": appointment_id})
     if doc is None or (doc.get("patientUserId") != user["_id"] and user.get("role") not in STAFF_ROLES):
         raise _err(404, "Appointment not found", "not_found")
-    if doc.get("checkedIn"):
-        raise _err(409, "You are already checked in. Please talk to the front desk.", "already_checked_in")
+    if doc.get("calledAt") or doc.get("visitDone"):
+        raise _err(409, "The doctor has already called you. Please talk to the front desk.", "already_called")
     doc = db.queue.find_one_and_update({"_id": appointment_id}, {"$set": {"status": "cancelled"}},
                                        return_document=ReturnDocument.AFTER)
     return _appointment_out(doc)
@@ -295,10 +295,10 @@ def call_next(doctor_id: str, authorization: str | None = Header(default=None)):
     day = _today()
     now = _now_serving(doctor_id, day)
     docs = list(db.queue.find({**_day_filter(doctor_id, day), "status": {"$ne": "cancelled"}}))
-    # Urgent patients first, then by serial; only patients who are at the chamber (checked in).
-    nxt = next((d for d in _call_order(docs, now) if d.get("checkedIn")), None)
+    # Urgent patients first, then by serial. A booking is enough to be in line: no front-desk check-in needed.
+    nxt = next(iter(_call_order(docs, now)), None)
     if nxt is None:
-        raise _err(409, "No checked-in patients waiting", "queue_empty")
+        raise _err(409, "No patients waiting", "queue_empty")
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if now:
         # The patient leaving the room counts as seen.

@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   callNextPatient,
-  checkInAppointment,
   clearUrgent as clearUrgentApi,
   isBackendConfigured,
   isDemoMode,
@@ -20,11 +19,11 @@ import { DEMO, DEMO_QUEUE, DemoQueuePatient, Localized } from '../services/mock'
 import { useQueue } from './QueueContext';
 
 /**
- * Today's patient list of the doctor selected in QueueContext, shared by the front desk (check-in, no-show,
+ * Today's patient list of the doctor selected in QueueContext, shared by the front desk (urgent, no-show,
  * walk-in) and the doctor (call next, finish visit). With a backend the list comes from the polled queue
  * (QueueContext.remote) and the buttons call the API; only demo mode uses the local demo list.
  */
-export type VisitStatus = 'done' | 'serving' | 'waiting' | 'notArrived' | 'noShow';
+export type VisitStatus = 'done' | 'serving' | 'waiting' | 'noShow';
 
 export type DeskPatient = DemoQueuePatient & {
   appointmentId?: string;
@@ -57,15 +56,12 @@ const byCallOrder = (a: DeskPatient & { priorityAt?: string | null }, b: DeskPat
 
 type DeskContextValue = {
   patients: DeskPatient[];
-  counts: { waiting: number; notArrived: number; noShow: number };
+  counts: { waiting: number; urgent: number; noShow: number };
   /** Patient with the doctor right now, if any. */
   serving: DeskPatient | null;
-  /** Next patient the doctor can call: checked in, urgent ones first, then by serial. */
+  /** Next patient the doctor can call: urgent ones first, then by serial (a booking is enough, no check-in). */
   nextCallable: DeskPatient | null;
-  checkIn: (serial: number) => void;
   setNoShow: (serial: number, noShow: boolean) => void;
-  /** Mock QR scan: checks in the next patient who has not arrived. Returns them, or null if none left. */
-  scanQr: () => DeskPatient | null;
   /** Registers a walk-in for today (server: POST /v1/queue/{doctorId}/walk-in). Resolves to the new serial. */
   addWalkIn: (input: { name: string; phone: string; age: number; reason: string; urgentReason?: UrgentReason | null }) => Promise<number>;
   /** Mark / unmark a waiting patient as urgent (backend). Rejects with the server's error. */
@@ -138,7 +134,8 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
           // Server rows: patients can be called out of serial order, so trust the server's status.
           else if (entry.done || (entry.serverStatus ? entry.serverStatus === 'done' : entry.serial < nowServing)) status = 'done';
           else if (entry.serial === nowServing) status = 'serving';
-          else status = entry.checkedIn ? 'waiting' : 'notArrived';
+          // Booked patients are in line straight away: the front desk does not need to check them in.
+          else status = 'waiting';
           const payment: PaymentInfo = entry.payment
             ?? (entry.serial === queue.serial && myPayment
               ? myPayment
@@ -156,7 +153,7 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   const counts = useMemo(
     () => ({
       waiting: patients.filter((p) => p.status === 'waiting').length,
-      notArrived: patients.filter((p) => p.status === 'notArrived').length,
+      urgent: patients.filter((p) => p.status === 'waiting' && p.priority).length,
       noShow: patients.filter((p) => p.status === 'noShow').length,
     }),
     [patients],
@@ -177,13 +174,6 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     [remote, applyRemote, refresh],
   );
 
-  const checkIn = useCallback(
-    (serial: number) => {
-      patch(serial, { checkedIn: true, noShow: false });
-      callApi(serial, checkInAppointment);
-    },
-    [patch, callApi],
-  );
   const setNoShow = useCallback(
     (serial: number, noShow: boolean) => {
       patch(serial, { noShow });
@@ -193,12 +183,6 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   );
   const finishVisit = useCallback((serial: number) => patch(serial, { done: true }), [patch]);
 
-  const scanQr = useCallback(() => {
-    const target = patients.find((p) => p.status === 'notArrived');
-    if (!target) return null;
-    checkIn(target.serial);
-    return target;
-  }, [patients, checkIn]);
 
   const addWalkIn = useCallback(
     async ({ name, phone, age, reason, urgentReason }: { name: string; phone: string; age: number; reason: string; urgentReason?: UrgentReason | null }) => {
@@ -238,8 +222,8 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
   }, [nextCallable, queueCallNext, remote, applyRemote, refresh]);
 
   const value = useMemo<DeskContextValue>(
-    () => ({ patients, counts, serving, nextCallable, checkIn, setNoShow, scanQr, addWalkIn, setUrgent, callNext, finishVisit }),
-    [patients, counts, serving, nextCallable, checkIn, setNoShow, scanQr, addWalkIn, setUrgent, callNext, finishVisit],
+    () => ({ patients, counts, serving, nextCallable, setNoShow, addWalkIn, setUrgent, callNext, finishVisit }),
+    [patients, counts, serving, nextCallable, setNoShow, addWalkIn, setUrgent, callNext, finishVisit],
   );
 
   return <DeskContext.Provider value={value}>{children}</DeskContext.Provider>;

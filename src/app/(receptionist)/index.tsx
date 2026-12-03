@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { StaffFooter } from '../../components/StaffFooter';
-import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
 import { useAuth } from '../../context/AuthContext';
@@ -15,38 +15,24 @@ import { UrgentBadge, UrgentPicker } from '../../components/UrgentPicker';
 import { isBackendConfigured, type UrgentReason } from '../../services/api';
 import { apiErrorText } from '../../utils/apiError';
 
-const SCAN_MS = 1200;
-
 const STATUS_STYLE: Record<VisitStatus, { label: TranslationKey; bg: string; fg: string }> = {
   done: { label: 'fdDone', bg: colors.grey, fg: colors.muted },
   serving: { label: 'fdWithDoctor', bg: colors.brand, fg: colors.surface },
-  waiting: { label: 'areaCheckedIn', bg: colors.mint2, fg: colors.brand },
-  notArrived: { label: 'areaNotArrived', bg: colors.yellow, fg: colors.yellowText },
+  waiting: { label: 'areaWaiting', bg: colors.mint2, fg: colors.brand },
   noShow: { label: 'fdNoShow', bg: colors.redSoft, fg: colors.danger },
 };
 
-type ScanState = { phase: 'idle' | 'scanning' } | { phase: 'done'; name: string } | { phase: 'none' };
-
-/** Receptionist home: QR check-in (mock), today's queue with no-show / restore, and walk-ins. */
+/**
+ * Receptionist home. Booked patients join the doctor's line by themselves (no check-in); the desk sees the
+ * queue and handles the exceptions: urgent priority, walk-ins, no-show / restore.
+ */
 export default function FrontDeskScreen() {
-  const { t, tf, L, nf, language } = useLanguage();
+  const { t, L, nf, language } = useLanguage();
   const { session } = useAuth();
   const desk = useDesk();
   const workplace = useWorkplaceName();
   useQueuePoll();
-  const [scan, setScan] = useState<ScanState>({ phase: 'idle' });
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  const startScan = () => {
-    if (scan.phase === 'scanning') return;
-    setScan({ phase: 'scanning' });
-    timer.current = setTimeout(() => {
-      const found = desk.scanQr();
-      setScan(found ? { phase: 'done', name: found.name[language] } : { phase: 'none' });
-    }, SCAN_MS);
-  };
 
   return (
     <AppScreen
@@ -57,32 +43,15 @@ export default function FrontDeskScreen() {
       <StaffDoctorPicker />
       <View style={styles.stats}>
         <Stat label={t('areaWaiting')} value={nf(desk.counts.waiting)} bg={colors.mint2} fg={colors.brand} />
-        <Stat label={t('areaNotArrived')} value={nf(desk.counts.notArrived)} bg={colors.yellow} fg={colors.yellowText} />
+        <Stat label={t('urgentTag')} value={nf(desk.counts.urgent)} bg={colors.redSoft} fg={colors.danger} />
         <Stat label={t('fdNoShow')} value={nf(desk.counts.noShow)} bg={colors.redSoft} fg={colors.danger} />
       </View>
 
-      <KanthaCard style={styles.scanCard}>
-        <View style={styles.scanRow}>
-          <View style={styles.qrIcon}><Ionicons name="qr-code-outline" size={26} color={colors.brand} /></View>
-          <View style={styles.flex}>
-            <AppText style={styles.scanTitle}>{t('fdScanQr')}</AppText>
-            <AppText style={styles.scanHint}>
-              {scan.phase === 'scanning' ? t('fdScanning')
-                : scan.phase === 'done' ? tf('fdScanned', { name: scan.name })
-                : scan.phase === 'none' ? t('fdScanNone')
-                : t('fdScanDemo')}
-            </AppText>
-          </View>
-        </View>
-        <View style={styles.actions}>
-          <View style={styles.flex}>
-            <ActionButton label={scan.phase === 'scanning' ? t('fdScanning') : t('fdScanQr')} onPress={startScan} disabled={scan.phase === 'scanning'} />
-          </View>
-          <View style={styles.flex}>
-            <ActionButton label={t('fdWalkIn')} onPress={() => router.push('/walk-in')} variant="secondary" />
-          </View>
-        </View>
-      </KanthaCard>
+      <Card style={styles.roleCard}>
+        <Ionicons name="information-circle-outline" size={20} color={colors.brand} />
+        <AppText style={styles.roleText}>{t('fdRoleHint')}</AppText>
+      </Card>
+      <ActionButton label={t('fdWalkIn')} onPress={() => router.push('/walk-in')} variant="secondary" />
 
       <BiText text={L('fdQueue')} style={styles.heading} />
       <Card style={styles.list}>
@@ -104,7 +73,7 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
   const [error, setError] = useState('');
   // Urgent priority is saved on the server (it reorders the doctor's calling order and notifies patients).
   const canUrgent = isBackendConfigured() && Boolean(patient.appointmentId)
-    && (patient.status === 'waiting' || patient.status === 'notArrived');
+    && patient.status === 'waiting';
 
   async function urgent(reason: UrgentReason | null) {
     setBusy(true);
@@ -139,16 +108,15 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
               <Ionicons name="checkmark-circle" size={12} color={colors.brand} />
               <AppText style={[styles.chipText, { color: colors.brand }]}>{t('payChipPaid')}</AppText>
             </View>
-          ) : patient.status === 'waiting' || patient.status === 'notArrived' ? (
+          ) : patient.status === 'waiting' ? (
             <View style={[styles.chip, { backgroundColor: colors.yellow }]}>
               <AppText style={[styles.chipText, { color: colors.yellowText }]}>{t('payCashDue')}</AppText>
             </View>
           ) : null}
         </View>
       </View>
-      {patient.status === 'notArrived' || patient.status === 'waiting' || patient.status === 'noShow' ? (
+      {patient.status === 'waiting' || patient.status === 'noShow' ? (
         <View style={styles.rowActions}>
-          {patient.status === 'notArrived' ? <SmallButton label={t('fdCheckIn')} onPress={() => desk.checkIn(patient.serial)} primary /> : null}
           {patient.status === 'noShow'
             ? <SmallButton label={t('fdRestore')} onPress={() => desk.setNoShow(patient.serial, false)} primary />
             : <SmallButton label={t('fdNoShow')} onPress={() => desk.setNoShow(patient.serial, true)} />}
@@ -197,11 +165,8 @@ const styles = StyleSheet.create({
   stat: { flex: 1, borderRadius: 16, paddingVertical: 12, alignItems: 'center' },
   statValue: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
   statLabel: { color: colors.muted, fontSize: 11 },
-  scanCard: { gap: 12 },
-  scanRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  qrIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
-  scanTitle: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '700' },
-  scanHint: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  roleCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.mint },
+  roleText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 20 },
   actions: { flexDirection: 'row', gap: 10 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   list: { paddingVertical: 4 },
