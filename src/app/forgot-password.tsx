@@ -119,7 +119,6 @@ export default function ForgotPasswordScreen() {
         <>
           <OtpInput value={code} onChange={(next) => { setCode(next); setError(''); }} label={t('otpTitle')} error={!!error} />
           {error ? <AppText style={styles.error}>{error}</AppText> : null}
-          <AppText style={styles.hint}>{t('otpDemoHintPatient')}</AppText>
           <ActionButton label={t('otpVerify')} onPress={verify} disabled={code.length < OTP_LENGTH} />
         </>
       )}
@@ -145,5 +144,4 @@ const styles = StyleSheet.create({
   headingSub: { color: colors.muted, fontSize: 15, lineHeight: 22 },
   subtitle: { color: colors.muted, fontSize: 13, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 13, lineHeight: 19 },
-  hint: { color: colors.yellowText, fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });

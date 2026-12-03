@@ -9,7 +9,6 @@ import colors from '../constants/colors';
 import { ROLE_META } from '../constants/roles';
 import { Role, useAuth, VISIBLE_ROLES } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../services/data';
 import { call999 } from '../utils/emergency';
 import { goBack } from '../utils/navigation';
 
@@ -24,8 +23,6 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [callError, setCallError] = useState(false);
-
-  const demo = role ? DEMO_ACCOUNTS.find((account) => account.profile.role === role)?.profile : undefined;
 
   const chooseRole = (next: Role) => {
     setRole(next);
@@ -146,18 +143,6 @@ export default function LoginScreen() {
             <AppText style={styles.forgotText}>{t('forgotPassword')}</AppText>
           </Pressable>
 
-          {demo ? (
-            <View style={styles.demoCard}>
-              <BiText text={L('demoLoginFor', { phone: demo.phone })} style={styles.demoText} />
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => { setIdentifier(demo.phone); setPassword(DEMO_PASSWORD); setError(''); }}
-                style={({ pressed }) => [styles.demoButton, pressed && styles.pressed]}
-              >
-                <AppText style={styles.demoButtonText}>{t('useDemoAccount')}</AppText>
-              </Pressable>
-            </View>
-          ) : null}
         </>
       )}
 
@@ -215,10 +200,6 @@ const styles = StyleSheet.create({
   errorText: { flex: 1, color: colors.danger, fontSize: 13, lineHeight: 20 },
   forgot: { alignSelf: 'center', padding: 4 },
   forgotText: { color: colors.brand, fontSize: 14, fontWeight: '700' },
-  demoCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.yellow },
-  demoText: { flex: 1, color: colors.yellowText, fontSize: 12, lineHeight: 18 },
-  demoButton: { borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.yellowText, paddingHorizontal: 12, paddingVertical: 8 },
-  demoButtonText: { color: colors.yellowText, fontSize: 12, fontWeight: '700' },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { flex: 1, height: 1, backgroundColor: colors.border },
   or: { color: colors.muted, fontSize: 13 },

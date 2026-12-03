@@ -6,7 +6,6 @@ import colors from '../../constants/colors';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePoll } from '../../hooks/usePolling';
-import { isBackendConfigured } from '../../services/api';
 import { approveHospital, fetchAdminOverview, type AdminOverview } from '../../services/care';
 import { apiErrorText } from '../../utils/apiError';
 
@@ -62,7 +61,6 @@ export default function SuperAdminScreen() {
           <Kpi label={t('saAiChats')} value={nf(totals.aiChatsToday)} bg={colors.yellow} fg={colors.yellowText} />
         </View>
       ) : null}
-      {!isBackendConfigured() ? <AppText style={styles.note}>{t('saDemoFigures')}</AppText> : null}
 
       <BiText text={L('saHospitals')} style={styles.heading} />
       <Card style={styles.table}>
@@ -115,7 +113,6 @@ const styles = StyleSheet.create({
   kpi: { flexGrow: 1, flexBasis: 170, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 14, gap: 2 },
   kpiValue: { fontSize: 28, lineHeight: 38, fontWeight: '700' },
   kpiLabel: { color: colors.muted, fontSize: 12 },
-  note: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   table: { paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingVertical: 6 },

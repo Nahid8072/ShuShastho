@@ -161,7 +161,6 @@ export default function SignupScreen() {
           <AppText style={styles.sent}>{t('otpSentTo').replace('{phone}', nf((normalizePhone(draft.phone) ?? draft.phone).slice(1)))}</AppText>
           <OtpInput value={code} onChange={(next) => { setCode(next); setCodeError(''); }} label={t('otpTitle')} error={!!codeError} />
           {codeError ? <AppText style={styles.error}>{codeError}</AppText> : null}
-          <AppText style={styles.hint}>{t('otpDemoHintPatient')}</AppText>
         </>
       )}
 
@@ -192,7 +191,6 @@ const styles = StyleSheet.create({
   shield: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
   sent: { color: colors.text, fontSize: 13, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 13, lineHeight: 19 },
-  hint: { color: colors.yellowText, fontSize: 12, lineHeight: 18, textAlign: 'center' },
   haveAccount: { alignSelf: 'center', padding: 6 },
   haveAccountText: { color: colors.muted, fontSize: 14 },
   haveAccountLink: { color: colors.brand, fontWeight: '700' },

@@ -16,7 +16,6 @@ import { useOptionalAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Alpana } from './Alpana';
 import colors from '../constants/colors';
-import { isDemoMode } from '../services/api';
 import type { Localized } from '../services/mock';
 
 /** Hind Siliguri ships one file per weight, so fontWeight must be mapped to a family. */
@@ -273,21 +272,6 @@ export function SectionTitle({ title, text, action }: {
   );
 }
 
-/**
- * Only shown in demo mode (EXPO_PUBLIC_DEMO_MODE="true", or no backend configured), where screens may show mock
- * data. A backend that cannot be reached shows the "Connection problem — Retry" banner instead (OfflineBadge).
- */
-export function DemoNotice({ compact = false }: { compact?: boolean }) {
-  const { t } = useLanguage();
-  if (!isDemoMode()) return null;
-  return (
-    <View style={[styles.demoNotice, compact && styles.demoNoticeCompact]}>
-      <View style={styles.demoDot} />
-      <AppText style={styles.demoText}>{t('demoData')}</AppText>
-    </View>
-  );
-}
-
 export function Field({ value, onChangeText, placeholder, multiline = false }: {
   value: string;
   onChangeText: (value: string) => void;
@@ -366,13 +350,6 @@ const styles = StyleSheet.create({
   sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitleText: { color: colors.text, fontSize: 17, lineHeight: 24, fontWeight: '700' },
   sectionAction: { color: colors.brand, fontSize: 13, fontWeight: '700' },
-  demoNotice: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9,
-    paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.yellow,
-  },
-  demoNoticeCompact: { paddingVertical: 7 },
-  demoDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.warning },
-  demoText: { color: colors.yellowText, fontSize: 11, lineHeight: 16, flexShrink: 1 },
   input: {
     minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface, color: colors.text, paddingHorizontal: 14, fontSize: 15,

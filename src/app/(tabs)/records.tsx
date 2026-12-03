@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { AppScreen, AppText, BiText, DemoNotice, KanthaCard, ScreenHeader } from '../../components/ui';
+import { AppScreen, AppText, BiText, KanthaCard, ScreenHeader } from '../../components/ui';
 import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
@@ -205,7 +205,6 @@ export default function RecordsScreen() {
         </ScreenHeader>
       }
     >
-      <DemoNotice compact />
 
       {caseTitle ? (
         <KanthaCard style={styles.caseCard}>

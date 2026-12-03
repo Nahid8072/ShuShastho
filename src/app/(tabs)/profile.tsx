@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ProfileView } from '../../components/ProfileView';
-import { AppScreen, AppText, BrandHeader, Card, DemoNotice, PageTitle } from '../../components/ui';
+import { AppScreen, AppText, BrandHeader, Card, PageTitle } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -12,7 +12,6 @@ export default function ProfileScreen() {
   return (
     <AppScreen>
       <BrandHeader />
-      <DemoNotice compact />
       <PageTitle title={t('myProfile')} subtitle={t('profileSubtitle')} />
       <ProfileView>
         <Card style={styles.settings}>

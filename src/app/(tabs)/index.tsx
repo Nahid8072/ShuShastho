@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { QueueNotices } from '../../components/QueueNotices';
-import { AppScreen, AppText, BiText, Card, DemoNotice, KanthaCard, ScreenHeader, SectionTitle } from '../../components/ui';
+import { AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader, SectionTitle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueue } from '../../context/QueueContext';
@@ -40,7 +40,6 @@ export default function HomeScreen() {
         </ScreenHeader>
       }
     >
-      <DemoNotice compact />
       <QueueNotices />
 
       <Pressable
@@ -59,7 +58,7 @@ export default function HomeScreen() {
       </Pressable>
 
       <View style={styles.section}>
-        <SectionTitle text={L('appointment')} action={t('preview')} />
+        <SectionTitle text={L('appointment')} />
         {!doctor ? (
           <Card style={styles.reminderCard}>
             <View style={styles.flex}>

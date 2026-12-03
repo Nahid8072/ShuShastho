@@ -3,7 +3,7 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, Field, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, Field, ScreenHeader } from '../../components/ui';
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
 import { useDoctors } from '../../hooks/usePolling';
@@ -131,7 +131,6 @@ export default function DoctorsScreen() {
         </ScreenHeader>
       }
     >
-      <DemoNotice compact />
       <Field value={search} onChangeText={setSearch} placeholder={t('searchDoctors')} />
       <View style={styles.filterRow}>
         <FilterPill label={t('availableToday')} active={todayOnly} onPress={() => setTodayOnly((value) => !value)} />

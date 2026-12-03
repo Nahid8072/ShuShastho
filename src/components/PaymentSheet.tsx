@@ -64,12 +64,6 @@ export function PaymentSheet({ visible, method, amount, onClose, onPaid }: Props
         <View style={styles.sheet}>
           <View style={styles.handle} />
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
-            <View style={styles.demoBanner}>
-              <Ionicons name="shield-checkmark-outline" size={18} color={colors.yellowText} />
-              <View style={styles.flex}>
-                <BiText text={L('payDemoBanner')} style={styles.demoText} subStyle={styles.demoSub} />
-              </View>
-            </View>
 
             {phase === 'success' && result ? (
               <View style={styles.success}>
@@ -151,9 +145,6 @@ const styles = StyleSheet.create({
   },
   handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: colors.border, marginTop: 10 },
   body: { padding: 16, gap: 14 },
-  demoBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.yellow, borderRadius: 12, padding: 12 },
-  demoText: { color: colors.yellowText, fontSize: 13, lineHeight: 19, fontWeight: '700' },
-  demoSub: { color: colors.yellowText, fontSize: 11, lineHeight: 16 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   methodIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
   title: { color: colors.text, fontSize: 17, lineHeight: 24, fontWeight: '700' },

@@ -12,7 +12,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, DemoNotice, Field, ScreenHeader } from '../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, Field, ScreenHeader } from '../components/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import colors from '../constants/colors';
@@ -151,7 +151,6 @@ export default function AssistantScreen() {
               <AppText style={styles.disclaimerText}>{t('aiDisclaimer')}</AppText>
             </View>
           </Card>
-          {!connected && <DemoNotice compact />}
         </View>
         <ScrollView
           ref={scrollRef}
