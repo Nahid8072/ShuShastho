@@ -1,0 +1,86 @@
+disease_bn,disease_en,specialty,department,urgent,rows
+(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,ENT,ENT,0,6
+CCHFV,Crimean Congo Hemorrhagic Fever,Medicine,Medicine,1,7
+অস্টিওআর্থারাইটিস,Osteoarthritis,Orthopaedics,Orthopaedics,0,7
+অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,Gastroenterology,Medicine,0,7
+আমাশয়,Dysentery,Gastroenterology,Medicine,0,22
+আলসার,Ulcer,Gastroenterology,Medicine,0,5
+ইনফ্লুয়েঞ্জা,Influenza,Medicine,Medicine,0,12
+ইমপেটিগো,Impetigo,Dermatology,Dermatology,0,5
+উচ্চ রক্তচাপ,High Blood Pressure,Cardiology,Cardiology,0,6
+এইডস,AIDS,Medicine,Medicine,0,12
+এনসেফালাইটিস,Encephalitis,Neurology,Medicine,1,7
+এপিলেপসি,Epilepsy,Neurology,Medicine,0,10
+এলার্জি,Allergy,Dermatology,Dermatology,0,5
+ওটিটিস মিডিয়া,Otitis Media,ENT,ENT,0,2
+ওষুধের প্রতিক্রিয়া,Drug Reaction,Dermatology,Dermatology,0,6
+কলেরা,Cholera,Medicine,Medicine,1,3
+কুষ্ঠ,Leprosy,Dermatology,Dermatology,0,7
+কোষ্ঠকাঠিন্য,Constipation,Gastroenterology,Medicine,0,12
+ক্যান্সার,Cancer,Oncology,Medicine,0,16
+ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,Gastroenterology,Medicine,0,8
+গলগণ্ড,Goiter,Endocrinology,Medicine,0,9
+গুটিবসন্ত,Smallpox,Medicine,Medicine,1,6
+গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,Gastroenterology,Medicine,0,4
+গ্লসাইটিস,Glossitis,Dental,Dental,0,5
+গ্লুকোমা,Glaucoma,Ophthalmology,Ophthalmology,0,10
+চিকুনগুনিয়া,Chikungunya,Medicine,Medicine,0,7
+চোখ ওঠা,Conjunctivitis,Ophthalmology,Ophthalmology,0,18
+ছানি,Cataract,Ophthalmology,Ophthalmology,0,9
+জন্ডিস,Jaundice,Gastroenterology,Medicine,0,15
+জলবসন্ত,Chickenpox,Dermatology,Dermatology,0,6
+জলাতঙ্ক,Rabies,Medicine,Medicine,1,10
+জিইআরডি,GERD,Gastroenterology,Medicine,0,7
+টাইফয়েড,Typhoid,Medicine,Medicine,0,12
+ট্র্যাকোমা,Trachoma,Ophthalmology,Ophthalmology,0,6
+ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),Surgery,Surgery,0,6
+ডায়েবেটিস,Diabetes,Endocrinology,Medicine,0,25
+ডিপথেরিয়া,Diphtheria,ENT,ENT,1,9
+ডিমনেশিয়া,Dementia,Neurology,Medicine,0,16
+ডেঙ্গু,Dengue,Medicine,Medicine,0,41
+দাদ রোগ,Ringworm,Dermatology,Dermatology,0,2
+ধনুষ্টঙ্কার,Tetanus,Medicine,Medicine,1,10
+নিপাহ ভাইরাস,Nipah Virus,Medicine,Medicine,1,6
+নিমোনিয়া,Pneumonia,Respiratory,Medicine,0,16
+পক্ষাঘাত,Paralysis,Neurology,Medicine,1,8
+পায়োরিয়া,Pyorrhea,Dental,Dental,0,7
+পারকিনসন্স,Parkinsons,Neurology,Medicine,0,6
+পেপটিক আলসার,Peptic Ulcer,Gastroenterology,Medicine,0,6
+পোলিও,Polio,Paediatrics,Paediatrics,0,7
+প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),Neurology,Medicine,1,4
+প্লুরিসি,Pleurisy,Respiratory,Medicine,0,4
+ফাঙ্গাস,Fungal Infection,Dermatology,Dermatology,0,11
+বধিরতা,Deafness,ENT,ENT,0,3
+বাত,Arthritis,Orthopaedics,Orthopaedics,0,10
+বেরিবেরি,Beriberi,Medicine,Medicine,0,7
+ব্রংকাইটিস,Bronchitis,Respiratory,Medicine,0,9
+ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,Respiratory,Medicine,0,6
+ব্রণ,Acne,Dermatology,Dermatology,0,4
+ভ্যারিকোস ভেইন,Varicose Vein,Vascular surgery,Surgery,0,7
+মস্তিষ্কের টিউমার,Brain Tumor,Neurosurgery,Surgery,0,8
+মাইগ্রেন,Migraine,Neurology,Medicine,0,9
+মূত্রনালীর সংক্রমণ,Urinary Tract Infection,Urology,Medicine,0,5
+ম্যালেরিয়া,Malaria,Medicine,Medicine,0,14
+যক্ষ্মা,Tuberculosis,Respiratory,Medicine,0,12
+রিকেট,Rickets,Paediatrics,Paediatrics,0,8
+রিফট ভ্যালি ফিভার,Rift Valley Fever,Medicine,Medicine,0,8
+লিউকোমিয়া,Leukemia,Haematology,Medicine,0,6
+সাইনোসাইটিস,Sinusitis,ENT,ENT,0,7
+সাধারণ সর্দি,Common Cold,Medicine,Medicine,0,9
+সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,Orthopaedics,Orthopaedics,0,6
+সোয়াইন ফ্লু,Swine Flu,Medicine,Medicine,0,15
+সোরিয়াসিস,Psoriasis,Dermatology,Dermatology,0,6
+স্কার্ভি,Scurvy,Medicine,Medicine,0,6
+স্ক্লেরোসিস,Sclerosis,Neurology,Medicine,0,10
+স্ট্রোক,Stroke,Neurology,Medicine,1,16
+হাইপারথাইরয়েডিজম,Hyperthyroidism,Endocrinology,Medicine,0,9
+হাইপোগ্লাইসেমিয়া,Hypoglycemia,Endocrinology,Medicine,1,8
+হাইপোথাইরয়েডিজম,Hypothyroidism,Endocrinology,Medicine,0,8
+হাম,Measles,Paediatrics,Paediatrics,0,6
+হার্ট অ্যাটাক,Heart Attack,Cardiology,Cardiology,1,13
+হিমোফিলিয়া,Hemophilia,Haematology,Medicine,0,5
+হেপাটাইটিস ই,Hepatitis E,Gastroenterology,Medicine,0,9
+হেপাটাইটিস এ,Hepatitis A,Gastroenterology,Medicine,0,9
+হেপাটাইটিস ডি,Hepatitis D,Gastroenterology,Medicine,0,10
+হেপাটাইটিস বি,Hepatitis B,Gastroenterology,Medicine,0,9
+হেপাটাইটিস সি,Hepatitis C,Gastroenterology,Medicine,0,7

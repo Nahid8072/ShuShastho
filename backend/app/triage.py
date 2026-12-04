@@ -1,6 +1,7 @@
-"""Symptom triage: red-flag rules first, then Gemini.
+"""Symptom triage: red-flag rules first (app/redflags.py), then Gemini.
 
-Safety: red-flag rules run first and never wait for the AI; the AI never prescribes or
+Safety: red-flag rules run first and never wait for the AI; "urgent" rules keep the AI's risk at "high"
+or above, and answer with a fixed "see a doctor today" reply when the AI is down; the AI never prescribes or
 diagnoses ("possible conditions to consider"). Gemini output is validated against the
 SymptomAgentReply shape; if it is invalid, slow (>8 s) or failing, the API answers 503
 "ai_unavailable" so the app shows an error. There is no scripted reply: a canned answer
@@ -9,6 +10,7 @@ would describe symptoms the patient never mentioned.
 import json
 import logging
 import os
+import urllib.error
 import urllib.request
 import uuid
 from typing import Literal
@@ -20,6 +22,9 @@ from .accounts import optional_user
 from .clinic import _today
 from .db import get_db
 from .emergency import AlertIn, create_alert
+from . import mental_health as mh_mode
+from .departments import detect
+from .redflags import classify
 
 log = logging.getLogger("triage")
 GEMINI_TIMEOUT = 8.0
@@ -29,30 +34,33 @@ SYSTEM_PROMPT = """You are ShuShastho AI, a symptom-guidance assistant for patie
 Rules (never break them):
 - Reply in the language given as "language" ("bn" = Bangla, "en" = English). Keep it short and simple.
 - Ask 1-2 short follow-up questions when information is missing (e.g. temperature, duration, other symptoms).
-- NEVER prescribe medicine, never give doses, never name a drug to take.
+- NEVER prescribe medicine, never give doses, never name a drug to take. Do not repeat a drug name the user wrote.
+- When the user asks for a medicine, dose, antibiotic, prescription or refill, or wants a sure diagnosis: say that only a doctor can decide this and tell them to see a doctor.
+- Safe home care you may give: rest; drink plenty of fluids (ORS, soup, juice, coconut water); remove standing water around the house. When dengue is possible you may warn: do not take aspirin or ibuprofen-type painkillers without a doctor. No doses, antibiotics or steroids.
+- Fever with red spots on the skin: ask whether the spots fade when pressed (spots that do not fade = go to hospital now).
+- Possible dengue from fever day 3 on, or just after the fever goes down: say this is the time to watch most closely and go to hospital at once if any of these appear: bleeding from gums or nose, black stool, repeated vomiting or unable to drink, severe belly pain, cold hands and feet, drowsiness or confusion, no urine for 4-6 hours.
+- If the user only says she is pregnant, ask what problem she has; do not assume any symptom.
 - NEVER confirm a diagnosis. Use the wording "possible conditions to consider" (Bangla: "বিবেচনা করা যেতে পারে") and say it is not a diagnosis.
 - Suggest ONE medical specialty to see (suggestedSpecialty), in the reply language, when you have enough information; otherwise omit it.
-- Cite relevant guideline TITLES only (e.g. "DGHS National Dengue Guideline", "WHO Dengue Guidelines") in sources. Never invent URLs or doctors, hospitals, prices or availability.
+- Just give the advice: never say where it comes from (no guideline, book, organisation or study names, no "according to"). sources is always []. Never invent URLs or doctors, hospitals, prices or availability.
 - If anything sounds life-threatening, tell them to call 999 now and set riskLevel to "emergency".
 - riskLevel is one of: low, moderate, high, emergency.
 Return ONLY JSON: {"reply": string, "riskLevel": string, "requiresUrgentCare": boolean, "suggestedSpecialty": string|null, "sources": [{"title": string}]}"""
 
 router = APIRouter(prefix="/v1/ai/agents/symptom-triage", tags=["ai"])
 
-RED_FLAGS = [
-    "chest pain", "trouble breathing", "difficulty breathing", "can't breathe", "cannot breathe",
-    "unconscious", "seizure", "severe bleeding", "fainted",
-    "বুকে ব্যথা", "শ্বাসকষ্ট", "শ্বাস নিতে", "অজ্ঞান", "খিঁচুনি", "প্রচুর রক্ত",
-]
-
 TEXT = {
     "en": {
         "red": "These symptoms can be serious. Please call 999 or go to the nearest emergency department right now. Do not wait for more answers here.",
         "unavailable": "The AI assistant cannot answer right now. Please try again in a moment. If you feel very unwell, call 999.",
+        "self_harm": "I'm really sorry you are feeling this way. You are not alone. If you might hurt yourself, call 999 now. You can also call the national health helpline 16263 (24 hours) and talk to someone you trust right now.",
+        "urgent": "These symptoms need a doctor today. Please see a doctor or go to a hospital today; do not wait for them to pass. If it gets worse, call 999.",
     },
     "bn": {
         "red": "এই উপসর্গগুলো গুরুতর হতে পারে। এখনই ৯৯৯-এ কল করুন বা নিকটস্থ জরুরি বিভাগে যান। এখানে আরও প্রশ্নের উত্তরের জন্য অপেক্ষা করবেন না।",
         "unavailable": "এআই সহকারী এই মুহূর্তে উত্তর দিতে পারছে না। একটু পরে আবার চেষ্টা করুন। খুব অসুস্থ বোধ করলে ৯৯৯-এ কল করুন।",
+        "self_harm": "আপনার এমন লাগছে শুনে খুব খারাপ লাগছে। আপনি একা নন। নিজের ক্ষতি হতে পারে মনে হলে এখনই ৯৯৯-এ কল করুন। জাতীয় স্বাস্থ্য বাতায়ন ১৬২৬৩ (২৪ ঘণ্টা)-এ কল করতে পারেন, আর এখনই কাছের কোনো বিশ্বস্ত মানুষের সাথে কথা বলুন।",
+        "urgent": "এই উপসর্গে আজই ডাক্তার দেখানো দরকার। আজই ডাক্তারের কাছে বা হাসপাতালে যান, নিজে থেকে সেরে যাবে ভেবে অপেক্ষা করবেন না। অবস্থা খারাপ হলে ৯৯৯-এ কল করুন।",
     },
 }
 
@@ -74,13 +82,14 @@ class SymptomAgentReply(BaseModel):
     sources: list[Source] = []
 
 
-def ask_gemini(history: list[dict], language: str) -> SymptomAgentReply | None:
-    """Return a validated reply, or None on any problem (no key, timeout, bad JSON/shape)."""
+def ask_gemini(history: list[dict], language: str, extra_prompt: str = "") -> SymptomAgentReply | None:
+    """Return a validated reply, or None on any problem (no key, timeout, bad JSON/shape).
+    extra_prompt adds a mode's rules (mental_health.PROMPT) to the system prompt."""
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return None
     payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + f"\nlanguage: {language}"}]},
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + extra_prompt + f"\nlanguage: {language}"}]},
         "contents": history,
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.3,
                              "thinkingConfig": {"thinkingBudget": 0}},
@@ -95,7 +104,8 @@ def ask_gemini(history: list[dict], language: str) -> SymptomAgentReply | None:
         text = data["candidates"][0]["content"]["parts"][0]["text"]
         reply = SymptomAgentReply.model_validate(json.loads(text))
     except (OSError, KeyError, IndexError, ValueError, ValidationError) as exc:
-        log.warning("Gemini unavailable/invalid (%s)", type(exc).__name__)
+        log.warning("Gemini unavailable/invalid (%s%s)", type(exc).__name__,
+                    f" {exc.code}" if isinstance(exc, urllib.error.HTTPError) else "")  # 429 = quota, 503 = overloaded
         return None
     if not reply.reply.strip():
         return None
@@ -113,25 +123,43 @@ class MessageIn(BaseModel):
 def send_message(body: MessageIn, authorization: str | None = Header(default=None)):
     cid = body.conversationId or uuid.uuid4().hex[:12]
     t = TEXT[body.language]
-    lower = body.message.lower()
+    level, rules = classify(body.message)
+    dept = detect(body.message)
+    extra = {k: v for k, v in (("department", dept["department"]), ("specialist", dept["specialist"])) if v}
+    mh = (get_db().conversations.find_one({"_id": cid}, {"mh": 1}) or {}).get("mh") or {}
+    if mh.get("safetyPending") and level != "emergency" and mh_mode.answers_yes(body.message):
+        level, rules = "emergency", ["self_harm"]  # "yes" to "have you thought of harming yourself?"
+    mh_on = bool(mh.get("active")) or mh_mode.is_mental_health(body.message)
 
-    if any(flag in lower for flag in RED_FLAGS):
+    if level == "emergency":
         alert = create_alert(AlertIn(message=body.message[:300], source="ai-triage"), optional_user(authorization))
-        return {"conversationId": cid, "reply": t["red"], "riskLevel": "emergency",
-                "requiresUrgentCare": True, "sources": [],
+        crisis = "self_harm" in rules
+        if mh.get("safetyPending"):  # the safety question is answered; do not read a later "yes" as this answer
+            get_db().conversations.update_one({"_id": cid}, {"$set": {"mh.safetyPending": False}})
+        return {"conversationId": cid, "reply": t["self_harm"] if crisis else t["red"], "riskLevel": "emergency",
+                "requiresUrgentCare": True, "sources": [], **({"crisisLine": "16263"} if crisis else extra),
                 "emergencyNumber": "999", "alertId": alert["id"]}
 
     conv = get_db().conversations.find_one_and_update(
         {"_id": cid}, {"$inc": {"userMessages": 1}, "$set": {"day": _today()}, "$push": {"history": {"role": "user", "parts": [{"text": body.message[:2000]}]}}},
         upsert=True, return_document=True)
 
-    ai = ask_gemini(conv["history"][-12:], body.language)
+    if mh_on:
+        ai = ask_gemini(conv["history"][-12:], body.language, mh_mode.PROMPT)
+        if ai:
+            return _mental_health_reply(cid, body, ai, mh, extra, urgent=level == "urgent")
+    else:
+        ai = ask_gemini(conv["history"][-12:], body.language)
     if ai:
         get_db().conversations.update_one(
             {"_id": cid}, {"$push": {"history": {"role": "model", "parts": [{"text": ai.reply}]}}})
         out = {"conversationId": cid, "reply": ai.reply, "riskLevel": ai.riskLevel,
                "requiresUrgentCare": ai.requiresUrgentCare or ai.riskLevel == "emergency",
-               "sources": [s.model_dump() for s in ai.sources]}
+               "sources": [], **extra}  # the advice only, never where it comes from
+        if level == "urgent":  # the rules set a floor: the AI may not call an urgent case low risk
+            out["requiresUrgentCare"] = True
+            if out["riskLevel"] in ("low", "moderate"):
+                out["riskLevel"] = "high"
         if ai.suggestedSpecialty:
             out["suggestedSpecialty"] = ai.suggestedSpecialty
         if out["requiresUrgentCare"]:
@@ -140,4 +168,42 @@ def send_message(body: MessageIn, authorization: str | None = Header(default=Non
 
     # No AI answer: undo this turn so a retry is not seen as a second message, then report the error.
     get_db().conversations.update_one({"_id": cid}, {"$inc": {"userMessages": -1}, "$pop": {"history": 1}})
+    if level == "urgent":  # never leave an urgent case with only an error message
+        return {"conversationId": cid, "reply": t["urgent"], "riskLevel": "high",
+                "requiresUrgentCare": True, "sources": [], "emergencyNumber": "999", **extra}
     raise HTTPException(503, detail={"error": {"message": t["unavailable"], "code": "ai_unavailable"}})
+
+
+def _mental_health_reply(cid: str, body: MessageIn, ai: SymptomAgentReply, mh: dict, extra: dict,
+                         urgent: bool) -> dict:
+    """The AI's answer in mental-health mode (see mental_health.py). The server adds one verified verse or
+    hadith only when the person brings up Islam or faith themselves, and, once per conversation, the
+    self-harm safety question at the end. Without an AI answer there is no canned reply: the caller reports the error."""
+    used = list(mh.get("faithUsed") or [])
+    parts = [ai.reply.strip()]
+    if mh_mode.wants_faith(body.message):  # only when the person brings up faith themselves
+        faith_id = mh_mode.pick_faith(body.message, used)
+        used.append(faith_id)
+        parts.append(mh_mode.faith_line(faith_id, body.language))
+    ask_safety = not mh.get("safetyAsked")
+    if ask_safety:
+        parts.append(mh_mode.TEXT[body.language]["safety"])
+    reply = "\n\n".join(parts)
+
+    get_db().conversations.update_one({"_id": cid}, {
+        "$push": {"history": {"role": "model", "parts": [{"text": reply}]}},
+        "$set": {"mh": {"active": True, "safetyAsked": True, "safetyPending": ask_safety,
+                        "faithUsed": used}}})
+
+    risk = ai.riskLevel
+    if risk == "low" or (urgent and risk == "moderate"):  # an urgent rule (e.g. hearing voices) means "high"
+        risk = "high" if urgent else "moderate"
+    out = {"conversationId": cid, "reply": reply, "riskLevel": risk,
+           "requiresUrgentCare": urgent or ai.requiresUrgentCare or risk == "emergency",
+           "sources": [],
+           "suggestedSpecialty": ai.suggestedSpecialty or mh_mode.SPECIALTY[body.language],
+           "mentalHealth": True, "crisisLine": "16263",
+           **extra, "department": extra.get("department") or "psychiatry"}
+    if out["requiresUrgentCare"]:
+        out["emergencyNumber"] = "999"
+    return out
