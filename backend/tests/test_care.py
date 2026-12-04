@@ -184,9 +184,9 @@ def test_super_admin_overview_is_counted(client):
     _register(client, "patient", "01999000005", "Counted Patient")
     overview = client.get("/v1/admin/overview", headers=admin).json()
     assert overview["totals"]["hospitals"] == 3
-    assert overview["totals"]["doctors"] == 15
+    assert overview["totals"]["doctors"] == 17
     assert overview["totals"]["patients"] == 2  # demo patient + the new one
-    assert sum(h["doctors"] for h in overview["hospitals"]) == 15
+    assert sum(h["doctors"] for h in overview["hospitals"]) == 17
     assert client.get("/v1/admin/overview", headers=_login(client, "01711000001")).status_code == 403
     assert client.post("/v1/admin/hospitals/niramoy/approve", headers=admin).status_code == 200
     assert client.post("/v1/admin/hospitals/nope/approve", headers=admin).status_code == 404

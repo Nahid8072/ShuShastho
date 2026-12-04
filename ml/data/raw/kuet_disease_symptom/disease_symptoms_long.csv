@@ -1,0 +1,4161 @@
+row,disease_bn,disease_en,symptom_bn,symptom_en
+0,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+0,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+0,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+0,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+1,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+1,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+2,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+2,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+3,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+3,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+4,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+4,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+5,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+5,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+6,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+6,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+7,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+7,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+7,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+8,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+8,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+8,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+9,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+9,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+9,ফাঙ্গাস,Fungal Infection,ফুসকুড়ি,Blisters
+10,ফাঙ্গাস,Fungal Infection,শরীর ব্যথা,Body Pain
+10,ফাঙ্গাস,Fungal Infection,জ্বলুনি,Burning Sensation
+10,ফাঙ্গাস,Fungal Infection,চুলকানি,Itching
+11,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+11,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+12,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+12,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+13,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+13,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+14,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+14,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+15,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+15,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+16,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+16,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+17,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+17,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+18,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+18,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+19,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+19,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+20,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+20,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+21,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+21,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+21,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+22,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+22,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+22,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+23,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+23,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+23,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+24,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+24,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+24,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+25,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+25,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+25,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+26,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+26,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+26,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+27,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+27,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+27,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+28,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+28,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+28,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+29,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+29,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+29,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+30,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+30,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+30,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+31,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+31,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+31,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+31,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+32,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+32,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+32,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+32,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+33,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+33,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+33,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+33,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+34,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+34,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+34,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+34,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+35,ডায়েবেটিস,Diabetes,অধিক ক্ষুধা,Excessive Hunger
+35,ডায়েবেটিস,Diabetes,অতিরিক্ত মুত্রনিষ্কাসন,Frequent Urination
+35,ডায়েবেটিস,Diabetes,চোখে সমস্যা,Eye Problems
+35,ডায়েবেটিস,Diabetes,অস্থিবাধা,Joint Pain
+35,ডায়েবেটিস,Diabetes,জড়তা,Numbness
+36,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+36,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+36,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+37,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+37,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+37,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+38,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+38,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+38,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+39,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+39,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+39,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+40,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+40,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+40,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+41,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+41,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+41,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+42,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+42,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+42,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+43,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+43,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+43,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+44,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+44,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+44,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+45,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+45,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+45,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+46,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+46,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+46,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+46,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+47,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+47,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+47,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+47,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+48,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+48,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+48,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+48,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+49,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+49,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+49,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+49,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+50,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+50,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+50,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+50,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+51,ক্যান্সার,Cancer,শরীর ব্যথা,Body Pain
+51,ক্যান্সার,Cancer,ওজন কমা,Weight Loss
+51,ক্যান্সার,Cancer,ক্লান্ত বোধ,Fatigue
+51,ক্যান্সার,Cancer,শ্বাসকষ্ট,Shortness of Breath
+51,ক্যান্সার,Cancer,স্তনবৃদ্ধি,Breast Enlargement
+52,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+52,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+52,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+53,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+53,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+53,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+54,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+54,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+54,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+55,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+55,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+55,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+56,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+56,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+56,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+57,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+57,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+57,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+58,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+58,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+58,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+59,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+59,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+59,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+60,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+60,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+60,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+61,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+61,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+61,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+62,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+62,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+62,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+62,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+63,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+63,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+63,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+63,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+64,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+64,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+64,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+64,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+65,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+65,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+65,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+65,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+66,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+66,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+66,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+66,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+67,ডিমনেশিয়া,Dementia,স্মৃতিশক্তি লোপ,Memory Loss
+67,ডিমনেশিয়া,Dementia,কথা বলতে সমস্যা,Speech Difficulty
+67,ডিমনেশিয়া,Dementia,কথা শুনতে সমস্যা,Hearing Difficulty
+67,ডিমনেশিয়া,Dementia,ঘুমে সমস্যা,Sleep Issues
+67,ডিমনেশিয়া,Dementia,বুদ্ধি লোপ,Cognitive Decline
+68,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+68,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+68,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+69,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+69,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+69,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+70,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+70,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+70,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+71,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+71,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+71,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+72,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+72,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+72,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+73,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+73,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+73,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+74,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+74,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+74,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+75,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+75,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+75,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+76,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+76,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+76,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+77,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+77,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+77,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+78,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+78,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+78,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+78,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+79,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+79,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+79,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+79,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+80,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+80,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+80,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+80,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+81,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+81,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+81,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+81,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+82,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+82,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+82,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+82,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+83,স্ট্রোক,Stroke,চোখে সমস্যা,Eye Problems
+83,স্ট্রোক,Stroke,মাথা ঘোরা,Dizziness
+83,স্ট্রোক,Stroke,ভারসাম্য হারা,Loss of Balance
+83,স্ট্রোক,Stroke,কথা জড়িয়ে আসা,Slurred Speech
+83,স্ট্রোক,Stroke,মুখ বাঁকা,Facial Droop
+84,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+84,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+84,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+84,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+84,ডেঙ্গু,Dengue,র‌্যাশ,
+84,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+84,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+84,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+85,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+85,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+85,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+85,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+85,ডেঙ্গু,Dengue,র‌্যাশ,
+85,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+85,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+86,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+86,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+86,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+86,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+86,ডেঙ্গু,Dengue,র‌্যাশ,
+86,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+86,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+87,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+87,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+87,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+87,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+87,ডেঙ্গু,Dengue,র‌্যাশ,
+87,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+88,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+88,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+88,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+88,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+88,ডেঙ্গু,Dengue,র‌্যাশ,
+88,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+88,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+89,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+89,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+89,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+89,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+89,ডেঙ্গু,Dengue,র‌্যাশ,
+89,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+90,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+90,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+90,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+90,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+90,ডেঙ্গু,Dengue,র‌্যাশ,
+90,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+91,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+91,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+91,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+91,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+91,ডেঙ্গু,Dengue,র‌্যাশ,
+92,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+92,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+92,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+92,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+92,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+92,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+92,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+93,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+93,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+93,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+93,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+93,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+93,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+94,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+94,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+94,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+94,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+94,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+94,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+95,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+95,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+95,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+95,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+95,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+96,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+96,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+96,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+96,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+96,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+96,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+97,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+97,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+97,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+97,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+97,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+98,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+98,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+98,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+98,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+98,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+99,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+99,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+99,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+99,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+100,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+100,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+100,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+100,ডেঙ্গু,Dengue,র‌্যাশ,
+100,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+100,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+100,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+101,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+101,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+101,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+101,ডেঙ্গু,Dengue,র‌্যাশ,
+101,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+101,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+102,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+102,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+102,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+102,ডেঙ্গু,Dengue,র‌্যাশ,
+102,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+103,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+103,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+103,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+103,ডেঙ্গু,Dengue,র‌্যাশ,
+103,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+103,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+104,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+104,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+104,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+104,ডেঙ্গু,Dengue,র‌্যাশ,
+104,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+105,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+105,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+105,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+105,ডেঙ্গু,Dengue,র‌্যাশ,
+105,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+106,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+106,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+106,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+106,ডেঙ্গু,Dengue,র‌্যাশ,
+107,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+107,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+107,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+107,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+107,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+107,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+108,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+108,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+108,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+108,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+108,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+109,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+109,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+109,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+109,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+109,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+110,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+110,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+110,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+110,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+111,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+111,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+111,ডেঙ্গু,Dengue,চোখের পেছনে ব্যথা,Pain Behind Eyes
+111,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+112,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+112,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+112,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+112,ডেঙ্গু,Dengue,র‌্যাশ,
+112,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+112,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+112,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+113,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+113,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+113,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+113,ডেঙ্গু,Dengue,র‌্যাশ,
+113,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+113,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+114,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+114,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+114,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+114,ডেঙ্গু,Dengue,র‌্যাশ,
+114,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+114,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+115,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+115,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+115,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+115,ডেঙ্গু,Dengue,র‌্যাশ,
+115,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+116,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+116,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+116,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+116,ডেঙ্গু,Dengue,র‌্যাশ,
+116,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+116,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+117,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+117,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+117,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+117,ডেঙ্গু,Dengue,র‌্যাশ,
+117,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+118,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+118,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+118,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+118,ডেঙ্গু,Dengue,র‌্যাশ,
+118,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+119,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+119,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+119,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+119,ডেঙ্গু,Dengue,র‌্যাশ,
+120,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+120,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+120,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+120,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+120,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+120,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+121,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+121,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+121,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+121,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+121,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+122,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+122,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+122,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+122,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+122,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+123,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+123,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+123,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+123,ডেঙ্গু,Dengue,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+124,ডেঙ্গু,Dengue,শ্বাসকষ্ট,Shortness of Breath
+124,ডেঙ্গু,Dengue,তীব্র জ্বর,High Fever
+124,ডেঙ্গু,Dengue,ক্ষুধা কমা,Loss of Appetite
+124,ডেঙ্গু,Dengue,চেতনা হারা,Loss of Consciousness
+124,ডেঙ্গু,Dengue,রক্তবমি,Vomiting Blood
+125,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+125,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+125,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+125,আমাশয়,Dysentery,বমি,Vomiting
+125,আমাশয়,Dysentery,দুর্বলতা,Weakness
+125,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+126,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+126,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+126,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+126,আমাশয়,Dysentery,বমি,Vomiting
+126,আমাশয়,Dysentery,দুর্বলতা,Weakness
+127,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+127,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+127,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+127,আমাশয়,Dysentery,বমি,Vomiting
+127,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+128,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+128,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+128,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+128,আমাশয়,Dysentery,দুর্বলতা,Weakness
+128,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+129,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+129,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+129,আমাশয়,Dysentery,বমি,Vomiting
+129,আমাশয়,Dysentery,দুর্বলতা,Weakness
+129,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+130,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+130,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+130,আমাশয়,Dysentery,বমি,Vomiting
+130,আমাশয়,Dysentery,দুর্বলতা,Weakness
+130,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+131,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+131,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+131,আমাশয়,Dysentery,বমি,Vomiting
+131,আমাশয়,Dysentery,দুর্বলতা,Weakness
+131,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+132,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+132,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+132,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+132,আমাশয়,Dysentery,বমি,Vomiting
+133,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+133,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+133,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+133,আমাশয়,Dysentery,দুর্বলতা,Weakness
+134,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+134,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+134,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+134,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+135,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+135,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+135,আমাশয়,Dysentery,বমি,Vomiting
+135,আমাশয়,Dysentery,দুর্বলতা,Weakness
+136,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+136,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+136,আমাশয়,Dysentery,বমি,Vomiting
+136,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+137,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+137,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+137,আমাশয়,Dysentery,দুর্বলতা,Weakness
+137,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+138,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+138,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+138,আমাশয়,Dysentery,বমি,Vomiting
+138,আমাশয়,Dysentery,দুর্বলতা,Weakness
+139,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+139,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+139,আমাশয়,Dysentery,বমি,Vomiting
+139,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+140,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+140,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+140,আমাশয়,Dysentery,দুর্বলতা,Weakness
+140,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+141,আমাশয়,Dysentery,পেট ফোলা,Abdominal Bloating
+141,আমাশয়,Dysentery,বমি,Vomiting
+141,আমাশয়,Dysentery,দুর্বলতা,Weakness
+141,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+142,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+142,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+142,আমাশয়,Dysentery,বমি,Vomiting
+142,আমাশয়,Dysentery,দুর্বলতা,Weakness
+143,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+143,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+143,আমাশয়,Dysentery,বমি,Vomiting
+143,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+144,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+144,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+144,আমাশয়,Dysentery,দুর্বলতা,Weakness
+144,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+145,আমাশয়,Dysentery,পেট ব্যথা,Abdominal Pain
+145,আমাশয়,Dysentery,বমি,Vomiting
+145,আমাশয়,Dysentery,দুর্বলতা,Weakness
+145,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+146,আমাশয়,Dysentery,রক্তাক্ত ডায়রিয়া,Bloody Diarrhea
+146,আমাশয়,Dysentery,বমি,Vomiting
+146,আমাশয়,Dysentery,দুর্বলতা,Weakness
+146,আমাশয়,Dysentery,শুষ্ক ত্বক,Dry Skin
+147,জলবসন্ত,Chickenpox,ঘামাচির মতো গুটি,Prickly Heat Rash
+147,জলবসন্ত,Chickenpox,ফুসকুড়ি,Blisters
+148,জলবসন্ত,Chickenpox,শরীর ব্যথা,Body Pain
+148,জলবসন্ত,Chickenpox,ঘামাচির মতো গুটি,Prickly Heat Rash
+148,জলবসন্ত,Chickenpox,ফুসকুড়ি,Blisters
+148,জলবসন্ত,Chickenpox,জ্বর,Fever
+149,জলবসন্ত,Chickenpox,শরীর ব্যথা,Body Pain
+149,জলবসন্ত,Chickenpox,ঘামাচির মতো গুটি,Prickly Heat Rash
+149,জলবসন্ত,Chickenpox,ফুসকুড়ি,Blisters
+150,জলবসন্ত,Chickenpox,শরীর ব্যথা,Body Pain
+150,জলবসন্ত,Chickenpox,ঘামাচির মতো গুটি,Prickly Heat Rash
+150,জলবসন্ত,Chickenpox,জ্বর,Fever
+151,জলবসন্ত,Chickenpox,শরীর ব্যথা,Body Pain
+151,জলবসন্ত,Chickenpox,ফুসকুড়ি,Blisters
+151,জলবসন্ত,Chickenpox,জ্বর,Fever
+152,জলবসন্ত,Chickenpox,ঘামাচির মতো গুটি,Prickly Heat Rash
+152,জলবসন্ত,Chickenpox,ফুসকুড়ি,Blisters
+152,জলবসন্ত,Chickenpox,জ্বর,Fever
+153,কোষ্ঠকাঠিন্য,Constipation,পেট ব্যথা,Abdominal Pain
+153,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+153,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+153,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+153,কোষ্ঠকাঠিন্য,Constipation,পানিশূন্যতা,Dehydration
+154,কোষ্ঠকাঠিন্য,Constipation,পেট ব্যথা,Abdominal Pain
+154,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+154,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+154,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+155,কোষ্ঠকাঠিন্য,Constipation,পেট ব্যথা,Abdominal Pain
+155,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+155,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+155,কোষ্ঠকাঠিন্য,Constipation,পানিশূন্যতা,Dehydration
+156,কোষ্ঠকাঠিন্য,Constipation,পেট ব্যথা,Abdominal Pain
+156,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+156,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+156,কোষ্ঠকাঠিন্য,Constipation,পানিশূন্যতা,Dehydration
+157,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+157,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+157,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+157,কোষ্ঠকাঠিন্য,Constipation,পানিশূন্যতা,Dehydration
+158,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+158,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+158,কোষ্ঠকাঠিন্য,Constipation,পানিশূন্যতা,Dehydration
+159,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+159,কোষ্ঠকাঠিন্য,Constipation,পানিশূন্যতা,Dehydration
+160,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+160,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+161,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+161,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+162,কোষ্ঠকাঠিন্য,Constipation,পেট ব্যথা,Abdominal Pain
+162,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+162,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+163,কোষ্ঠকাঠিন্য,Constipation,পেট ব্যথা,Abdominal Pain
+163,কোষ্ঠকাঠিন্য,Constipation,জ্বর,Fever
+163,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+164,কোষ্ঠকাঠিন্য,Constipation,দুর্বলতা,Weakness
+164,কোষ্ঠকাঠিন্য,Constipation,মলত্যাগে অসুবিধা,Difficulty in Defecation
+165,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+165,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+165,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+165,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+165,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+165,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+165,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+166,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+166,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+166,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+166,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+166,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+167,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+167,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+167,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+167,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+167,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+168,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+168,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+168,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+168,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+168,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+169,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+169,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+169,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+169,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+169,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+170,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+170,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+170,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+170,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+170,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+171,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+171,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+171,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+171,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+171,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+172,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+172,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+172,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+172,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+172,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+173,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+173,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+173,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+173,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+173,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+174,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+174,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+174,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+174,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+174,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+175,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+175,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+175,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+175,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+175,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+176,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+176,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+176,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+176,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+176,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+177,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+177,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+177,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+177,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+177,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+178,চোখ ওঠা,Conjunctivitis,চোখ লাল হওয়া,Red Eyes
+178,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+178,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+178,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+178,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+179,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+179,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+179,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+179,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+179,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+180,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+180,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+180,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+180,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+180,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+181,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+181,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+181,চোখ ওঠা,Conjunctivitis,চোখের পাতা ফুলে যাওয়া,Swollen Eyelids
+181,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+181,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+182,চোখ ওঠা,Conjunctivitis,চোখ দিয়ে পানি পড়া,Watery Eyes
+182,চোখ ওঠা,Conjunctivitis,চোখে অস্বস্তিবোধ,Eye Discomfort
+182,চোখ ওঠা,Conjunctivitis,চোখে ব্যথা,Eye Pain
+182,চোখ ওঠা,Conjunctivitis,চোখের পাতা লেগে থাকা,Sticky Eyelids
+182,চোখ ওঠা,Conjunctivitis,চোখে জ্বালা পোড়া,Burning Eyes
+183,গুটিবসন্ত,Smallpox,বমি,Vomiting
+183,গুটিবসন্ত,Smallpox,জ্বর,Fever
+183,গুটিবসন্ত,Smallpox,পেশী ব্যথা,Muscle Pain
+183,গুটিবসন্ত,Smallpox,মাথা ব্যথা,Headache
+183,গুটিবসন্ত,Smallpox,পিঠে ব্যথা,Back Pain
+184,গুটিবসন্ত,Smallpox,বমি,Vomiting
+184,গুটিবসন্ত,Smallpox,পেশী ব্যথা,Muscle Pain
+184,গুটিবসন্ত,Smallpox,মাথা ব্যথা,Headache
+184,গুটিবসন্ত,Smallpox,পিঠে ব্যথা,Back Pain
+185,গুটিবসন্ত,Smallpox,বমি,Vomiting
+185,গুটিবসন্ত,Smallpox,জ্বর,Fever
+185,গুটিবসন্ত,Smallpox,মাথা ব্যথা,Headache
+185,গুটিবসন্ত,Smallpox,পিঠে ব্যথা,Back Pain
+186,গুটিবসন্ত,Smallpox,বমি,Vomiting
+186,গুটিবসন্ত,Smallpox,জ্বর,Fever
+186,গুটিবসন্ত,Smallpox,পেশী ব্যথা,Muscle Pain
+186,গুটিবসন্ত,Smallpox,পিঠে ব্যথা,Back Pain
+187,গুটিবসন্ত,Smallpox,বমি,Vomiting
+187,গুটিবসন্ত,Smallpox,জ্বর,Fever
+187,গুটিবসন্ত,Smallpox,পেশী ব্যথা,Muscle Pain
+187,গুটিবসন্ত,Smallpox,মাথা ব্যথা,Headache
+188,গুটিবসন্ত,Smallpox,জ্বর,Fever
+188,গুটিবসন্ত,Smallpox,পেশী ব্যথা,Muscle Pain
+188,গুটিবসন্ত,Smallpox,মাথা ব্যথা,Headache
+188,গুটিবসন্ত,Smallpox,পিঠে ব্যথা,Back Pain
+189,দাদ রোগ,Ringworm,চুলকানি,Itching
+189,দাদ রোগ,Ringworm,র‌্যাশ,
+189,দাদ রোগ,Ringworm,খসখসে ত্বক,
+190,দাদ রোগ,Ringworm,চুলকানি,Itching
+190,দাদ রোগ,Ringworm,র‌্যাশ,
+191,বাত,Arthritis,শরীর ব্যথা,Body Pain
+191,বাত,Arthritis,ওজন কমা,Weight Loss
+191,বাত,Arthritis,ঘুমে সমস্যা,Sleep Issues
+191,বাত,Arthritis,দুর্বলতা,Weakness
+191,বাত,Arthritis,পেশী ব্যথা,Muscle Pain
+191,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+191,বাত,Arthritis,ফোলা,
+191,বাত,Arthritis,হাটতে অক্ষমতা,
+192,বাত,Arthritis,শরীর ব্যথা,Body Pain
+192,বাত,Arthritis,দুর্বলতা,Weakness
+192,বাত,Arthritis,পেশী ব্যথা,Muscle Pain
+192,বাত,Arthritis,ফোলা,
+192,বাত,Arthritis,হাটতে অক্ষমতা,
+193,বাত,Arthritis,ঘুমে সমস্যা,Sleep Issues
+193,বাত,Arthritis,দুর্বলতা,Weakness
+193,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+193,বাত,Arthritis,ফোলা,
+193,বাত,Arthritis,হাটতে অক্ষমতা,
+194,বাত,Arthritis,শরীর ব্যথা,Body Pain
+194,বাত,Arthritis,ওজন কমা,Weight Loss
+194,বাত,Arthritis,ঘুমে সমস্যা,Sleep Issues
+194,বাত,Arthritis,পেশী ব্যথা,Muscle Pain
+194,বাত,Arthritis,ফোলা,
+194,বাত,Arthritis,হাটতে অক্ষমতা,
+195,বাত,Arthritis,ওজন কমা,Weight Loss
+195,বাত,Arthritis,ঘুমে সমস্যা,Sleep Issues
+195,বাত,Arthritis,দুর্বলতা,Weakness
+195,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+195,বাত,Arthritis,ফোলা,
+195,বাত,Arthritis,হাটতে অক্ষমতা,
+196,বাত,Arthritis,শরীর ব্যথা,Body Pain
+196,বাত,Arthritis,ঘুমে সমস্যা,Sleep Issues
+196,বাত,Arthritis,দুর্বলতা,Weakness
+196,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+196,বাত,Arthritis,ফোলা,
+196,বাত,Arthritis,হাটতে অক্ষমতা,
+197,বাত,Arthritis,ওজন কমা,Weight Loss
+197,বাত,Arthritis,পেশী ব্যথা,Muscle Pain
+197,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+197,বাত,Arthritis,ফোলা,
+198,বাত,Arthritis,শরীর ব্যথা,Body Pain
+198,বাত,Arthritis,ওজন কমা,Weight Loss
+198,বাত,Arthritis,দুর্বলতা,Weakness
+198,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+199,বাত,Arthritis,ওজন কমা,Weight Loss
+199,বাত,Arthritis,দুর্বলতা,Weakness
+199,বাত,Arthritis,পেশী ব্যথা,Muscle Pain
+199,বাত,Arthritis,ফোলা,
+200,বাত,Arthritis,শরীর ব্যথা,Body Pain
+200,বাত,Arthritis,ওজন কমা,Weight Loss
+200,বাত,Arthritis,দুর্বলতা,Weakness
+200,বাত,Arthritis,জয়েন্টে ব্যথা,Joint Pain
+201,কলেরা,Cholera,পেট ব্যথা,Abdominal Pain
+201,কলেরা,Cholera,দুর্বলতা,Weakness
+201,কলেরা,Cholera,পানিশূন্যতা,Dehydration
+201,কলেরা,Cholera,ডায়রিয়া,Diarrhea
+202,কলেরা,Cholera,পানিশূন্যতা,Dehydration
+202,কলেরা,Cholera,ডায়রিয়া,Diarrhea
+203,কলেরা,Cholera,পেট ব্যথা,Abdominal Pain
+203,কলেরা,Cholera,দুর্বলতা,Weakness
+203,কলেরা,Cholera,ডায়রিয়া,Diarrhea
+204,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+204,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+204,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+204,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+204,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+204,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+204,নিমোনিয়া,Pneumonia,কফ্,
+204,নিমোনিয়া,Pneumonia,কাশি,Cough
+205,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+205,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+205,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+205,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+205,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+205,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+205,নিমোনিয়া,Pneumonia,কফ্,
+206,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+206,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+206,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+206,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+206,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+206,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+206,নিমোনিয়া,Pneumonia,কাশি,Cough
+207,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+207,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+207,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+207,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+207,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+207,নিমোনিয়া,Pneumonia,কফ্,
+207,নিমোনিয়া,Pneumonia,কাশি,Cough
+208,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+208,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+208,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+208,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+208,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+208,নিমোনিয়া,Pneumonia,কফ্,
+208,নিমোনিয়া,Pneumonia,কাশি,Cough
+209,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+209,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+209,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+209,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+209,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+209,নিমোনিয়া,Pneumonia,কফ্,
+209,নিমোনিয়া,Pneumonia,কাশি,Cough
+210,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+210,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+210,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+210,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+210,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+210,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+211,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+211,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+211,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+211,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+211,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+211,নিমোনিয়া,Pneumonia,কাশি,Cough
+212,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+212,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+212,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+212,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+212,নিমোনিয়া,Pneumonia,কফ্,
+212,নিমোনিয়া,Pneumonia,কাশি,Cough
+213,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+213,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+213,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+213,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+213,নিমোনিয়া,Pneumonia,কফ্,
+213,নিমোনিয়া,Pneumonia,কাশি,Cough
+214,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+214,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+214,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+214,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+214,নিমোনিয়া,Pneumonia,কফ্,
+214,নিমোনিয়া,Pneumonia,কাশি,Cough
+215,নিমোনিয়া,Pneumonia,শরীর ব্যথা,Body Pain
+215,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+215,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+215,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+215,নিমোনিয়া,Pneumonia,কফ্,
+215,নিমোনিয়া,Pneumonia,কাশি,Cough
+216,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+216,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+216,নিমোনিয়া,Pneumonia,খাবারের অরুচি,
+216,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+216,নিমোনিয়া,Pneumonia,কফ্,
+216,নিমোনিয়া,Pneumonia,কাশি,Cough
+217,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+217,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+217,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+217,নিমোনিয়া,Pneumonia,কাশির সঙ্গে রক্তপাত,Coughing Blood
+217,নিমোনিয়া,Pneumonia,কফ্,
+217,নিমোনিয়া,Pneumonia,কাশি,Cough
+218,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+218,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+218,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+218,নিমোনিয়া,Pneumonia,কফ্,
+218,নিমোনিয়া,Pneumonia,কাশি,Cough
+219,নিমোনিয়া,Pneumonia,শ্বাসকষ্ট,Shortness of Breath
+219,নিমোনিয়া,Pneumonia,তীব্র জ্বর,High Fever
+219,নিমোনিয়া,Pneumonia,বুকে ব্যথা,Chest Pain
+219,নিমোনিয়া,Pneumonia,কফ্,
+220,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+220,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+220,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+220,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+220,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+220,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+221,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+221,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+221,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+221,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+221,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+222,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+222,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+222,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+222,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+222,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+223,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+223,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+223,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+223,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+223,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+224,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+224,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+224,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+224,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+224,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+225,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+225,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+225,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+225,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+225,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+226,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+226,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+226,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+226,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+226,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+227,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+227,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+227,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+227,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+228,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+228,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+228,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+228,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+229,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+229,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+229,ম্যালেরিয়া,Malaria,ঠাণ্ডা লাগা,
+229,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+230,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+230,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+230,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+230,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+231,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+231,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+231,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+231,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+232,ম্যালেরিয়া,Malaria,শরীর ব্যথা,Body Pain
+232,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+232,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+232,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+233,ম্যালেরিয়া,Malaria,তীব্র জ্বর,High Fever
+233,ম্যালেরিয়া,Malaria,দুর্বলতা,Weakness
+233,ম্যালেরিয়া,Malaria,মাথা ব্যথা,Headache
+233,ম্যালেরিয়া,Malaria,বমি বমি ভাব,
+234,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+234,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+234,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+234,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+234,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+234,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+234,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+234,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+234,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+235,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+235,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+235,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+235,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+235,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+235,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+235,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+236,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+236,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+236,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+236,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+236,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+236,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+237,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+237,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+237,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+237,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+237,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+237,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+237,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+238,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+238,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+238,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+238,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+238,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+238,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+239,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+239,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+239,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+239,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+239,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+239,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+239,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+240,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+240,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+240,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+240,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+240,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+240,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+241,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+241,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+241,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+241,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+241,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+241,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+241,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+241,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+242,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+242,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+242,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+242,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+242,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+242,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+243,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+243,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+243,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+243,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+243,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+244,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+244,হার্ট অ্যাটাক,Heart Attack,মাথা ব্যথা,Headache
+244,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+244,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+244,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+244,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+245,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+245,হার্ট অ্যাটাক,Heart Attack,বমি বমি ভাব,
+245,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+245,হার্ট অ্যাটাক,Heart Attack,ভারীভাব,
+245,হার্ট অ্যাটাক,Heart Attack,বুকের মাঝে চাপ দিয়ে ব্যথা,
+245,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+246,হার্ট অ্যাটাক,Heart Attack,শ্বাসকষ্ট,Shortness of Breath
+246,হার্ট অ্যাটাক,Heart Attack,দ্রুত শ্বাস প্রশ্বাস,
+246,হার্ট অ্যাটাক,Heart Attack,ঘাম হওয়া,
+246,হার্ট অ্যাটাক,Heart Attack,মাথা ঝিম ঝিম,
+246,হার্ট অ্যাটাক,Heart Attack,মানসিক অস্থিরতা,Mental Anxiety
+247,বধিরতা,Deafness,শ্রবণশক্তি হ্রাস,
+247,বধিরতা,Deafness,শোনার অসুবিধা,
+248,বধিরতা,Deafness,শ্রবণশক্তি হ্রাস,
+249,বধিরতা,Deafness,শোনার অসুবিধা,
+250,পারকিনসন্স,Parkinsons,ভারসাম্য হারা,Loss of Balance
+250,পারকিনসন্স,Parkinsons,হাত পায়ে কাঁপুনি,
+250,পারকিনসন্স,Parkinsons,হাত পা শক্ত,
+251,পারকিনসন্স,Parkinsons,ভারসাম্য হারা,Loss of Balance
+251,পারকিনসন্স,Parkinsons,হাত পায়ে কাঁপুনি,
+252,পারকিনসন্স,Parkinsons,ভারসাম্য হারা,Loss of Balance
+252,পারকিনসন্স,Parkinsons,হাত পা শক্ত,
+253,পারকিনসন্স,Parkinsons,হাত পায়ে কাঁপুনি,
+253,পারকিনসন্স,Parkinsons,হাত পা শক্ত,
+254,পারকিনসন্স,Parkinsons,হাত পায়ে কাঁপুনি,
+255,পারকিনসন্স,Parkinsons,হাত পা শক্ত,
+256,গ্লুকোমা,Glaucoma,বমি,Vomiting
+256,গ্লুকোমা,Glaucoma,চোখ লাল হওয়া,Red Eyes
+256,গ্লুকোমা,Glaucoma,চোখে ব্যথা,Eye Pain
+256,গ্লুকোমা,Glaucoma,মাথা ব্যথা,Headache
+256,গ্লুকোমা,Glaucoma,বমি বমি ভাব,
+256,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+257,গ্লুকোমা,Glaucoma,চোখে ব্যথা,Eye Pain
+257,গ্লুকোমা,Glaucoma,মাথা ব্যথা,Headache
+257,গ্লুকোমা,Glaucoma,বমি বমি ভাব,
+257,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+258,গ্লুকোমা,Glaucoma,বমি,Vomiting
+258,গ্লুকোমা,Glaucoma,চোখ লাল হওয়া,Red Eyes
+258,গ্লুকোমা,Glaucoma,মাথা ব্যথা,Headache
+259,গ্লুকোমা,Glaucoma,চোখে ব্যথা,Eye Pain
+259,গ্লুকোমা,Glaucoma,মাথা ব্যথা,Headache
+259,গ্লুকোমা,Glaucoma,বমি বমি ভাব,
+259,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+260,গ্লুকোমা,Glaucoma,বমি,Vomiting
+260,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+261,গ্লুকোমা,Glaucoma,বমি,Vomiting
+261,গ্লুকোমা,Glaucoma,চোখ লাল হওয়া,Red Eyes
+261,গ্লুকোমা,Glaucoma,বমি বমি ভাব,
+261,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+262,গ্লুকোমা,Glaucoma,বমি,Vomiting
+263,গ্লুকোমা,Glaucoma,বমি,Vomiting
+263,গ্লুকোমা,Glaucoma,চোখ লাল হওয়া,Red Eyes
+263,গ্লুকোমা,Glaucoma,চোখে ব্যথা,Eye Pain
+263,গ্লুকোমা,Glaucoma,মাথা ব্যথা,Headache
+264,গ্লুকোমা,Glaucoma,চোখে ব্যথা,Eye Pain
+264,গ্লুকোমা,Glaucoma,বমি বমি ভাব,
+264,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+265,গ্লুকোমা,Glaucoma,বমি,Vomiting
+265,গ্লুকোমা,Glaucoma,চোখ লাল হওয়া,Red Eyes
+265,গ্লুকোমা,Glaucoma,চোখে ব্যথা,Eye Pain
+265,গ্লুকোমা,Glaucoma,ঝাপসা দৃষ্টি,
+266,ছানি,Cataract,ঝাপসা দৃষ্টি,
+266,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+266,ছানি,Cataract,দ্বিগুণ দৃষ্টি,
+266,ছানি,Cataract,রং বিবর্ণ দেখা,
+266,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+267,ছানি,Cataract,ঝাপসা দৃষ্টি,
+267,ছানি,Cataract,দ্বিগুণ দৃষ্টি,
+267,ছানি,Cataract,রং বিবর্ণ দেখা,
+267,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+268,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+268,ছানি,Cataract,দ্বিগুণ দৃষ্টি,
+268,ছানি,Cataract,রং বিবর্ণ দেখা,
+268,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+269,ছানি,Cataract,ঝাপসা দৃষ্টি,
+269,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+269,ছানি,Cataract,রং বিবর্ণ দেখা,
+269,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+270,ছানি,Cataract,ঝাপসা দৃষ্টি,
+270,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+270,ছানি,Cataract,দ্বিগুণ দৃষ্টি,
+270,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+271,ছানি,Cataract,ঝাপসা দৃষ্টি,
+271,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+271,ছানি,Cataract,দ্বিগুণ দৃষ্টি,
+271,ছানি,Cataract,রং বিবর্ণ দেখা,
+272,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+272,ছানি,Cataract,রং বিবর্ণ দেখা,
+272,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+273,ছানি,Cataract,ঝাপসা দৃষ্টি,
+273,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+273,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+274,ছানি,Cataract,ঝাপসা দৃষ্টি,
+274,ছানি,Cataract,দুর্বল রাতের দৃষ্টি,
+274,ছানি,Cataract,আলোর প্রতি সংবেদনশীলতা,
+275,বেরিবেরি,Beriberi,ক্লান্ত বোধ,Fatigue
+275,বেরিবেরি,Beriberi,দুর্বলতা,Weakness
+275,বেরিবেরি,Beriberi,হাটতে অক্ষমতা,
+275,বেরিবেরি,Beriberi,পক্ষাঘাত,
+275,বেরিবেরি,Beriberi,পেশীর দুর্বলতা,
+275,বেরিবেরি,Beriberi,হাত ও পায়ে শিহরণ,
+276,বেরিবেরি,Beriberi,দুর্বলতা,Weakness
+276,বেরিবেরি,Beriberi,হাটতে অক্ষমতা,
+276,বেরিবেরি,Beriberi,পক্ষাঘাত,
+276,বেরিবেরি,Beriberi,পেশীর দুর্বলতা,
+276,বেরিবেরি,Beriberi,হাত ও পায়ে শিহরণ,
+277,বেরিবেরি,Beriberi,ক্লান্ত বোধ,Fatigue
+277,বেরিবেরি,Beriberi,হাটতে অক্ষমতা,
+277,বেরিবেরি,Beriberi,পক্ষাঘাত,
+277,বেরিবেরি,Beriberi,পেশীর দুর্বলতা,
+277,বেরিবেরি,Beriberi,হাত ও পায়ে শিহরণ,
+278,বেরিবেরি,Beriberi,ক্লান্ত বোধ,Fatigue
+278,বেরিবেরি,Beriberi,দুর্বলতা,Weakness
+278,বেরিবেরি,Beriberi,পক্ষাঘাত,
+278,বেরিবেরি,Beriberi,পেশীর দুর্বলতা,
+278,বেরিবেরি,Beriberi,হাত ও পায়ে শিহরণ,
+279,বেরিবেরি,Beriberi,ক্লান্ত বোধ,Fatigue
+279,বেরিবেরি,Beriberi,দুর্বলতা,Weakness
+279,বেরিবেরি,Beriberi,হাটতে অক্ষমতা,
+279,বেরিবেরি,Beriberi,পেশীর দুর্বলতা,
+279,বেরিবেরি,Beriberi,হাত ও পায়ে শিহরণ,
+280,বেরিবেরি,Beriberi,ক্লান্ত বোধ,Fatigue
+280,বেরিবেরি,Beriberi,দুর্বলতা,Weakness
+280,বেরিবেরি,Beriberi,হাটতে অক্ষমতা,
+280,বেরিবেরি,Beriberi,পক্ষাঘাত,
+280,বেরিবেরি,Beriberi,হাত ও পায়ে শিহরণ,
+281,বেরিবেরি,Beriberi,ক্লান্ত বোধ,Fatigue
+281,বেরিবেরি,Beriberi,দুর্বলতা,Weakness
+281,বেরিবেরি,Beriberi,হাটতে অক্ষমতা,
+281,বেরিবেরি,Beriberi,পক্ষাঘাত,
+281,বেরিবেরি,Beriberi,পেশীর দুর্বলতা,
+282,রিকেট,Rickets,পেশীর দুর্বলতা,
+282,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+282,রিকেট,Rickets,দাঁত ভঙ্গুর,
+282,রিকেট,Rickets,হাড় ভঙ্গুর,
+282,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+282,রিকেট,Rickets,হাত ও পায়ে ব্যথা,
+283,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+283,রিকেট,Rickets,দাঁত ভঙ্গুর,
+283,রিকেট,Rickets,হাড় ভঙ্গুর,
+283,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+283,রিকেট,Rickets,হাত ও পায়ে ব্যথা,
+284,রিকেট,Rickets,পেশীর দুর্বলতা,
+284,রিকেট,Rickets,দাঁত ভঙ্গুর,
+284,রিকেট,Rickets,হাড় ভঙ্গুর,
+284,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+284,রিকেট,Rickets,হাত ও পায়ে ব্যথা,
+285,রিকেট,Rickets,পেশীর দুর্বলতা,
+285,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+285,রিকেট,Rickets,হাড় ভঙ্গুর,
+285,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+285,রিকেট,Rickets,হাত ও পায়ে ব্যথা,
+286,রিকেট,Rickets,পেশীর দুর্বলতা,
+286,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+286,রিকেট,Rickets,দাঁত ভঙ্গুর,
+286,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+286,রিকেট,Rickets,হাত ও পায়ে ব্যথা,
+287,রিকেট,Rickets,পেশীর দুর্বলতা,
+287,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+287,রিকেট,Rickets,দাঁত ভঙ্গুর,
+287,রিকেট,Rickets,হাড় ভঙ্গুর,
+287,রিকেট,Rickets,হাত ও পায়ে ব্যথা,
+288,রিকেট,Rickets,পেশীর দুর্বলতা,
+288,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+288,রিকেট,Rickets,দাঁত ভঙ্গুর,
+288,রিকেট,Rickets,হাড় ভঙ্গুর,
+288,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+289,রিকেট,Rickets,পেশীর দুর্বলতা,
+289,রিকেট,Rickets,দুর্বল অস্থিসন্ধি,
+289,রিকেট,Rickets,হাড় ভঙ্গুর,
+289,রিকেট,Rickets,পায়ের হাড়গুলি ধনুকের মত বাঁকা,
+290,জলাতঙ্ক,Rabies,জ্বর,Fever
+290,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+290,জলাতঙ্ক,Rabies,গলা ব্যথা,
+290,জলাতঙ্ক,Rabies,খিঁচুনি,
+290,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+290,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+290,জলাতঙ্ক,Rabies,অনিদ্রা,
+290,জলাতঙ্ক,Rabies,কোমা,
+290,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+291,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+291,জলাতঙ্ক,Rabies,গলা ব্যথা,
+291,জলাতঙ্ক,Rabies,খিঁচুনি,
+291,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+291,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+291,জলাতঙ্ক,Rabies,অনিদ্রা,
+291,জলাতঙ্ক,Rabies,কোমা,
+291,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+292,জলাতঙ্ক,Rabies,জ্বর,Fever
+292,জলাতঙ্ক,Rabies,গলা ব্যথা,
+292,জলাতঙ্ক,Rabies,খিঁচুনি,
+292,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+292,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+292,জলাতঙ্ক,Rabies,অনিদ্রা,
+292,জলাতঙ্ক,Rabies,কোমা,
+292,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+293,জলাতঙ্ক,Rabies,জ্বর,Fever
+293,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+293,জলাতঙ্ক,Rabies,খিঁচুনি,
+293,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+293,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+293,জলাতঙ্ক,Rabies,অনিদ্রা,
+293,জলাতঙ্ক,Rabies,কোমা,
+293,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+294,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+294,জলাতঙ্ক,Rabies,গলা ব্যথা,
+294,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+294,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+294,জলাতঙ্ক,Rabies,অনিদ্রা,
+294,জলাতঙ্ক,Rabies,কোমা,
+294,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+295,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+295,জলাতঙ্ক,Rabies,গলা ব্যথা,
+295,জলাতঙ্ক,Rabies,খিঁচুনি,
+295,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+295,জলাতঙ্ক,Rabies,অনিদ্রা,
+295,জলাতঙ্ক,Rabies,কোমা,
+295,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+296,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+296,জলাতঙ্ক,Rabies,গলা ব্যথা,
+296,জলাতঙ্ক,Rabies,খিঁচুনি,
+296,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+296,জলাতঙ্ক,Rabies,অনিদ্রা,
+296,জলাতঙ্ক,Rabies,কোমা,
+296,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+297,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+297,জলাতঙ্ক,Rabies,গলা ব্যথা,
+297,জলাতঙ্ক,Rabies,খিঁচুনি,
+297,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+297,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+297,জলাতঙ্ক,Rabies,কোমা,
+297,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+298,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+298,জলাতঙ্ক,Rabies,গলা ব্যথা,
+298,জলাতঙ্ক,Rabies,খিঁচুনি,
+298,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+298,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+298,জলাতঙ্ক,Rabies,অনিদ্রা,
+298,জলাতঙ্ক,Rabies,বাতাসের ভয়,
+299,জলাতঙ্ক,Rabies,মাথা ব্যথা,Headache
+299,জলাতঙ্ক,Rabies,গলা ব্যথা,
+299,জলাতঙ্ক,Rabies,খিঁচুনি,
+299,জলাতঙ্ক,Rabies,অত্যধিক লালা  নিঃসরণ,
+299,জলাতঙ্ক,Rabies,গিলতে অসুবিধা,
+299,জলাতঙ্ক,Rabies,অনিদ্রা,
+299,জলাতঙ্ক,Rabies,কোমা,
+300,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+300,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+300,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+300,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+300,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+300,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+300,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+300,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+300,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+300,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+301,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+301,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+301,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+301,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+301,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+301,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+301,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+301,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+301,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+302,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+302,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+302,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+302,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+302,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+302,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+302,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+302,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+302,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+303,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+303,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+303,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+303,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+303,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+303,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+303,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+303,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+303,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+304,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+304,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+304,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+304,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+304,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+304,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+304,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+304,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+304,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+305,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+305,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+305,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+305,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+305,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+305,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+305,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+305,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+305,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+306,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+306,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+306,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+306,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+306,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+306,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+306,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+306,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+306,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+307,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+307,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+307,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+307,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+307,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+307,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+307,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+307,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+307,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+308,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+308,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+308,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+308,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+308,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+308,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+308,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+308,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+308,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+309,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+309,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+309,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+309,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+309,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+309,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+309,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+309,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+309,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+310,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+310,সোয়াইন ফ্লু,Swine Flu,ডায়রিয়া,Diarrhea
+310,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+310,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+310,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+310,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+311,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+311,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+311,সোয়াইন ফ্লু,Swine Flu,চোখ দিয়ে পানি পড়া,Watery Eyes
+311,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+311,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+311,সোয়াইন ফ্লু,Swine Flu,বমি বমি ভাব,
+312,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+312,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+312,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+312,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+312,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+313,সোয়াইন ফ্লু,Swine Flu,শরীর ব্যথা,Body Pain
+313,সোয়াইন ফ্লু,Swine Flu,ক্লান্ত বোধ,Fatigue
+313,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+313,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+313,সোয়াইন ফ্লু,Swine Flu,গলা ব্যথা,
+314,সোয়াইন ফ্লু,Swine Flu,জ্বর,Fever
+314,সোয়াইন ফ্লু,Swine Flu,মাথা ব্যথা,Headache
+314,সোয়াইন ফ্লু,Swine Flu,কাশি,Cough
+314,সোয়াইন ফ্লু,Swine Flu,সর্দি,
+315,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+315,পক্ষাঘাত,Paralysis,শরীর অবশ,
+315,পক্ষাঘাত,Paralysis,মাংশপেশি দুর্বল,
+315,পক্ষাঘাত,Paralysis,হাত ও পায়ে ব্যথা,
+315,পক্ষাঘাত,Paralysis,শক্ত পেশী,
+316,পক্ষাঘাত,Paralysis,শরীর অবশ,
+316,পক্ষাঘাত,Paralysis,মাংশপেশি দুর্বল,
+316,পক্ষাঘাত,Paralysis,হাত ও পায়ে ব্যথা,
+316,পক্ষাঘাত,Paralysis,শক্ত পেশী,
+317,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+317,পক্ষাঘাত,Paralysis,মাংশপেশি দুর্বল,
+317,পক্ষাঘাত,Paralysis,হাত ও পায়ে ব্যথা,
+317,পক্ষাঘাত,Paralysis,শক্ত পেশী,
+318,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+318,পক্ষাঘাত,Paralysis,শরীর অবশ,
+318,পক্ষাঘাত,Paralysis,হাত ও পায়ে ব্যথা,
+318,পক্ষাঘাত,Paralysis,শক্ত পেশী,
+319,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+319,পক্ষাঘাত,Paralysis,শরীর অবশ,
+319,পক্ষাঘাত,Paralysis,মাংশপেশি দুর্বল,
+319,পক্ষাঘাত,Paralysis,শক্ত পেশী,
+320,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+320,পক্ষাঘাত,Paralysis,শরীর অবশ,
+320,পক্ষাঘাত,Paralysis,মাংশপেশি দুর্বল,
+320,পক্ষাঘাত,Paralysis,হাত ও পায়ে ব্যথা,
+321,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+321,পক্ষাঘাত,Paralysis,শরীর অবশ,
+321,পক্ষাঘাত,Paralysis,শক্ত পেশী,
+322,পক্ষাঘাত,Paralysis,কথা বলতে সমস্যা,Speech Difficulty
+322,পক্ষাঘাত,Paralysis,শরীর অবশ,
+322,পক্ষাঘাত,Paralysis,হাত ও পায়ে ব্যথা,
+323,এপিলেপসি,Epilepsy,শক্ত পেশী,
+323,এপিলেপসি,Epilepsy,সাময়িক বিভ্রান্তি,
+323,এপিলেপসি,Epilepsy,দেজা ভু,
+323,এপিলেপসি,Epilepsy,উদ্বেগ,
+323,এপিলেপসি,Epilepsy,ফিট,
+323,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+324,এপিলেপসি,Epilepsy,সাময়িক বিভ্রান্তি,
+324,এপিলেপসি,Epilepsy,দেজা ভু,
+324,এপিলেপসি,Epilepsy,উদ্বেগ,
+324,এপিলেপসি,Epilepsy,ফিট,
+324,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+325,এপিলেপসি,Epilepsy,শক্ত পেশী,
+325,এপিলেপসি,Epilepsy,দেজা ভু,
+325,এপিলেপসি,Epilepsy,উদ্বেগ,
+325,এপিলেপসি,Epilepsy,ফিট,
+325,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+326,এপিলেপসি,Epilepsy,শক্ত পেশী,
+326,এপিলেপসি,Epilepsy,সাময়িক বিভ্রান্তি,
+326,এপিলেপসি,Epilepsy,উদ্বেগ,
+326,এপিলেপসি,Epilepsy,ফিট,
+326,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+327,এপিলেপসি,Epilepsy,শক্ত পেশী,
+327,এপিলেপসি,Epilepsy,সাময়িক বিভ্রান্তি,
+327,এপিলেপসি,Epilepsy,দেজা ভু,
+327,এপিলেপসি,Epilepsy,ফিট,
+327,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+328,এপিলেপসি,Epilepsy,শক্ত পেশী,
+328,এপিলেপসি,Epilepsy,সাময়িক বিভ্রান্তি,
+328,এপিলেপসি,Epilepsy,দেজা ভু,
+328,এপিলেপসি,Epilepsy,উদ্বেগ,
+328,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+329,এপিলেপসি,Epilepsy,শক্ত পেশী,
+329,এপিলেপসি,Epilepsy,সাময়িক বিভ্রান্তি,
+329,এপিলেপসি,Epilepsy,দেজা ভু,
+329,এপিলেপসি,Epilepsy,উদ্বেগ,
+329,এপিলেপসি,Epilepsy,ফিট,
+330,এপিলেপসি,Epilepsy,শক্ত পেশী,
+330,এপিলেপসি,Epilepsy,দেজা ভু,
+330,এপিলেপসি,Epilepsy,উদ্বেগ,
+330,এপিলেপসি,Epilepsy,ফিট,
+331,এপিলেপসি,Epilepsy,উদ্বেগ,
+331,এপিলেপসি,Epilepsy,ফিট,
+331,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+332,এপিলেপসি,Epilepsy,শক্ত পেশী,
+332,এপিলেপসি,Epilepsy,উদ্বেগ,
+332,এপিলেপসি,Epilepsy,ফিট,
+332,এপিলেপসি,Epilepsy,অজ্ঞান হয়ে যাওয়া,
+333,নিপাহ ভাইরাস,Nipah Virus,তীব্র জ্বর,High Fever
+333,নিপাহ ভাইরাস,Nipah Virus,মাথা ব্যথা,Headache
+333,নিপাহ ভাইরাস,Nipah Virus,অত্যধিক লালা  নিঃসরণ,
+333,নিপাহ ভাইরাস,Nipah Virus,অজ্ঞান হয়ে যাওয়া,
+333,নিপাহ ভাইরাস,Nipah Virus,আবোলতাবোল কথা বলা,
+334,নিপাহ ভাইরাস,Nipah Virus,অত্যধিক লালা  নিঃসরণ,
+334,নিপাহ ভাইরাস,Nipah Virus,অজ্ঞান হয়ে যাওয়া,
+334,নিপাহ ভাইরাস,Nipah Virus,আবোলতাবোল কথা বলা,
+335,নিপাহ ভাইরাস,Nipah Virus,তীব্র জ্বর,High Fever
+335,নিপাহ ভাইরাস,Nipah Virus,মাথা ব্যথা,Headache
+335,নিপাহ ভাইরাস,Nipah Virus,অজ্ঞান হয়ে যাওয়া,
+335,নিপাহ ভাইরাস,Nipah Virus,আবোলতাবোল কথা বলা,
+336,নিপাহ ভাইরাস,Nipah Virus,তীব্র জ্বর,High Fever
+336,নিপাহ ভাইরাস,Nipah Virus,মাথা ব্যথা,Headache
+336,নিপাহ ভাইরাস,Nipah Virus,অত্যধিক লালা  নিঃসরণ,
+336,নিপাহ ভাইরাস,Nipah Virus,আবোলতাবোল কথা বলা,
+337,নিপাহ ভাইরাস,Nipah Virus,তীব্র জ্বর,High Fever
+337,নিপাহ ভাইরাস,Nipah Virus,মাথা ব্যথা,Headache
+337,নিপাহ ভাইরাস,Nipah Virus,অত্যধিক লালা  নিঃসরণ,
+337,নিপাহ ভাইরাস,Nipah Virus,অজ্ঞান হয়ে যাওয়া,
+338,নিপাহ ভাইরাস,Nipah Virus,তীব্র জ্বর,High Fever
+338,নিপাহ ভাইরাস,Nipah Virus,অত্যধিক লালা  নিঃসরণ,
+338,নিপাহ ভাইরাস,Nipah Virus,অজ্ঞান হয়ে যাওয়া,
+339,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+339,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+339,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+339,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+339,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+339,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+339,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+340,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+340,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+340,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+340,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+340,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+340,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+341,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+341,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+341,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+341,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+341,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+341,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+342,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+342,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+342,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+342,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+342,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+342,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+343,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+343,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+343,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+343,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+343,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+343,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+344,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+344,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+344,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+344,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+344,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+344,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+345,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+345,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+345,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+345,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+345,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+345,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+346,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+346,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+346,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+346,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+346,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+346,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+347,ধনুষ্টঙ্কার,Tetanus,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+347,ধনুষ্টঙ্কার,Tetanus,পেশী ব্যথা,Muscle Pain
+347,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+347,ধনুষ্টঙ্কার,Tetanus,গিলতে অসুবিধা,
+347,ধনুষ্টঙ্কার,Tetanus,উচ্চ রক্তচাপ,
+348,ধনুষ্টঙ্কার,Tetanus,জ্বর,Fever
+348,ধনুষ্টঙ্কার,Tetanus,ডায়রিয়া,Diarrhea
+348,ধনুষ্টঙ্কার,Tetanus,ঘাম হওয়া,
+349,ওটিটিস মিডিয়া,Otitis Media,কথা শুনতে সমস্যা,Hearing Difficulty
+349,ওটিটিস মিডিয়া,Otitis Media,মাথা ব্যথা,Headache
+349,ওটিটিস মিডিয়া,Otitis Media,কান থেকে তরল নিষ্কাশন,
+349,ওটিটিস মিডিয়া,Otitis Media,কানে ব্যথা,
+350,ওটিটিস মিডিয়া,Otitis Media,কথা শুনতে সমস্যা,Hearing Difficulty
+350,ওটিটিস মিডিয়া,Otitis Media,কান থেকে তরল নিষ্কাশন,
+350,ওটিটিস মিডিয়া,Otitis Media,কানে ব্যথা,
+351,গ্লসাইটিস,Glossitis,কথা বলতে সমস্যা,Speech Difficulty
+351,গ্লসাইটিস,Glossitis,অত্যধিক লালা  নিঃসরণ,
+351,গ্লসাইটিস,Glossitis,জিহ্বা ফোলা,
+351,গ্লসাইটিস,Glossitis,কোমল জিহ্বা,
+351,গ্লসাইটিস,Glossitis,কালশিটে জিহ্বা,
+352,গ্লসাইটিস,Glossitis,জিহ্বা ফোলা,
+352,গ্লসাইটিস,Glossitis,কোমল জিহ্বা,
+352,গ্লসাইটিস,Glossitis,কালশিটে জিহ্বা,
+353,গ্লসাইটিস,Glossitis,অত্যধিক লালা  নিঃসরণ,
+353,গ্লসাইটিস,Glossitis,কোমল জিহ্বা,
+353,গ্লসাইটিস,Glossitis,কালশিটে জিহ্বা,
+354,গ্লসাইটিস,Glossitis,অত্যধিক লালা  নিঃসরণ,
+354,গ্লসাইটিস,Glossitis,জিহ্বা ফোলা,
+354,গ্লসাইটিস,Glossitis,কালশিটে জিহ্বা,
+355,গ্লসাইটিস,Glossitis,অত্যধিক লালা  নিঃসরণ,
+355,গ্লসাইটিস,Glossitis,জিহ্বা ফোলা,
+355,গ্লসাইটিস,Glossitis,কোমল জিহ্বা,
+356,কুষ্ঠ,Leprosy,শুষ্ক ত্বক,Dry Skin
+356,কুষ্ঠ,Leprosy,পেশীর দুর্বলতা,
+356,কুষ্ঠ,Leprosy,শরীর অবশ,
+356,কুষ্ঠ,Leprosy,চামড়ায় ফ্যাকাশে দাগ,
+356,কুষ্ঠ,Leprosy,ত্বকে ছোট ছোট ফোঁড়া,
+356,কুষ্ঠ,Leprosy,পঙ্গু,
+357,কুষ্ঠ,Leprosy,পেশীর দুর্বলতা,
+357,কুষ্ঠ,Leprosy,শরীর অবশ,
+357,কুষ্ঠ,Leprosy,চামড়ায় ফ্যাকাশে দাগ,
+357,কুষ্ঠ,Leprosy,ত্বকে ছোট ছোট ফোঁড়া,
+357,কুষ্ঠ,Leprosy,পঙ্গু,
+358,কুষ্ঠ,Leprosy,শুষ্ক ত্বক,Dry Skin
+358,কুষ্ঠ,Leprosy,শরীর অবশ,
+358,কুষ্ঠ,Leprosy,চামড়ায় ফ্যাকাশে দাগ,
+358,কুষ্ঠ,Leprosy,ত্বকে ছোট ছোট ফোঁড়া,
+358,কুষ্ঠ,Leprosy,পঙ্গু,
+359,কুষ্ঠ,Leprosy,শুষ্ক ত্বক,Dry Skin
+359,কুষ্ঠ,Leprosy,পেশীর দুর্বলতা,
+359,কুষ্ঠ,Leprosy,চামড়ায় ফ্যাকাশে দাগ,
+359,কুষ্ঠ,Leprosy,ত্বকে ছোট ছোট ফোঁড়া,
+359,কুষ্ঠ,Leprosy,পঙ্গু,
+360,কুষ্ঠ,Leprosy,শুষ্ক ত্বক,Dry Skin
+360,কুষ্ঠ,Leprosy,পেশীর দুর্বলতা,
+360,কুষ্ঠ,Leprosy,শরীর অবশ,
+360,কুষ্ঠ,Leprosy,ত্বকে ছোট ছোট ফোঁড়া,
+360,কুষ্ঠ,Leprosy,পঙ্গু,
+361,কুষ্ঠ,Leprosy,শুষ্ক ত্বক,Dry Skin
+361,কুষ্ঠ,Leprosy,পেশীর দুর্বলতা,
+361,কুষ্ঠ,Leprosy,শরীর অবশ,
+361,কুষ্ঠ,Leprosy,চামড়ায় ফ্যাকাশে দাগ,
+361,কুষ্ঠ,Leprosy,পঙ্গু,
+362,কুষ্ঠ,Leprosy,শুষ্ক ত্বক,Dry Skin
+362,কুষ্ঠ,Leprosy,পেশীর দুর্বলতা,
+362,কুষ্ঠ,Leprosy,শরীর অবশ,
+362,কুষ্ঠ,Leprosy,চামড়ায় ফ্যাকাশে দাগ,
+362,কুষ্ঠ,Leprosy,ত্বকে ছোট ছোট ফোঁড়া,
+363,চিকুনগুনিয়া,Chikungunya,চোখে সমস্যা,Eye Problems
+363,চিকুনগুনিয়া,Chikungunya,ক্লান্ত বোধ,Fatigue
+363,চিকুনগুনিয়া,Chikungunya,ফুসকুড়ি,Blisters
+363,চিকুনগুনিয়া,Chikungunya,জ্বর,Fever
+363,চিকুনগুনিয়া,Chikungunya,মাথা ব্যথা,Headache
+363,চিকুনগুনিয়া,Chikungunya,জয়েন্টে ব্যথা,Joint Pain
+363,চিকুনগুনিয়া,Chikungunya,বমি বমি ভাব,
+364,চিকুনগুনিয়া,Chikungunya,ফুসকুড়ি,Blisters
+364,চিকুনগুনিয়া,Chikungunya,জ্বর,Fever
+364,চিকুনগুনিয়া,Chikungunya,মাথা ব্যথা,Headache
+364,চিকুনগুনিয়া,Chikungunya,জয়েন্টে ব্যথা,Joint Pain
+364,চিকুনগুনিয়া,Chikungunya,বমি বমি ভাব,
+365,চিকুনগুনিয়া,Chikungunya,চোখে সমস্যা,Eye Problems
+365,চিকুনগুনিয়া,Chikungunya,জ্বর,Fever
+365,চিকুনগুনিয়া,Chikungunya,মাথা ব্যথা,Headache
+365,চিকুনগুনিয়া,Chikungunya,জয়েন্টে ব্যথা,Joint Pain
+365,চিকুনগুনিয়া,Chikungunya,বমি বমি ভাব,
+366,চিকুনগুনিয়া,Chikungunya,চোখে সমস্যা,Eye Problems
+366,চিকুনগুনিয়া,Chikungunya,ফুসকুড়ি,Blisters
+366,চিকুনগুনিয়া,Chikungunya,মাথা ব্যথা,Headache
+366,চিকুনগুনিয়া,Chikungunya,জয়েন্টে ব্যথা,Joint Pain
+366,চিকুনগুনিয়া,Chikungunya,বমি বমি ভাব,
+367,চিকুনগুনিয়া,Chikungunya,চোখে সমস্যা,Eye Problems
+367,চিকুনগুনিয়া,Chikungunya,ফুসকুড়ি,Blisters
+367,চিকুনগুনিয়া,Chikungunya,জ্বর,Fever
+367,চিকুনগুনিয়া,Chikungunya,জয়েন্টে ব্যথা,Joint Pain
+367,চিকুনগুনিয়া,Chikungunya,বমি বমি ভাব,
+368,চিকুনগুনিয়া,Chikungunya,চোখে সমস্যা,Eye Problems
+368,চিকুনগুনিয়া,Chikungunya,ফুসকুড়ি,Blisters
+368,চিকুনগুনিয়া,Chikungunya,জ্বর,Fever
+368,চিকুনগুনিয়া,Chikungunya,মাথা ব্যথা,Headache
+368,চিকুনগুনিয়া,Chikungunya,বমি বমি ভাব,
+369,চিকুনগুনিয়া,Chikungunya,চোখে সমস্যা,Eye Problems
+369,চিকুনগুনিয়া,Chikungunya,ফুসকুড়ি,Blisters
+369,চিকুনগুনিয়া,Chikungunya,জ্বর,Fever
+369,চিকুনগুনিয়া,Chikungunya,মাথা ব্যথা,Headache
+369,চিকুনগুনিয়া,Chikungunya,জয়েন্টে ব্যথা,Joint Pain
+370,আলসার,Ulcer,বমি বমি ভাব,
+370,আলসার,Ulcer,বুকজ্বালা,
+370,আলসার,Ulcer,পেট ফেঁপে থাকা,
+370,আলসার,Ulcer,খাওয়ার প্রতি অনীহা,
+371,আলসার,Ulcer,বুকজ্বালা,
+371,আলসার,Ulcer,পেট ফেঁপে থাকা,
+371,আলসার,Ulcer,খাওয়ার প্রতি অনীহা,
+372,আলসার,Ulcer,বমি বমি ভাব,
+372,আলসার,Ulcer,পেট ফেঁপে থাকা,
+372,আলসার,Ulcer,খাওয়ার প্রতি অনীহা,
+373,আলসার,Ulcer,বমি বমি ভাব,
+373,আলসার,Ulcer,বুকজ্বালা,
+373,আলসার,Ulcer,খাওয়ার প্রতি অনীহা,
+374,আলসার,Ulcer,বমি বমি ভাব,
+374,আলসার,Ulcer,বুকজ্বালা,
+374,আলসার,Ulcer,পেট ফেঁপে থাকা,
+375,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+375,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+375,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+375,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+375,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+375,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+375,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+375,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+375,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+375,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+376,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+376,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+376,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+376,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+376,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+376,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+376,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+376,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+376,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+377,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+377,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+377,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+377,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+377,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+377,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+377,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+377,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+377,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+378,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+378,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+378,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+378,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+378,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+378,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+378,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+378,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+378,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+379,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+379,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+379,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+379,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+379,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+379,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+379,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+379,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+379,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+380,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+380,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+380,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+380,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+380,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+380,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+380,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+380,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+380,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+381,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+381,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+381,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+381,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+381,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+381,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+381,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+381,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+381,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+381,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+382,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+382,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+382,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+382,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+382,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+382,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+382,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+382,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+382,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+383,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+383,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+383,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+383,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+383,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+383,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+383,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+383,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+383,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+384,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+384,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+384,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+384,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+384,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+384,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+384,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+384,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+384,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+385,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+385,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+385,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+385,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+385,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+385,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+385,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+385,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+385,ইনফ্লুয়েঞ্জা,Influenza,সর্দি,
+386,ইনফ্লুয়েঞ্জা,Influenza,ক্লান্ত বোধ,Fatigue
+386,ইনফ্লুয়েঞ্জা,Influenza,বমি,Vomiting
+386,ইনফ্লুয়েঞ্জা,Influenza,জ্বর,Fever
+386,ইনফ্লুয়েঞ্জা,Influenza,পেশী ব্যথা,Muscle Pain
+386,ইনফ্লুয়েঞ্জা,Influenza,মাথা ব্যথা,Headache
+386,ইনফ্লুয়েঞ্জা,Influenza,ডায়রিয়া,Diarrhea
+386,ইনফ্লুয়েঞ্জা,Influenza,কাশি,Cough
+386,ইনফ্লুয়েঞ্জা,Influenza,বমি বমি ভাব,
+386,ইনফ্লুয়েঞ্জা,Influenza,গলা ব্যথা,
+387,হাম,Measles,ফুসকুড়ি,Blisters
+387,হাম,Measles,জ্বর,Fever
+387,হাম,Measles,কাশি,Cough
+387,হাম,Measles,সর্দি,
+387,হাম,Measles,স্বরভঙ্গ,
+387,হাম,Measles,মুখে সাদা দাগ,White Spots on Mouth
+388,হাম,Measles,ফুসকুড়ি,Blisters
+388,হাম,Measles,কাশি,Cough
+388,হাম,Measles,সর্দি,
+388,হাম,Measles,স্বরভঙ্গ,
+388,হাম,Measles,মুখে সাদা দাগ,White Spots on Mouth
+389,হাম,Measles,ফুসকুড়ি,Blisters
+389,হাম,Measles,জ্বর,Fever
+389,হাম,Measles,সর্দি,
+389,হাম,Measles,স্বরভঙ্গ,
+389,হাম,Measles,মুখে সাদা দাগ,White Spots on Mouth
+390,হাম,Measles,ফুসকুড়ি,Blisters
+390,হাম,Measles,জ্বর,Fever
+390,হাম,Measles,কাশি,Cough
+390,হাম,Measles,স্বরভঙ্গ,
+390,হাম,Measles,মুখে সাদা দাগ,White Spots on Mouth
+391,হাম,Measles,ফুসকুড়ি,Blisters
+391,হাম,Measles,জ্বর,Fever
+391,হাম,Measles,কাশি,Cough
+391,হাম,Measles,সর্দি,
+391,হাম,Measles,মুখে সাদা দাগ,White Spots on Mouth
+392,হাম,Measles,ফুসকুড়ি,Blisters
+392,হাম,Measles,জ্বর,Fever
+392,হাম,Measles,কাশি,Cough
+392,হাম,Measles,সর্দি,
+392,হাম,Measles,স্বরভঙ্গ,
+393,হিমোফিলিয়া,Hemophilia,নাভি থেকে রক্ত পড়া,
+393,হিমোফিলিয়া,Hemophilia,পায়ের গোড়ালি ফুলে যাওয়া,
+393,হিমোফিলিয়া,Hemophilia,গিরা ফুলে যাওয়া,
+393,হিমোফিলিয়া,Hemophilia,অতিরিক্ত রক্তপাত,
+393,হিমোফিলিয়া,Hemophilia,কালশিটে পড়া,
+394,হিমোফিলিয়া,Hemophilia,পায়ের গোড়ালি ফুলে যাওয়া,
+394,হিমোফিলিয়া,Hemophilia,গিরা ফুলে যাওয়া,
+394,হিমোফিলিয়া,Hemophilia,অতিরিক্ত রক্তপাত,
+394,হিমোফিলিয়া,Hemophilia,কালশিটে পড়া,
+395,হিমোফিলিয়া,Hemophilia,নাভি থেকে রক্ত পড়া,
+395,হিমোফিলিয়া,Hemophilia,গিরা ফুলে যাওয়া,
+395,হিমোফিলিয়া,Hemophilia,অতিরিক্ত রক্তপাত,
+395,হিমোফিলিয়া,Hemophilia,কালশিটে পড়া,
+396,হিমোফিলিয়া,Hemophilia,নাভি থেকে রক্ত পড়া,
+396,হিমোফিলিয়া,Hemophilia,পায়ের গোড়ালি ফুলে যাওয়া,
+396,হিমোফিলিয়া,Hemophilia,অতিরিক্ত রক্তপাত,
+396,হিমোফিলিয়া,Hemophilia,কালশিটে পড়া,
+397,হিমোফিলিয়া,Hemophilia,নাভি থেকে রক্ত পড়া,
+397,হিমোফিলিয়া,Hemophilia,পায়ের গোড়ালি ফুলে যাওয়া,
+397,হিমোফিলিয়া,Hemophilia,গিরা ফুলে যাওয়া,
+397,হিমোফিলিয়া,Hemophilia,কালশিটে পড়া,
+398,স্কার্ভি,Scurvy,কালচে মাড়ি,
+398,স্কার্ভি,Scurvy,ভঙ্গুর মাড়ি,
+398,স্কার্ভি,Scurvy,মাড়ি ফুলে ফেঁপে ওঠে,
+398,স্কার্ভি,Scurvy,মাড়ির প্রদাহ,
+398,স্কার্ভি,Scurvy,মাড়িতে গর্ত,
+399,স্কার্ভি,Scurvy,ভঙ্গুর মাড়ি,
+399,স্কার্ভি,Scurvy,মাড়ি ফুলে ফেঁপে ওঠে,
+399,স্কার্ভি,Scurvy,মাড়ির প্রদাহ,
+399,স্কার্ভি,Scurvy,মাড়িতে গর্ত,
+400,স্কার্ভি,Scurvy,কালচে মাড়ি,
+400,স্কার্ভি,Scurvy,মাড়ি ফুলে ফেঁপে ওঠে,
+400,স্কার্ভি,Scurvy,মাড়ির প্রদাহ,
+400,স্কার্ভি,Scurvy,মাড়িতে গর্ত,
+401,স্কার্ভি,Scurvy,কালচে মাড়ি,
+401,স্কার্ভি,Scurvy,ভঙ্গুর মাড়ি,
+401,স্কার্ভি,Scurvy,মাড়ির প্রদাহ,
+401,স্কার্ভি,Scurvy,মাড়িতে গর্ত,
+402,স্কার্ভি,Scurvy,কালচে মাড়ি,
+402,স্কার্ভি,Scurvy,ভঙ্গুর মাড়ি,
+402,স্কার্ভি,Scurvy,মাড়ি ফুলে ফেঁপে ওঠে,
+402,স্কার্ভি,Scurvy,মাড়িতে গর্ত,
+403,স্কার্ভি,Scurvy,কালচে মাড়ি,
+403,স্কার্ভি,Scurvy,ভঙ্গুর মাড়ি,
+403,স্কার্ভি,Scurvy,মাড়ি ফুলে ফেঁপে ওঠে,
+403,স্কার্ভি,Scurvy,মাড়ির প্রদাহ,
+404,প্লুরিসি,Pleurisy,শ্বাসকষ্ট,Shortness of Breath
+404,প্লুরিসি,Pleurisy,জ্বর,Fever
+404,প্লুরিসি,Pleurisy,বুকে ব্যথা,Chest Pain
+404,প্লুরিসি,Pleurisy,কাশি,Cough
+405,প্লুরিসি,Pleurisy,বুকে ব্যথা,Chest Pain
+405,প্লুরিসি,Pleurisy,কাশি,Cough
+406,প্লুরিসি,Pleurisy,শ্বাসকষ্ট,Shortness of Breath
+406,প্লুরিসি,Pleurisy,জ্বর,Fever
+406,প্লুরিসি,Pleurisy,কাশি,Cough
+407,প্লুরিসি,Pleurisy,শ্বাসকষ্ট,Shortness of Breath
+407,প্লুরিসি,Pleurisy,জ্বর,Fever
+407,প্লুরিসি,Pleurisy,বুকে ব্যথা,Chest Pain
+408,পায়োরিয়া,Pyorrhea,অত্যধিক লালা  নিঃসরণ,
+408,পায়োরিয়া,Pyorrhea,মাড়ির প্রদাহ,
+408,পায়োরিয়া,Pyorrhea,মাড়িতে ফোড়া,
+408,পায়োরিয়া,Pyorrhea,মাড়িতে গর্ত,
+408,পায়োরিয়া,Pyorrhea,দাঁতের গোড়া আলগা,
+408,পায়োরিয়া,Pyorrhea,মাড়ি হতে পূঁজ,
+409,পায়োরিয়া,Pyorrhea,মাড়ির প্রদাহ,
+409,পায়োরিয়া,Pyorrhea,মাড়িতে ফোড়া,
+409,পায়োরিয়া,Pyorrhea,মাড়িতে গর্ত,
+409,পায়োরিয়া,Pyorrhea,দাঁতের গোড়া আলগা,
+409,পায়োরিয়া,Pyorrhea,মাড়ি হতে পূঁজ,
+410,পায়োরিয়া,Pyorrhea,অত্যধিক লালা  নিঃসরণ,
+410,পায়োরিয়া,Pyorrhea,মাড়িতে ফোড়া,
+410,পায়োরিয়া,Pyorrhea,মাড়িতে গর্ত,
+410,পায়োরিয়া,Pyorrhea,দাঁতের গোড়া আলগা,
+410,পায়োরিয়া,Pyorrhea,মাড়ি হতে পূঁজ,
+411,পায়োরিয়া,Pyorrhea,অত্যধিক লালা  নিঃসরণ,
+411,পায়োরিয়া,Pyorrhea,মাড়ির প্রদাহ,
+411,পায়োরিয়া,Pyorrhea,মাড়িতে গর্ত,
+411,পায়োরিয়া,Pyorrhea,দাঁতের গোড়া আলগা,
+411,পায়োরিয়া,Pyorrhea,মাড়ি হতে পূঁজ,
+412,পায়োরিয়া,Pyorrhea,অত্যধিক লালা  নিঃসরণ,
+412,পায়োরিয়া,Pyorrhea,মাড়ির প্রদাহ,
+412,পায়োরিয়া,Pyorrhea,মাড়িতে ফোড়া,
+412,পায়োরিয়া,Pyorrhea,দাঁতের গোড়া আলগা,
+412,পায়োরিয়া,Pyorrhea,মাড়ি হতে পূঁজ,
+413,পায়োরিয়া,Pyorrhea,অত্যধিক লালা  নিঃসরণ,
+413,পায়োরিয়া,Pyorrhea,মাড়ির প্রদাহ,
+413,পায়োরিয়া,Pyorrhea,মাড়িতে ফোড়া,
+413,পায়োরিয়া,Pyorrhea,মাড়িতে গর্ত,
+413,পায়োরিয়া,Pyorrhea,মাড়ি হতে পূঁজ,
+414,পায়োরিয়া,Pyorrhea,অত্যধিক লালা  নিঃসরণ,
+414,পায়োরিয়া,Pyorrhea,মাড়ির প্রদাহ,
+414,পায়োরিয়া,Pyorrhea,মাড়িতে ফোড়া,
+414,পায়োরিয়া,Pyorrhea,মাড়িতে গর্ত,
+414,পায়োরিয়া,Pyorrhea,দাঁতের গোড়া আলগা,
+415,ট্র্যাকোমা,Trachoma,চোখ দিয়ে পানি পড়া,Watery Eyes
+415,ট্র্যাকোমা,Trachoma,চোখে ব্যথা,Eye Pain
+415,ট্র্যাকোমা,Trachoma,ঝাপসা দৃষ্টি,
+415,ট্র্যাকোমা,Trachoma,আলোর প্রতি সংবেদনশীলতা,
+415,ট্র্যাকোমা,Trachoma,কর্নিয়াল ক্ষতি,
+416,ট্র্যাকোমা,Trachoma,চোখে ব্যথা,Eye Pain
+416,ট্র্যাকোমা,Trachoma,ঝাপসা দৃষ্টি,
+416,ট্র্যাকোমা,Trachoma,আলোর প্রতি সংবেদনশীলতা,
+416,ট্র্যাকোমা,Trachoma,কর্নিয়াল ক্ষতি,
+417,ট্র্যাকোমা,Trachoma,চোখ দিয়ে পানি পড়া,Watery Eyes
+417,ট্র্যাকোমা,Trachoma,ঝাপসা দৃষ্টি,
+417,ট্র্যাকোমা,Trachoma,আলোর প্রতি সংবেদনশীলতা,
+417,ট্র্যাকোমা,Trachoma,কর্নিয়াল ক্ষতি,
+418,ট্র্যাকোমা,Trachoma,চোখ দিয়ে পানি পড়া,Watery Eyes
+418,ট্র্যাকোমা,Trachoma,চোখে ব্যথা,Eye Pain
+418,ট্র্যাকোমা,Trachoma,আলোর প্রতি সংবেদনশীলতা,
+418,ট্র্যাকোমা,Trachoma,কর্নিয়াল ক্ষতি,
+419,ট্র্যাকোমা,Trachoma,চোখ দিয়ে পানি পড়া,Watery Eyes
+419,ট্র্যাকোমা,Trachoma,চোখে ব্যথা,Eye Pain
+419,ট্র্যাকোমা,Trachoma,ঝাপসা দৃষ্টি,
+419,ট্র্যাকোমা,Trachoma,কর্নিয়াল ক্ষতি,
+420,ট্র্যাকোমা,Trachoma,চোখ দিয়ে পানি পড়া,Watery Eyes
+420,ট্র্যাকোমা,Trachoma,চোখে ব্যথা,Eye Pain
+420,ট্র্যাকোমা,Trachoma,ঝাপসা দৃষ্টি,
+420,ট্র্যাকোমা,Trachoma,আলোর প্রতি সংবেদনশীলতা,
+421,সাইনোসাইটিস,Sinusitis,শ্বাসকষ্ট,Shortness of Breath
+421,সাইনোসাইটিস,Sinusitis,ফোলা,
+421,সাইনোসাইটিস,Sinusitis,সর্দি,
+421,সাইনোসাইটিস,Sinusitis,গলায় শ্লেষ্মা,
+421,সাইনোসাইটিস,Sinusitis,গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া,
+421,সাইনোসাইটিস,Sinusitis,নাকের প্রদাহ,Nasal Inflammation
+422,সাইনোসাইটিস,Sinusitis,ফোলা,
+422,সাইনোসাইটিস,Sinusitis,সর্দি,
+422,সাইনোসাইটিস,Sinusitis,গলায় শ্লেষ্মা,
+422,সাইনোসাইটিস,Sinusitis,গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া,
+422,সাইনোসাইটিস,Sinusitis,নাকের প্রদাহ,Nasal Inflammation
+423,সাইনোসাইটিস,Sinusitis,শ্বাসকষ্ট,Shortness of Breath
+423,সাইনোসাইটিস,Sinusitis,সর্দি,
+423,সাইনোসাইটিস,Sinusitis,গলায় শ্লেষ্মা,
+423,সাইনোসাইটিস,Sinusitis,গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া,
+423,সাইনোসাইটিস,Sinusitis,নাকের প্রদাহ,Nasal Inflammation
+424,সাইনোসাইটিস,Sinusitis,শ্বাসকষ্ট,Shortness of Breath
+424,সাইনোসাইটিস,Sinusitis,ফোলা,
+424,সাইনোসাইটিস,Sinusitis,গলায় শ্লেষ্মা,
+424,সাইনোসাইটিস,Sinusitis,গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া,
+424,সাইনোসাইটিস,Sinusitis,নাকের প্রদাহ,Nasal Inflammation
+425,সাইনোসাইটিস,Sinusitis,শ্বাসকষ্ট,Shortness of Breath
+425,সাইনোসাইটিস,Sinusitis,ফোলা,
+425,সাইনোসাইটিস,Sinusitis,সর্দি,
+425,সাইনোসাইটিস,Sinusitis,গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া,
+425,সাইনোসাইটিস,Sinusitis,নাকের প্রদাহ,Nasal Inflammation
+426,সাইনোসাইটিস,Sinusitis,শ্বাসকষ্ট,Shortness of Breath
+426,সাইনোসাইটিস,Sinusitis,ফোলা,
+426,সাইনোসাইটিস,Sinusitis,সর্দি,
+426,সাইনোসাইটিস,Sinusitis,গলায় শ্লেষ্মা,
+426,সাইনোসাইটিস,Sinusitis,নাকের প্রদাহ,Nasal Inflammation
+427,সাইনোসাইটিস,Sinusitis,শ্বাসকষ্ট,Shortness of Breath
+427,সাইনোসাইটিস,Sinusitis,ফোলা,
+427,সাইনোসাইটিস,Sinusitis,সর্দি,
+427,সাইনোসাইটিস,Sinusitis,গলায় শ্লেষ্মা,
+427,সাইনোসাইটিস,Sinusitis,গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া,
+428,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+428,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+428,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+428,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+428,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+428,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+428,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+428,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+429,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+429,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+429,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+429,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+429,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+429,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+429,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+430,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+430,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+430,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+430,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+430,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+430,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+430,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+431,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+431,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+431,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+431,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+431,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+431,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+431,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+432,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+432,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+432,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+432,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+432,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+432,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+432,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+433,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+433,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+433,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+433,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+433,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+433,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+433,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+434,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+434,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+434,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+434,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+434,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+434,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+434,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+435,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+435,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+435,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+435,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+435,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+435,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+435,ব্রংকাইটিস,Bronchitis,কাশির সাথে মিউকাস,
+436,ব্রংকাইটিস,Bronchitis,শরীর ব্যথা,Body Pain
+436,ব্রংকাইটিস,Bronchitis,শ্বাসকষ্ট,Shortness of Breath
+436,ব্রংকাইটিস,Bronchitis,জ্বর,Fever
+436,ব্রংকাইটিস,Bronchitis,বুকে ব্যথা,Chest Pain
+436,ব্রংকাইটিস,Bronchitis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+436,ব্রংকাইটিস,Bronchitis,কাশি,Cough
+436,ব্রংকাইটিস,Bronchitis,গলায় শ্লেষ্মা,
+437,পোলিও,Polio,ক্লান্ত বোধ,Fatigue
+437,পোলিও,Polio,পেট ব্যথা,Abdominal Pain
+437,পোলিও,Polio,জ্বর,Fever
+437,পোলিও,Polio,মাথা ব্যথা,Headache
+437,পোলিও,Polio,বমি বমি ভাব,
+437,পোলিও,Polio,গলা ব্যথা,
+438,পোলিও,Polio,পেট ব্যথা,Abdominal Pain
+438,পোলিও,Polio,জ্বর,Fever
+438,পোলিও,Polio,মাথা ব্যথা,Headache
+438,পোলিও,Polio,বমি বমি ভাব,
+438,পোলিও,Polio,গলা ব্যথা,
+439,পোলিও,Polio,ক্লান্ত বোধ,Fatigue
+439,পোলিও,Polio,জ্বর,Fever
+439,পোলিও,Polio,মাথা ব্যথা,Headache
+439,পোলিও,Polio,বমি বমি ভাব,
+439,পোলিও,Polio,গলা ব্যথা,
+440,পোলিও,Polio,ক্লান্ত বোধ,Fatigue
+440,পোলিও,Polio,পেট ব্যথা,Abdominal Pain
+440,পোলিও,Polio,মাথা ব্যথা,Headache
+440,পোলিও,Polio,বমি বমি ভাব,
+440,পোলিও,Polio,গলা ব্যথা,
+441,পোলিও,Polio,ক্লান্ত বোধ,Fatigue
+441,পোলিও,Polio,পেট ব্যথা,Abdominal Pain
+441,পোলিও,Polio,জ্বর,Fever
+441,পোলিও,Polio,বমি বমি ভাব,
+441,পোলিও,Polio,গলা ব্যথা,
+442,পোলিও,Polio,ক্লান্ত বোধ,Fatigue
+442,পোলিও,Polio,পেট ব্যথা,Abdominal Pain
+442,পোলিও,Polio,জ্বর,Fever
+442,পোলিও,Polio,মাথা ব্যথা,Headache
+442,পোলিও,Polio,গলা ব্যথা,
+443,পোলিও,Polio,ক্লান্ত বোধ,Fatigue
+443,পোলিও,Polio,পেট ব্যথা,Abdominal Pain
+443,পোলিও,Polio,জ্বর,Fever
+443,পোলিও,Polio,মাথা ব্যথা,Headache
+443,পোলিও,Polio,বমি বমি ভাব,
+444,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+444,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+444,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+444,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+444,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+444,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+444,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+444,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+444,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+445,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+445,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+445,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+445,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+445,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+445,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+445,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+445,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+446,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+446,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+446,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+446,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+446,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+446,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+446,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+446,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+447,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+447,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+447,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+447,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+447,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+447,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+447,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+447,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+448,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+448,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+448,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+448,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+448,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+448,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+448,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+448,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+449,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+449,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+449,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+449,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+449,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+449,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+449,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+449,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+450,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+450,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+450,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+450,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+450,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+450,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+450,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+450,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+451,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+451,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+451,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+451,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+451,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+451,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+451,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+451,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+452,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+452,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+452,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+452,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+452,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+452,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+452,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+452,স্ক্লেরোসিস,Sclerosis,মানসিক অস্থিরতা,Mental Anxiety
+453,স্ক্লেরোসিস,Sclerosis,স্মৃতিশক্তি লোপ,Memory Loss
+453,স্ক্লেরোসিস,Sclerosis,মাথা ঘোরা,Dizziness
+453,স্ক্লেরোসিস,Sclerosis,মুখ বাঁকা,Facial Droop
+453,স্ক্লেরোসিস,Sclerosis,ঝাপসা দৃষ্টি,
+453,স্ক্লেরোসিস,Sclerosis,পক্ষাঘাত,
+453,স্ক্লেরোসিস,Sclerosis,দ্বিগুণ দৃষ্টি,
+453,স্ক্লেরোসিস,Sclerosis,পেশীর দুর্বলতা,
+453,স্ক্লেরোসিস,Sclerosis,মূত্রাশয়ের কর্মহীনতা,
+454,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+454,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+454,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+454,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+454,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+454,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+454,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+454,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+455,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+455,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+455,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+455,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+455,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+455,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+455,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+456,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+456,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+456,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+456,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+456,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+456,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+456,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+457,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+457,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+457,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+457,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+457,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+457,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+457,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+458,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+458,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+458,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+458,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+458,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+458,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+458,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+459,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+459,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+459,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+459,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+459,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+459,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+459,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+460,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+460,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+460,মস্তিষ্কের টিউমার,Brain Tumor,ভারসাম্য হারা,Loss of Balance
+460,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+460,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+460,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+460,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+461,মস্তিষ্কের টিউমার,Brain Tumor,চোখে সমস্যা,Eye Problems
+461,মস্তিষ্কের টিউমার,Brain Tumor,স্মৃতিশক্তি লোপ,Memory Loss
+461,মস্তিষ্কের টিউমার,Brain Tumor,দুর্বলতা,Weakness
+461,মস্তিষ্কের টিউমার,Brain Tumor,মাথা ব্যথা,Headache
+461,মস্তিষ্কের টিউমার,Brain Tumor,হাটতে অক্ষমতা,
+461,মস্তিষ্কের টিউমার,Brain Tumor,শ্রবণশক্তি হ্রাস,
+461,মস্তিষ্কের টিউমার,Brain Tumor,ফোকাস  করতে-অক্ষমতা,
+462,এনসেফালাইটিস,Encephalitis,কথা জড়িয়ে আসা,Slurred Speech
+462,এনসেফালাইটিস,Encephalitis,জ্বর,Fever
+462,এনসেফালাইটিস,Encephalitis,মাথা ব্যথা,Headache
+462,এনসেফালাইটিস,Encephalitis,খিঁচুনি,
+462,এনসেফালাইটিস,Encephalitis,শরীর অবশ,
+462,এনসেফালাইটিস,Encephalitis,অজ্ঞান হয়ে যাওয়া,
+463,এনসেফালাইটিস,Encephalitis,জ্বর,Fever
+463,এনসেফালাইটিস,Encephalitis,মাথা ব্যথা,Headache
+463,এনসেফালাইটিস,Encephalitis,খিঁচুনি,
+463,এনসেফালাইটিস,Encephalitis,শরীর অবশ,
+463,এনসেফালাইটিস,Encephalitis,অজ্ঞান হয়ে যাওয়া,
+464,এনসেফালাইটিস,Encephalitis,কথা জড়িয়ে আসা,Slurred Speech
+464,এনসেফালাইটিস,Encephalitis,মাথা ব্যথা,Headache
+464,এনসেফালাইটিস,Encephalitis,খিঁচুনি,
+464,এনসেফালাইটিস,Encephalitis,শরীর অবশ,
+464,এনসেফালাইটিস,Encephalitis,অজ্ঞান হয়ে যাওয়া,
+465,এনসেফালাইটিস,Encephalitis,কথা জড়িয়ে আসা,Slurred Speech
+465,এনসেফালাইটিস,Encephalitis,জ্বর,Fever
+465,এনসেফালাইটিস,Encephalitis,খিঁচুনি,
+465,এনসেফালাইটিস,Encephalitis,শরীর অবশ,
+465,এনসেফালাইটিস,Encephalitis,অজ্ঞান হয়ে যাওয়া,
+466,এনসেফালাইটিস,Encephalitis,কথা জড়িয়ে আসা,Slurred Speech
+466,এনসেফালাইটিস,Encephalitis,জ্বর,Fever
+466,এনসেফালাইটিস,Encephalitis,মাথা ব্যথা,Headache
+466,এনসেফালাইটিস,Encephalitis,শরীর অবশ,
+466,এনসেফালাইটিস,Encephalitis,অজ্ঞান হয়ে যাওয়া,
+467,এনসেফালাইটিস,Encephalitis,কথা জড়িয়ে আসা,Slurred Speech
+467,এনসেফালাইটিস,Encephalitis,জ্বর,Fever
+467,এনসেফালাইটিস,Encephalitis,মাথা ব্যথা,Headache
+467,এনসেফালাইটিস,Encephalitis,খিঁচুনি,
+467,এনসেফালাইটিস,Encephalitis,অজ্ঞান হয়ে যাওয়া,
+468,এনসেফালাইটিস,Encephalitis,কথা জড়িয়ে আসা,Slurred Speech
+468,এনসেফালাইটিস,Encephalitis,জ্বর,Fever
+468,এনসেফালাইটিস,Encephalitis,মাথা ব্যথা,Headache
+468,এনসেফালাইটিস,Encephalitis,খিঁচুনি,
+468,এনসেফালাইটিস,Encephalitis,শরীর অবশ,
+469,CCHFV,Crimean Congo Hemorrhagic Fever,পেট ব্যথা,Abdominal Pain
+469,CCHFV,Crimean Congo Hemorrhagic Fever,বমি,Vomiting
+469,CCHFV,Crimean Congo Hemorrhagic Fever,ডায়রিয়া,Diarrhea
+469,CCHFV,Crimean Congo Hemorrhagic Fever,বমি বমি ভাব,
+469,CCHFV,Crimean Congo Hemorrhagic Fever,গলা ব্যথা,
+469,CCHFV,Crimean Congo Hemorrhagic Fever,মেজাজের তীব্র পরিবর্তন,
+470,CCHFV,Crimean Congo Hemorrhagic Fever,বমি,Vomiting
+470,CCHFV,Crimean Congo Hemorrhagic Fever,ডায়রিয়া,Diarrhea
+470,CCHFV,Crimean Congo Hemorrhagic Fever,বমি বমি ভাব,
+470,CCHFV,Crimean Congo Hemorrhagic Fever,গলা ব্যথা,
+470,CCHFV,Crimean Congo Hemorrhagic Fever,মেজাজের তীব্র পরিবর্তন,
+471,CCHFV,Crimean Congo Hemorrhagic Fever,পেট ব্যথা,Abdominal Pain
+471,CCHFV,Crimean Congo Hemorrhagic Fever,ডায়রিয়া,Diarrhea
+471,CCHFV,Crimean Congo Hemorrhagic Fever,বমি বমি ভাব,
+471,CCHFV,Crimean Congo Hemorrhagic Fever,গলা ব্যথা,
+471,CCHFV,Crimean Congo Hemorrhagic Fever,মেজাজের তীব্র পরিবর্তন,
+472,CCHFV,Crimean Congo Hemorrhagic Fever,পেট ব্যথা,Abdominal Pain
+472,CCHFV,Crimean Congo Hemorrhagic Fever,বমি,Vomiting
+472,CCHFV,Crimean Congo Hemorrhagic Fever,বমি বমি ভাব,
+472,CCHFV,Crimean Congo Hemorrhagic Fever,গলা ব্যথা,
+472,CCHFV,Crimean Congo Hemorrhagic Fever,মেজাজের তীব্র পরিবর্তন,
+473,CCHFV,Crimean Congo Hemorrhagic Fever,পেট ব্যথা,Abdominal Pain
+473,CCHFV,Crimean Congo Hemorrhagic Fever,বমি,Vomiting
+473,CCHFV,Crimean Congo Hemorrhagic Fever,ডায়রিয়া,Diarrhea
+473,CCHFV,Crimean Congo Hemorrhagic Fever,গলা ব্যথা,
+473,CCHFV,Crimean Congo Hemorrhagic Fever,মেজাজের তীব্র পরিবর্তন,
+474,CCHFV,Crimean Congo Hemorrhagic Fever,পেট ব্যথা,Abdominal Pain
+474,CCHFV,Crimean Congo Hemorrhagic Fever,বমি,Vomiting
+474,CCHFV,Crimean Congo Hemorrhagic Fever,ডায়রিয়া,Diarrhea
+474,CCHFV,Crimean Congo Hemorrhagic Fever,বমি বমি ভাব,
+474,CCHFV,Crimean Congo Hemorrhagic Fever,মেজাজের তীব্র পরিবর্তন,
+475,CCHFV,Crimean Congo Hemorrhagic Fever,পেট ব্যথা,Abdominal Pain
+475,CCHFV,Crimean Congo Hemorrhagic Fever,বমি,Vomiting
+475,CCHFV,Crimean Congo Hemorrhagic Fever,ডায়রিয়া,Diarrhea
+475,CCHFV,Crimean Congo Hemorrhagic Fever,বমি বমি ভাব,
+475,CCHFV,Crimean Congo Hemorrhagic Fever,গলা ব্যথা,
+476,লিউকোমিয়া,Leukemia,ওজন কমা,Weight Loss
+476,লিউকোমিয়া,Leukemia,ক্ষুধা কমা,Loss of Appetite
+476,লিউকোমিয়া,Leukemia,দুর্বলতা,Weakness
+476,লিউকোমিয়া,Leukemia,ঘাম হওয়া,
+476,লিউকোমিয়া,Leukemia,অতিরিক্ত রক্তপাত,
+476,লিউকোমিয়া,Leukemia,বর্ধিত যকৃত,
+477,লিউকোমিয়া,Leukemia,ক্ষুধা কমা,Loss of Appetite
+477,লিউকোমিয়া,Leukemia,দুর্বলতা,Weakness
+477,লিউকোমিয়া,Leukemia,ঘাম হওয়া,
+477,লিউকোমিয়া,Leukemia,অতিরিক্ত রক্তপাত,
+477,লিউকোমিয়া,Leukemia,বর্ধিত যকৃত,
+478,লিউকোমিয়া,Leukemia,ওজন কমা,Weight Loss
+478,লিউকোমিয়া,Leukemia,ক্ষুধা কমা,Loss of Appetite
+478,লিউকোমিয়া,Leukemia,ঘাম হওয়া,
+478,লিউকোমিয়া,Leukemia,অতিরিক্ত রক্তপাত,
+478,লিউকোমিয়া,Leukemia,বর্ধিত যকৃত,
+479,লিউকোমিয়া,Leukemia,ওজন কমা,Weight Loss
+479,লিউকোমিয়া,Leukemia,ক্ষুধা কমা,Loss of Appetite
+479,লিউকোমিয়া,Leukemia,দুর্বলতা,Weakness
+479,লিউকোমিয়া,Leukemia,অতিরিক্ত রক্তপাত,
+479,লিউকোমিয়া,Leukemia,বর্ধিত যকৃত,
+480,লিউকোমিয়া,Leukemia,ওজন কমা,Weight Loss
+480,লিউকোমিয়া,Leukemia,ক্ষুধা কমা,Loss of Appetite
+480,লিউকোমিয়া,Leukemia,দুর্বলতা,Weakness
+480,লিউকোমিয়া,Leukemia,ঘাম হওয়া,
+480,লিউকোমিয়া,Leukemia,বর্ধিত যকৃত,
+481,লিউকোমিয়া,Leukemia,ওজন কমা,Weight Loss
+481,লিউকোমিয়া,Leukemia,ক্ষুধা কমা,Loss of Appetite
+481,লিউকোমিয়া,Leukemia,দুর্বলতা,Weakness
+481,লিউকোমিয়া,Leukemia,ঘাম হওয়া,
+481,লিউকোমিয়া,Leukemia,অতিরিক্ত রক্তপাত,
+482,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+482,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+482,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+482,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+482,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+482,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+482,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+482,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+483,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+483,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+483,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+483,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+483,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+483,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+483,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+484,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+484,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+484,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+484,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+484,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+484,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+484,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+485,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+485,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+485,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+485,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+485,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+485,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+485,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+486,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+486,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+486,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+486,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+486,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+486,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+486,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+487,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+487,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+487,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+487,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+487,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+487,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+487,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+488,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+488,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+488,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+488,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+488,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+488,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+488,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+489,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+489,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+489,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+489,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+489,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+489,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+489,ডিপথেরিয়া,Diphtheria,নাকের প্রদাহ,Nasal Inflammation
+490,ডিপথেরিয়া,Diphtheria,জ্বর,Fever
+490,ডিপথেরিয়া,Diphtheria,কাশি,Cough
+490,ডিপথেরিয়া,Diphtheria,ঠাণ্ডা লাগা,
+490,ডিপথেরিয়া,Diphtheria,গলা ব্যথা,
+490,ডিপথেরিয়া,Diphtheria,অত্যধিক লালা  নিঃসরণ,
+490,ডিপথেরিয়া,Diphtheria,গিলতে অসুবিধা,
+490,ডিপথেরিয়া,Diphtheria,কালশিটে পড়া,
+491,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+491,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+491,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+491,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+491,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+491,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+491,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+491,যক্ষ্মা,Tuberculosis,কাশি,Cough
+491,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+491,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+491,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+492,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+492,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+492,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+492,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+492,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+492,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+492,যক্ষ্মা,Tuberculosis,কাশি,Cough
+492,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+492,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+492,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+493,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+493,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+493,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+493,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+493,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+493,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+493,যক্ষ্মা,Tuberculosis,কাশি,Cough
+493,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+493,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+493,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+494,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+494,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+494,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+494,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+494,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+494,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+494,যক্ষ্মা,Tuberculosis,কাশি,Cough
+494,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+494,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+494,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+495,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+495,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+495,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+495,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+495,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+495,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+495,যক্ষ্মা,Tuberculosis,কাশি,Cough
+495,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+495,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+495,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+496,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+496,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+496,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+496,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+496,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+496,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+496,যক্ষ্মা,Tuberculosis,কাশি,Cough
+496,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+496,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+496,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+497,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+497,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+497,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+497,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+497,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+497,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+497,যক্ষ্মা,Tuberculosis,কাশি,Cough
+497,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+497,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+497,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+498,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+498,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+498,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+498,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+498,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+498,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+498,যক্ষ্মা,Tuberculosis,কাশি,Cough
+498,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+498,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+498,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+499,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+499,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+499,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+499,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+499,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+499,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+499,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+499,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+499,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+499,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+500,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+500,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+500,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+500,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+500,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+500,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+500,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+500,যক্ষ্মা,Tuberculosis,কাশি,Cough
+500,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+500,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+501,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+501,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+501,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+501,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+501,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+501,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+501,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+501,যক্ষ্মা,Tuberculosis,কাশি,Cough
+501,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+501,যক্ষ্মা,Tuberculosis,শরীর ঠান্ডা হয়ে যাওয়া,
+502,যক্ষ্মা,Tuberculosis,ওজন কমা,Weight Loss
+502,যক্ষ্মা,Tuberculosis,ক্লান্ত বোধ,Fatigue
+502,যক্ষ্মা,Tuberculosis,শ্বাসকষ্ট,Shortness of Breath
+502,যক্ষ্মা,Tuberculosis,ক্ষুধা কমা,Loss of Appetite
+502,যক্ষ্মা,Tuberculosis,জ্বর,Fever
+502,যক্ষ্মা,Tuberculosis,বুকে ব্যথা,Chest Pain
+502,যক্ষ্মা,Tuberculosis,কাশির সঙ্গে রক্তপাত,Coughing Blood
+502,যক্ষ্মা,Tuberculosis,কাশি,Cough
+502,যক্ষ্মা,Tuberculosis,ঘাম হওয়া,
+502,যক্ষ্মা,Tuberculosis,গলায় শ্লেষ্মা,
+503,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+503,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+503,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+503,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+503,টাইফয়েড,Typhoid,বমি,Vomiting
+503,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+503,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+503,টাইফয়েড,Typhoid,কাশি,Cough
+503,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+503,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+503,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+504,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+504,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+504,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+504,টাইফয়েড,Typhoid,বমি,Vomiting
+504,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+504,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+504,টাইফয়েড,Typhoid,কাশি,Cough
+504,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+504,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+504,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+505,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+505,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+505,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+505,টাইফয়েড,Typhoid,বমি,Vomiting
+505,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+505,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+505,টাইফয়েড,Typhoid,কাশি,Cough
+505,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+505,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+505,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+506,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+506,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+506,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+506,টাইফয়েড,Typhoid,বমি,Vomiting
+506,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+506,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+506,টাইফয়েড,Typhoid,কাশি,Cough
+506,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+506,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+506,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+507,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+507,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+507,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+507,টাইফয়েড,Typhoid,বমি,Vomiting
+507,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+507,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+507,টাইফয়েড,Typhoid,কাশি,Cough
+507,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+507,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+507,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+508,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+508,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+508,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+508,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+508,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+508,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+508,টাইফয়েড,Typhoid,কাশি,Cough
+508,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+508,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+508,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+509,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+509,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+509,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+509,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+509,টাইফয়েড,Typhoid,বমি,Vomiting
+509,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+509,টাইফয়েড,Typhoid,কাশি,Cough
+509,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+509,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+509,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+510,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+510,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+510,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+510,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+510,টাইফয়েড,Typhoid,বমি,Vomiting
+510,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+510,টাইফয়েড,Typhoid,কাশি,Cough
+510,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+510,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+510,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+511,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+511,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+511,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+511,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+511,টাইফয়েড,Typhoid,বমি,Vomiting
+511,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+511,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+511,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+511,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+511,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+512,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+512,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+512,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+512,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+512,টাইফয়েড,Typhoid,বমি,Vomiting
+512,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+512,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+512,টাইফয়েড,Typhoid,কাশি,Cough
+512,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+512,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+513,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+513,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+513,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+513,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+513,টাইফয়েড,Typhoid,বমি,Vomiting
+513,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+513,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+513,টাইফয়েড,Typhoid,কাশি,Cough
+513,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+513,টাইফয়েড,Typhoid,র‍্যাশ,Rash
+514,টাইফয়েড,Typhoid,শরীর ব্যথা,Body Pain
+514,টাইফয়েড,Typhoid,তীব্র জ্বর,High Fever
+514,টাইফয়েড,Typhoid,ক্ষুধা কমা,Loss of Appetite
+514,টাইফয়েড,Typhoid,পেট ব্যথা,Abdominal Pain
+514,টাইফয়েড,Typhoid,বমি,Vomiting
+514,টাইফয়েড,Typhoid,মাথা ব্যথা,Headache
+514,টাইফয়েড,Typhoid,ডায়রিয়া,Diarrhea
+514,টাইফয়েড,Typhoid,কাশি,Cough
+514,টাইফয়েড,Typhoid,কোষ্ঠকাঠিন্য,Constipation
+514,টাইফয়েড,Typhoid,নাড়ি স্পন্দন কমা,
+515,জন্ডিস,Jaundice,চুলকানি,Itching
+515,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+515,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+515,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+515,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+515,জন্ডিস,Jaundice,বমি,Vomiting
+515,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+515,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+515,জন্ডিস,Jaundice,বমি বমি ভাব,
+515,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+515,জন্ডিস,Jaundice,হলুদ ত্বক,
+515,জন্ডিস,Jaundice,যৌথ ব্যথা,
+515,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+515,জন্ডিস,Jaundice,মাটির রঙের মল,
+516,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+516,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+516,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+516,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+516,জন্ডিস,Jaundice,বমি,Vomiting
+516,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+516,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+516,জন্ডিস,Jaundice,বমি বমি ভাব,
+516,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+516,জন্ডিস,Jaundice,হলুদ ত্বক,
+516,জন্ডিস,Jaundice,যৌথ ব্যথা,
+516,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+516,জন্ডিস,Jaundice,মাটির রঙের মল,
+517,জন্ডিস,Jaundice,চুলকানি,Itching
+517,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+517,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+517,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+517,জন্ডিস,Jaundice,বমি,Vomiting
+517,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+517,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+517,জন্ডিস,Jaundice,বমি বমি ভাব,
+517,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+517,জন্ডিস,Jaundice,হলুদ ত্বক,
+517,জন্ডিস,Jaundice,যৌথ ব্যথা,
+517,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+517,জন্ডিস,Jaundice,মাটির রঙের মল,
+518,জন্ডিস,Jaundice,চুলকানি,Itching
+518,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+518,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+518,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+518,জন্ডিস,Jaundice,বমি,Vomiting
+518,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+518,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+518,জন্ডিস,Jaundice,বমি বমি ভাব,
+518,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+518,জন্ডিস,Jaundice,হলুদ ত্বক,
+518,জন্ডিস,Jaundice,যৌথ ব্যথা,
+518,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+518,জন্ডিস,Jaundice,মাটির রঙের মল,
+519,জন্ডিস,Jaundice,চুলকানি,Itching
+519,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+519,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+519,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+519,জন্ডিস,Jaundice,বমি,Vomiting
+519,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+519,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+519,জন্ডিস,Jaundice,বমি বমি ভাব,
+519,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+519,জন্ডিস,Jaundice,হলুদ ত্বক,
+519,জন্ডিস,Jaundice,যৌথ ব্যথা,
+519,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+519,জন্ডিস,Jaundice,মাটির রঙের মল,
+520,জন্ডিস,Jaundice,চুলকানি,Itching
+520,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+520,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+520,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+520,জন্ডিস,Jaundice,বমি,Vomiting
+520,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+520,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+520,জন্ডিস,Jaundice,বমি বমি ভাব,
+520,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+520,জন্ডিস,Jaundice,হলুদ ত্বক,
+520,জন্ডিস,Jaundice,যৌথ ব্যথা,
+520,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+520,জন্ডিস,Jaundice,মাটির রঙের মল,
+521,জন্ডিস,Jaundice,চুলকানি,Itching
+521,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+521,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+521,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+521,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+521,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+521,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+521,জন্ডিস,Jaundice,বমি বমি ভাব,
+521,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+521,জন্ডিস,Jaundice,হলুদ ত্বক,
+521,জন্ডিস,Jaundice,যৌথ ব্যথা,
+521,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+521,জন্ডিস,Jaundice,মাটির রঙের মল,
+522,জন্ডিস,Jaundice,চুলকানি,Itching
+522,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+522,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+522,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+522,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+522,জন্ডিস,Jaundice,বমি,Vomiting
+522,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+522,জন্ডিস,Jaundice,বমি বমি ভাব,
+522,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+522,জন্ডিস,Jaundice,হলুদ ত্বক,
+522,জন্ডিস,Jaundice,যৌথ ব্যথা,
+522,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+522,জন্ডিস,Jaundice,মাটির রঙের মল,
+523,জন্ডিস,Jaundice,চুলকানি,Itching
+523,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+523,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+523,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+523,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+523,জন্ডিস,Jaundice,বমি,Vomiting
+523,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+523,জন্ডিস,Jaundice,বমি বমি ভাব,
+523,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+523,জন্ডিস,Jaundice,হলুদ ত্বক,
+523,জন্ডিস,Jaundice,যৌথ ব্যথা,
+523,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+523,জন্ডিস,Jaundice,মাটির রঙের মল,
+524,জন্ডিস,Jaundice,চুলকানি,Itching
+524,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+524,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+524,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+524,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+524,জন্ডিস,Jaundice,বমি,Vomiting
+524,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+524,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+524,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+524,জন্ডিস,Jaundice,হলুদ ত্বক,
+524,জন্ডিস,Jaundice,যৌথ ব্যথা,
+524,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+524,জন্ডিস,Jaundice,মাটির রঙের মল,
+525,জন্ডিস,Jaundice,চুলকানি,Itching
+525,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+525,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+525,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+525,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+525,জন্ডিস,Jaundice,বমি,Vomiting
+525,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+525,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+525,জন্ডিস,Jaundice,বমি বমি ভাব,
+525,জন্ডিস,Jaundice,হলুদ ত্বক,
+525,জন্ডিস,Jaundice,যৌথ ব্যথা,
+525,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+525,জন্ডিস,Jaundice,মাটির রঙের মল,
+526,জন্ডিস,Jaundice,চুলকানি,Itching
+526,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+526,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+526,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+526,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+526,জন্ডিস,Jaundice,বমি,Vomiting
+526,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+526,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+526,জন্ডিস,Jaundice,বমি বমি ভাব,
+526,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+526,জন্ডিস,Jaundice,যৌথ ব্যথা,
+526,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+526,জন্ডিস,Jaundice,মাটির রঙের মল,
+527,জন্ডিস,Jaundice,চুলকানি,Itching
+527,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+527,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+527,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+527,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+527,জন্ডিস,Jaundice,বমি,Vomiting
+527,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+527,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+527,জন্ডিস,Jaundice,বমি বমি ভাব,
+527,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+527,জন্ডিস,Jaundice,হলুদ ত্বক,
+527,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+527,জন্ডিস,Jaundice,মাটির রঙের মল,
+528,জন্ডিস,Jaundice,চুলকানি,Itching
+528,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+528,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+528,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+528,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+528,জন্ডিস,Jaundice,বমি,Vomiting
+528,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+528,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+528,জন্ডিস,Jaundice,বমি বমি ভাব,
+528,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+528,জন্ডিস,Jaundice,হলুদ ত্বক,
+528,জন্ডিস,Jaundice,যৌথ ব্যথা,
+528,জন্ডিস,Jaundice,মাটির রঙের মল,
+529,জন্ডিস,Jaundice,চুলকানি,Itching
+529,জন্ডিস,Jaundice,ওজন কমা,Weight Loss
+529,জন্ডিস,Jaundice,তীব্র জ্বর,High Fever
+529,জন্ডিস,Jaundice,ক্ষুধা কমা,Loss of Appetite
+529,জন্ডিস,Jaundice,পেট ব্যথা,Abdominal Pain
+529,জন্ডিস,Jaundice,বমি,Vomiting
+529,জন্ডিস,Jaundice,হলুদ চোখ,Yellow Eyes
+529,জন্ডিস,Jaundice,পেশী ব্যথা,Muscle Pain
+529,জন্ডিস,Jaundice,বমি বমি ভাব,
+529,জন্ডিস,Jaundice,শরীর ঠান্ডা হয়ে যাওয়া,
+529,জন্ডিস,Jaundice,হলুদ ত্বক,
+529,জন্ডিস,Jaundice,যৌথ ব্যথা,
+529,জন্ডিস,Jaundice,গাঢ় রঙের প্রস্রাব,
+530,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+530,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+530,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+530,গলগণ্ড,Goiter,কাশি,Cough
+530,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+530,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+530,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+530,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+531,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+531,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+531,গলগণ্ড,Goiter,কাশি,Cough
+531,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+531,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+531,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+531,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+532,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+532,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+532,গলগণ্ড,Goiter,কাশি,Cough
+532,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+532,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+532,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+532,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+533,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+533,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+533,গলগণ্ড,Goiter,কাশি,Cough
+533,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+533,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+533,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+533,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+534,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+534,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+534,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+534,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+534,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+534,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+534,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+535,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+535,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+535,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+535,গলগণ্ড,Goiter,কাশি,Cough
+535,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+535,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+535,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+536,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+536,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+536,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+536,গলগণ্ড,Goiter,কাশি,Cough
+536,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+536,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+536,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+537,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+537,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+537,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+537,গলগণ্ড,Goiter,কাশি,Cough
+537,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+537,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+537,গলগণ্ড,Goiter,কোষ্ঠকাঠিন্য,Constipation
+538,গলগণ্ড,Goiter,শ্বাসকষ্ট,Shortness of Breath
+538,গলগণ্ড,Goiter,স্মৃতিশক্তি লোপ,Memory Loss
+538,গলগণ্ড,Goiter,মাথা ঘোরা,Dizziness
+538,গলগণ্ড,Goiter,কাশি,Cough
+538,গলগণ্ড,Goiter,পেশীর দুর্বলতা,
+538,গলগণ্ড,Goiter,গিলতে অসুবিধা,
+538,গলগণ্ড,Goiter,ঘাড়ে ফোলাভাব,
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+539,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+540,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+540,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+540,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+540,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+540,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+540,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+541,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+541,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+541,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+541,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+541,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+541,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+542,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+542,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+542,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+542,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+542,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+542,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+543,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+543,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+543,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+543,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+543,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+543,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+544,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+544,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+544,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+544,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+544,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+544,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+545,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+545,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+545,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+545,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+545,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+545,রিফট ভ্যালি ফিভার,Rift Valley Fever,ঘাড় শক্ত,
+546,রিফট ভ্যালি ফিভার,Rift Valley Fever,বমি,Vomiting
+546,রিফট ভ্যালি ফিভার,Rift Valley Fever,জ্বর,Fever
+546,রিফট ভ্যালি ফিভার,Rift Valley Fever,চোখে ব্যথা,Eye Pain
+546,রিফট ভ্যালি ফিভার,Rift Valley Fever,পেশী ব্যথা,Muscle Pain
+546,রিফট ভ্যালি ফিভার,Rift Valley Fever,মাথা ব্যথা,Headache
+546,রিফট ভ্যালি ফিভার,Rift Valley Fever,জয়েন্টে ব্যথা,Joint Pain
+547,এলার্জি,Allergy,হাত পায়ে কাঁপুনি,
+547,এলার্জি,Allergy,একটানা হাঁচি,Continuous Sneezing
+547,এলার্জি,Allergy,ঠান্ডা,Cold
+548,এলার্জি,Allergy,হাত পায়ে কাঁপুনি,
+548,এলার্জি,Allergy,ঠান্ডা,Cold
+549,এলার্জি,Allergy,একটানা হাঁচি,Continuous Sneezing
+549,এলার্জি,Allergy,ঠান্ডা,Cold
+550,এলার্জি,Allergy,হাত পায়ে কাঁপুনি,
+550,এলার্জি,Allergy,একটানা হাঁচি,Continuous Sneezing
+551,এলার্জি,Allergy,হাত পায়ে কাঁপুনি,
+551,এলার্জি,Allergy,একটানা হাঁচি,Continuous Sneezing
+551,এলার্জি,Allergy,ঠান্ডা,Cold
+552,জিইআরডি,GERD,পেট ব্যথা,Abdominal Pain
+552,জিইআরডি,GERD,অম্লতা,Acidity
+552,জিইআরডি,GERD,জিহ্বায় আলসার,Tongue Ulcer
+552,জিইআরডি,GERD,বমি,Vomiting
+552,জিইআরডি,GERD,বুকে ব্যথা,Chest Pain
+552,জিইআরডি,GERD,কাশি,Cough
+553,জিইআরডি,GERD,পেট ব্যথা,Abdominal Pain
+553,জিইআরডি,GERD,জিহ্বায় আলসার,Tongue Ulcer
+553,জিইআরডি,GERD,বমি,Vomiting
+553,জিইআরডি,GERD,বুকে ব্যথা,Chest Pain
+553,জিইআরডি,GERD,কাশি,Cough
+554,জিইআরডি,GERD,পেট ব্যথা,Abdominal Pain
+554,জিইআরডি,GERD,অম্লতা,Acidity
+554,জিইআরডি,GERD,বমি,Vomiting
+554,জিইআরডি,GERD,বুকে ব্যথা,Chest Pain
+554,জিইআরডি,GERD,কাশি,Cough
+555,জিইআরডি,GERD,পেট ব্যথা,Abdominal Pain
+555,জিইআরডি,GERD,অম্লতা,Acidity
+555,জিইআরডি,GERD,জিহ্বায় আলসার,Tongue Ulcer
+555,জিইআরডি,GERD,বুকে ব্যথা,Chest Pain
+555,জিইআরডি,GERD,কাশি,Cough
+556,জিইআরডি,GERD,পেট ব্যথা,Abdominal Pain
+556,জিইআরডি,GERD,অম্লতা,Acidity
+556,জিইআরডি,GERD,জিহ্বায় আলসার,Tongue Ulcer
+556,জিইআরডি,GERD,বমি,Vomiting
+556,জিইআরডি,GERD,বুকে ব্যথা,Chest Pain
+557,জিইআরডি,GERD,পেট ব্যথা,Abdominal Pain
+557,জিইআরডি,GERD,অম্লতা,Acidity
+557,জিইআরডি,GERD,জিহ্বায় আলসার,Tongue Ulcer
+557,জিইআরডি,GERD,বমি,Vomiting
+557,জিইআরডি,GERD,কাশি,Cough
+558,জিইআরডি,GERD,অম্লতা,Acidity
+558,জিইআরডি,GERD,জিহ্বায় আলসার,Tongue Ulcer
+558,জিইআরডি,GERD,বমি,Vomiting
+558,জিইআরডি,GERD,বুকে ব্যথা,Chest Pain
+558,জিইআরডি,GERD,কাশি,Cough
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+559,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+560,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+560,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+560,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+560,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+560,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+560,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+561,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+561,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+561,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+561,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+561,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+561,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+562,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+562,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+562,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+562,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+562,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+562,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+563,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+563,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+563,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+563,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+563,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+563,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+564,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+564,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+564,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+564,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+564,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+564,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+565,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+565,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+565,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+565,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ চোখ,Yellow Eyes
+565,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+565,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+566,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,চুলকানি,Itching
+566,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,ক্ষুধা কমা,Loss of Appetite
+566,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,পেট ব্যথা,Abdominal Pain
+566,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি,Vomiting
+566,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,বমি বমি ভাব,
+566,ক্রনিক কোলেস্টেসিস,Chronic Cholestasis,হলুদ ত্বক,
+567,ওষুধের প্রতিক্রিয়া,Drug Reaction,চুলকানি,Itching
+567,ওষুধের প্রতিক্রিয়া,Drug Reaction,পেট ব্যথা,Abdominal Pain
+567,ওষুধের প্রতিক্রিয়া,Drug Reaction,প্রস্রাবে জ্বলন,Burning Urination
+567,ওষুধের প্রতিক্রিয়া,Drug Reaction,ফুসকুড়ি,Blisters
+568,ওষুধের প্রতিক্রিয়া,Drug Reaction,চুলকানি,Itching
+568,ওষুধের প্রতিক্রিয়া,Drug Reaction,পেট ব্যথা,Abdominal Pain
+568,ওষুধের প্রতিক্রিয়া,Drug Reaction,প্রস্রাবে জ্বলন,Burning Urination
+569,ওষুধের প্রতিক্রিয়া,Drug Reaction,চুলকানি,Itching
+569,ওষুধের প্রতিক্রিয়া,Drug Reaction,প্রস্রাবে জ্বলন,Burning Urination
+569,ওষুধের প্রতিক্রিয়া,Drug Reaction,ফুসকুড়ি,Blisters
+570,ওষুধের প্রতিক্রিয়া,Drug Reaction,চুলকানি,Itching
+570,ওষুধের প্রতিক্রিয়া,Drug Reaction,পেট ব্যথা,Abdominal Pain
+570,ওষুধের প্রতিক্রিয়া,Drug Reaction,ফুসকুড়ি,Blisters
+571,ওষুধের প্রতিক্রিয়া,Drug Reaction,চুলকানি,Itching
+571,ওষুধের প্রতিক্রিয়া,Drug Reaction,পেট ব্যথা,Abdominal Pain
+571,ওষুধের প্রতিক্রিয়া,Drug Reaction,প্রস্রাবে জ্বলন,Burning Urination
+571,ওষুধের প্রতিক্রিয়া,Drug Reaction,ফুসকুড়ি,Blisters
+572,ওষুধের প্রতিক্রিয়া,Drug Reaction,পেট ব্যথা,Abdominal Pain
+572,ওষুধের প্রতিক্রিয়া,Drug Reaction,প্রস্রাবে জ্বলন,Burning Urination
+572,ওষুধের প্রতিক্রিয়া,Drug Reaction,ফুসকুড়ি,Blisters
+573,পেপটিক আলসার,Peptic Ulcer,চুলকানি,Itching
+573,পেপটিক আলসার,Peptic Ulcer,ক্ষুধা কমা,Loss of Appetite
+573,পেপটিক আলসার,Peptic Ulcer,পেট ব্যথা,Abdominal Pain
+573,পেপটিক আলসার,Peptic Ulcer,বমি,Vomiting
+574,পেপটিক আলসার,Peptic Ulcer,চুলকানি,Itching
+574,পেপটিক আলসার,Peptic Ulcer,পেট ব্যথা,Abdominal Pain
+574,পেপটিক আলসার,Peptic Ulcer,বদহজম,Indigestion
+574,পেপটিক আলসার,Peptic Ulcer,বমি,Vomiting
+575,পেপটিক আলসার,Peptic Ulcer,চুলকানি,Itching
+575,পেপটিক আলসার,Peptic Ulcer,ক্ষুধা কমা,Loss of Appetite
+575,পেপটিক আলসার,Peptic Ulcer,পেট ব্যথা,Abdominal Pain
+575,পেপটিক আলসার,Peptic Ulcer,বদহজম,Indigestion
+576,পেপটিক আলসার,Peptic Ulcer,চুলকানি,Itching
+576,পেপটিক আলসার,Peptic Ulcer,ক্ষুধা কমা,Loss of Appetite
+576,পেপটিক আলসার,Peptic Ulcer,বদহজম,Indigestion
+576,পেপটিক আলসার,Peptic Ulcer,বমি,Vomiting
+577,পেপটিক আলসার,Peptic Ulcer,চুলকানি,Itching
+577,পেপটিক আলসার,Peptic Ulcer,ক্ষুধা কমা,Loss of Appetite
+577,পেপটিক আলসার,Peptic Ulcer,পেট ব্যথা,Abdominal Pain
+577,পেপটিক আলসার,Peptic Ulcer,বদহজম,Indigestion
+577,পেপটিক আলসার,Peptic Ulcer,বমি,Vomiting
+578,পেপটিক আলসার,Peptic Ulcer,ক্ষুধা কমা,Loss of Appetite
+578,পেপটিক আলসার,Peptic Ulcer,পেট ব্যথা,Abdominal Pain
+578,পেপটিক আলসার,Peptic Ulcer,বদহজম,Indigestion
+578,পেপটিক আলসার,Peptic Ulcer,বমি,Vomiting
+579,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+579,এইডস,AIDS,তীব্র জ্বর,High Fever
+579,এইডস,AIDS,মাথা ব্যথা,Headache
+579,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+579,এইডস,AIDS,ফোলা,
+579,এইডস,AIDS,কাশি,Cough
+579,এইডস,AIDS,ঠাণ্ডা লাগা,
+579,এইডস,AIDS,বমি বমি ভাব,
+579,এইডস,AIDS,পেশীর দুর্বলতা,
+579,এইডস,AIDS,গলা ব্যথা,
+580,এইডস,AIDS,ওজন কমা,Weight Loss
+580,এইডস,AIDS,তীব্র জ্বর,High Fever
+580,এইডস,AIDS,মাথা ব্যথা,Headache
+580,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+580,এইডস,AIDS,ফোলা,
+580,এইডস,AIDS,কাশি,Cough
+580,এইডস,AIDS,ঠাণ্ডা লাগা,
+580,এইডস,AIDS,বমি বমি ভাব,
+580,এইডস,AIDS,পেশীর দুর্বলতা,
+580,এইডস,AIDS,গলা ব্যথা,
+581,এইডস,AIDS,ওজন কমা,Weight Loss
+581,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+581,এইডস,AIDS,মাথা ব্যথা,Headache
+581,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+581,এইডস,AIDS,ফোলা,
+581,এইডস,AIDS,কাশি,Cough
+581,এইডস,AIDS,ঠাণ্ডা লাগা,
+581,এইডস,AIDS,বমি বমি ভাব,
+581,এইডস,AIDS,পেশীর দুর্বলতা,
+581,এইডস,AIDS,গলা ব্যথা,
+582,এইডস,AIDS,ওজন কমা,Weight Loss
+582,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+582,এইডস,AIDS,তীব্র জ্বর,High Fever
+582,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+582,এইডস,AIDS,ফোলা,
+582,এইডস,AIDS,কাশি,Cough
+582,এইডস,AIDS,ঠাণ্ডা লাগা,
+582,এইডস,AIDS,বমি বমি ভাব,
+582,এইডস,AIDS,পেশীর দুর্বলতা,
+582,এইডস,AIDS,গলা ব্যথা,
+583,এইডস,AIDS,ওজন কমা,Weight Loss
+583,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+583,এইডস,AIDS,তীব্র জ্বর,High Fever
+583,এইডস,AIDS,মাথা ব্যথা,Headache
+583,এইডস,AIDS,ফোলা,
+583,এইডস,AIDS,কাশি,Cough
+583,এইডস,AIDS,ঠাণ্ডা লাগা,
+583,এইডস,AIDS,বমি বমি ভাব,
+583,এইডস,AIDS,পেশীর দুর্বলতা,
+583,এইডস,AIDS,গলা ব্যথা,
+584,এইডস,AIDS,ওজন কমা,Weight Loss
+584,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+584,এইডস,AIDS,তীব্র জ্বর,High Fever
+584,এইডস,AIDS,মাথা ব্যথা,Headache
+584,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+584,এইডস,AIDS,কাশি,Cough
+584,এইডস,AIDS,ঠাণ্ডা লাগা,
+584,এইডস,AIDS,বমি বমি ভাব,
+584,এইডস,AIDS,পেশীর দুর্বলতা,
+584,এইডস,AIDS,গলা ব্যথা,
+585,এইডস,AIDS,ওজন কমা,Weight Loss
+585,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+585,এইডস,AIDS,তীব্র জ্বর,High Fever
+585,এইডস,AIDS,মাথা ব্যথা,Headache
+585,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+585,এইডস,AIDS,ফোলা,
+585,এইডস,AIDS,ঠাণ্ডা লাগা,
+585,এইডস,AIDS,বমি বমি ভাব,
+585,এইডস,AIDS,পেশীর দুর্বলতা,
+585,এইডস,AIDS,গলা ব্যথা,
+586,এইডস,AIDS,ওজন কমা,Weight Loss
+586,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+586,এইডস,AIDS,তীব্র জ্বর,High Fever
+586,এইডস,AIDS,মাথা ব্যথা,Headache
+586,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+586,এইডস,AIDS,ফোলা,
+586,এইডস,AIDS,কাশি,Cough
+586,এইডস,AIDS,বমি বমি ভাব,
+586,এইডস,AIDS,পেশীর দুর্বলতা,
+586,এইডস,AIDS,গলা ব্যথা,
+587,এইডস,AIDS,ওজন কমা,Weight Loss
+587,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+587,এইডস,AIDS,তীব্র জ্বর,High Fever
+587,এইডস,AIDS,মাথা ব্যথা,Headache
+587,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+587,এইডস,AIDS,ফোলা,
+587,এইডস,AIDS,কাশি,Cough
+587,এইডস,AIDS,ঠাণ্ডা লাগা,
+587,এইডস,AIDS,পেশীর দুর্বলতা,
+587,এইডস,AIDS,গলা ব্যথা,
+588,এইডস,AIDS,ওজন কমা,Weight Loss
+588,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+588,এইডস,AIDS,তীব্র জ্বর,High Fever
+588,এইডস,AIDS,মাথা ব্যথা,Headache
+588,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+588,এইডস,AIDS,ফোলা,
+588,এইডস,AIDS,কাশি,Cough
+588,এইডস,AIDS,ঠাণ্ডা লাগা,
+588,এইডস,AIDS,বমি বমি ভাব,
+588,এইডস,AIDS,গলা ব্যথা,
+589,এইডস,AIDS,ওজন কমা,Weight Loss
+589,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+589,এইডস,AIDS,তীব্র জ্বর,High Fever
+589,এইডস,AIDS,মাথা ব্যথা,Headache
+589,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+589,এইডস,AIDS,ফোলা,
+589,এইডস,AIDS,কাশি,Cough
+589,এইডস,AIDS,ঠাণ্ডা লাগা,
+589,এইডস,AIDS,বমি বমি ভাব,
+589,এইডস,AIDS,পেশীর দুর্বলতা,
+590,এইডস,AIDS,ওজন কমা,Weight Loss
+590,এইডস,AIDS,ক্লান্ত বোধ,Fatigue
+590,এইডস,AIDS,তীব্র জ্বর,High Fever
+590,এইডস,AIDS,মাথা ব্যথা,Headache
+590,এইডস,AIDS,জয়েন্টে ব্যথা,Joint Pain
+590,এইডস,AIDS,ফোলা,
+590,এইডস,AIDS,কাশি,Cough
+590,এইডস,AIDS,ঠাণ্ডা লাগা,
+590,এইডস,AIDS,বমি বমি ভাব,
+590,এইডস,AIDS,পেশীর দুর্বলতা,
+590,এইডস,AIDS,গলা ব্যথা,
+591,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,বমি,Vomiting
+591,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,পানিশূন্যতা,Dehydration
+591,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,ডায়রিয়া,Diarrhea
+592,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,পানিশূন্যতা,Dehydration
+592,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,ডায়রিয়া,Diarrhea
+593,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,বমি,Vomiting
+593,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,ডায়রিয়া,Diarrhea
+594,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,বমি,Vomiting
+594,গ্যাস্ট্রোএন্টেরাইটিস,Gastroenteritis,পানিশূন্যতা,Dehydration
+595,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,ক্লান্ত বোধ,Fatigue
+595,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,শ্বাসকষ্ট,Shortness of Breath
+595,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,তীব্র জ্বর,High Fever
+595,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,কাশি,Cough
+596,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,শ্বাসকষ্ট,Shortness of Breath
+596,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,তীব্র জ্বর,High Fever
+596,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,কাশি,Cough
+597,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,ক্লান্ত বোধ,Fatigue
+597,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,শ্বাসকষ্ট,Shortness of Breath
+597,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,তীব্র জ্বর,High Fever
+598,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,ক্লান্ত বোধ,Fatigue
+598,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,শ্বাসকষ্ট,Shortness of Breath
+598,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,কাশি,Cough
+599,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,ক্লান্ত বোধ,Fatigue
+599,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,তীব্র জ্বর,High Fever
+599,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,কাশি,Cough
+600,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,ক্লান্ত বোধ,Fatigue
+600,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,শ্বাসকষ্ট,Shortness of Breath
+600,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,তীব্র জ্বর,High Fever
+600,ব্রঙ্কিয়াল অ্যাজমা,Bronchial Asthma,কাশি,Cough
+601,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ঘোরা,Dizziness
+601,উচ্চ রক্তচাপ,High Blood Pressure,ভারসাম্য হারা,Loss of Balance
+601,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ব্যথা,Headache
+601,উচ্চ রক্তচাপ,High Blood Pressure,বুকে ব্যথা,Chest Pain
+601,উচ্চ রক্তচাপ,High Blood Pressure,ফোকাস  করতে-অক্ষমতা,
+602,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ঘোরা,Dizziness
+602,উচ্চ রক্তচাপ,High Blood Pressure,ভারসাম্য হারা,Loss of Balance
+602,উচ্চ রক্তচাপ,High Blood Pressure,বুকে ব্যথা,Chest Pain
+602,উচ্চ রক্তচাপ,High Blood Pressure,ফোকাস  করতে-অক্ষমতা,
+603,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ঘোরা,Dizziness
+603,উচ্চ রক্তচাপ,High Blood Pressure,ভারসাম্য হারা,Loss of Balance
+603,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ব্যথা,Headache
+603,উচ্চ রক্তচাপ,High Blood Pressure,ফোকাস  করতে-অক্ষমতা,
+604,উচ্চ রক্তচাপ,High Blood Pressure,ভারসাম্য হারা,Loss of Balance
+604,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ব্যথা,Headache
+604,উচ্চ রক্তচাপ,High Blood Pressure,বুকে ব্যথা,Chest Pain
+604,উচ্চ রক্তচাপ,High Blood Pressure,ফোকাস  করতে-অক্ষমতা,
+605,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ঘোরা,Dizziness
+605,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ব্যথা,Headache
+605,উচ্চ রক্তচাপ,High Blood Pressure,বুকে ব্যথা,Chest Pain
+605,উচ্চ রক্তচাপ,High Blood Pressure,ফোকাস  করতে-অক্ষমতা,
+606,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ঘোরা,Dizziness
+606,উচ্চ রক্তচাপ,High Blood Pressure,ভারসাম্য হারা,Loss of Balance
+606,উচ্চ রক্তচাপ,High Blood Pressure,মাথা ব্যথা,Headache
+606,উচ্চ রক্তচাপ,High Blood Pressure,বুকে ব্যথা,Chest Pain
+607,মাইগ্রেন,Migraine,অম্লতা,Acidity
+607,মাইগ্রেন,Migraine,বদহজম,Indigestion
+607,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+607,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+607,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+607,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+608,মাইগ্রেন,Migraine,বদহজম,Indigestion
+608,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+608,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+608,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+608,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+609,মাইগ্রেন,Migraine,অম্লতা,Acidity
+609,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+609,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+609,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+609,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+610,মাইগ্রেন,Migraine,অম্লতা,Acidity
+610,মাইগ্রেন,Migraine,বদহজম,Indigestion
+610,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+610,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+610,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+611,মাইগ্রেন,Migraine,অম্লতা,Acidity
+611,মাইগ্রেন,Migraine,বদহজম,Indigestion
+611,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+611,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+611,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+611,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+612,মাইগ্রেন,Migraine,অম্লতা,Acidity
+612,মাইগ্রেন,Migraine,বদহজম,Indigestion
+612,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+612,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+612,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+613,মাইগ্রেন,Migraine,অম্লতা,Acidity
+613,মাইগ্রেন,Migraine,বদহজম,Indigestion
+613,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+613,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+613,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+614,মাইগ্রেন,Migraine,অম্লতা,Acidity
+614,মাইগ্রেন,Migraine,বদহজম,Indigestion
+614,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+614,মাইগ্রেন,Migraine,ঝাপসা দৃষ্টি,
+614,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+614,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+615,মাইগ্রেন,Migraine,অম্লতা,Acidity
+615,মাইগ্রেন,Migraine,বদহজম,Indigestion
+615,মাইগ্রেন,Migraine,মাথা ব্যথা,Headache
+615,মাইগ্রেন,Migraine,ঘাড় শক্ত,
+615,মাইগ্রেন,Migraine,মানসিক অস্থিরতা,Mental Anxiety
+616,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,মাথা ঘোরা,Dizziness
+616,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ভারসাম্য হারা,Loss of Balance
+616,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,দুর্বলতা,Weakness
+616,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,পিঠে ব্যথা,Back Pain
+616,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ঘাড় ব্যথা,
+617,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,মাথা ঘোরা,Dizziness
+617,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ভারসাম্য হারা,Loss of Balance
+617,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,দুর্বলতা,Weakness
+617,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ঘাড় ব্যথা,
+618,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,মাথা ঘোরা,Dizziness
+618,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ভারসাম্য হারা,Loss of Balance
+618,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,পিঠে ব্যথা,Back Pain
+618,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ঘাড় ব্যথা,
+619,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,মাথা ঘোরা,Dizziness
+619,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ভারসাম্য হারা,Loss of Balance
+619,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,দুর্বলতা,Weakness
+619,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,পিঠে ব্যথা,Back Pain
+620,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ভারসাম্য হারা,Loss of Balance
+620,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,দুর্বলতা,Weakness
+620,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,পিঠে ব্যথা,Back Pain
+620,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ঘাড় ব্যথা,
+621,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,মাথা ঘোরা,Dizziness
+621,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,দুর্বলতা,Weakness
+621,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,পিঠে ব্যথা,Back Pain
+621,সার্ভিকাল স্পন্ডাইলোসিস,Cervical Spondylosis,ঘাড় ব্যথা,
+622,প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),বমি,Vomiting
+622,প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),মাথা ব্যথা,Headache
+623,প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),মাথা ব্যথা,Headache
+624,প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),বমি,Vomiting
+625,প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),বমি,Vomiting
+625,প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ),Paralysis (Brain Hemorrhage),মাথা ব্যথা,Headache
+626,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+626,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+626,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+626,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+626,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+626,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+626,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+626,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+626,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+626,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+626,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+627,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+627,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+627,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+627,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+627,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+627,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+627,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+627,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+627,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+627,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+628,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+628,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+628,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+628,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+628,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+628,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+628,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+628,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+628,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+628,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+629,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+629,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+629,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+629,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+629,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+629,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+629,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+629,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+629,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+629,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+630,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+630,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+630,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+630,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+630,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+630,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+630,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+630,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+630,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+630,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+631,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+631,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+631,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+631,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+631,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+631,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+631,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+631,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+631,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+631,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+632,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+632,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+632,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+632,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+632,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+632,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+632,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+632,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+632,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+632,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+633,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+633,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+633,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+633,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+633,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+633,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+633,হেপাটাইটিস এ,Hepatitis A,ডায়রিয়া,Diarrhea
+633,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+633,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+633,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+634,হেপাটাইটিস এ,Hepatitis A,ক্ষুধা কমা,Loss of Appetite
+634,হেপাটাইটিস এ,Hepatitis A,পেট ব্যথা,Abdominal Pain
+634,হেপাটাইটিস এ,Hepatitis A,বমি,Vomiting
+634,হেপাটাইটিস এ,Hepatitis A,জ্বর,Fever
+634,হেপাটাইটিস এ,Hepatitis A,হলুদ চোখ,Yellow Eyes
+634,হেপাটাইটিস এ,Hepatitis A,পেশী ব্যথা,Muscle Pain
+634,হেপাটাইটিস এ,Hepatitis A,জয়েন্টে ব্যথা,Joint Pain
+634,হেপাটাইটিস এ,Hepatitis A,বমি বমি ভাব,
+634,হেপাটাইটিস এ,Hepatitis A,হলুদ ত্বক,
+634,হেপাটাইটিস এ,Hepatitis A,গাঢ় রঙের প্রস্রাব,
+635,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+635,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+635,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+635,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+635,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+635,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+635,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+635,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+636,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+636,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+636,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+636,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+636,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+636,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+636,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+637,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+637,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+637,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+637,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+637,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+637,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+637,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+638,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+638,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+638,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+638,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+638,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+638,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+638,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+638,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+639,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+639,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+639,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+639,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+639,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+639,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+639,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+640,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+640,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+640,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+640,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+640,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+640,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+640,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+641,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+641,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+641,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+641,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+641,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+641,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+641,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+642,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+642,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+642,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+642,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+642,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+642,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+642,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+643,হেপাটাইটিস বি,Hepatitis B,চুলকানি,Itching
+643,হেপাটাইটিস বি,Hepatitis B,ক্লান্ত বোধ,Fatigue
+643,হেপাটাইটিস বি,Hepatitis B,ক্ষুধা কমা,Loss of Appetite
+643,হেপাটাইটিস বি,Hepatitis B,পেট ব্যথা,Abdominal Pain
+643,হেপাটাইটিস বি,Hepatitis B,হলুদ চোখ,Yellow Eyes
+643,হেপাটাইটিস বি,Hepatitis B,হলুদ ত্বক,
+643,হেপাটাইটিস বি,Hepatitis B,গাঢ় রঙের প্রস্রাব,
+643,হেপাটাইটিস বি,Hepatitis B,মানসিক অস্থিরতা,Mental Anxiety
+644,হেপাটাইটিস সি,Hepatitis C,ক্লান্ত বোধ,Fatigue
+644,হেপাটাইটিস সি,Hepatitis C,ক্ষুধা কমা,Loss of Appetite
+644,হেপাটাইটিস সি,Hepatitis C,পারিবারিক ইতিহাস,Family History
+644,হেপাটাইটিস সি,Hepatitis C,বমি বমি ভাব,
+644,হেপাটাইটিস সি,Hepatitis C,হলুদ ত্বক,
+645,হেপাটাইটিস সি,Hepatitis C,ক্লান্ত বোধ,Fatigue
+645,হেপাটাইটিস সি,Hepatitis C,ক্ষুধা কমা,Loss of Appetite
+645,হেপাটাইটিস সি,Hepatitis C,পারিবারিক ইতিহাস,Family History
+645,হেপাটাইটিস সি,Hepatitis C,হলুদ চোখ,Yellow Eyes
+645,হেপাটাইটিস সি,Hepatitis C,বমি বমি ভাব,
+645,হেপাটাইটিস সি,Hepatitis C,হলুদ ত্বক,
+646,হেপাটাইটিস সি,Hepatitis C,ক্ষুধা কমা,Loss of Appetite
+646,হেপাটাইটিস সি,Hepatitis C,পারিবারিক ইতিহাস,Family History
+646,হেপাটাইটিস সি,Hepatitis C,হলুদ চোখ,Yellow Eyes
+646,হেপাটাইটিস সি,Hepatitis C,বমি বমি ভাব,
+646,হেপাটাইটিস সি,Hepatitis C,হলুদ ত্বক,
+647,হেপাটাইটিস সি,Hepatitis C,ক্লান্ত বোধ,Fatigue
+647,হেপাটাইটিস সি,Hepatitis C,ক্ষুধা কমা,Loss of Appetite
+647,হেপাটাইটিস সি,Hepatitis C,পারিবারিক ইতিহাস,Family History
+647,হেপাটাইটিস সি,Hepatitis C,হলুদ চোখ,Yellow Eyes
+647,হেপাটাইটিস সি,Hepatitis C,বমি বমি ভাব,
+648,হেপাটাইটিস সি,Hepatitis C,ক্লান্ত বোধ,Fatigue
+648,হেপাটাইটিস সি,Hepatitis C,ক্ষুধা কমা,Loss of Appetite
+648,হেপাটাইটিস সি,Hepatitis C,পারিবারিক ইতিহাস,Family History
+648,হেপাটাইটিস সি,Hepatitis C,হলুদ চোখ,Yellow Eyes
+648,হেপাটাইটিস সি,Hepatitis C,হলুদ ত্বক,
+649,হেপাটাইটিস সি,Hepatitis C,ক্লান্ত বোধ,Fatigue
+649,হেপাটাইটিস সি,Hepatitis C,পারিবারিক ইতিহাস,Family History
+649,হেপাটাইটিস সি,Hepatitis C,হলুদ চোখ,Yellow Eyes
+649,হেপাটাইটিস সি,Hepatitis C,বমি বমি ভাব,
+649,হেপাটাইটিস সি,Hepatitis C,হলুদ ত্বক,
+650,হেপাটাইটিস সি,Hepatitis C,ক্লান্ত বোধ,Fatigue
+650,হেপাটাইটিস সি,Hepatitis C,ক্ষুধা কমা,Loss of Appetite
+650,হেপাটাইটিস সি,Hepatitis C,হলুদ চোখ,Yellow Eyes
+650,হেপাটাইটিস সি,Hepatitis C,বমি বমি ভাব,
+650,হেপাটাইটিস সি,Hepatitis C,হলুদ ত্বক,
+651,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+651,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+651,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+651,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+651,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+651,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+651,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+651,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+651,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+652,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+652,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+652,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+652,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+652,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+652,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+652,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+652,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+653,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+653,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+653,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+653,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+653,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+653,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+653,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+653,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+654,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+654,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+654,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+654,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+654,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+654,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+654,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+654,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+655,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+655,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+655,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+655,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+655,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+655,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+655,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+655,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+656,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+656,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+656,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+656,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+656,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+656,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+656,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+656,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+657,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+657,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+657,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+657,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+657,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+657,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+657,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+657,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+658,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+658,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+658,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+658,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+658,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+658,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+658,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+658,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+659,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+659,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+659,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+659,হেপাটাইটিস ডি,Hepatitis D,হলুদ চোখ,Yellow Eyes
+659,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+659,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+659,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+659,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+660,হেপাটাইটিস ডি,Hepatitis D,ক্লান্ত বোধ,Fatigue
+660,হেপাটাইটিস ডি,Hepatitis D,ক্ষুধা কমা,Loss of Appetite
+660,হেপাটাইটিস ডি,Hepatitis D,পেট ব্যথা,Abdominal Pain
+660,হেপাটাইটিস ডি,Hepatitis D,বমি,Vomiting
+660,হেপাটাইটিস ডি,Hepatitis D,জয়েন্টে ব্যথা,Joint Pain
+660,হেপাটাইটিস ডি,Hepatitis D,বমি বমি ভাব,
+660,হেপাটাইটিস ডি,Hepatitis D,হলুদ ত্বক,
+660,হেপাটাইটিস ডি,Hepatitis D,গাঢ় রঙের প্রস্রাব,
+661,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+661,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+661,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+661,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+661,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+661,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+661,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+661,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+661,হেপাটাইটিস ই,Hepatitis E,কোমা,
+661,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+661,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+662,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+662,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+662,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+662,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+662,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+662,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+662,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+662,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+662,হেপাটাইটিস ই,Hepatitis E,কোমা,
+662,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+662,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+663,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+663,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+663,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+663,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+663,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+663,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+663,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+663,হেপাটাইটিস ই,Hepatitis E,কোমা,
+663,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+663,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+664,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+664,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+664,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+664,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+664,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+664,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+664,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+664,হেপাটাইটিস ই,Hepatitis E,কোমা,
+664,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+664,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+665,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+665,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+665,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+665,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+665,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+665,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+665,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+665,হেপাটাইটিস ই,Hepatitis E,কোমা,
+665,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+665,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+666,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+666,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+666,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+666,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+666,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+666,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+666,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+666,হেপাটাইটিস ই,Hepatitis E,কোমা,
+666,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+666,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+667,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+667,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+667,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+667,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+667,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+667,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+667,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+667,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+667,হেপাটাইটিস ই,Hepatitis E,কোমা,
+667,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+668,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+668,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+668,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+668,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+668,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+668,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+668,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+668,হেপাটাইটিস ই,Hepatitis E,বমি বমি ভাব,
+668,হেপাটাইটিস ই,Hepatitis E,কোমা,
+668,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+669,হেপাটাইটিস ই,Hepatitis E,ক্লান্ত বোধ,Fatigue
+669,হেপাটাইটিস ই,Hepatitis E,তীব্র জ্বর,High Fever
+669,হেপাটাইটিস ই,Hepatitis E,ক্ষুধা কমা,Loss of Appetite
+669,হেপাটাইটিস ই,Hepatitis E,পেট ব্যথা,Abdominal Pain
+669,হেপাটাইটিস ই,Hepatitis E,বমি,Vomiting
+669,হেপাটাইটিস ই,Hepatitis E,হলুদ চোখ,Yellow Eyes
+669,হেপাটাইটিস ই,Hepatitis E,জয়েন্টে ব্যথা,Joint Pain
+669,হেপাটাইটিস ই,Hepatitis E,কোমা,
+669,হেপাটাইটিস ই,Hepatitis E,হলুদ ত্বক,
+669,হেপাটাইটিস ই,Hepatitis E,গাঢ় রঙের প্রস্রাব,
+670,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ফোলা,Abdominal Bloating
+670,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ব্যথা,Abdominal Pain
+670,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,বমি,Vomiting
+670,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,হলুদ ত্বক,
+671,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ফোলা,Abdominal Bloating
+671,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ব্যথা,Abdominal Pain
+671,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,হলুদ ত্বক,
+672,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ফোলা,Abdominal Bloating
+672,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ব্যথা,Abdominal Pain
+672,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,বমি,Vomiting
+673,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ফোলা,Abdominal Bloating
+673,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,বমি,Vomiting
+673,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,হলুদ ত্বক,
+674,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ব্যথা,Abdominal Pain
+674,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,বমি,Vomiting
+674,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,হলুদ ত্বক,
+675,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ফোলা,Abdominal Bloating
+675,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ব্যথা,Abdominal Pain
+675,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,বমি,Vomiting
+675,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,হলুদ ত্বক,
+676,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ফোলা,Abdominal Bloating
+676,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,পেট ব্যথা,Abdominal Pain
+676,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,বমি,Vomiting
+676,অ্যালকোহলিক হেপাটাইটিস,Alcoholic Hepatitis,হলুদ ত্বক,
+677,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+677,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+677,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+677,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+677,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+677,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+677,সাধারণ সর্দি,Common Cold,কফ্,
+677,সাধারণ সর্দি,Common Cold,কাশি,Cough
+677,সাধারণ সর্দি,Common Cold,সর্দি,
+677,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+677,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+677,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+677,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+678,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+678,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+678,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+678,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+678,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+678,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+678,সাধারণ সর্দি,Common Cold,কফ্,
+678,সাধারণ সর্দি,Common Cold,কাশি,Cough
+678,সাধারণ সর্দি,Common Cold,সর্দি,
+678,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+678,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+678,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+679,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+679,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+679,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+679,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+679,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+679,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+679,সাধারণ সর্দি,Common Cold,কফ্,
+679,সাধারণ সর্দি,Common Cold,কাশি,Cough
+679,সাধারণ সর্দি,Common Cold,সর্দি,
+679,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+679,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+679,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+680,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+680,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+680,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+680,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+680,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+680,সাধারণ সর্দি,Common Cold,কফ্,
+680,সাধারণ সর্দি,Common Cold,কাশি,Cough
+680,সাধারণ সর্দি,Common Cold,সর্দি,
+680,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+680,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+680,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+680,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+681,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+681,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+681,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+681,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+681,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+681,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+681,সাধারণ সর্দি,Common Cold,কফ্,
+681,সাধারণ সর্দি,Common Cold,সর্দি,
+681,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+681,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+681,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+681,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+682,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+682,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+682,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+682,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+682,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+682,সাধারণ সর্দি,Common Cold,কফ্,
+682,সাধারণ সর্দি,Common Cold,কাশি,Cough
+682,সাধারণ সর্দি,Common Cold,সর্দি,
+682,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+682,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+682,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+682,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+683,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+683,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+683,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+683,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+683,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+683,সাধারণ সর্দি,Common Cold,কফ্,
+683,সাধারণ সর্দি,Common Cold,কাশি,Cough
+683,সাধারণ সর্দি,Common Cold,সর্দি,
+683,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+683,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+683,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+683,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+684,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+684,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+684,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+684,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+684,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+684,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+684,সাধারণ সর্দি,Common Cold,কফ্,
+684,সাধারণ সর্দি,Common Cold,কাশি,Cough
+684,সাধারণ সর্দি,Common Cold,সর্দি,
+684,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+684,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+684,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+684,সাধারণ সর্দি,Common Cold,মানসিক অস্থিরতা,Mental Anxiety
+685,সাধারণ সর্দি,Common Cold,ক্লান্ত বোধ,Fatigue
+685,সাধারণ সর্দি,Common Cold,তীব্র জ্বর,High Fever
+685,সাধারণ সর্দি,Common Cold,চোখ লাল হওয়া,Red Eyes
+685,সাধারণ সর্দি,Common Cold,পেশী ব্যথা,Muscle Pain
+685,সাধারণ সর্দি,Common Cold,মাথা ব্যথা,Headache
+685,সাধারণ সর্দি,Common Cold,বুকে ব্যথা,Chest Pain
+685,সাধারণ সর্দি,Common Cold,কফ্,
+685,সাধারণ সর্দি,Common Cold,কাশি,Cough
+685,সাধারণ সর্দি,Common Cold,সর্দি,
+685,সাধারণ সর্দি,Common Cold,একটানা হাঁচি,Continuous Sneezing
+685,সাধারণ সর্দি,Common Cold,ঠান্ডা,Cold
+685,সাধারণ সর্দি,Common Cold,রক্তজমা,Blood Clot
+686,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলদ্বারে জ্বালা,Anal Burning
+686,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),রক্তাক্ত মল,Bloody Stool
+686,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),পায়ু অঞ্চলে ব্যথা,Anal Pain
+686,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলত্যাগের সময় ব্যথা,Painful Defecation
+686,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),কোষ্ঠকাঠিন্য,Constipation
+687,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলদ্বারে জ্বালা,Anal Burning
+687,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),রক্তাক্ত মল,Bloody Stool
+687,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),পায়ু অঞ্চলে ব্যথা,Anal Pain
+687,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলত্যাগের সময় ব্যথা,Painful Defecation
+688,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলদ্বারে জ্বালা,Anal Burning
+688,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),রক্তাক্ত মল,Bloody Stool
+688,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),পায়ু অঞ্চলে ব্যথা,Anal Pain
+688,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),কোষ্ঠকাঠিন্য,Constipation
+689,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলদ্বারে জ্বালা,Anal Burning
+689,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),রক্তাক্ত মল,Bloody Stool
+689,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলত্যাগের সময় ব্যথা,Painful Defecation
+689,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),কোষ্ঠকাঠিন্য,Constipation
+690,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলদ্বারে জ্বালা,Anal Burning
+690,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),পায়ু অঞ্চলে ব্যথা,Anal Pain
+690,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলত্যাগের সময় ব্যথা,Painful Defecation
+690,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),কোষ্ঠকাঠিন্য,Constipation
+691,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),রক্তাক্ত মল,Bloody Stool
+691,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),পায়ু অঞ্চলে ব্যথা,Anal Pain
+691,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),মলত্যাগের সময় ব্যথা,Painful Defecation
+691,ডাইমরফিক হেমোরয়েডস (পাইলস),Dimorphic Hemorrhoids (Piles),কোষ্ঠকাঠিন্য,Constipation
+692,ভ্যারিকোস ভেইন,Varicose Vein,ওজন বৃদ্ধি,Weight Gain
+692,ভ্যারিকোস ভেইন,Varicose Vein,ক্লান্ত বোধ,Fatigue
+692,ভ্যারিকোস ভেইন,Varicose Vein,কালশিটে পড়া,
+693,ভ্যারিকোস ভেইন,Varicose Vein,ওজন বৃদ্ধি,Weight Gain
+693,ভ্যারিকোস ভেইন,Varicose Vein,কালশিটে পড়া,
+694,ভ্যারিকোস ভেইন,Varicose Vein,ওজন বৃদ্ধি,Weight Gain
+694,ভ্যারিকোস ভেইন,Varicose Vein,ক্লান্ত বোধ,Fatigue
+694,ভ্যারিকোস ভেইন,Varicose Vein,কালশিটে পড়া,
+695,ভ্যারিকোস ভেইন,Varicose Vein,ওজন বৃদ্ধি,Weight Gain
+695,ভ্যারিকোস ভেইন,Varicose Vein,ক্লান্ত বোধ,Fatigue
+696,ভ্যারিকোস ভেইন,Varicose Vein,ক্লান্ত বোধ,Fatigue
+696,ভ্যারিকোস ভেইন,Varicose Vein,কালশিটে পড়া,
+697,ভ্যারিকোস ভেইন,Varicose Vein,ওজন বৃদ্ধি,Weight Gain
+697,ভ্যারিকোস ভেইন,Varicose Vein,ক্লান্ত বোধ,Fatigue
+697,ভ্যারিকোস ভেইন,Varicose Vein,কালশিটে পড়া,
+698,ভ্যারিকোস ভেইন,Varicose Vein,ওজন বৃদ্ধি,Weight Gain
+698,ভ্যারিকোস ভেইন,Varicose Vein,ক্লান্ত বোধ,Fatigue
+698,ভ্যারিকোস ভেইন,Varicose Vein,কালশিটে পড়া,
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+699,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+700,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+700,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+700,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+700,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+700,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+700,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+701,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+701,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+701,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+701,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+701,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+701,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+702,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+702,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+702,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+702,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+702,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+702,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+703,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+703,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+703,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+703,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+703,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+703,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+704,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+705,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+705,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+705,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+705,হাইপোথাইরয়েডিজম,Hypothyroidism,ফোলা,
+705,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+705,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+706,হাইপোথাইরয়েডিজম,Hypothyroidism,ওজন বৃদ্ধি,Weight Gain
+706,হাইপোথাইরয়েডিজম,Hypothyroidism,ক্লান্ত বোধ,Fatigue
+706,হাইপোথাইরয়েডিজম,Hypothyroidism,মাথা ঘোরা,Dizziness
+706,হাইপোথাইরয়েডিজম,Hypothyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+706,হাইপোথাইরয়েডিজম,Hypothyroidism,শরীর ঠান্ডা হয়ে যাওয়া,
+706,হাইপোথাইরয়েডিজম,Hypothyroidism,মেজাজের তীব্র পরিবর্তন,
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+707,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+708,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+709,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+710,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+711,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+712,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+713,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,অধিক ক্ষুধা,Excessive Hunger
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+714,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,ওজন কমা,Weight Loss
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,ক্লান্ত বোধ,Fatigue
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,দ্রুত নাড়ি স্পন্দন,Rapid Pulse
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,অস্বাভাবিক ঋতুস্রাব,Abnormal Menstruation
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,ডায়রিয়া,Diarrhea
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,ঘাম হওয়া,
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,পেশীর দুর্বলতা,
+715,হাইপারথাইরয়েডিজম,Hyperthyroidism,মেজাজের তীব্র পরিবর্তন,
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,পেট ফোলা,Abdominal Bloating
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+716,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,পেট ফোলা,Abdominal Bloating
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+717,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,পেট ফোলা,Abdominal Bloating
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+718,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,পেট ফোলা,Abdominal Bloating
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+719,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,পেট ফোলা,Abdominal Bloating
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+720,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+721,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,পেট ফোলা,Abdominal Bloating
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি বমি ভাব,
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+722,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,অধিক ক্ষুধা,Excessive Hunger
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ক্লান্ত বোধ,Fatigue
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,কথা জড়িয়ে আসা,Slurred Speech
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,বমি,Vomiting
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,মাথা ব্যথা,Headache
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,ঘাম হওয়া,
+723,হাইপোগ্লাইসেমিয়া,Hypoglycemia,উদ্বেগ,
+724,অস্টিওআর্থারাইটিস,Osteoarthritis,জয়েন্টে ব্যথা,Joint Pain
+724,অস্টিওআর্থারাইটিস,Osteoarthritis,হাটতে অক্ষমতা,
+724,অস্টিওআর্থারাইটিস,Osteoarthritis,ঘাড় ব্যথা,
+725,অস্টিওআর্থারাইটিস,Osteoarthritis,হাটতে অক্ষমতা,
+725,অস্টিওআর্থারাইটিস,Osteoarthritis,ঘাড় ব্যথা,
+726,অস্টিওআর্থারাইটিস,Osteoarthritis,জয়েন্টে ব্যথা,Joint Pain
+726,অস্টিওআর্থারাইটিস,Osteoarthritis,হাটতে অক্ষমতা,
+727,অস্টিওআর্থারাইটিস,Osteoarthritis,জয়েন্টে ব্যথা,Joint Pain
+727,অস্টিওআর্থারাইটিস,Osteoarthritis,হাটতে অক্ষমতা,
+727,অস্টিওআর্থারাইটিস,Osteoarthritis,ঘাড় ব্যথা,
+728,অস্টিওআর্থারাইটিস,Osteoarthritis,জয়েন্টে ব্যথা,Joint Pain
+728,অস্টিওআর্থারাইটিস,Osteoarthritis,হাটতে অক্ষমতা,
+728,অস্টিওআর্থারাইটিস,Osteoarthritis,ঘাড় ব্যথা,
+729,অস্টিওআর্থারাইটিস,Osteoarthritis,জয়েন্টে ব্যথা,Joint Pain
+729,অস্টিওআর্থারাইটিস,Osteoarthritis,হাটতে অক্ষমতা,
+729,অস্টিওআর্থারাইটিস,Osteoarthritis,ঘাড় ব্যথা,
+730,অস্টিওআর্থারাইটিস,Osteoarthritis,জয়েন্টে ব্যথা,Joint Pain
+730,অস্টিওআর্থারাইটিস,Osteoarthritis,ঘাড় ব্যথা,
+731,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,ভারসাম্য হারা,Loss of Balance
+731,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি,Vomiting
+731,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,মাথা ব্যথা,Headache
+731,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি বমি ভাব,
+732,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,ভারসাম্য হারা,Loss of Balance
+732,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,মাথা ব্যথা,Headache
+732,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি বমি ভাব,
+733,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,ভারসাম্য হারা,Loss of Balance
+733,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি,Vomiting
+733,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি বমি ভাব,
+734,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,ভারসাম্য হারা,Loss of Balance
+734,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি,Vomiting
+734,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,মাথা ব্যথা,Headache
+735,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি,Vomiting
+735,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,মাথা ব্যথা,Headache
+735,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি বমি ভাব,
+736,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,ভারসাম্য হারা,Loss of Balance
+736,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি,Vomiting
+736,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,মাথা ব্যথা,Headache
+736,(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো,(Vertigo) Paroxysmal Positional Vertigo,বমি বমি ভাব,
+737,ব্রণ,Acne,ফুসকুড়ি,Blisters
+737,ব্রণ,Acne,পুঁজ ভরা পিম্পল,Pus Filled Pimple
+738,ব্রণ,Acne,পুঁজ ভরা পিম্পল,Pus Filled Pimple
+739,ব্রণ,Acne,ফুসকুড়ি,Blisters
+740,ব্রণ,Acne,ফুসকুড়ি,Blisters
+740,ব্রণ,Acne,পুঁজ ভরা পিম্পল,Pus Filled Pimple
+741,মূত্রনালীর সংক্রমণ,Urinary Tract Infection,প্রস্রাবে জ্বলন,Burning Urination
+743,মূত্রনালীর সংক্রমণ,Urinary Tract Infection,প্রস্রাবে জ্বলন,Burning Urination
+744,মূত্রনালীর সংক্রমণ,Urinary Tract Infection,প্রস্রাবে জ্বলন,Burning Urination
+745,মূত্রনালীর সংক্রমণ,Urinary Tract Infection,প্রস্রাবে জ্বলন,Burning Urination
+746,সোরিয়াসিস,Psoriasis,নখে ছোট ছিদ্র,Small Nail Pits
+746,সোরিয়াসিস,Psoriasis,শুষ্ক ত্বক,Dry Skin
+746,সোরিয়াসিস,Psoriasis,জয়েন্টে ব্যথা,Joint Pain
+747,সোরিয়াসিস,Psoriasis,নখে ছোট ছিদ্র,Small Nail Pits
+747,সোরিয়াসিস,Psoriasis,শুষ্ক ত্বক,Dry Skin
+747,সোরিয়াসিস,Psoriasis,ফুসকুড়ি,Blisters
+748,সোরিয়াসিস,Psoriasis,নখে ছোট ছিদ্র,Small Nail Pits
+748,সোরিয়াসিস,Psoriasis,শুষ্ক ত্বক,Dry Skin
+748,সোরিয়াসিস,Psoriasis,ফুসকুড়ি,Blisters
+748,সোরিয়াসিস,Psoriasis,জয়েন্টে ব্যথা,Joint Pain
+749,সোরিয়াসিস,Psoriasis,নখে ছোট ছিদ্র,Small Nail Pits
+749,সোরিয়াসিস,Psoriasis,ফুসকুড়ি,Blisters
+749,সোরিয়াসিস,Psoriasis,জয়েন্টে ব্যথা,Joint Pain
+750,সোরিয়াসিস,Psoriasis,শুষ্ক ত্বক,Dry Skin
+750,সোরিয়াসিস,Psoriasis,ফুসকুড়ি,Blisters
+750,সোরিয়াসিস,Psoriasis,জয়েন্টে ব্যথা,Joint Pain
+751,সোরিয়াসিস,Psoriasis,নখে ছোট ছিদ্র,Small Nail Pits
+751,সোরিয়াসিস,Psoriasis,শুষ্ক ত্বক,Dry Skin
+751,সোরিয়াসিস,Psoriasis,ফুসকুড়ি,Blisters
+751,সোরিয়াসিস,Psoriasis,জয়েন্টে ব্যথা,Joint Pain
+752,ইমপেটিগো,Impetigo,তীব্র জ্বর,High Fever
+752,ইমপেটিগো,Impetigo,ফুসকুড়ি,Blisters
+752,ইমপেটিগো,Impetigo,ফোস্কা,
+752,ইমপেটিগো,Impetigo,র‍্যাশ,Rash
+753,ইমপেটিগো,Impetigo,তীব্র জ্বর,High Fever
+753,ইমপেটিগো,Impetigo,ফোস্কা,
+753,ইমপেটিগো,Impetigo,র‍্যাশ,Rash
+754,ইমপেটিগো,Impetigo,ফুসকুড়ি,Blisters
+754,ইমপেটিগো,Impetigo,ফোস্কা,
+754,ইমপেটিগো,Impetigo,র‍্যাশ,Rash
+755,ইমপেটিগো,Impetigo,তীব্র জ্বর,High Fever
+755,ইমপেটিগো,Impetigo,ফুসকুড়ি,Blisters
+755,ইমপেটিগো,Impetigo,র‍্যাশ,Rash
+756,ইমপেটিগো,Impetigo,তীব্র জ্বর,High Fever
+756,ইমপেটিগো,Impetigo,ফুসকুড়ি,Blisters
+756,ইমপেটিগো,Impetigo,ফোস্কা,

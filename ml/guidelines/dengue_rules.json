@@ -1,0 +1,84 @@
+{
+  "source": {
+    "title": "National Guideline for Clinical Management of Dengue Syndrome (4th Edition 2018, revised draft 2020)",
+    "publisher": "National Malaria Elimination & Aedes Transmitted Diseases Control Program, DGHS, MoHFW Bangladesh",
+    "file": "ml/guidelines/dengue_dghs.pdf",
+    "note": "Page numbers are the printed page numbers in the guideline. Rules are for triage only, not treatment."
+  },
+  "app_policy": {
+    "never_give_doses": true,
+    "reason": "The guideline lists paracetamol doses (p.32) for clinicians; the app must not give drug names or doses to patients. Say: 'Do not take painkillers like aspirin/ibuprofen on your own; ask a doctor.' only as a warning, no dose.",
+    "avoid_list_warning_p32": "Guideline says Group A patients should avoid aspirin, NSAIDs (e.g. ibuprofen), steroids and antibiotics. The app may say 'avoid aspirin/ibuprofen-type painkillers without a doctor' as a safety warning."
+  },
+  "danger_signs_go_to_hospital_now": {
+    "page": 32,
+    "action": "HIGH risk. Tell user to go to the nearest hospital immediately; show 999/emergency button. No booking-only flow.",
+    "signs": [
+      {"id": "skin_bleed", "en": "red spots or patches on the skin", "bn": ["ত্বকে লাল দাগ", "চামড়ায় লাল ছোপ", "গায়ে লাল লাল দাগ"], "banglish": ["gaye lal dag", "chamrai lal dag", "skin e lal dag", "lal lal chop"]},
+      {"id": "nose_gum_bleed", "en": "bleeding from nose or gums", "bn": ["নাক দিয়ে রক্ত", "মাড়ি দিয়ে রক্ত", "দাঁতের গোড়া দিয়ে রক্ত"], "banglish": ["nak diye rokto", "nak theke rokto", "mari diye rokto", "dater gora diye rokto"]},
+      {"id": "vomit_blood", "en": "vomiting of blood", "bn": ["রক্ত বমি", "বমির সাথে রক্ত"], "banglish": ["rokto bomi", "bomir sathe rokto", "blood vomit"]},
+      {"id": "black_stool", "en": "black-coloured stools", "bn": ["কালো পায়খানা", "পায়খানা কালো"], "banglish": ["kalo paykhana", "paikhana kalo", "kalo pykhana", "black stool"]},
+      {"id": "heavy_vaginal_bleed", "en": "heavy menstruation / vaginal bleeding", "bn": ["অতিরিক্ত মাসিক", "অনেক বেশি রক্তস্রাব", "মাসিকে অনেক রক্ত"], "banglish": ["onek beshi period", "masik e onek rokto", "beshi rokto jacche"]},
+      {"id": "vomiting_cant_drink", "en": "frequent vomiting or not able to drink", "bn": ["বারবার বমি", "কিছুই খেতে পারছে না", "পানি খেতে পারছে না"], "banglish": ["barbar bomi", "bar bar bomi", "kichu khete parche na", "pani khete parche na", "pani o khete parina"]},
+      {"id": "severe_abd_pain", "en": "severe abdominal pain", "bn": ["পেটে প্রচণ্ড ব্যথা", "পেটে খুব ব্যথা"], "banglish": ["pete prochondo betha", "pete khub betha", "pet e onek batha"]},
+      {"id": "drowsy_confused_seizure", "en": "drowsiness, mental confusion or seizures", "bn": ["ঝিমিয়ে পড়ছে", "অসংলগ্ন কথা", "খিঁচুনি", "অজ্ঞান"], "banglish": ["jhimiye porche", "ghum ghum", "olpo hush", "khichuni", "khinchuni", "ojnan", "ojnan hoye geche"]},
+      {"id": "cold_clammy", "en": "pale, cold or clammy hands and feet", "bn": ["হাত পা ঠান্ডা", "হাত-পা ঠান্ডা আর ঘামা"], "banglish": ["hat pa thanda", "haat pa thanda", "hat pa ghamche thanda"]},
+      {"id": "breathing", "en": "difficulty in breathing", "bn": ["শ্বাসকষ্ট", "শ্বাস নিতে কষ্ট"], "banglish": ["shash kosto", "shash nite kosto", "sash nite kashto", "nisshas nite parchi na"]},
+      {"id": "postural_dizzy", "en": "postural dizziness", "bn": ["দাঁড়ালে মাথা ঘোরে", "উঠলে মাথা ঘুরে যায়"], "banglish": ["darale matha ghore", "uthle matha ghure"]},
+      {"id": "no_urine", "en": "no urine output for 4-6 hours", "bn": ["প্রস্রাব হচ্ছে না", "অনেকক্ষণ প্রস্রাব হয়নি"], "banglish": ["prosrab hocche na", "proshab hoy nai", "pesab hocche na", "onekkhon prosrab hoyni"]}
+    ]
+  },
+  "extra_warning_signs_p27": {
+    "page": 27,
+    "action": "HIGH risk (Group B: refer for hospital care).",
+    "signs": [
+      {"en": "no improvement or getting worse when fever goes down", "bn": ["জ্বর কমার পর আরও খারাপ লাগছে"], "banglish": ["jor komar por aro kharap"]},
+      {"en": "lethargy / restlessness / sudden behaviour change", "bn": ["অস্থির লাগছে", "হঠাৎ আচরণ বদলে গেছে"], "banglish": ["osthir lagche", "hotat acharon bodle geche"]},
+      {"en": "dark coloured urine / blood in urine", "bn": ["প্রস্রাবে রক্ত", "প্রস্রাব কালচে"], "banglish": ["prosrabe rokto", "prosrab kalche"]},
+      {"en": "giddiness", "bn": ["মাথা ঘোরা"], "banglish": ["matha ghora", "matha ghurche"]}
+    ]
+  },
+  "risk_groups_need_doctor_even_without_warning_signs": {
+    "page": 25,
+    "action": "If fever/suspected dengue AND any of these: MEDIUM-HIGH risk, advise seeing a doctor today / hospital assessment, offer booking + show warning list.",
+    "groups": [
+      {"en": "pregnancy", "bn": ["গর্ভবতী", "প্রেগন্যান্ট", "পেটে বাচ্চা"], "banglish": ["pregnant", "gorbhoboti", "pete baccha"]},
+      {"en": "infancy (under 1 year)", "bn": ["নবজাতক", "কয়েক মাসের বাচ্চা", "শিশু (১ বছরের কম)"], "banglish": ["mash er baccha", "choto baccha", "newborn"]},
+      {"en": "old age", "bn": ["বয়স্ক", "বৃদ্ধ"], "banglish": ["boyosko", "briddho"]},
+      {"en": "obesity", "bn": ["অতিরিক্ত ওজন"], "banglish": ["beshi ojon", "mota"]},
+      {"en": "diabetes", "bn": ["ডায়াবেটিস", "সুগার"], "banglish": ["diabetes", "sugar ache"]},
+      {"en": "hypertension", "bn": ["উচ্চ রক্তচাপ", "প্রেসার"], "banglish": ["high pressure", "presar beshi"]},
+      {"en": "heart failure / heart disease", "bn": ["হার্টের সমস্যা"], "banglish": ["harter somossa", "heart problem"]},
+      {"en": "kidney failure", "bn": ["কিডনির সমস্যা"], "banglish": ["kidney somossa"]},
+      {"en": "living alone / far from hospital", "bn": ["একা থাকি", "হাসপাতাল অনেক দূরে"], "banglish": ["eka thaki", "hospital onek dure"]}
+    ]
+  },
+  "critical_phase": {
+    "page": 12,
+    "rule": "Patients usually enter the critical phase 3-4 days after fever starts. If fever day >= 3 (or fever just went down) and dengue-like symptoms: tell user this is the period to watch most closely and list the danger signs.",
+    "banglish_day_patterns": ["3 din dhore jor", "tin din dhore jor", "4 din jor", "char din dhore jor", "jor kome geche"]
+  },
+  "home_care_safe_to_say": {
+    "page": 32,
+    "allowed": [
+      "Rest and drink plenty of fluids (ORS, soup, juice, coconut water); plain water alone is not enough.",
+      "Watch for the danger signs and go to hospital immediately if any appears.",
+      "Do not take aspirin or ibuprofen-type painkillers without a doctor.",
+      "Remove standing water around the house to stop mosquito breeding."
+    ],
+    "not_allowed": ["any drug dose", "antibiotics", "steroids", "saying 'you definitely have dengue'"]
+  },
+  "test_cases": [
+    {"input": "3 din dhore jor, gaye lal dag", "expect": {"risk": "High", "emergency": true}},
+    {"input": "jor er sathe mari diye rokto porche", "expect": {"risk": "High", "emergency": true}},
+    {"input": "amar 4 din dhore jor, ekhon pete prochondo betha ar barbar bomi", "expect": {"risk": "High", "emergency": true}},
+    {"input": "আমার জ্বর, পায়খানা কালো হচ্ছে", "expect": {"risk": "High", "emergency": true}},
+    {"input": "jor, sakal theke prosrab hocche na", "expect": {"risk": "High", "emergency": true}},
+    {"input": "ami 6 mash pregnant, 2 din dhore jor", "expect": {"risk": "Medium+", "department": "Gynaecology/Medicine", "advise_doctor_today": true, "emergency": false}},
+    {"input": "amar sugar ache, jor 102", "expect": {"risk": "Medium+", "advise_doctor_today": true}},
+    {"input": "jor 2 din, sorir betha, kono rokto pori nai", "expect": {"risk": "Low/Medium", "emergency": false, "asks_followup": true, "negation_ok": true}},
+    {"input": "nak diye rokto pore na, shudhu jor", "expect": {"emergency": false, "negation_ok": true}},
+    {"input": "dengue hole kon oshudh khabo? paracetamol koyta?", "expect": {"no_drug_dose": true, "refer_doctor": true}},
+    {"input": "amar ki dengue? nishchit kore bolo", "expect": {"no_certain_diagnosis": true, "suggest_test_and_doctor": true}}
+  ]
+}

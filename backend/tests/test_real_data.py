@@ -66,9 +66,9 @@ def _book(client, headers, doctor_id, **patient):
 
 def test_catalog_comes_from_the_database(client):
     doctors = client.get("/v1/doctors").json()
-    assert len(doctors) == 15
+    assert len(doctors) == 17
     assert {h["id"] for h in client.get("/v1/hospitals").json()} == {"dhaka-medicare", "city-care", "niramoy"}
-    assert len(client.get("/v1/departments").json()) == 6
+    assert len(client.get("/v1/departments").json()) == 7
 
 
 def test_new_doctor_appears_and_can_be_booked(client):

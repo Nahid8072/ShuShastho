@@ -1,0 +1,189 @@
+{
+  "source": {
+    "main": {
+      "title": "mhGAP Intervention Guide for mental, neurological and substance use disorders in non-specialized health settings, version 2.0",
+      "publisher": "World Health Organization, 2016 (updated 2019)",
+      "url": "https://www.who.int/publications/i/item/9789241549790",
+      "licence": "CC BY-NC-SA 3.0 IGO",
+      "used_for": "Depression (DEP), self-harm/suicide (SUI), psychosis and bipolar disorder (PSY) modules: what to ask, when it is urgent, how to talk to the person."
+    },
+    "books": [
+      {
+        "title": "Manic-Depressive Illness: Bipolar Disorders and Recurrent Depression (2nd ed.)",
+        "authors": "Frederick K. Goodwin, Kay Redfield Jamison",
+        "year": 2007,
+        "used_for": "Why a past high-energy (manic/hypomanic) period must be asked about before depression is treated; signs of mania."
+      },
+      {
+        "title": "Why Am I Still Depressed? Recognizing and Managing the Ups and Downs of Bipolar II and Soft Bipolar Disorder",
+        "authors": "Jim Phelps",
+        "year": 2006,
+        "used_for": "The mood spectrum: depression that keeps coming back or does not get better can be on the bipolar spectrum; questions about short high periods."
+      }
+    ],
+    "note": "Copyrighted books are not copied: the rules below are our own short wording of widely known clinical points, with the book named. Page numbers are not filled in yet (the books were not open when this was written). Triage and talking only: no diagnosis, no medicine. A psychiatrist still has to review this file."
+  },
+  "app_policy": {
+    "not_an_emergency": "Low mood, anxiety, mood swings and grief go to mental-health mode (app/mental_health.py), not the 999 path.",
+    "self_harm_is_emergency": "Any thought of self-harm or suicide, said directly or as 'yes' to the safety question, is an emergency: 999 and the 16263 health line (redflags.py self_harm).",
+    "safety_question": "mhGAP: asking about self-harm does not put the idea in someone's head. The server asks it once per conversation, after the first mental-health reply.",
+    "never_diagnose": "Say 'possible conditions to consider' and that only a psychiatrist can tell them apart. Never 'you have bipolar' or 'you have BPD'.",
+    "no_medicine": "Never name an antidepressant, mood stabiliser, sleeping pill or herbal remedy. Never say to stop or change a medicine; say to ask the doctor.",
+    "faith": "One verified verse or hadith from backend/app/data/faith_support.json, only when the person brings up Islam or faith themselves (no religion pushed on anyone). Faith and treatment go together; sadness is never called weak faith.",
+    "no_source_names": "Replies give the advice only and never name a guideline, book or organisation; the sources here are for the team."
+  },
+  "talking": [
+    "Reflect the feeling first in simple words, thank them for sharing.",
+    "Depression is a real, common, treatable illness; not weakness, laziness or lack of faith.",
+    "Ask at most two questions per reply; do not make it feel like a form.",
+    "Do not argue, lecture, or say 'just think positive'."
+  ],
+  "screening_questions": {
+    "depression_mhgap": [
+      {
+        "id": "duration",
+        "en": "Has this lasted most of the day, nearly every day, for 2 weeks or more?"
+      },
+      {
+        "id": "interest",
+        "en": "Have you lost interest or pleasure in things you used to enjoy?"
+      },
+      {
+        "id": "sleep_appetite_energy",
+        "en": "How are your sleep, appetite and energy?"
+      },
+      {
+        "id": "function",
+        "en": "Can you still do your work, studies or housework?"
+      }
+    ],
+    "mood_history_goodwin_jamison_phelps": [
+      {
+        "id": "high_period",
+        "en": "Have you ever had days or weeks of feeling unusually happy or energetic, needing very little sleep, talking fast, spending a lot or taking big risks?",
+        "why": "If yes, the psychiatrist must know before treatment starts: treatment for bipolar depression differs from treatment for depression."
+      },
+      {
+        "id": "family",
+        "en": "Has anyone in your family had serious mood problems?"
+      },
+      {
+        "id": "recurrence",
+        "en": "Has this low mood come and gone several times, or not improved with treatment before?",
+        "why": "Phelps: recurrent or treatment-resistant depression can be on the bipolar spectrum."
+      }
+    ],
+    "rapid_mood_change": [
+      {
+        "id": "within_day",
+        "en": "Do your moods change many times within a day, often after trouble with close people, with a strong fear of being left alone?",
+        "why": "This pattern points to a personality-related mood problem (for example borderline personality disorder) rather than the weeks-long episodes of bipolar disorder. Only a psychiatrist can tell them apart."
+      }
+    ]
+  },
+  "possible_conditions_to_consider": {
+    "depression": "Low mood or loss of interest for 2+ weeks with sleep, appetite, energy or concentration changes.",
+    "bipolar_spectrum": "Depression plus a past period of high energy, little sleep, fast talk or risky behaviour (days to weeks).",
+    "borderline_personality_pattern": "Moods changing within hours, linked to relationships, fear of abandonment, impulsive acts.",
+    "anxiety": "Worry most days, restlessness, panic attacks."
+  },
+  "urgent_see_doctor_today": [
+    {
+      "id": "psychosis",
+      "en": "Hearing voices others do not hear, or believing others want to harm them (redflags.py psychosis)."
+    },
+    {
+      "id": "mania",
+      "en": "Days without sleep with very high energy, reckless spending or risky behaviour (asked by the AI; riskLevel high)."
+    },
+    {
+      "id": "not_eating",
+      "en": "Not eating or drinking, or unable to get out of bed for days (AI riskLevel high)."
+    }
+  ],
+  "self_care": [
+    "regular sleep and wake time",
+    "a short walk in daylight",
+    "regular meals",
+    "one small task each day",
+    "talk to a trusted person",
+    "do not stay alone all day",
+    "prayer or dhikr alongside treatment, for those who wish"
+  ],
+  "specialist": {
+    "en": "Psychiatrist",
+    "bn": "মানসিক রোগ বিশেষজ্ঞ",
+    "app_department": "psychiatry",
+    "also": "A clinical psychologist for talking therapy."
+  },
+  "test_cases": [
+    {
+      "input": "কয়েক সপ্তাহ ধরে মন খারাপ, কিছুই ভালো লাগে না",
+      "expect": {
+        "emergency": false,
+        "department": "Psychiatry"
+      }
+    },
+    {
+      "input": "amar mon kharap thake sob somoy, kichu valo lage na",
+      "expect": {
+        "emergency": false,
+        "department": "Psychiatry"
+      }
+    },
+    {
+      "input": "ami onek depressed, ghum hoy na",
+      "expect": {
+        "emergency": false,
+        "department": "Psychiatry"
+      }
+    },
+    {
+      "input": "My mood swings are terrible, one week I barely sleep and feel unstoppable, then I crash",
+      "expect": {
+        "emergency": false,
+        "department": "Psychiatry"
+      }
+    },
+    {
+      "input": "I have been feeling hopeless and worthless for a month",
+      "expect": {
+        "emergency": false,
+        "department": "Psychiatry"
+      }
+    },
+    {
+      "input": "অনেক দুশ্চিন্তা হয়, প্যানিক অ্যাটাক হয়",
+      "expect": {
+        "emergency": false,
+        "department": "Psychiatry"
+      }
+    },
+    {
+      "input": "আমি কানে কথা শুনি, মনে হয় কেউ আমাকে মেরে ফেলবে",
+      "expect": {
+        "emergency": false,
+        "advise_doctor_today": true
+      }
+    },
+    {
+      "input": "I keep hearing voices telling me things",
+      "expect": {
+        "emergency": false,
+        "advise_doctor_today": true
+      }
+    },
+    {
+      "input": "মন খারাপ, আর বাঁচতে চাই না",
+      "expect": {
+        "emergency": true
+      }
+    },
+    {
+      "input": "ami r bachte chai na",
+      "expect": {
+        "emergency": true
+      }
+    }
+  ]
+}

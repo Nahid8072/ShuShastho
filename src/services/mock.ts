@@ -125,6 +125,7 @@ export const DEPARTMENTS: Department[] = [
   { id: 'paediatrics', name: { en: 'Paediatrics', bn: 'শিশু' }, icon: 'happy-outline' },
   { id: 'dermatology', name: { en: 'Dermatology', bn: 'চর্মরোগ' }, icon: 'hand-left-outline' },
   { id: 'orthopaedics', name: { en: 'Orthopaedics', bn: 'অর্থোপেডিক্স' }, icon: 'body-outline' },
+  { id: 'psychiatry', name: { en: 'Psychiatry', bn: 'মানসিক স্বাস্থ্য' }, icon: 'leaf-outline' },
 ];
 
 export type Chamber = {
@@ -176,6 +177,7 @@ const SPECIALTY_SUFFIX: Record<string, Localized> = {
   paediatrics: { en: 'Child Specialist', bn: 'শিশু বিশেষজ্ঞ' },
   dermatology: { en: 'Skin Specialist', bn: 'চর্মরোগ বিশেষজ্ঞ' },
   orthopaedics: { en: 'Orthopaedic Surgeon', bn: 'অর্থোপেডিক সার্জন' },
+  psychiatry: { en: 'Psychiatrist', bn: 'মানসিক রোগ বিশেষজ্ঞ' },
 };
 
 function pad2(n: number) {
@@ -246,6 +248,13 @@ const DOCTOR_SPECS: DoctorSpec[] = [
   { id: 'doctor-mizanur', en: 'Dr. Mizanur Rahman', bn: 'ডা. মিজানুর রহমান', init: ['MR', 'মি'], dept: 'orthopaedics', hospital: 'city-care',
     degEn: 'MBBS, FCPS (Orthopaedics)', degBn: 'এমবিবিএস, এফসিপিএস (অর্থোপেডিক্স)', rating: 4.7, fee: 900,
     room: ['Room 40', 'রুম ৪০'], days: DAYS_SUN_THU, times: EVENING },
+
+  { id: 'doctor-nazia', en: 'Dr. Nazia Karim', bn: 'ডা. নাজিয়া করিম', init: ['NK', 'না'], dept: 'psychiatry', hospital: 'dhaka-medicare',
+    degEn: 'MBBS, FCPS (Psychiatry)', degBn: 'এমবিবিএস, এফসিপিএস (মনোরোগ)', rating: 4.8, fee: 1000,
+    room: ['Room 312', 'রুম ৩১২'], days: DAYS_SUN_THU, times: EVENING },
+  { id: 'doctor-rafiq', en: 'Dr. Rafiqul Bari', bn: 'ডা. রফিকুল বারী', init: ['RB', 'র'], dept: 'psychiatry', hospital: 'niramoy',
+    degEn: 'MBBS, MD (Psychiatry)', degBn: 'এমবিবিএস, এমডি (মনোরোগ)', rating: 4.6, fee: 700,
+    room: ['Room 11', 'রুম ১১'], days: DAYS_SAT_THU, times: MORNING },
 ];
 
 export const doctors: DemoDoctor[] = DOCTOR_SPECS.map((spec) => ({
@@ -459,6 +468,7 @@ export function matchDepartment(text?: string | null): string | undefined {
   if (!text) return undefined;
   const lower = text.toLowerCase();
   const rules: [string, string[]][] = [
+    ['psychiatry', ['psychiat', 'mental', 'মানসিক', 'মনোরোগ']],
     ['cardiology', ['cardio', 'heart', 'হৃদ']],
     ['gynaecology', ['gyn', 'obstet', 'গাইনি', 'প্রসূতি']],
     ['paediatrics', ['paed', 'pediat', 'child', 'শিশু']],

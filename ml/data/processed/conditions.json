@@ -1,0 +1,3195 @@
+[
+ {
+  "disease_bn": "(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো",
+  "disease_en": "(Vertigo) Paroxysmal Positional Vertigo",
+  "specialty": "ENT",
+  "department": "ENT",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "এইডস",
+  "disease_en": "AIDS",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "ঠাণ্ডা লাগা",
+    "en": "Chills"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "ফোলা",
+    "en": "Swelling"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ব্রণ",
+  "disease_en": "Acne",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "পুঁজ ভরা পিম্পল",
+    "en": "Pus Filled Pimple"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "অ্যালকোহলিক হেপাটাইটিস",
+  "disease_en": "Alcoholic Hepatitis",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "পেট ফোলা",
+    "en": "Abdominal Bloating"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "এলার্জি",
+  "disease_en": "Allergy",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "একটানা হাঁচি",
+    "en": "Continuous Sneezing"
+   },
+   {
+    "bn": "ঠান্ডা",
+    "en": "Cold"
+   },
+   {
+    "bn": "হাত পায়ে কাঁপুনি",
+    "en": "Trembling Hands and Feet"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "lists trembling hands and feet; no itching, rash or watery eyes",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "বাত",
+  "disease_en": "Arthritis",
+  "specialty": "Orthopaedics",
+  "department": "Orthopaedics",
+  "app_specialty": "orthopaedics",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "ফোলা",
+    "en": "Swelling"
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "Difficulty Walking"
+   },
+   {
+    "bn": "ঘুমে সমস্যা",
+    "en": "Sleep Issues"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "বেরিবেরি",
+  "disease_en": "Beriberi",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "পক্ষাঘাত",
+    "en": "Paralysis"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "Difficulty Walking"
+   },
+   {
+    "bn": "হাত ও পায়ে শিহরণ",
+    "en": "Tingling in Hands and Feet"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "মস্তিষ্কের টিউমার",
+  "disease_en": "Brain Tumor",
+  "specialty": "Neurosurgery",
+  "department": "Surgery",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "ফোকাস করতে-অক্ষমতা",
+    "en": "Trouble Concentrating"
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "শ্রবণশক্তি হ্রাস",
+    "en": "Hearing Loss"
+   },
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss"
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "Difficulty Walking"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ব্রঙ্কিয়াল অ্যাজমা",
+  "disease_en": "Bronchial Asthma",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "high fever in 5 of 6 rows",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ব্রংকাইটিস",
+  "disease_en": "Bronchitis",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "কাশির সঙ্গে রক্তপাত",
+    "en": "Coughing Blood"
+   },
+   {
+    "bn": "কাশির সাথে মিউকাস",
+    "en": "Cough with Mucus"
+   },
+   {
+    "bn": "গলায় শ্লেষ্মা",
+    "en": "Mucus in the Throat"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ক্যান্সার",
+  "disease_en": "Cancer",
+  "specialty": "Oncology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   },
+   {
+    "bn": "স্তনবৃদ্ধি",
+    "en": "Breast Enlargement"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ছানি",
+  "disease_en": "Cataract",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "আলোর প্রতি সংবেদনশীলতা",
+    "en": "Sensitivity to Light"
+   },
+   {
+    "bn": "দুর্বল রাতের দৃষ্টি",
+    "en": "Poor Night Vision"
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "Blurred Vision"
+   },
+   {
+    "bn": "রং বিবর্ণ দেখা",
+    "en": "Faded Colours"
+   },
+   {
+    "bn": "দ্বিগুণ দৃষ্টি",
+    "en": "Double Vision"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "সার্ভিকাল স্পন্ডাইলোসিস",
+  "disease_en": "Cervical Spondylosis",
+  "specialty": "Orthopaedics",
+  "department": "Orthopaedics",
+  "app_specialty": "orthopaedics",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ঘাড় ব্যথা",
+    "en": "Neck Pain"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "পিঠে ব্যথা",
+    "en": "Back Pain"
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance"
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "জলবসন্ত",
+  "disease_en": "Chickenpox",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ঘামাচির মতো গুটি",
+    "en": "Prickly Heat Rash"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "চিকুনগুনিয়া",
+  "disease_en": "Chikungunya",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "কলেরা",
+  "disease_en": "Cholera",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "পানিশূন্যতা",
+    "en": "Dehydration"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ক্রনিক কোলেস্টেসিস",
+  "disease_en": "Chronic Cholestasis",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "সাধারণ সর্দি",
+  "disease_en": "Common Cold",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কফ্",
+    "en": "Phlegm"
+   },
+   {
+    "bn": "চোখ লাল হওয়া",
+    "en": "Red Eyes"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   },
+   {
+    "bn": "রক্তজমা",
+    "en": "Congestion"
+   },
+   {
+    "bn": "সর্দি",
+    "en": "Runny Nose"
+   },
+   {
+    "bn": "একটানা হাঁচি",
+    "en": "Continuous Sneezing"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ঠান্ডা",
+    "en": "Cold"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Restlessness"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "lists chest pain, high fever and 'রক্তজমা' (congestion) in almost every row",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "চোখ ওঠা",
+  "disease_en": "Conjunctivitis",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চোখ দিয়ে পানি পড়া",
+    "en": "Watery Eyes"
+   },
+   {
+    "bn": "চোখ লাল হওয়া",
+    "en": "Red Eyes"
+   },
+   {
+    "bn": "চোখে অস্বস্তিবোধ",
+    "en": "Eye Discomfort"
+   },
+   {
+    "bn": "চোখে জ্বালা পোড়া",
+    "en": "Burning Eyes"
+   },
+   {
+    "bn": "চোখের পাতা লেগে থাকা",
+    "en": "Sticky Eyelids"
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain"
+   },
+   {
+    "bn": "চোখের পাতা ফুলে যাওয়া",
+    "en": "Swollen Eyelids"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "কোষ্ঠকাঠিন্য",
+  "disease_en": "Constipation",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "মলত্যাগে অসুবিধা",
+    "en": "Difficulty in Defecation"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "পানিশূন্যতা",
+    "en": "Dehydration"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "CCHFV",
+  "disease_en": "Crimean Congo Hemorrhagic Fever",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মেজাজের তীব্র পরিবর্তন",
+    "en": "Strong Mood Swings"
+   }
+  ],
+  "use_for_grounding": false,
+  "note": "not known to circulate in Bangladesh; check with a doctor",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "বধিরতা",
+  "disease_en": "Deafness",
+  "specialty": "ENT",
+  "department": "ENT",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "শোনার অসুবিধা",
+    "en": "Hearing Difficulty"
+   },
+   {
+    "bn": "শ্রবণশক্তি হ্রাস",
+    "en": "Hearing Loss"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ডিমনেশিয়া",
+  "disease_en": "Dementia",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কথা বলতে সমস্যা",
+    "en": "Speech Difficulty"
+   },
+   {
+    "bn": "কথা শুনতে সমস্যা",
+    "en": "Hearing Difficulty"
+   },
+   {
+    "bn": "ঘুমে সমস্যা",
+    "en": "Sleep Issues"
+   },
+   {
+    "bn": "বুদ্ধি লোপ",
+    "en": "Cognitive Decline"
+   },
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ডেঙ্গু",
+  "disease_en": "Dengue",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "চোখের পেছনে ব্যথা",
+    "en": "Pain Behind Eyes"
+   },
+   {
+    "bn": "র‍্যাশ",
+    "en": "Rash"
+   },
+   {
+    "bn": "চেতনা হারা",
+    "en": "Loss of Consciousness"
+   },
+   {
+    "bn": "দ্রুত নাড়ি স্পন্দন",
+    "en": "Rapid Pulse"
+   },
+   {
+    "bn": "রক্তবমি",
+    "en": "Vomiting Blood"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "shortness of breath in 100% of rows; vomiting blood and fainting are DGHS warning signs, not typical symptoms; headache, body and joint pain are missing; marked not urgent",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ডায়েবেটিস",
+  "disease_en": "Diabetes",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অধিক ক্ষুধা",
+    "en": "Excessive Hunger"
+   },
+   {
+    "bn": "অতিরিক্ত মুত্রনিষ্কাসন",
+    "en": "Frequent Urination"
+   },
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems"
+   },
+   {
+    "bn": "জড়তা",
+    "en": "Numbness"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ডাইমরফিক হেমোরয়েডস (পাইলস)",
+  "disease_en": "Dimorphic Hemorrhoids (Piles)",
+  "specialty": "Surgery",
+  "department": "Surgery",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কোষ্ঠকাঠিন্য",
+    "en": "Constipation"
+   },
+   {
+    "bn": "পায়ু অঞ্চলে ব্যথা",
+    "en": "Anal Pain"
+   },
+   {
+    "bn": "মলত্যাগের সময় ব্যথা",
+    "en": "Painful Defecation"
+   },
+   {
+    "bn": "মলদ্বারে জ্বালা",
+    "en": "Anal Burning"
+   },
+   {
+    "bn": "রক্তাক্ত মল",
+    "en": "Bloody Stool"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ডিপথেরিয়া",
+  "disease_en": "Diphtheria",
+  "specialty": "ENT",
+  "department": "ENT",
+  "app_specialty": "outside_app",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "অত্যধিক লালা নিঃসরণ",
+    "en": "Too Much Saliva"
+   },
+   {
+    "bn": "কালশিটে পড়া",
+    "en": "Bruising"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "Difficulty Swallowing"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "ঠাণ্ডা লাগা",
+    "en": "Chills"
+   },
+   {
+    "bn": "নাকের প্রদাহ",
+    "en": "Nasal Inflammation"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ওষুধের প্রতিক্রিয়া",
+  "disease_en": "Drug Reaction",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "প্রস্রাবে জ্বলন",
+    "en": "Burning Urination"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "lists burning urination",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "আমাশয়",
+  "disease_en": "Dysentery",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "পেট ফোলা",
+    "en": "Abdominal Bloating"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "রক্তাক্ত ডায়রিয়া",
+    "en": "Bloody Diarrhea"
+   },
+   {
+    "bn": "শুষ্ক ত্বক",
+    "en": "Dry Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "এনসেফালাইটিস",
+  "disease_en": "Encephalitis",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "অজ্ঞান হয়ে যাওয়া",
+    "en": "Fainting"
+   },
+   {
+    "bn": "কথা জড়িয়ে আসা",
+    "en": "Slurred Speech"
+   },
+   {
+    "bn": "খিঁচুনি",
+    "en": "Seizure"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "শরীর অবশ",
+    "en": "Numbness"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "এপিলেপসি",
+  "disease_en": "Epilepsy",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "উদ্বেগ",
+    "en": "Anxiety"
+   },
+   {
+    "bn": "খিঁচুনি",
+    "en": "Seizure"
+   },
+   {
+    "bn": "অজ্ঞান হয়ে যাওয়া",
+    "en": "Fainting"
+   },
+   {
+    "bn": "শক্ত পেশী",
+    "en": "Stiff Muscles"
+   },
+   {
+    "bn": "দেজা ভু",
+    "en": "Déjà Vu"
+   },
+   {
+    "bn": "সাময়িক বিভ্রান্তি",
+    "en": "Short Spells of Confusion"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ফাঙ্গাস",
+  "disease_en": "Fungal Infection",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "জ্বলুনি",
+    "en": "Burning Sensation"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "জিইআরডি",
+  "disease_en": "GERD",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অম্লতা",
+    "en": "Acidity"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "জিহ্বায় আলসার",
+    "en": "Tongue Ulcer"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "গ্যাস্ট্রোএন্টেরাইটিস",
+  "disease_en": "Gastroenteritis",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "পানিশূন্যতা",
+    "en": "Dehydration"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "গ্লুকোমা",
+  "disease_en": "Glaucoma",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "Blurred Vision"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain"
+   },
+   {
+    "bn": "চোখ লাল হওয়া",
+    "en": "Red Eyes"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "one row is only 'বমি', same as a brain haemorrhage row",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "গ্লসাইটিস",
+  "disease_en": "Glossitis",
+  "specialty": "Dental",
+  "department": "Dental",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অত্যধিক লালা নিঃসরণ",
+    "en": "Too Much Saliva"
+   },
+   {
+    "bn": "কালশিটে জিহ্বা",
+    "en": "Sore Tongue"
+   },
+   {
+    "bn": "কোমল জিহ্বা",
+    "en": "Tender Tongue"
+   },
+   {
+    "bn": "জিহ্বা ফোলা",
+    "en": "Swollen Tongue"
+   },
+   {
+    "bn": "কথা বলতে সমস্যা",
+    "en": "Speech Difficulty"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "গলগণ্ড",
+  "disease_en": "Goiter",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "কোষ্ঠকাঠিন্য",
+    "en": "Constipation"
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "Difficulty Swallowing"
+   },
+   {
+    "bn": "ঘাড়ে ফোলাভাব",
+    "en": "Swelling in the Neck"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   },
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "memory loss and dizziness in almost every row",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হার্ট অ্যাটাক",
+  "disease_en": "Heart Attack",
+  "specialty": "Cardiology",
+  "department": "Cardiology",
+  "app_specialty": "cardiology",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "Sweating"
+   },
+   {
+    "bn": "দ্রুত শ্বাস প্রশ্বাস",
+    "en": "Rapid Breathing"
+   },
+   {
+    "bn": "ভারীভাব",
+    "en": "Heaviness"
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Restlessness"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ঝিম ঝিম",
+    "en": "Light-headedness"
+   },
+   {
+    "bn": "বুকের মাঝে চাপ দিয়ে ব্যথা",
+    "en": "Pressing Pain in the Centre of the Chest"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হিমোফিলিয়া",
+  "disease_en": "Hemophilia",
+  "specialty": "Haematology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কালশিটে পড়া",
+    "en": "Bruising"
+   },
+   {
+    "bn": "অতিরিক্ত রক্তপাত",
+    "en": "Heavy Bleeding"
+   },
+   {
+    "bn": "গিরা ফুলে যাওয়া",
+    "en": "Swollen Joints"
+   },
+   {
+    "bn": "নাভি থেকে রক্ত পড়া",
+    "en": "Bleeding from the Navel"
+   },
+   {
+    "bn": "পায়ের গোড়ালি ফুলে যাওয়া",
+    "en": "Swollen Ankles"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হেপাটাইটিস এ",
+  "disease_en": "Hepatitis A",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "Dark Urine"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হেপাটাইটিস বি",
+  "disease_en": "Hepatitis B",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Restlessness"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "Dark Urine"
+   },
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হেপাটাইটিস সি",
+  "disease_en": "Hepatitis C",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "পারিবারিক ইতিহাস",
+    "en": "Family History"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হেপাটাইটিস ডি",
+  "disease_en": "Hepatitis D",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "Dark Urine"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হেপাটাইটিস ই",
+  "disease_en": "Hepatitis E",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কোমা",
+    "en": "Coma"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "Dark Urine"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "coma in every row",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "উচ্চ রক্তচাপ",
+  "disease_en": "High Blood Pressure",
+  "specialty": "Cardiology",
+  "department": "Cardiology",
+  "app_specialty": "cardiology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ফোকাস করতে-অক্ষমতা",
+    "en": "Trouble Concentrating"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance"
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হাইপারথাইরয়েডিজম",
+  "disease_en": "Hyperthyroidism",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অস্বাভাবিক ঋতুস্রাব",
+    "en": "Abnormal Menstruation"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "অধিক ক্ষুধা",
+    "en": "Excessive Hunger"
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "Sweating"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "দ্রুত নাড়ি স্পন্দন",
+    "en": "Rapid Pulse"
+   },
+   {
+    "bn": "মেজাজের তীব্র পরিবর্তন",
+    "en": "Strong Mood Swings"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হাইপোগ্লাইসেমিয়া",
+  "disease_en": "Hypoglycemia",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "অধিক ক্ষুধা",
+    "en": "Excessive Hunger"
+   },
+   {
+    "bn": "কথা জড়িয়ে আসা",
+    "en": "Slurred Speech"
+   },
+   {
+    "bn": "উদ্বেগ",
+    "en": "Anxiety"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "Sweating"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "পেট ফোলা",
+    "en": "Abdominal Bloating"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হাইপোথাইরয়েডিজম",
+  "disease_en": "Hypothyroidism",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অস্বাভাবিক ঋতুস্রাব",
+    "en": "Abnormal Menstruation"
+   },
+   {
+    "bn": "ওজন বৃদ্ধি",
+    "en": "Weight Gain"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ফোলা",
+    "en": "Swelling"
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness"
+   },
+   {
+    "bn": "মেজাজের তীব্র পরিবর্তন",
+    "en": "Strong Mood Swings"
+   },
+   {
+    "bn": "শরীর ঠান্ডা হয়ে যাওয়া",
+    "en": "Cold Body"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ইমপেটিগো",
+  "disease_en": "Impetigo",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   },
+   {
+    "bn": "ফোস্কা",
+    "en": "Fluid-filled Blisters"
+   },
+   {
+    "bn": "র‍্যাশ",
+    "en": "Rash"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ইনফ্লুয়েঞ্জা",
+  "disease_en": "Influenza",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "সর্দি",
+    "en": "Runny Nose"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "জন্ডিস",
+  "disease_en": "Jaundice",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "Dark Urine"
+   },
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাটির রঙের মল",
+    "en": "Clay-coloured Stool"
+   },
+   {
+    "bn": "শরীর ঠান্ডা হয়ে যাওয়া",
+    "en": "Cold Body"
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes"
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "Yellow Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "কুষ্ঠ",
+  "disease_en": "Leprosy",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চামড়ায় ফ্যাকাশে দাগ",
+    "en": "Pale Patches on the Skin"
+   },
+   {
+    "bn": "ত্বকে ছোট ছোট ফোঁড়া",
+    "en": "Small Boils on the Skin"
+   },
+   {
+    "bn": "পঙ্গু",
+    "en": "Disability"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "শরীর অবশ",
+    "en": "Numbness"
+   },
+   {
+    "bn": "শুষ্ক ত্বক",
+    "en": "Dry Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "লিউকোমিয়া",
+  "disease_en": "Leukemia",
+  "specialty": "Haematology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "অতিরিক্ত রক্তপাত",
+    "en": "Heavy Bleeding"
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "Sweating"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "বর্ধিত যকৃত",
+    "en": "Enlarged Liver"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ম্যালেরিয়া",
+  "disease_en": "Malaria",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "ঠাণ্ডা লাগা",
+    "en": "Chills"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "হাম",
+  "disease_en": "Measles",
+  "specialty": "Paediatrics",
+  "department": "Paediatrics",
+  "app_specialty": "paediatrics",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "মুখে সাদা দাগ",
+    "en": "White Spots on Mouth"
+   },
+   {
+    "bn": "সর্দি",
+    "en": "Runny Nose"
+   },
+   {
+    "bn": "স্বরভঙ্গ",
+    "en": "Hoarse Voice"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "মাইগ্রেন",
+  "disease_en": "Migraine",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অম্লতা",
+    "en": "Acidity"
+   },
+   {
+    "bn": "ঘাড় শক্ত",
+    "en": "Stiff Neck"
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "Blurred Vision"
+   },
+   {
+    "bn": "বদহজম",
+    "en": "Indigestion"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Restlessness"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "acidity and indigestion in almost every row",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "নিপাহ ভাইরাস",
+  "disease_en": "Nipah Virus",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "অজ্ঞান হয়ে যাওয়া",
+    "en": "Fainting"
+   },
+   {
+    "bn": "অত্যধিক লালা নিঃসরণ",
+    "en": "Too Much Saliva"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "আবোলতাবোল কথা বলা",
+    "en": "Confused Talk"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "অস্টিওআর্থারাইটিস",
+  "disease_en": "Osteoarthritis",
+  "specialty": "Orthopaedics",
+  "department": "Orthopaedics",
+  "app_specialty": "orthopaedics",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ঘাড় ব্যথা",
+    "en": "Neck Pain"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "Difficulty Walking"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ওটিটিস মিডিয়া",
+  "disease_en": "Otitis Media",
+  "specialty": "ENT",
+  "department": "ENT",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কথা শুনতে সমস্যা",
+    "en": "Hearing Difficulty"
+   },
+   {
+    "bn": "কান থেকে তরল নিষ্কাশন",
+    "en": "Discharge from the Ear"
+   },
+   {
+    "bn": "কানে ব্যথা",
+    "en": "Ear Pain"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "পক্ষাঘাত",
+  "disease_en": "Paralysis",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "কথা বলতে সমস্যা",
+    "en": "Speech Difficulty"
+   },
+   {
+    "bn": "শরীর অবশ",
+    "en": "Numbness"
+   },
+   {
+    "bn": "শক্ত পেশী",
+    "en": "Stiff Muscles"
+   },
+   {
+    "bn": "হাত ও পায়ে ব্যথা",
+    "en": "Pain in Arms and Legs"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ)",
+  "disease_en": "Paralysis (Brain Hemorrhage)",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "only vomiting and headache; no weakness or paralysis",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "পারকিনসন্স",
+  "disease_en": "Parkinsons",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "হাত পা শক্ত",
+    "en": "Stiff Arms and Legs"
+   },
+   {
+    "bn": "হাত পায়ে কাঁপুনি",
+    "en": "Trembling Hands and Feet"
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "পেপটিক আলসার",
+  "disease_en": "Peptic Ulcer",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বদহজম",
+    "en": "Indigestion"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "lists itching",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "প্লুরিসি",
+  "disease_en": "Pleurisy",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "নিমোনিয়া",
+  "disease_en": "Pneumonia",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   },
+   {
+    "bn": "কফ্",
+    "en": "Phlegm"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   },
+   {
+    "bn": "কাশির সঙ্গে রক্তপাত",
+    "en": "Coughing Blood"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "পোলিও",
+  "disease_en": "Polio",
+  "specialty": "Paediatrics",
+  "department": "Paediatrics",
+  "app_specialty": "paediatrics",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": false,
+  "note": "Bangladesh is certified polio-free (2014); symptom list is just a flu-like illness",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "সোরিয়াসিস",
+  "disease_en": "Psoriasis",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "নখে ছোট ছিদ্র",
+    "en": "Small Nail Pits"
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Skin Eruptions"
+   },
+   {
+    "bn": "শুষ্ক ত্বক",
+    "en": "Dry Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "পায়োরিয়া",
+  "disease_en": "Pyorrhea",
+  "specialty": "Dental",
+  "department": "Dental",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "অত্যধিক লালা নিঃসরণ",
+    "en": "Too Much Saliva"
+   },
+   {
+    "bn": "দাঁতের গোড়া আলগা",
+    "en": "Loose Teeth"
+   },
+   {
+    "bn": "মাড়ি হতে পূঁজ",
+    "en": "Pus from the Gums"
+   },
+   {
+    "bn": "মাড়িতে গর্ত",
+    "en": "Pockets in the Gums"
+   },
+   {
+    "bn": "মাড়িতে ফোড়া",
+    "en": "Gum Abscess"
+   },
+   {
+    "bn": "মাড়ির প্রদাহ",
+    "en": "Inflamed Gums"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "জলাতঙ্ক",
+  "disease_en": "Rabies",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "অত্যধিক লালা নিঃসরণ",
+    "en": "Too Much Saliva"
+   },
+   {
+    "bn": "অনিদ্রা",
+    "en": "Insomnia"
+   },
+   {
+    "bn": "কোমা",
+    "en": "Coma"
+   },
+   {
+    "bn": "খিঁচুনি",
+    "en": "Seizure"
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "Difficulty Swallowing"
+   },
+   {
+    "bn": "বাতাসের ভয়",
+    "en": "Fear of Air"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "রিকেট",
+  "disease_en": "Rickets",
+  "specialty": "Paediatrics",
+  "department": "Paediatrics",
+  "app_specialty": "paediatrics",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "দুর্বল অস্থিসন্ধি",
+    "en": "Weak Joints"
+   },
+   {
+    "bn": "পায়ের হাড়গুলি ধনুকের মত বাঁকা",
+    "en": "Bowed Legs"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "হাড় ভঙ্গুর",
+    "en": "Brittle Bones"
+   },
+   {
+    "bn": "দাঁত ভঙ্গুর",
+    "en": "Brittle Teeth"
+   },
+   {
+    "bn": "হাত ও পায়ে ব্যথা",
+    "en": "Pain in Arms and Legs"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "রিফট ভ্যালি ফিভার",
+  "disease_en": "Rift Valley Fever",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ঘাড় শক্ত",
+    "en": "Stiff Neck"
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain"
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": false,
+  "note": "not reported in Bangladesh",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "দাদ রোগ",
+  "disease_en": "Ringworm",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "app_specialty": "dermatology",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching"
+   },
+   {
+    "bn": "র‍্যাশ",
+    "en": "Rash"
+   },
+   {
+    "bn": "খসখসে ত্বক",
+    "en": "Rough Skin"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "স্ক্লেরোসিস",
+  "disease_en": "Sclerosis",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "Blurred Vision"
+   },
+   {
+    "bn": "দ্বিগুণ দৃষ্টি",
+    "en": "Double Vision"
+   },
+   {
+    "bn": "পক্ষাঘাত",
+    "en": "Paralysis"
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "Muscle Weakness"
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness"
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Restlessness"
+   },
+   {
+    "bn": "মুখ বাঁকা",
+    "en": "Facial Droop"
+   },
+   {
+    "bn": "মূত্রাশয়ের কর্মহীনতা",
+    "en": "Bladder Problems"
+   },
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "স্কার্ভি",
+  "disease_en": "Scurvy",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কালচে মাড়ি",
+    "en": "Dark Gums"
+   },
+   {
+    "bn": "ভঙ্গুর মাড়ি",
+    "en": "Fragile Gums"
+   },
+   {
+    "bn": "মাড়ি ফুলে ফেঁপে ওঠে",
+    "en": "Swollen Gums"
+   },
+   {
+    "bn": "মাড়িতে গর্ত",
+    "en": "Pockets in the Gums"
+   },
+   {
+    "bn": "মাড়ির প্রদাহ",
+    "en": "Inflamed Gums"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "সাইনোসাইটিস",
+  "disease_en": "Sinusitis",
+  "specialty": "ENT",
+  "department": "ENT",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া",
+    "en": "Less Smell and Taste"
+   },
+   {
+    "bn": "গলায় শ্লেষ্মা",
+    "en": "Mucus in the Throat"
+   },
+   {
+    "bn": "নাকের প্রদাহ",
+    "en": "Nasal Inflammation"
+   },
+   {
+    "bn": "ফোলা",
+    "en": "Swelling"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   },
+   {
+    "bn": "সর্দি",
+    "en": "Runny Nose"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "গুটিবসন্ত",
+  "disease_en": "Smallpox",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "পিঠে ব্যথা",
+    "en": "Back Pain"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   }
+  ],
+  "use_for_grounding": false,
+  "note": "eradicated worldwide (WHO, 1980)",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "স্ট্রোক",
+  "disease_en": "Stroke",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "কথা জড়িয়ে আসা",
+    "en": "Slurred Speech"
+   },
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems"
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance"
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness"
+   },
+   {
+    "bn": "মুখ বাঁকা",
+    "en": "Facial Droop"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "সোয়াইন ফ্লু",
+  "disease_en": "Swine Flu",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "Sore Throat"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   },
+   {
+    "bn": "সর্দি",
+    "en": "Runny Nose"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "চোখ দিয়ে পানি পড়া",
+    "en": "Watery Eyes"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ধনুষ্টঙ্কার",
+  "disease_en": "Tetanus",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": true,
+  "symptoms": [
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "Sweating"
+   },
+   {
+    "bn": "উচ্চ রক্তচাপ",
+    "en": "High Blood Pressure"
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "Difficulty Swallowing"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "দ্রুত নাড়ি স্পন্দন",
+    "en": "Rapid Pulse"
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ট্র্যাকোমা",
+  "disease_en": "Trachoma",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "আলোর প্রতি সংবেদনশীলতা",
+    "en": "Sensitivity to Light"
+   },
+   {
+    "bn": "কর্নিয়াল ক্ষতি",
+    "en": "Damage to the Cornea"
+   },
+   {
+    "bn": "চোখ দিয়ে পানি পড়া",
+    "en": "Watery Eyes"
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain"
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "Blurred Vision"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "যক্ষ্মা",
+  "disease_en": "Tuberculosis",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss"
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "কাশির সঙ্গে রক্তপাত",
+    "en": "Coughing Blood"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "গলায় শ্লেষ্মা",
+    "en": "Mucus in the Throat"
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "Sweating"
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever"
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain"
+   },
+   {
+    "bn": "শরীর ঠান্ডা হয়ে যাওয়া",
+    "en": "Cold Body"
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "টাইফয়েড",
+  "disease_en": "Typhoid",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "কাশি",
+    "en": "Cough"
+   },
+   {
+    "bn": "কোষ্ঠকাঠিন্য",
+    "en": "Constipation"
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite"
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea"
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever"
+   },
+   {
+    "bn": "নাড়ি স্পন্দন কমা",
+    "en": "Slow Pulse"
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain"
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting"
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache"
+   },
+   {
+    "bn": "র‍্যাশ",
+    "en": "Rash"
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "আলসার",
+  "disease_en": "Ulcer",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "খাওয়ার প্রতি অনীহা",
+    "en": "No Wish to Eat"
+   },
+   {
+    "bn": "পেট ফেঁপে থাকা",
+    "en": "Bloating"
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "Nausea"
+   },
+   {
+    "bn": "বুকজ্বালা",
+    "en": "Heartburn"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "মূত্রনালীর সংক্রমণ",
+  "disease_en": "Urinary Tract Infection",
+  "specialty": "Urology",
+  "department": "Medicine",
+  "app_specialty": "medicine",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "প্রস্রাবে জ্বলন",
+    "en": "Burning Urination"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "",
+  "reviewed_by_doctor": false
+ },
+ {
+  "disease_bn": "ভ্যারিকোস ভেইন",
+  "disease_en": "Varicose Vein",
+  "specialty": "Vascular surgery",
+  "department": "Surgery",
+  "app_specialty": "outside_app",
+  "urgent_in_source": false,
+  "symptoms": [
+   {
+    "bn": "ওজন বৃদ্ধি",
+    "en": "Weight Gain"
+   },
+   {
+    "bn": "কালশিটে পড়া",
+    "en": "Bruising"
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue"
+   }
+  ],
+  "use_for_grounding": true,
+  "note": "weight gain, fatigue, bruising; no swollen or visible veins",
+  "reviewed_by_doctor": false
+ }
+]
