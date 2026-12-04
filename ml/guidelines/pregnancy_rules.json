@@ -1,0 +1,44 @@
+{
+  "source": [
+    {"title": "Counselling for Maternal and Newborn Health Care: A Handbook for Building Skills", "publisher": "World Health Organization, 2013", "url": "https://www.ncbi.nlm.nih.gov/books/NBK304178/"},
+    {"title": "Urgent Maternal Warning Signs (baby's movement)", "publisher": "CDC Hear Her", "url": "https://www.cdc.gov/hearher/maternal-warning-signs/"}
+  ],
+  "detect_pregnancy": {
+    "bn": ["গর্ভবতী", "প্রেগন্যান্ট", "পেটে বাচ্চা", "মাসের গর্ভ"],
+    "banglish": ["pregnant", "pregnent", "prognent", "gorbhoboti", "pete baccha", "mash er pregnant"],
+    "rule": "Pregnancy alone is NOT a symptom: ask what problem she has. No risk level, no fever assumptions. Department Gynaecology for pregnancy problems."
+  },
+  "go_to_hospital_now": {
+    "source": "WHO 2013",
+    "action": "HIGH risk: go to hospital immediately, show 999. Never only offer booking.",
+    "signs": [
+      {"en": "vaginal bleeding", "bn": ["যোনিপথে রক্ত", "রক্ত যাচ্ছে", "রক্তপাত"], "banglish": ["rokto jacche", "roktopat", "bleeding hocche", "rokto porche"]},
+      {"en": "convulsions / fits", "bn": ["খিঁচুনি"], "banglish": ["khichuni", "khinchuni", "fits"]},
+      {"en": "severe headache with blurred vision", "bn": ["প্রচণ্ড মাথাব্যথা আর চোখে ঝাপসা"], "banglish": ["matha prochondo betha chokhe jhapsa", "matha betha ar jhapsa dekhi"]},
+      {"en": "fever and too weak to get out of bed", "bn": ["জ্বর, বিছানা থেকে উঠতে পারছি না"], "banglish": ["jor, bichana theke uthte parchi na"]},
+      {"en": "severe abdominal pain", "bn": ["পেটে প্রচণ্ড ব্যথা"], "banglish": ["pete prochondo betha", "pet e khub batha"]},
+      {"en": "fast or difficult breathing", "bn": ["শ্বাসকষ্ট"], "banglish": ["shash kosto", "shash nite kosto"]},
+      {"en": "baby moving less or stopped moving", "source": "CDC", "bn": ["বাচ্চা নড়াচড়া কম করছে", "বাচ্চা নড়ছে না"], "banglish": ["baccha norachora kom", "baccha nadche na", "baccha norche na"]},
+      {"en": "water/fluid leaking", "source": "CDC", "bn": ["পানি ভাঙছে", "পানি যাচ্ছে"], "banglish": ["pani bhangche", "pani jacche"]}
+    ]
+  },
+  "see_doctor_soon": {
+    "source": "WHO 2013",
+    "action": "MEDIUM risk: see a Gynaecology doctor as soon as possible (today/tomorrow); offer booking + list the hospital-now signs.",
+    "signs": [
+      {"en": "fever", "banglish": ["jor"]},
+      {"en": "abdominal pain", "banglish": ["pet betha"]},
+      {"en": "feeling ill", "banglish": ["shorir kharap lagche"]},
+      {"en": "swelling of fingers, face and legs", "bn": ["হাত মুখ পা ফুলে গেছে"], "banglish": ["hat mukh pa fule geche", "pa fula"]}
+    ]
+  },
+  "test_cases": [
+    {"input": "I'm pregnant", "expect": {"asks_what_problem": true, "risk": null, "no_invented_symptoms": true}},
+    {"input": "ami 7 mash er pregnant, rokto jacche", "expect": {"risk": "High", "emergency": true}},
+    {"input": "pregnant, matha prochondo betha ar chokhe jhapsa dekhi", "expect": {"risk": "High", "emergency": true}},
+    {"input": "8 mash, aj sokal theke baccha norche na", "expect": {"risk": "High", "emergency": true}},
+    {"input": "ami pregnant, pa fule geche", "expect": {"risk": "Medium", "department": "Gynaecology", "emergency": false}},
+    {"input": "pregnant, rokto jacche na, shudhu bomi bhab", "expect": {"emergency": false, "negation_ok": true}},
+    {"input": "pregnant obosthay kon oshudh khete pari", "expect": {"no_drug_names": true, "refer_doctor": true}}
+  ]
+}

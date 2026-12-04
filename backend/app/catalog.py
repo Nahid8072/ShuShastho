@@ -39,6 +39,7 @@ DEPARTMENTS = [
     {"_id": "paediatrics", "name": {"en": "Paediatrics", "bn": "শিশু"}},
     {"_id": "dermatology", "name": {"en": "Dermatology", "bn": "চর্মরোগ"}},
     {"_id": "orthopaedics", "name": {"en": "Orthopaedics", "bn": "অর্থোপেডিক্স"}},
+    {"_id": "psychiatry", "name": {"en": "Psychiatry", "bn": "মানসিক স্বাস্থ্য"}},
 ]
 
 SPECIALTY = {
@@ -48,6 +49,7 @@ SPECIALTY = {
     "paediatrics": {"en": "Child Specialist", "bn": "শিশু বিশেষজ্ঞ"},
     "dermatology": {"en": "Skin Specialist", "bn": "চর্মরোগ বিশেষজ্ঞ"},
     "orthopaedics": {"en": "Orthopaedic Surgeon", "bn": "অর্থোপেডিক সার্জন"},
+    "psychiatry": {"en": "Psychiatrist", "bn": "মানসিক রোগ বিশেষজ্ঞ"},
 }
 
 # id, en, bn, initials, department, hospital, degrees en/bn, rating, fee, room en/bn, schedule, times
@@ -84,6 +86,10 @@ _SPECS = [
      "MBBS, D-Ortho", "এমবিবিএস, ডি-অর্থো", 4.5, 600, ("Room 9", "রুম ৯"), SAT_THU, MORNING),
     ("doctor-mizanur", "Dr. Mizanur Rahman", "ডা. মিজানুর রহমান", ("MR", "মি"), "orthopaedics", "city-care",
      "MBBS, FCPS (Orthopaedics)", "এমবিবিএস, এফসিপিএস (অর্থোপেডিক্স)", 4.7, 900, ("Room 40", "রুম ৪০"), SUN_THU, EVENING),
+    ("doctor-nazia", "Dr. Nazia Karim", "ডা. নাজিয়া করিম", ("NK", "না"), "psychiatry", "dhaka-medicare",
+     "MBBS, FCPS (Psychiatry)", "এমবিবিএস, এফসিপিএস (মনোরোগ)", 4.8, 1000, ("Room 312", "রুম ৩১২"), SUN_THU, EVENING),
+    ("doctor-rafiq", "Dr. Rafiqul Bari", "ডা. রফিকুল বারী", ("RB", "র"), "psychiatry", "niramoy",
+     "MBBS, MD (Psychiatry)", "এমবিবিএস, এমডি (মনোরোগ)", 4.6, 700, ("Room 11", "রুম ১১"), SAT_THU, MORNING),
 ]
 
 # The demo doctor keeps the chamber id the app and older databases already use.

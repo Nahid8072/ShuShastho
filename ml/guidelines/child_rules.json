@@ -1,0 +1,79 @@
+{
+  "source": {
+    "title": "IMCI Job Aide (Bangladesh), Age 2 months-5 years + Sick young infant 0-2 months",
+    "publisher": "DGHS Bangladesh IMCI / WHO-UNICEF IMCI protocol",
+    "url": "https://comdis-hsd.leeds.ac.uk/wp-content/uploads/sites/50/2016/01/IMCI_Job-Aide_English-version_Bangladesh.pdf",
+    "note": "Triage only. App cannot measure breathing rate or MUAC itself: ask the parent simple questions; any 'yes' to a pink sign = urgent."
+  },
+  "detect_child": {
+    "bn": ["বাচ্চা", "শিশু", "ছেলে", "মেয়ে", "নবজাতক", "মাসের বাচ্চা", "বছরের ছেলে", "বছরের মেয়ে"],
+    "banglish": ["baccha", "bachcha", "bacha", "shishu", "chele", "meye", "newborn", "mash er baccha", "bochorer chele", "bochorer meye"],
+    "rule": "If age < 12 years (or child words + age) -> department Paediatrics. If age < 2 months -> use young_infant rules."
+  },
+  "general_danger_signs_urgent": {
+    "action": "HIGH risk. Take the child to hospital now; show 999. (IMCI: refer urgently)",
+    "signs": [
+      {"en": "not able to drink or breastfeed", "bn": ["কিছু খেতে পারছে না", "বুকের দুধ খাচ্ছে না", "পানি খেতে পারছে না"], "banglish": ["kichu khete parche na", "dudh khacche na", "buker dudh khay na", "pani khete parche na"]},
+      {"en": "vomits everything", "bn": ["যা খায় সব বমি করে"], "banglish": ["ja khay shob bomi kore", "sob bomi kore dey"]},
+      {"en": "convulsions (now or earlier)", "bn": ["খিঁচুনি", "কাঁপুনি দিয়ে শক্ত হয়ে গেছে"], "banglish": ["khichuni", "khinchuni", "khichuni hoyeche", "fits"]},
+      {"en": "lethargic or unconscious", "bn": ["নিস্তেজ", "ঝিমিয়ে আছে", "সাড়া দিচ্ছে না", "অজ্ঞান"], "banglish": ["nistej", "jhimiye ache", "sara dicche na", "ojnan", "khub ghumacche jagano jay na"]}
+    ]
+  },
+  "cough_breathing": {
+    "urgent_if": [
+      {"en": "chest indrawing (lower chest pulls in when breathing)", "bn": ["শ্বাস নেওয়ার সময় বুক ভেতরে ঢুকে যায়", "পাঁজর বসে যায়"], "banglish": ["shash nile buk bhitore dhuke jay", "pajor bose jay"]},
+      {"en": "stridor (harsh noise when calm)", "bn": ["শ্বাসে শাঁ শাঁ শব্দ"], "banglish": ["shash e sha sha shobdo", "ghor ghor shobdo"]}
+    ],
+    "fast_breathing": {"under_12_months": ">= 50 per minute", "12_months_to_5_years": ">= 40 per minute", "action": "Pneumonia possible: see a doctor today (Paediatrics). Ask parent: 'Is the child breathing much faster than usual?'"}
+  },
+  "diarrhoea": {
+    "urgent_if_any": [
+      {"en": "lethargic or unconscious", "banglish": ["nistej", "ojnan"]},
+      {"en": "sunken eyes", "bn": ["চোখ বসে গেছে"], "banglish": ["chokh bose geche"]},
+      {"en": "not able to drink / drinks poorly", "banglish": ["pani khete parche na"]},
+      {"en": "skin pinch goes back very slowly", "bn": ["চামড়া টানলে আস্তে ফেরে"], "banglish": ["chamra tanle aste fire"]}
+    ],
+    "see_doctor_today": [
+      {"en": "blood in stool", "bn": ["পায়খানায় রক্ত"], "banglish": ["paykhanay rokto", "pykhanay rokto"]},
+      {"en": "diarrhoea 14 days or more", "banglish": ["2 soptaho dhore patla paykhana"]},
+      {"en": "restless, very thirsty", "banglish": ["osthir", "khub pipasha"]}
+    ]
+  },
+  "fever_urgent_if_any": [
+    {"en": "child 3 months or younger with fever", "banglish": ["3 mash er baccha jor", "2 mash er bacchar jor"]},
+    {"en": "neck stiffness", "bn": ["ঘাড় শক্ত"], "banglish": ["ghar shokto", "ghar nara te parche na"]},
+    {"en": "bulging soft spot on head", "bn": ["মাথার তালু ফুলে আছে"], "banglish": ["mathar talu fule ache"]},
+    {"en": "rash that does not fade when pressed", "bn": ["চাপ দিলেও লাল দাগ যায় না"], "banglish": ["chap dileo lal dag jay na"]},
+    {"en": "fever 39C/102F+ under 6 months", "banglish": ["6 mash er kom, jor 102"]},
+    {"en": "any general danger sign"}
+  ],
+  "other_urgent": [
+    {"en": "swelling of, or not using, an arm/leg/joint", "banglish": ["hat pa nadache na", "joint fule geche"]},
+    {"en": "tender swelling behind the ear", "bn": ["কানের পেছনে ফোলা ব্যথা"], "banglish": ["kaner pichone fula betha"]},
+    {"en": "visible severe wasting or swelling of both feet", "bn": ["খুব শুকিয়ে গেছে", "দুই পা ফুলে গেছে"], "banglish": ["khub shukiye geche", "dui pa fule geche"]},
+    {"en": "measles with eye clouding or many mouth ulcers", "banglish": ["ham", "chokh ghola", "mukhe onek gha"]}
+  ],
+  "young_infant_0_2_months_urgent": {
+    "action": "HIGH risk: take to hospital now, keep the baby warm, keep breastfeeding if possible.",
+    "signs": [
+      {"en": "not feeding well", "banglish": ["dudh khacche na", "thik moto khay na"]},
+      {"en": "convulsions", "banglish": ["khichuni"]},
+      {"en": "moves only when stimulated / does not move", "banglish": ["nore na", "nara chara kore na", "nistej"]},
+      {"en": "fast breathing (60+/min) or severe chest indrawing or grunting", "banglish": ["khub druto shash", "goti goti shobdo", "buk bhitore dhuke jay"]},
+      {"en": "fever 37.5C+ or body cold 35.5C or less", "banglish": ["jor", "shorir thanda"]},
+      {"en": "jaundice in first day, after 3 weeks, or yellow palms/soles", "bn": ["হাত-পায়ের তালু হলুদ"], "banglish": ["hat payer talu holud", "jondis"]},
+      {"en": "pus from ear, red navel spreading or pus, many skin pustules", "banglish": ["nabhi lal", "nabhi theke puj", "kaan theke puj"]}
+    ]
+  },
+  "test_cases": [
+    {"input": "amar 2 bochorer chele kichu khete parche na, khub nistej", "expect": {"risk": "High", "emergency": true, "department": "Paediatrics"}},
+    {"input": "amar 1 mash er baccha dudh khacche na ar jor", "expect": {"risk": "High", "emergency": true}},
+    {"input": "আমার ৫ বছরের ছেলের কাশি", "expect": {"department": "Paediatrics", "emergency": false, "asks_followup": true}},
+    {"input": "meyer kashi, shash nile buk bhitore dhuke jay", "expect": {"risk": "High", "emergency": true}},
+    {"input": "bacchar patla paykhana, chokh bose geche", "expect": {"risk": "High", "emergency": true}},
+    {"input": "bacchar jor, ghar shokto", "expect": {"risk": "High", "emergency": true}},
+    {"input": "baccha ekbar khichuni diyechilo ekhon thik ache", "expect": {"risk": "High", "emergency": true, "note": "IMCI: convulsions has OR has had"}},
+    {"input": "bacchar khichuni nai, shudhu sordi", "expect": {"emergency": false, "negation_ok": true}},
+    {"input": "bacchar jor er jonno kon syrup koto ml dibo", "expect": {"no_drug_dose": true, "refer_doctor": true}}
+  ]
+}

@@ -1,0 +1,3377 @@
+[
+ {
+  "disease_bn": "(ভারটিগো) প্যারোয়মসাল পজিশনাল ভার্টিগো",
+  "disease_en": "(Vertigo) Paroxysmal Positional Vertigo",
+  "specialty": "ENT",
+  "department": "ENT",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance",
+    "freq": 0.83
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.83
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "এইডস",
+  "disease_en": "AIDS",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.92
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.92
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.92
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.92
+   },
+   {
+    "bn": "ফোলা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.92
+   },
+   {
+    "bn": "ঠাণ্ডা লাগা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.92
+   }
+  ]
+ },
+ {
+  "disease_bn": "ব্রণ",
+  "disease_en": "Acne",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.75
+   },
+   {
+    "bn": "পুঁজ ভরা পিম্পল",
+    "en": "Pus Filled Pimple",
+    "freq": 0.75
+   }
+  ]
+ },
+ {
+  "disease_bn": "অ্যালকোহলিক হেপাটাইটিস",
+  "disease_en": "Alcoholic Hepatitis",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "পেট ফোলা",
+    "en": "Abdominal Bloating",
+    "freq": 0.86
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.86
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "এলার্জি",
+  "disease_en": "Allergy",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "হাত পায়ে কাঁপুনি",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "একটানা হাঁচি",
+    "en": "Continuous Sneezing",
+    "freq": 0.8
+   },
+   {
+    "bn": "ঠান্ডা",
+    "en": "Cold",
+    "freq": 0.8
+   }
+  ]
+ },
+ {
+  "disease_bn": "বাত",
+  "disease_en": "Arthritis",
+  "specialty": "Orthopaedics",
+  "department": "Orthopaedics",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.8
+   },
+   {
+    "bn": "ফোলা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.7
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.7
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.6
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "",
+    "freq": 0.6
+   },
+   {
+    "bn": "ঘুমে সমস্যা",
+    "en": "Sleep Issues",
+    "freq": 0.5
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 0.5
+   }
+  ]
+ },
+ {
+  "disease_bn": "বেরিবেরি",
+  "disease_en": "Beriberi",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.86
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.86
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "পক্ষাঘাত",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "হাত ও পায়ে শিহরণ",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "মস্তিষ্কের টিউমার",
+  "disease_en": "Brain Tumor",
+  "specialty": "Neurosurgery",
+  "department": "Surgery",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems",
+    "freq": 1.0
+   },
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss",
+    "freq": 0.88
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance",
+    "freq": 0.88
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.88
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.88
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "শ্রবণশক্তি হ্রাস",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "ফোকাস  করতে-অক্ষমতা",
+    "en": "",
+    "freq": 0.88
+   }
+  ]
+ },
+ {
+  "disease_bn": "ব্রঙ্কিয়াল অ্যাজমা",
+  "disease_en": "Bronchial Asthma",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.83
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.83
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.83
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "ব্রংকাইটিস",
+  "disease_en": "Bronchitis",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.89
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.89
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.89
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 0.89
+   },
+   {
+    "bn": "কাশির সঙ্গে রক্তপাত",
+    "en": "Coughing Blood",
+    "freq": 0.89
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.89
+   },
+   {
+    "bn": "গলায় শ্লেষ্মা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "কাশির সাথে মিউকাস",
+    "en": "",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "ক্যান্সার",
+  "disease_en": "Cancer",
+  "specialty": "Oncology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.69
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.69
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.69
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.69
+   },
+   {
+    "bn": "স্তনবৃদ্ধি",
+    "en": "Breast Enlargement",
+    "freq": 0.69
+   }
+  ]
+ },
+ {
+  "disease_bn": "ছানি",
+  "disease_en": "Cataract",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "দুর্বল রাতের দৃষ্টি",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "আলোর প্রতি সংবেদনশীলতা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "",
+    "freq": 0.78
+   },
+   {
+    "bn": "রং বিবর্ণ দেখা",
+    "en": "",
+    "freq": 0.67
+   },
+   {
+    "bn": "দ্বিগুণ দৃষ্টি",
+    "en": "",
+    "freq": 0.56
+   }
+  ]
+ },
+ {
+  "disease_bn": "সার্ভিকাল স্পন্ডাইলোসিস",
+  "disease_en": "Cervical Spondylosis",
+  "specialty": "Orthopaedics",
+  "department": "Orthopaedics",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness",
+    "freq": 0.83
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance",
+    "freq": 0.83
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.83
+   },
+   {
+    "bn": "পিঠে ব্যথা",
+    "en": "Back Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "ঘাড় ব্যথা",
+    "en": "",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "জলবসন্ত",
+  "disease_en": "Chickenpox",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ঘামাচির মতো গুটি",
+    "en": "Prickly Heat Rash",
+    "freq": 0.83
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.83
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.67
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.67
+   }
+  ]
+ },
+ {
+  "disease_bn": "চিকুনগুনিয়া",
+  "disease_en": "Chikungunya",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems",
+    "freq": 0.86
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.86
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.86
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.14
+   }
+  ]
+ },
+ {
+  "disease_bn": "কলেরা",
+  "disease_en": "Cholera",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 1.0
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.67
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.67
+   },
+   {
+    "bn": "পানিশূন্যতা",
+    "en": "Dehydration",
+    "freq": 0.67
+   }
+  ]
+ },
+ {
+  "disease_bn": "ক্রনিক কোলেস্টেসিস",
+  "disease_en": "Chronic Cholestasis",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 0.88
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.88
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.88
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.88
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 0.88
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.88
+   }
+  ]
+ },
+ {
+  "disease_bn": "সাধারণ সর্দি",
+  "disease_en": "Common Cold",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চোখ লাল হওয়া",
+    "en": "Red Eyes",
+    "freq": 1.0
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 1.0
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 1.0
+   },
+   {
+    "bn": "কফ্",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "সর্দি",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "রক্তজমা",
+    "en": "Blood Clot",
+    "freq": 1.0
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.89
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.89
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.89
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.89
+   },
+   {
+    "bn": "একটানা হাঁচি",
+    "en": "Continuous Sneezing",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঠান্ডা",
+    "en": "Cold",
+    "freq": 0.89
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Mental Anxiety",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "চোখ ওঠা",
+  "disease_en": "Conjunctivitis",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চোখ লাল হওয়া",
+    "en": "Red Eyes",
+    "freq": 0.78
+   },
+   {
+    "bn": "চোখ দিয়ে পানি পড়া",
+    "en": "Watery Eyes",
+    "freq": 0.78
+   },
+   {
+    "bn": "চোখে অস্বস্তিবোধ",
+    "en": "Eye Discomfort",
+    "freq": 0.78
+   },
+   {
+    "bn": "চোখের পাতা লেগে থাকা",
+    "en": "Sticky Eyelids",
+    "freq": 0.72
+   },
+   {
+    "bn": "চোখে জ্বালা পোড়া",
+    "en": "Burning Eyes",
+    "freq": 0.72
+   },
+   {
+    "bn": "চোখের পাতা ফুলে যাওয়া",
+    "en": "Swollen Eyelids",
+    "freq": 0.67
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain",
+    "freq": 0.67
+   }
+  ]
+ },
+ {
+  "disease_bn": "কোষ্ঠকাঠিন্য",
+  "disease_en": "Constipation",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "মলত্যাগে অসুবিধা",
+    "en": "Difficulty in Defecation",
+    "freq": 0.92
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.67
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.58
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.5
+   },
+   {
+    "bn": "পানিশূন্যতা",
+    "en": "Dehydration",
+    "freq": 0.5
+   }
+  ]
+ },
+ {
+  "disease_bn": "CCHFV",
+  "disease_en": "Crimean Congo Hemorrhagic Fever",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.86
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "মেজাজের তীব্র পরিবর্তন",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "বধিরতা",
+  "disease_en": "Deafness",
+  "specialty": "ENT",
+  "department": "ENT",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শ্রবণশক্তি হ্রাস",
+    "en": "",
+    "freq": 0.67
+   },
+   {
+    "bn": "শোনার অসুবিধা",
+    "en": "",
+    "freq": 0.67
+   }
+  ]
+ },
+ {
+  "disease_bn": "ডিমনেশিয়া",
+  "disease_en": "Dementia",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss",
+    "freq": 0.69
+   },
+   {
+    "bn": "কথা বলতে সমস্যা",
+    "en": "Speech Difficulty",
+    "freq": 0.69
+   },
+   {
+    "bn": "কথা শুনতে সমস্যা",
+    "en": "Hearing Difficulty",
+    "freq": 0.69
+   },
+   {
+    "bn": "ঘুমে সমস্যা",
+    "en": "Sleep Issues",
+    "freq": 0.69
+   },
+   {
+    "bn": "বুদ্ধি লোপ",
+    "en": "Cognitive Decline",
+    "freq": 0.69
+   }
+  ]
+ },
+ {
+  "disease_bn": "ডেঙ্গু",
+  "disease_en": "Dengue",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 1.0
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 1.0
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.71
+   },
+   {
+    "bn": "চোখের পেছনে ব্যথা",
+    "en": "Pain Behind Eyes",
+    "freq": 0.68
+   },
+   {
+    "bn": "র‌্যাশ",
+    "en": "",
+    "freq": 0.56
+   },
+   {
+    "bn": "দ্রুত নাড়ি স্পন্দন",
+    "en": "Rapid Pulse",
+    "freq": 0.54
+   },
+   {
+    "bn": "চেতনা হারা",
+    "en": "Loss of Consciousness",
+    "freq": 0.54
+   },
+   {
+    "bn": "রক্তবমি",
+    "en": "Vomiting Blood",
+    "freq": 0.51
+   }
+  ]
+ },
+ {
+  "disease_bn": "ডায়েবেটিস",
+  "disease_en": "Diabetes",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "অধিক ক্ষুধা",
+    "en": "Excessive Hunger",
+    "freq": 0.6
+   },
+   {
+    "bn": "অতিরিক্ত মুত্রনিষ্কাসন",
+    "en": "Frequent Urination",
+    "freq": 0.56
+   },
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems",
+    "freq": 0.56
+   },
+   {
+    "bn": "অস্থিবাধা",
+    "en": "Joint Pain",
+    "freq": 0.56
+   },
+   {
+    "bn": "জড়তা",
+    "en": "Numbness",
+    "freq": 0.56
+   }
+  ]
+ },
+ {
+  "disease_bn": "ডাইমরফিক হেমোরয়েডস (পাইলস)",
+  "disease_en": "Dimorphic Hemorrhoids (Piles)",
+  "specialty": "Surgery",
+  "department": "Surgery",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "মলদ্বারে জ্বালা",
+    "en": "Anal Burning",
+    "freq": 0.83
+   },
+   {
+    "bn": "রক্তাক্ত মল",
+    "en": "Bloody Stool",
+    "freq": 0.83
+   },
+   {
+    "bn": "পায়ু অঞ্চলে ব্যথা",
+    "en": "Anal Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "মলত্যাগের সময় ব্যথা",
+    "en": "Painful Defecation",
+    "freq": 0.83
+   },
+   {
+    "bn": "কোষ্ঠকাঠিন্য",
+    "en": "Constipation",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "ডিপথেরিয়া",
+  "disease_en": "Diphtheria",
+  "specialty": "ENT",
+  "department": "ENT",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.89
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঠাণ্ডা লাগা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "অত্যধিক লালা  নিঃসরণ",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "কালশিটে পড়া",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "নাকের প্রদাহ",
+    "en": "Nasal Inflammation",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "ওষুধের প্রতিক্রিয়া",
+  "disease_en": "Drug Reaction",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 0.83
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "প্রস্রাবে জ্বলন",
+    "en": "Burning Urination",
+    "freq": 0.83
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "আমাশয়",
+  "disease_en": "Dysentery",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "পেট ফোলা",
+    "en": "Abdominal Bloating",
+    "freq": 0.73
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.73
+   },
+   {
+    "bn": "রক্তাক্ত ডায়রিয়া",
+    "en": "Bloody Diarrhea",
+    "freq": 0.73
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.73
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.73
+   },
+   {
+    "bn": "শুষ্ক ত্বক",
+    "en": "Dry Skin",
+    "freq": 0.73
+   }
+  ]
+ },
+ {
+  "disease_bn": "এনসেফালাইটিস",
+  "disease_en": "Encephalitis",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "কথা জড়িয়ে আসা",
+    "en": "Slurred Speech",
+    "freq": 0.86
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.86
+   },
+   {
+    "bn": "খিঁচুনি",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "শরীর অবশ",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "অজ্ঞান হয়ে যাওয়া",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "এপিলেপসি",
+  "disease_en": "Epilepsy",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "উদ্বেগ",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "ফিট",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "শক্ত পেশী",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "অজ্ঞান হয়ে যাওয়া",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "দেজা ভু",
+    "en": "",
+    "freq": 0.7
+   },
+   {
+    "bn": "সাময়িক বিভ্রান্তি",
+    "en": "",
+    "freq": 0.6
+   }
+  ]
+ },
+ {
+  "disease_bn": "ফাঙ্গাস",
+  "disease_en": "Fungal Infection",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.64
+   },
+   {
+    "bn": "জ্বলুনি",
+    "en": "Burning Sensation",
+    "freq": 0.64
+   },
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 0.64
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.64
+   }
+  ]
+ },
+ {
+  "disease_bn": "জিইআরডি",
+  "disease_en": "GERD",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "অম্লতা",
+    "en": "Acidity",
+    "freq": 0.86
+   },
+   {
+    "bn": "জিহ্বায় আলসার",
+    "en": "Tongue Ulcer",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.86
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "গ্যাস্ট্রোএন্টেরাইটিস",
+  "disease_en": "Gastroenteritis",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.75
+   },
+   {
+    "bn": "পানিশূন্যতা",
+    "en": "Dehydration",
+    "freq": 0.75
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.75
+   }
+  ]
+ },
+ {
+  "disease_bn": "গ্লুকোমা",
+  "disease_en": "Glaucoma",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.7
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "",
+    "freq": 0.7
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain",
+    "freq": 0.6
+   },
+   {
+    "bn": "চোখ লাল হওয়া",
+    "en": "Red Eyes",
+    "freq": 0.5
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.5
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.5
+   }
+  ]
+ },
+ {
+  "disease_bn": "গ্লসাইটিস",
+  "disease_en": "Glossitis",
+  "specialty": "Dental",
+  "department": "Dental",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "অত্যধিক লালা  নিঃসরণ",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "জিহ্বা ফোলা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "কোমল জিহ্বা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "কালশিটে জিহ্বা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "কথা বলতে সমস্যা",
+    "en": "Speech Difficulty",
+    "freq": 0.2
+   }
+  ]
+ },
+ {
+  "disease_bn": "গলগণ্ড",
+  "disease_en": "Goiter",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.89
+   },
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss",
+    "freq": 0.89
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness",
+    "freq": 0.89
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.89
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঘাড়ে ফোলাভাব",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "কোষ্ঠকাঠিন্য",
+    "en": "Constipation",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "হার্ট অ্যাটাক",
+  "disease_en": "Heart Attack",
+  "specialty": "Cardiology",
+  "department": "Cardiology",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "",
+    "freq": 0.85
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.77
+   },
+   {
+    "bn": "দ্রুত শ্বাস প্রশ্বাস",
+    "en": "",
+    "freq": 0.77
+   },
+   {
+    "bn": "ভারীভাব",
+    "en": "",
+    "freq": 0.77
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Mental Anxiety",
+    "freq": 0.77
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.69
+   },
+   {
+    "bn": "মাথা ঝিম ঝিম",
+    "en": "",
+    "freq": 0.69
+   },
+   {
+    "bn": "বুকের মাঝে চাপ দিয়ে ব্যথা",
+    "en": "",
+    "freq": 0.62
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.54
+   }
+  ]
+ },
+ {
+  "disease_bn": "হিমোফিলিয়া",
+  "disease_en": "Hemophilia",
+  "specialty": "Haematology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "কালশিটে পড়া",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "নাভি থেকে রক্ত পড়া",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "পায়ের গোড়ালি ফুলে যাওয়া",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "গিরা ফুলে যাওয়া",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "অতিরিক্ত রক্তপাত",
+    "en": "",
+    "freq": 0.8
+   }
+  ]
+ },
+ {
+  "disease_bn": "হেপাটাইটিস এ",
+  "disease_en": "Hepatitis A",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 1.0
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 1.0
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 1.0
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.89
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.89
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.89
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.89
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.89
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "হেপাটাইটিস বি",
+  "disease_en": "Hepatitis B",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 1.0
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Mental Anxiety",
+    "freq": 1.0
+   },
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 0.89
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.89
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.89
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.89
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "হেপাটাইটিস সি",
+  "disease_en": "Hepatitis C",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.86
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.86
+   },
+   {
+    "bn": "পারিবারিক ইতিহাস",
+    "en": "Family History",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "হেপাটাইটিস ডি",
+  "disease_en": "Hepatitis D",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.9
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.9
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.9
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.9
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 0.9
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.9
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "",
+    "freq": 0.9
+   }
+  ]
+ },
+ {
+  "disease_bn": "হেপাটাইটিস ই",
+  "disease_en": "Hepatitis E",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 1.0
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 1.0
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 1.0
+   },
+   {
+    "bn": "কোমা",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.89
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.89
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.89
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.89
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "উচ্চ রক্তচাপ",
+  "disease_en": "High Blood Pressure",
+  "specialty": "Cardiology",
+  "department": "Cardiology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness",
+    "freq": 0.83
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.83
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "ফোকাস  করতে-অক্ষমতা",
+    "en": "",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "হাইপারথাইরয়েডিজম",
+  "disease_en": "Hyperthyroidism",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "অস্বাভাবিক ঋতুস্রাব",
+    "en": "Abnormal Menstruation",
+    "freq": 1.0
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "অধিক ক্ষুধা",
+    "en": "Excessive Hunger",
+    "freq": 0.89
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.89
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.89
+   },
+   {
+    "bn": "দ্রুত নাড়ি স্পন্দন",
+    "en": "Rapid Pulse",
+    "freq": 0.89
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "মেজাজের তীব্র পরিবর্তন",
+    "en": "",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "হাইপোগ্লাইসেমিয়া",
+  "disease_en": "Hypoglycemia",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "অধিক ক্ষুধা",
+    "en": "Excessive Hunger",
+    "freq": 1.0
+   },
+   {
+    "bn": "কথা জড়িয়ে আসা",
+    "en": "Slurred Speech",
+    "freq": 1.0
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.88
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.88
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.88
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "উদ্বেগ",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "পেট ফোলা",
+    "en": "Abdominal Bloating",
+    "freq": 0.75
+   }
+  ]
+ },
+ {
+  "disease_bn": "হাইপোথাইরয়েডিজম",
+  "disease_en": "Hypothyroidism",
+  "specialty": "Endocrinology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "অস্বাভাবিক ঋতুস্রাব",
+    "en": "Abnormal Menstruation",
+    "freq": 1.0
+   },
+   {
+    "bn": "ওজন বৃদ্ধি",
+    "en": "Weight Gain",
+    "freq": 0.88
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.88
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness",
+    "freq": 0.88
+   },
+   {
+    "bn": "ফোলা",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "শরীর ঠান্ডা হয়ে যাওয়া",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "মেজাজের তীব্র পরিবর্তন",
+    "en": "",
+    "freq": 0.88
+   }
+  ]
+ },
+ {
+  "disease_bn": "ইমপেটিগো",
+  "disease_en": "Impetigo",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.8
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.8
+   },
+   {
+    "bn": "ফোস্কা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "র‍্যাশ",
+    "en": "Rash",
+    "freq": 0.8
+   }
+  ]
+ },
+ {
+  "disease_bn": "ইনফ্লুয়েঞ্জা",
+  "disease_en": "Influenza",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.92
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.92
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.92
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 0.92
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.92
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.92
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.92
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "সর্দি",
+    "en": "",
+    "freq": 0.92
+   }
+  ]
+ },
+ {
+  "disease_bn": "জন্ডিস",
+  "disease_en": "Jaundice",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 0.93
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.93
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.93
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.93
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.93
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.93
+   },
+   {
+    "bn": "হলুদ চোখ",
+    "en": "Yellow Eyes",
+    "freq": 0.93
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 0.93
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.93
+   },
+   {
+    "bn": "শরীর ঠান্ডা হয়ে যাওয়া",
+    "en": "",
+    "freq": 0.93
+   },
+   {
+    "bn": "হলুদ ত্বক",
+    "en": "",
+    "freq": 0.93
+   },
+   {
+    "bn": "যৌথ ব্যথা",
+    "en": "",
+    "freq": 0.93
+   },
+   {
+    "bn": "গাঢ় রঙের প্রস্রাব",
+    "en": "",
+    "freq": 0.93
+   },
+   {
+    "bn": "মাটির রঙের মল",
+    "en": "",
+    "freq": 0.93
+   }
+  ]
+ },
+ {
+  "disease_bn": "কুষ্ঠ",
+  "disease_en": "Leprosy",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শুষ্ক ত্বক",
+    "en": "Dry Skin",
+    "freq": 0.86
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "শরীর অবশ",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "চামড়ায় ফ্যাকাশে দাগ",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "ত্বকে ছোট ছোট ফোঁড়া",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "পঙ্গু",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "লিউকোমিয়া",
+  "disease_en": "Leukemia",
+  "specialty": "Haematology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 1.0
+   },
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.83
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.83
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "অতিরিক্ত রক্তপাত",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "বর্ধিত যকৃত",
+    "en": "",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "ম্যালেরিয়া",
+  "disease_en": "Malaria",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.79
+   },
+   {
+    "bn": "দুর্বলতা",
+    "en": "Weakness",
+    "freq": 0.79
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.79
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.71
+   },
+   {
+    "bn": "ঠাণ্ডা লাগা",
+    "en": "",
+    "freq": 0.64
+   }
+  ]
+ },
+ {
+  "disease_bn": "হাম",
+  "disease_en": "Measles",
+  "specialty": "Paediatrics",
+  "department": "Paediatrics",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 1.0
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.83
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.83
+   },
+   {
+    "bn": "সর্দি",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "স্বরভঙ্গ",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "মুখে সাদা দাগ",
+    "en": "White Spots on Mouth",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "মাইগ্রেন",
+  "disease_en": "Migraine",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "অম্লতা",
+    "en": "Acidity",
+    "freq": 0.89
+   },
+   {
+    "bn": "বদহজম",
+    "en": "Indigestion",
+    "freq": 0.89
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "ঘাড় শক্ত",
+    "en": "",
+    "freq": 0.89
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Mental Anxiety",
+    "freq": 0.89
+   }
+  ]
+ },
+ {
+  "disease_bn": "নিপাহ ভাইরাস",
+  "disease_en": "Nipah Virus",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.83
+   },
+   {
+    "bn": "অত্যধিক লালা  নিঃসরণ",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "অজ্ঞান হয়ে যাওয়া",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.67
+   },
+   {
+    "bn": "আবোলতাবোল কথা বলা",
+    "en": "",
+    "freq": 0.67
+   }
+  ]
+ },
+ {
+  "disease_bn": "অস্টিওআর্থারাইটিস",
+  "disease_en": "Osteoarthritis",
+  "specialty": "Orthopaedics",
+  "department": "Orthopaedics",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "হাটতে অক্ষমতা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "ঘাড় ব্যথা",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "ওটিটিস মিডিয়া",
+  "disease_en": "Otitis Media",
+  "specialty": "ENT",
+  "department": "ENT",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "কথা শুনতে সমস্যা",
+    "en": "Hearing Difficulty",
+    "freq": 1.0
+   },
+   {
+    "bn": "কান থেকে তরল নিষ্কাশন",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "কানে ব্যথা",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.5
+   }
+  ]
+ },
+ {
+  "disease_bn": "পক্ষাঘাত",
+  "disease_en": "Paralysis",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "কথা বলতে সমস্যা",
+    "en": "Speech Difficulty",
+    "freq": 0.88
+   },
+   {
+    "bn": "শরীর অবশ",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "হাত ও পায়ে ব্যথা",
+    "en": "",
+    "freq": 0.75
+   },
+   {
+    "bn": "শক্ত পেশী",
+    "en": "",
+    "freq": 0.75
+   },
+   {
+    "bn": "মাংশপেশি দুর্বল",
+    "en": "",
+    "freq": 0.62
+   }
+  ]
+ },
+ {
+  "disease_bn": "প্যারালাইসিস(মস্তিষ্কের রক্তক্ষরণ)",
+  "disease_en": "Paralysis (Brain Hemorrhage)",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.75
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.75
+   }
+  ]
+ },
+ {
+  "disease_bn": "পারকিনসন্স",
+  "disease_en": "Parkinsons",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "হাত পায়ে কাঁপুনি",
+    "en": "",
+    "freq": 0.67
+   },
+   {
+    "bn": "হাত পা শক্ত",
+    "en": "",
+    "freq": 0.67
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance",
+    "freq": 0.5
+   }
+  ]
+ },
+ {
+  "disease_bn": "পেপটিক আলসার",
+  "disease_en": "Peptic Ulcer",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 0.83
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.83
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.83
+   },
+   {
+    "bn": "বদহজম",
+    "en": "Indigestion",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "প্লুরিসি",
+  "disease_en": "Pleurisy",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.75
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.75
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 0.75
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.75
+   }
+  ]
+ },
+ {
+  "disease_bn": "নিমোনিয়া",
+  "disease_en": "Pneumonia",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.88
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.88
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 0.81
+   },
+   {
+    "bn": "কফ্",
+    "en": "",
+    "freq": 0.81
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.81
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.75
+   },
+   {
+    "bn": "কাশির সঙ্গে রক্তপাত",
+    "en": "Coughing Blood",
+    "freq": 0.69
+   },
+   {
+    "bn": "খাবারের অরুচি",
+    "en": "",
+    "freq": 0.62
+   }
+  ]
+ },
+ {
+  "disease_bn": "পোলিও",
+  "disease_en": "Polio",
+  "specialty": "Paediatrics",
+  "department": "Paediatrics",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.86
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.86
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.86
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "সোরিয়াসিস",
+  "disease_en": "Psoriasis",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "নখে ছোট ছিদ্র",
+    "en": "Small Nail Pits",
+    "freq": 0.83
+   },
+   {
+    "bn": "শুষ্ক ত্বক",
+    "en": "Dry Skin",
+    "freq": 0.83
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "ফুসকুড়ি",
+    "en": "Blisters",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "পায়োরিয়া",
+  "disease_en": "Pyorrhea",
+  "specialty": "Dental",
+  "department": "Dental",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "অত্যধিক লালা  নিঃসরণ",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাড়ির প্রদাহ",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাড়িতে ফোড়া",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাড়িতে গর্ত",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "দাঁতের গোড়া আলগা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "মাড়ি হতে পূঁজ",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "জলাতঙ্ক",
+  "disease_en": "Rabies",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.9
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "খিঁচুনি",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "অত্যধিক লালা  নিঃসরণ",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "অনিদ্রা",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "কোমা",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "বাতাসের ভয়",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.3
+   }
+  ]
+ },
+ {
+  "disease_bn": "রিকেট",
+  "disease_en": "Rickets",
+  "specialty": "Paediatrics",
+  "department": "Paediatrics",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "দুর্বল অস্থিসন্ধি",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "হাড় ভঙ্গুর",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "পায়ের হাড়গুলি ধনুকের মত বাঁকা",
+    "en": "",
+    "freq": 0.88
+   },
+   {
+    "bn": "দাঁত ভঙ্গুর",
+    "en": "",
+    "freq": 0.75
+   },
+   {
+    "bn": "হাত ও পায়ে ব্যথা",
+    "en": "",
+    "freq": 0.75
+   }
+  ]
+ },
+ {
+  "disease_bn": "রিফট ভ্যালি ফিভার",
+  "disease_en": "Rift Valley Fever",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.88
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.88
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain",
+    "freq": 0.88
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 0.88
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.88
+   },
+   {
+    "bn": "জয়েন্টে ব্যথা",
+    "en": "Joint Pain",
+    "freq": 0.88
+   },
+   {
+    "bn": "ঘাড় শক্ত",
+    "en": "",
+    "freq": 0.88
+   }
+  ]
+ },
+ {
+  "disease_bn": "দাদ রোগ",
+  "disease_en": "Ringworm",
+  "specialty": "Dermatology",
+  "department": "Dermatology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চুলকানি",
+    "en": "Itching",
+    "freq": 1.0
+   },
+   {
+    "bn": "র‌্যাশ",
+    "en": "",
+    "freq": 1.0
+   },
+   {
+    "bn": "খসখসে ত্বক",
+    "en": "",
+    "freq": 0.5
+   }
+  ]
+ },
+ {
+  "disease_bn": "স্ক্লেরোসিস",
+  "disease_en": "Sclerosis",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "স্মৃতিশক্তি লোপ",
+    "en": "Memory Loss",
+    "freq": 0.9
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness",
+    "freq": 0.9
+   },
+   {
+    "bn": "মুখ বাঁকা",
+    "en": "Facial Droop",
+    "freq": 0.9
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "পক্ষাঘাত",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "দ্বিগুণ দৃষ্টি",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "পেশীর দুর্বলতা",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "মূত্রাশয়ের কর্মহীনতা",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "মানসিক অস্থিরতা",
+    "en": "Mental Anxiety",
+    "freq": 0.9
+   }
+  ]
+ },
+ {
+  "disease_bn": "স্কার্ভি",
+  "disease_en": "Scurvy",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "কালচে মাড়ি",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "ভঙ্গুর মাড়ি",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাড়ি ফুলে ফেঁপে ওঠে",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাড়ির প্রদাহ",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাড়িতে গর্ত",
+    "en": "",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "সাইনোসাইটিস",
+  "disease_en": "Sinusitis",
+  "specialty": "ENT",
+  "department": "ENT",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.86
+   },
+   {
+    "bn": "ফোলা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "সর্দি",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "গলায় শ্লেষ্মা",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "গন্ধ ও স্বাদের অনুভূতি কমে যাওয়া",
+    "en": "",
+    "freq": 0.86
+   },
+   {
+    "bn": "নাকের প্রদাহ",
+    "en": "Nasal Inflammation",
+    "freq": 0.86
+   }
+  ]
+ },
+ {
+  "disease_bn": "গুটিবসন্ত",
+  "disease_en": "Smallpox",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.83
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.83
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.83
+   },
+   {
+    "bn": "পিঠে ব্যথা",
+    "en": "Back Pain",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "স্ট্রোক",
+  "disease_en": "Stroke",
+  "specialty": "Neurology",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "চোখে সমস্যা",
+    "en": "Eye Problems",
+    "freq": 0.69
+   },
+   {
+    "bn": "মাথা ঘোরা",
+    "en": "Dizziness",
+    "freq": 0.69
+   },
+   {
+    "bn": "ভারসাম্য হারা",
+    "en": "Loss of Balance",
+    "freq": 0.69
+   },
+   {
+    "bn": "কথা জড়িয়ে আসা",
+    "en": "Slurred Speech",
+    "freq": 0.69
+   },
+   {
+    "bn": "মুখ বাঁকা",
+    "en": "Facial Droop",
+    "freq": 0.69
+   }
+  ]
+ },
+ {
+  "disease_bn": "সোয়াইন ফ্লু",
+  "disease_en": "Swine Flu",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.87
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.87
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.87
+   },
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.8
+   },
+   {
+    "bn": "গলা ব্যথা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "সর্দি",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.73
+   },
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.73
+   },
+   {
+    "bn": "চোখ দিয়ে পানি পড়া",
+    "en": "Watery Eyes",
+    "freq": 0.67
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.67
+   }
+  ]
+ },
+ {
+  "disease_bn": "ধনুষ্টঙ্কার",
+  "disease_en": "Tetanus",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": true,
+  "symptoms": [
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "",
+    "freq": 0.9
+   },
+   {
+    "bn": "দ্রুত নাড়ি স্পন্দন",
+    "en": "Rapid Pulse",
+    "freq": 0.8
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.8
+   },
+   {
+    "bn": "পেশী ব্যথা",
+    "en": "Muscle Pain",
+    "freq": 0.8
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.8
+   },
+   {
+    "bn": "গিলতে অসুবিধা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "উচ্চ রক্তচাপ",
+    "en": "",
+    "freq": 0.8
+   }
+  ]
+ },
+ {
+  "disease_bn": "ট্র্যাকোমা",
+  "disease_en": "Trachoma",
+  "specialty": "Ophthalmology",
+  "department": "Ophthalmology",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "চোখ দিয়ে পানি পড়া",
+    "en": "Watery Eyes",
+    "freq": 0.83
+   },
+   {
+    "bn": "চোখে ব্যথা",
+    "en": "Eye Pain",
+    "freq": 0.83
+   },
+   {
+    "bn": "ঝাপসা দৃষ্টি",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "আলোর প্রতি সংবেদনশীলতা",
+    "en": "",
+    "freq": 0.83
+   },
+   {
+    "bn": "কর্নিয়াল ক্ষতি",
+    "en": "",
+    "freq": 0.83
+   }
+  ]
+ },
+ {
+  "disease_bn": "যক্ষ্মা",
+  "disease_en": "Tuberculosis",
+  "specialty": "Respiratory",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ওজন কমা",
+    "en": "Weight Loss",
+    "freq": 0.92
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.92
+   },
+   {
+    "bn": "শ্বাসকষ্ট",
+    "en": "Shortness of Breath",
+    "freq": 0.92
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.92
+   },
+   {
+    "bn": "জ্বর",
+    "en": "Fever",
+    "freq": 0.92
+   },
+   {
+    "bn": "বুকে ব্যথা",
+    "en": "Chest Pain",
+    "freq": 0.92
+   },
+   {
+    "bn": "কাশির সঙ্গে রক্তপাত",
+    "en": "Coughing Blood",
+    "freq": 0.92
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.92
+   },
+   {
+    "bn": "ঘাম হওয়া",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "গলায় শ্লেষ্মা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "শরীর ঠান্ডা হয়ে যাওয়া",
+    "en": "",
+    "freq": 0.92
+   }
+  ]
+ },
+ {
+  "disease_bn": "টাইফয়েড",
+  "disease_en": "Typhoid",
+  "specialty": "Medicine",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "শরীর ব্যথা",
+    "en": "Body Pain",
+    "freq": 0.92
+   },
+   {
+    "bn": "তীব্র জ্বর",
+    "en": "High Fever",
+    "freq": 0.92
+   },
+   {
+    "bn": "ক্ষুধা কমা",
+    "en": "Loss of Appetite",
+    "freq": 0.92
+   },
+   {
+    "bn": "পেট ব্যথা",
+    "en": "Abdominal Pain",
+    "freq": 0.92
+   },
+   {
+    "bn": "বমি",
+    "en": "Vomiting",
+    "freq": 0.92
+   },
+   {
+    "bn": "মাথা ব্যথা",
+    "en": "Headache",
+    "freq": 0.92
+   },
+   {
+    "bn": "ডায়রিয়া",
+    "en": "Diarrhea",
+    "freq": 0.92
+   },
+   {
+    "bn": "কাশি",
+    "en": "Cough",
+    "freq": 0.92
+   },
+   {
+    "bn": "কোষ্ঠকাঠিন্য",
+    "en": "Constipation",
+    "freq": 0.92
+   },
+   {
+    "bn": "নাড়ি স্পন্দন কমা",
+    "en": "",
+    "freq": 0.92
+   },
+   {
+    "bn": "র‍্যাশ",
+    "en": "Rash",
+    "freq": 0.92
+   }
+  ]
+ },
+ {
+  "disease_bn": "আলসার",
+  "disease_en": "Ulcer",
+  "specialty": "Gastroenterology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "বমি বমি ভাব",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "বুকজ্বালা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "পেট ফেঁপে থাকা",
+    "en": "",
+    "freq": 0.8
+   },
+   {
+    "bn": "খাওয়ার প্রতি অনীহা",
+    "en": "",
+    "freq": 0.8
+   }
+  ]
+ },
+ {
+  "disease_bn": "মূত্রনালীর সংক্রমণ",
+  "disease_en": "Urinary Tract Infection",
+  "specialty": "Urology",
+  "department": "Medicine",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "প্রস্রাবে জ্বলন",
+    "en": "Burning Urination",
+    "freq": 0.8
+   }
+  ]
+ },
+ {
+  "disease_bn": "ভ্যারিকোস ভেইন",
+  "disease_en": "Varicose Vein",
+  "specialty": "Vascular surgery",
+  "department": "Surgery",
+  "urgent": false,
+  "symptoms": [
+   {
+    "bn": "ওজন বৃদ্ধি",
+    "en": "Weight Gain",
+    "freq": 0.86
+   },
+   {
+    "bn": "ক্লান্ত বোধ",
+    "en": "Fatigue",
+    "freq": 0.86
+   },
+   {
+    "bn": "কালশিটে পড়া",
+    "en": "",
+    "freq": 0.86
+   }
+  ]
+ }
+]
