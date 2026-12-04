@@ -10,6 +10,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { ActionButton, AppScreen, AppText, BiText, Card, Field, ScreenHeader } from '../components/ui';
@@ -75,14 +76,43 @@ export default function AssistantScreen() {
   // Signed in with a backend: the server keeps every chat under the account, so "Past chats" is the same on
   // every device. Demo mode: chats are kept on this device.
   const onServer = connected && Boolean(session);
+  // Laptop / wide screen: past chats stay in a sidebar on the left, like Claude. Phone: behind "Past chats".
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
+  // The failure itself is kept (not its text) so the message follows the selected language.
+  const [historyError, setHistoryError] = useState<unknown>(null);
+
+  const refreshChats = useCallback(async () => {
+    try {
+      setPastChats(await listPastChats(owner, onServer));
+      setHistoryError(null);
+    } catch (reason) {
+      setHistoryError(reason);
+    }
+  }, [owner, onServer]);
+
+  useEffect(() => {
+    if (!wide) return undefined;
+    let active = true;
+    listPastChats(owner, onServer)
+      .then((list) => {
+        if (!active) return;
+        setPastChats(list);
+        setHistoryError(null);
+      })
+      .catch((reason: unknown) => { if (active) setHistoryError(reason); });
+    return () => { active = false; };
+  }, [wide, owner, onServer]);
 
   useEffect(() => {
     if (onServer) return;
     const first = messages.find((item) => item.role === 'user');
     if (!first?.text) return;
     const title = first.text.length > 60 ? `${first.text.slice(0, 60)}…` : first.text;
-    saveLocalChat(owner, { id: conversationId, title, updatedAt: Date.now(), messages }).catch(() => undefined);
-  }, [messages, conversationId, owner, onServer]);
+    saveLocalChat(owner, { id: conversationId, title, updatedAt: Date.now(), messages })
+      .then(() => (wide ? refreshChats() : undefined))
+      .catch(() => undefined);
+  }, [messages, conversationId, owner, onServer, wide, refreshChats]);
 
   function startNewChat() {
     if (sending) return;
@@ -99,13 +129,8 @@ export default function AssistantScreen() {
       setShowHistory(false);
       return;
     }
-    setError('');
-    try {
-      setPastChats(await listPastChats(owner, onServer));
-      setShowHistory(true);
-    } catch (reason) {
-      setError(apiErrorText(reason, t));
-    }
+    await refreshChats();
+    setShowHistory(true);
   }
 
   async function openChat(id: string) {
@@ -135,7 +160,7 @@ export default function AssistantScreen() {
       setPastChats((current) => current.filter((item) => item.id !== id));
       if (id === conversationId) startNewChat();
     } catch (reason) {
-      setError(apiErrorText(reason, t));
+      setHistoryError(reason);
     }
   }
 
@@ -202,8 +227,22 @@ export default function AssistantScreen() {
       setError(apiErrorText(reason, t));
     } finally {
       setSending(false);
+      // The server saved this turn: show the chat (new or moved to the top) in the sidebar.
+      if (wide && onServer) void refreshChats();
     }
   }
+
+  const historyPanel = (
+    <ChatHistoryPanel
+      chats={pastChats}
+      currentId={conversationId}
+      error={historyError ? apiErrorText(historyError, t) : ''}
+      newDisabled={sending}
+      onNew={startNewChat}
+      onOpen={(id) => { void openChat(id); }}
+      onDelete={(id) => { void removeChat(id); }}
+    />
+  );
 
   return (
     <AppScreen
@@ -219,6 +258,9 @@ export default function AssistantScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={12}
       >
+        <View style={styles.body}>
+        {wide ? <View style={styles.sidebar}>{historyPanel}</View> : null}
+        <View style={styles.main}>
         <View style={styles.titleWrap}>
           <Card style={styles.disclaimer}>
             <View style={styles.disclaimerRow}>
@@ -226,6 +268,7 @@ export default function AssistantScreen() {
               <AppText style={styles.disclaimerText}>{t('aiDisclaimer')}</AppText>
             </View>
           </Card>
+          {!wide ? (
           <View style={styles.chatActions}>
             <Pressable accessibilityRole="button" onPress={startNewChat} disabled={sending} style={styles.chatAction}>
               <Ionicons name="add-circle-outline" size={18} color={colors.brand} />
@@ -241,32 +284,10 @@ export default function AssistantScreen() {
               <AppText style={styles.chatActionText}>{t('pastChats')}</AppText>
             </Pressable>
           </View>
+          ) : null}
         </View>
-        {showHistory ? (
-          <ScrollView style={styles.chat} contentContainerStyle={styles.historyList}>
-            {error ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
-            {pastChats.length === 0 ? <AppText style={styles.loadingText}>{t('noPastChats')}</AppText> : null}
-            {pastChats.map((chat) => (
-              <Card key={chat.id} style={[styles.historyItem, chat.id === conversationId && styles.historyItemCurrent]}>
-                <Pressable accessibilityRole="button" onPress={() => { void openChat(chat.id); }} style={styles.historyOpen}>
-                  <AppText style={styles.historyTitle} numberOfLines={2}>{chat.title}</AppText>
-                  <AppText style={styles.historyDate}>
-                    {new Date(chat.updatedAt).toLocaleString(language === 'bn' ? 'bn-BD' : 'en-GB', {
-                      day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-                    })}
-                  </AppText>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('deleteChat')}
-                  onPress={() => { void removeChat(chat.id); }}
-                  hitSlop={8}
-                >
-                  <Ionicons name="trash-outline" size={18} color={colors.muted} />
-                </Pressable>
-              </Card>
-            ))}
-          </ScrollView>
+        {!wide && showHistory ? (
+          <View style={styles.chat}>{historyPanel}</View>
         ) : (
         <ScrollView
           ref={scrollRef}
@@ -335,8 +356,53 @@ export default function AssistantScreen() {
           )}
           <ActionButton label={sending ? '…' : t('send')} onPress={sendMessage} disabled={sending || !input.trim() || !consentOk} />
         </View>
+        </View>
+        </View>
       </KeyboardAvoidingView>
     </AppScreen>
+  );
+}
+
+function ChatHistoryPanel({ chats, currentId, error, newDisabled, onNew, onOpen, onDelete }: {
+  chats: PastChat[];
+  currentId: string;
+  error: string;
+  newDisabled: boolean;
+  onNew: () => void;
+  onOpen: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const { language, t } = useLanguage();
+  return (
+    <View style={styles.panel}>
+      <Pressable accessibilityRole="button" onPress={onNew} disabled={newDisabled} style={styles.panelNew}>
+        <Ionicons name="add" size={18} color={colors.surface} />
+        <AppText style={styles.panelNewText}>{t('newChat')}</AppText>
+      </Pressable>
+      <AppText style={styles.panelLabel}>{t('recentChats')}</AppText>
+      {error ? <AppText style={styles.errorText}>{error}</AppText> : null}
+      <ScrollView style={styles.panelList} contentContainerStyle={styles.panelListContent}>
+        {chats.length === 0 && !error ? <AppText style={styles.loadingText}>{t('noPastChats')}</AppText> : null}
+        {chats.map((chat) => {
+          const active = chat.id === currentId;
+          return (
+            <View key={chat.id} style={[styles.panelItem, active && styles.panelItemActive]}>
+              <Pressable accessibilityRole="button" onPress={() => onOpen(chat.id)} style={styles.panelOpen}>
+                <AppText style={[styles.panelTitle, active && styles.panelTitleActive]} numberOfLines={1}>{chat.title}</AppText>
+                <AppText style={styles.panelDate}>
+                  {new Date(chat.updatedAt).toLocaleString(language === 'bn' ? 'bn-BD' : 'en-GB', {
+                    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+                  })}
+                </AppText>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('deleteChat')} onPress={() => onDelete(chat.id)} hitSlop={8}>
+                <Ionicons name="trash-outline" size={16} color={colors.muted} />
+              </Pressable>
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -447,12 +513,21 @@ const styles = StyleSheet.create({
   chatAction: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   chatActionActive: { backgroundColor: colors.mint2, borderColor: colors.brand },
   chatActionText: { color: colors.brand, fontSize: 13, fontWeight: '600' },
-  historyList: { gap: 10, paddingVertical: 8 },
-  historyItem: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
-  historyItemCurrent: { borderColor: colors.brand },
-  historyOpen: { flex: 1, gap: 3 },
-  historyTitle: { color: colors.text, fontSize: 14, lineHeight: 21 },
-  historyDate: { color: colors.muted, fontSize: 11 },
+  body: { flex: 1, flexDirection: 'row' },
+  main: { flex: 1 },
+  sidebar: { width: 280, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.mint },
+  panel: { flex: 1, padding: 12, gap: 10 },
+  panelNew: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.brand, borderRadius: 12, paddingVertical: 10 },
+  panelNewText: { color: colors.surface, fontSize: 14, fontWeight: '600' },
+  panelLabel: { color: colors.muted, fontSize: 12, fontWeight: '600', marginTop: 4 },
+  panelList: { flex: 1 },
+  panelListContent: { gap: 2, paddingBottom: 12 },
+  panelItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10 },
+  panelItemActive: { backgroundColor: colors.mint2 },
+  panelOpen: { flex: 1, gap: 2 },
+  panelTitle: { color: colors.text, fontSize: 13.5, lineHeight: 20 },
+  panelTitleActive: { color: colors.brand, fontWeight: '600' },
+  panelDate: { color: colors.muted, fontSize: 11 },
   disclaimer: { paddingVertical: 10, paddingHorizontal: 12, backgroundColor: colors.yellow, borderColor: colors.yellow },
   disclaimerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   disclaimerText: { color: colors.yellowText, fontSize: 12, lineHeight: 18, flexShrink: 1 },

@@ -23,7 +23,11 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="ShuShastho API", version="0.1.0", lifespan=lifespan)
+# FastAPI's built-in OpenTelemetry is off: we do not use it, and on Vercel (which configures OpenTelemetry)
+# its logs call _logs.get_logger() with arguments the runtime's OpenTelemetry does not accept, so every
+# request failed with 500 "Internal Server Error".
+app = FastAPI(title="ShuShastho API", version="0.1.0", lifespan=lifespan,
+              telemetry={"tracing": False, "metrics": False, "logs": False})
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
