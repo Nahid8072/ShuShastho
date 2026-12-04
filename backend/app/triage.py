@@ -14,12 +14,13 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, ValidationError
 
-from .accounts import optional_user
+from .accounts import current_user, optional_user
 from .clinic import _today
 from .db import get_db
 from .emergency import AlertIn, create_alert
@@ -148,9 +149,70 @@ class MessageIn(BaseModel):
     consent: Consent | None = None
 
 
+def _not_found():
+    return HTTPException(404, detail={"error": {"message": "Chat not found", "code": "conversation_not_found"}})
+
+
 @router.post("/messages")
 def send_message(body: MessageIn, authorization: str | None = Header(default=None)):
+    """Answer one message and keep it in the account's chat history ("Past chats" on every device)."""
     cid = body.conversationId or uuid.uuid4().hex[:12]
+    user = optional_user(authorization)
+    existing = get_db().conversations.find_one({"_id": cid}, {"userId": 1, "title": 1}) or {}
+    owner = existing.get("userId")
+    if owner and (user is None or user["_id"] != owner):  # someone else's chat: never read or continue it
+        raise _not_found()
+    out = _answer(body, cid, authorization)
+    _remember(cid, user, existing, body.message, out)
+    return out
+
+
+def _remember(cid: str, user: dict | None, existing: dict, message: str, out: dict) -> None:
+    """Store the message and the reply as the app shows them, so the chat can be reopened later."""
+    shown = {"role": "assistant", "text": out["reply"], "risk": out["riskLevel"],
+             "requiresUrgentCare": out["requiresUrgentCare"]}
+    for src, dst in (("suggestedSpecialty", "specialty"), ("department", "department")):
+        if out.get(src):
+            shown[dst] = out[src]
+    update: dict = {"$push": {"messages": {"$each": [{"role": "user", "text": message[:2000]}, shown]}},
+                    "$set": {"updatedAt": datetime.now(timezone.utc).isoformat()}}
+    if not existing.get("title"):
+        update["$set"]["title"] = message[:60] + ("…" if len(message) > 60 else "")
+    if user and not existing.get("userId"):
+        update["$set"]["userId"] = user["_id"]
+    get_db().conversations.update_one({"_id": cid}, update, upsert=True)
+
+
+def _own_conversation(cid: str, user: dict) -> dict:
+    conv = get_db().conversations.find_one({"_id": cid})
+    if not conv or conv.get("userId") != user["_id"]:
+        raise _not_found()
+    return conv
+
+
+@router.get("/conversations")
+def list_conversations(user: dict = Depends(current_user)):
+    """The signed-in user's chats, newest first (the same list on every device)."""
+    docs = get_db().conversations.find({"userId": user["_id"], "messages.0": {"$exists": True}},
+                                       {"title": 1, "updatedAt": 1}).sort("updatedAt", -1).limit(50)
+    return [{"id": d["_id"], "title": d.get("title", ""), "updatedAt": d.get("updatedAt", "")} for d in docs]
+
+
+@router.get("/conversations/{cid}")
+def get_conversation(cid: str, user: dict = Depends(current_user)):
+    conv = _own_conversation(cid, user)
+    return {"id": cid, "title": conv.get("title", ""), "updatedAt": conv.get("updatedAt", ""),
+            "messages": conv.get("messages", [])}
+
+
+@router.delete("/conversations/{cid}")
+def delete_conversation(cid: str, user: dict = Depends(current_user)):
+    _own_conversation(cid, user)
+    get_db().conversations.delete_one({"_id": cid})
+    return {"ok": True}
+
+
+def _answer(body: MessageIn, cid: str, authorization: str | None) -> dict:
     t = TEXT[body.language]
     level, rules = classify(body.message)
     dept = detect(body.message)

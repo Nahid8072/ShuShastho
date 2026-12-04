@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -13,10 +13,12 @@ import {
   View,
 } from 'react-native';
 import { ActionButton, AppScreen, AppText, BiText, Card, Field, ScreenHeader } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import colors from '../constants/colors';
 import { isBackendConfigured, isDemoMode, RiskLevel, sendSymptomMessage } from '../services/api';
+import { listPastChats, newConversationId, openPastChat, PastChat, removePastChat, saveLocalChat } from '../services/chatHistory';
 import { delay, matchDepartment, mockAssistantReply } from '../services/mock';
 import { TranslationKey } from '../constants/i18n';
 import { apiErrorText } from '../utils/apiError';
@@ -34,6 +36,8 @@ type Message = {
   requiresUrgentCare?: boolean;
   specialty?: string;
   specialtyKey?: TranslationKey;
+  /** App department id from the backend, for the booking button. */
+  department?: string;
   sources?: { title?: string; titleKey?: TranslationKey; url?: string }[];
 };
 
@@ -46,8 +50,11 @@ const RISK_KEYS: Record<RiskLevel, TranslationKey> = {
 
 export default function AssistantScreen() {
   const { language, t, L } = useLanguage();
-  const reactId = useId();
-  const [conversationId, setConversationId] = useState(`triage-${reactId}`);
+  const { session } = useAuth();
+  const owner = session?.phone ?? 'guest';
+  const [conversationId, setConversationId] = useState(newConversationId);
+  const [showHistory, setShowHistory] = useState(false);
+  const [pastChats, setPastChats] = useState<PastChat[]>([]);
   const [input, setInput] = useState('');
   const [consentGiven, setConsentGiven] = useState(false);
   const [sending, setSending] = useState(false);
@@ -64,6 +71,73 @@ export default function AssistantScreen() {
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
   }, [messages, sending, error]);
+
+  // Signed in with a backend: the server keeps every chat under the account, so "Past chats" is the same on
+  // every device. Demo mode: chats are kept on this device.
+  const onServer = connected && Boolean(session);
+
+  useEffect(() => {
+    if (onServer) return;
+    const first = messages.find((item) => item.role === 'user');
+    if (!first?.text) return;
+    const title = first.text.length > 60 ? `${first.text.slice(0, 60)}…` : first.text;
+    saveLocalChat(owner, { id: conversationId, title, updatedAt: Date.now(), messages }).catch(() => undefined);
+  }, [messages, conversationId, owner, onServer]);
+
+  function startNewChat() {
+    if (sending) return;
+    Speech.stop();
+    setMessages([]);
+    setConversationId(newConversationId());
+    setInput('');
+    setError('');
+    setShowHistory(false);
+  }
+
+  async function toggleHistory() {
+    if (showHistory) {
+      setShowHistory(false);
+      return;
+    }
+    setError('');
+    try {
+      setPastChats(await listPastChats(owner, onServer));
+      setShowHistory(true);
+    } catch (reason) {
+      setError(apiErrorText(reason, t));
+    }
+  }
+
+  async function openChat(id: string) {
+    setError('');
+    try {
+      const saved = await openPastChat<Message>(owner, onServer, id, (item, index) => ({
+        id: `${id}-${index}`,
+        role: item.role,
+        text: item.text,
+        risk: item.risk,
+        requiresUrgentCare: item.requiresUrgentCare,
+        specialty: item.specialty,
+        department: item.department,
+      }));
+      Speech.stop();
+      setMessages(saved);
+      setConversationId(id);
+      setShowHistory(false);
+    } catch (reason) {
+      setError(apiErrorText(reason, t));
+    }
+  }
+
+  async function removeChat(id: string) {
+    try {
+      await removePastChat(owner, onServer, id);
+      setPastChats((current) => current.filter((item) => item.id !== id));
+      if (id === conversationId) startNewChat();
+    } catch (reason) {
+      setError(apiErrorText(reason, t));
+    }
+  }
 
   async function sendMessage() {
     const message = input.trim();
@@ -120,6 +194,7 @@ export default function AssistantScreen() {
           risk: reply.riskLevel,
           requiresUrgentCare: reply.requiresUrgentCare,
           specialty: reply.suggestedSpecialty,
+          department: reply.department,
           sources: reply.sources,
         },
       ]);
@@ -151,7 +226,48 @@ export default function AssistantScreen() {
               <AppText style={styles.disclaimerText}>{t('aiDisclaimer')}</AppText>
             </View>
           </Card>
+          <View style={styles.chatActions}>
+            <Pressable accessibilityRole="button" onPress={startNewChat} disabled={sending} style={styles.chatAction}>
+              <Ionicons name="add-circle-outline" size={18} color={colors.brand} />
+              <AppText style={styles.chatActionText}>{t('newChat')}</AppText>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showHistory }}
+              onPress={() => { void toggleHistory(); }}
+              style={[styles.chatAction, showHistory && styles.chatActionActive]}
+            >
+              <Ionicons name="time-outline" size={18} color={colors.brand} />
+              <AppText style={styles.chatActionText}>{t('pastChats')}</AppText>
+            </Pressable>
+          </View>
         </View>
+        {showHistory ? (
+          <ScrollView style={styles.chat} contentContainerStyle={styles.historyList}>
+            {error ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
+            {pastChats.length === 0 ? <AppText style={styles.loadingText}>{t('noPastChats')}</AppText> : null}
+            {pastChats.map((chat) => (
+              <Card key={chat.id} style={[styles.historyItem, chat.id === conversationId && styles.historyItemCurrent]}>
+                <Pressable accessibilityRole="button" onPress={() => { void openChat(chat.id); }} style={styles.historyOpen}>
+                  <AppText style={styles.historyTitle} numberOfLines={2}>{chat.title}</AppText>
+                  <AppText style={styles.historyDate}>
+                    {new Date(chat.updatedAt).toLocaleString(language === 'bn' ? 'bn-BD' : 'en-GB', {
+                      day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+                    })}
+                  </AppText>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('deleteChat')}
+                  onPress={() => { void removeChat(chat.id); }}
+                  hitSlop={8}
+                >
+                  <Ionicons name="trash-outline" size={18} color={colors.muted} />
+                </Pressable>
+              </Card>
+            ))}
+          </ScrollView>
+        ) : (
         <ScrollView
           ref={scrollRef}
           style={styles.chat}
@@ -169,6 +285,7 @@ export default function AssistantScreen() {
           )}
           {error ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
         </ScrollView>
+        )}
         <View style={styles.composer}>
           {voice.state !== 'idle' && (
             <View style={styles.voiceStatus}>
@@ -276,7 +393,9 @@ function ChatBubble({ message }: { message: Message }) {
   const text = message.textKey ? t(message.textKey) : message.text;
   const isEmergency = message.risk === 'emergency' || message.requiresUrgentCare;
   const specialty = message.specialtyKey ? t(message.specialtyKey) : message.specialty;
-  const showBooking = Boolean(message.specialtyKey) && !isEmergency;
+  // Demo replies name a specialty key; backend replies a specialty and/or a department id.
+  const showBooking = Boolean(message.specialtyKey || message.specialty || message.department) && !isEmergency;
+  const bookingDepartment = message.department ?? matchDepartment(specialty) ?? '';
 
   return (
     <View style={[styles.messageRow, !isAssistant && styles.userRow]}>
@@ -306,8 +425,8 @@ function ChatBubble({ message }: { message: Message }) {
         ) : null}
         {showBooking ? (
           <ActionButton
-            label={t('bookSpecialist')}
-            onPress={() => router.push({ pathname: '/booking', params: { department: matchDepartment(specialty) ?? '' } })}
+            label={message.specialtyKey ? t('bookSpecialist') : t('bookDoctor')}
+            onPress={() => router.push({ pathname: '/booking', params: { department: bookingDepartment } })}
             variant="secondary"
           />
         ) : null}
@@ -323,7 +442,17 @@ function ChatBubble({ message }: { message: Message }) {
 const styles = StyleSheet.create({
   keyboard: { flex: 1 },
   headerSubtitle: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-  titleWrap: { paddingHorizontal: 16, paddingTop: 12, gap: 12, paddingBottom: 12 },
+  titleWrap: { paddingHorizontal: 16, paddingTop: 12, gap: 10, paddingBottom: 12 },
+  chatActions: { flexDirection: 'row', gap: 8 },
+  chatAction: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chatActionActive: { backgroundColor: colors.mint2, borderColor: colors.brand },
+  chatActionText: { color: colors.brand, fontSize: 13, fontWeight: '600' },
+  historyList: { gap: 10, paddingVertical: 8 },
+  historyItem: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  historyItemCurrent: { borderColor: colors.brand },
+  historyOpen: { flex: 1, gap: 3 },
+  historyTitle: { color: colors.text, fontSize: 14, lineHeight: 21 },
+  historyDate: { color: colors.muted, fontSize: 11 },
   disclaimer: { paddingVertical: 10, paddingHorizontal: 12, backgroundColor: colors.yellow, borderColor: colors.yellow },
   disclaimerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   disclaimerText: { color: colors.yellowText, fontSize: 12, lineHeight: 18, flexShrink: 1 },

@@ -22,6 +22,8 @@ export type SymptomAgentReply = {
   riskLevel: RiskLevel;
   requiresUrgentCare: boolean;
   suggestedSpecialty?: string;
+  /** The app's department id for the "book" button (e.g. psychiatry), when the backend detected one. */
+  department?: string;
   sources: { title: string; url?: string }[];
 };
 
@@ -318,6 +320,39 @@ export function sendSymptomMessage(input: {
     isSymptomAgentReply,
     { timeoutMs: AI_TIMEOUT_MS },
   );
+}
+
+/** One message of a saved AI chat, as the app shows it. */
+export type ChatMessageRecord = {
+  role: 'user' | 'assistant';
+  text: string;
+  risk?: RiskLevel;
+  requiresUrgentCare?: boolean;
+  specialty?: string;
+  department?: string;
+};
+export type ChatSummary = { id: string; title: string; updatedAt: string };
+export type ChatRecord = ChatSummary & { messages: ChatMessageRecord[] };
+
+const isChatSummary = (value: unknown): value is ChatSummary =>
+  isRecord(value) && typeof value.id === 'string' && typeof value.title === 'string' && typeof value.updatedAt === 'string';
+const isChatMessage = (value: unknown): value is ChatMessageRecord =>
+  isRecord(value) && (value.role === 'user' || value.role === 'assistant') && typeof value.text === 'string';
+
+/** The signed-in user's AI chats on the server: the same list on every device. */
+export function listChats(): Promise<ChatSummary[]> {
+  return request('/v1/ai/agents/symptom-triage/conversations', { method: 'GET' }, isArrayOf<ChatSummary>(isChatSummary));
+}
+
+export function getChat(id: string): Promise<ChatRecord> {
+  return request(`/v1/ai/agents/symptom-triage/conversations/${encodeURIComponent(id)}`, { method: 'GET' },
+    (value): value is ChatRecord => isChatSummary(value) && Array.isArray((value as ChatRecord).messages)
+      && (value as ChatRecord).messages.every(isChatMessage));
+}
+
+export function deleteChatOnServer(id: string): Promise<{ ok: boolean }> {
+  return request(`/v1/ai/agents/symptom-triage/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' },
+    (value): value is { ok: boolean } => isRecord(value) && value.ok === true);
 }
 
 export function transcribeAudio(input: {
