@@ -90,6 +90,14 @@ Code: `backend/app/accounts.py`.
 | GET | `/v1/users/me` | – | the profile |
 | PUT | `/v1/users/me` | partial profile (role and phone cannot change) | the updated profile |
 | POST | `/v1/users/me/change-password` | `{ currentPassword, newPassword }` | `{ ok: true }`; `400` `wrong_password` |
+| GET | `/v1/admin/staff/pending` | – (super admin: everyone; hospital admin: own hospital's doctors + front desk) | list of pending staff |
+| POST | `/v1/admin/staff/{phone}/decision` | `{ approve: true \| false }` | the updated entry; `404` not in scope; `409` `already_decided` |
+
+**Staff approval.** A self-registered doctor / front desk / pharmacist / hospital admin gets `profile.approval =
+"pending"`. They can log in and use the three `/v1/users/me` routes above, but every other signed-in route answers
+`403 account_pending` until an admin approves (a pending doctor is not bookable either). Patients, seeded accounts
+and staff created by the super admin (`POST /v1/admin/staff`) are approved. Moving to another hospital or pharmacy
+(`hospitalId` / `organization` in `PUT /v1/users/me`) sets the account back to pending.
 
 Errors use `{ "error": { "message", "code" } }`. OTP is mocked: the code is always `123456` (the app sends it to
 `reset-password`; a real deployment would send an SMS). Passwords need at least 6 characters.

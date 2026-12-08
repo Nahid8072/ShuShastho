@@ -2,7 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ApiError,
   apiChangePassword,
+  apiDecideStaff,
   apiForgotPassword,
+  apiGetMe,
+  apiPendingStaff,
   apiLogin,
   apiRegister,
   apiResetPassword,
@@ -13,6 +16,7 @@ import {
   fetchSlots,
   type ApiAppointment,
   type PaymentInfo,
+  type PendingStaff,
   hasAuthToken,
   isBackendConfigured,
   isDemoMode,
@@ -103,8 +107,13 @@ export async function getSlots(doctorId: string, date: string): Promise<Slot[]> 
 
 /* --------------------------------- Account --------------------------------- */
 
+/** Self-registered staff wait for an admin; patients, seeded and admin-created accounts are approved. */
+export type Approval = 'approved' | 'pending' | 'rejected';
+
 export type Profile = {
   role: Role;
+  /** Set by the server (or this device in demo mode), never by the user. Missing on older accounts = approved. */
+  approval?: Approval;
   name: string;
   /** Canonical 11-digit mobile number, e.g. 01711000001 (also the login id). */
   phone: string;
@@ -170,7 +179,7 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
   { name: DEMO_STAFF.receptionist, profile: {
     ...EMPTY_PROFILE, role: 'receptionist', name: DEMO_STAFF.receptionist.en, phone: '01711000003',
     age: '29', gender: 'female', district: 'Dhaka', area: 'Dhanmondi',
-    organization: DEMO.hospital.en, staffId: 'DMH-R-014' } },
+    organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', staffId: 'DMH-R-014' } },
   { name: DEMO_STAFF.pharmacist, profile: {
     ...EMPTY_PROFILE, role: 'pharmacist', name: DEMO_STAFF.pharmacist.en, phone: '01711000004',
     age: '36', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
@@ -178,7 +187,7 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
   { name: DEMO_STAFF.hospitalAdmin, profile: {
     ...EMPTY_PROFILE, role: 'hospitalAdmin', name: DEMO_STAFF.hospitalAdmin.en, phone: '01711000005',
     age: '45', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
-    organization: DEMO.hospital.en, designation: 'Hospital Manager' } },
+    organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', designation: 'Hospital Manager' } },
   { name: DEMO_STAFF.superAdmin, profile: {
     ...EMPTY_PROFILE, role: 'superAdmin', name: DEMO_STAFF.superAdmin.en, phone: '01711000006', email: 'sabrina@example.com',
     age: '39', gender: 'female', district: 'Dhaka', area: 'Gulshan',
@@ -206,7 +215,15 @@ async function readUsers(): Promise<StoredUser[]> {
   let users: StoredUser[] = [];
   try {
     const raw = await AsyncStorage.getItem(USERS_KEY);
-    if (raw) users = (JSON.parse(raw) as StoredUser[]).map((u) => ({ ...u, profile: { ...EMPTY_PROFILE, ...u.profile } }));
+    if (raw) {
+      users = (JSON.parse(raw) as StoredUser[]).map((u) => {
+        const profile: Profile = { ...EMPTY_PROFILE, ...u.profile };
+        // Demo accounts saved before they had a hospital id (needed to scope staff approvals).
+        const demo = DEMO_ACCOUNTS.find((d) => d.profile.phone === u.phone)?.profile;
+        if (demo && !profile.hospitalId) profile.hospitalId = demo.hospitalId;
+        return { ...u, profile };
+      });
+    }
   } catch {
     users = [];
   }
@@ -310,10 +327,12 @@ export async function register(profile: Profile, password: string): Promise<Prof
   }
   const taken = await isTaken(profile.phone, profile.email);
   if (taken) throw new AuthError(taken);
+  // Decided here, never taken from the form: staff wait for an admin.
+  const created: Profile = { ...profile, approval: profile.role === 'patient' ? 'approved' : 'pending' };
   const users = await readUsers();
-  await writeUsers([...users, userFromProfile(profile, password)]);
+  await writeUsers([...users, userFromProfile(created, password)]);
   await rememberToken(null);
-  return profile;
+  return created;
 }
 
 /** Log in with phone or email + password. Resolves to the profile, or null when the details are wrong. */
@@ -401,14 +420,77 @@ export async function updateMe(phone: string, patch: Partial<Profile>): Promise<
   const users = await readUsers();
   const user = users.find((u) => u.phone === phone);
   if (!user) return null;
-  let profile: Profile = { ...user.profile, ...patch, role: user.profile.role, phone: user.profile.phone };
+  let profile: Profile = { ...user.profile, ...patch, role: user.profile.role, phone: user.profile.phone, approval: user.profile.approval };
+  // Same rule as the server: staff who move to another hospital / pharmacy need a fresh approval.
+  const staff = profile.role !== 'patient' && profile.role !== 'superAdmin';
+  if (staff && (profile.hospitalId !== user.profile.hospitalId || profile.organization !== user.profile.organization)) {
+    profile.approval = 'pending';
+  }
   if (isBackendConfigured() && hasAuthToken()) {
-    const { role: _role, phone: _phone, ...editable } = profile;
+    const { role: _role, phone: _phone, approval: _approval, ...editable } = profile;
     const saved = await apiUpdateMe(editable);
     profile = { ...profile, ...saved, role: user.profile.role, phone: user.profile.phone };
   }
   await writeUsers(users.map((u) => (u === user ? { ...u, email: profile.email.trim().toLowerCase(), profile } : u)));
   return profile;
+}
+
+/**
+ * Re-read the signed-in account (a pending staff member checking whether an admin has approved them).
+ * Backend: GET /v1/users/me, then the device copy is updated. Demo mode: the device copy.
+ */
+export async function refreshMe(phone: string): Promise<Profile | null> {
+  if (isBackendConfigured() && hasAuthToken()) {
+    const saved = { ...EMPTY_PROFILE, ...(await apiGetMe()) };
+    const users = await readUsers();
+    await writeUsers(users.map((u) => (u.phone === saved.phone ? { ...u, profile: saved } : u)));
+    return saved;
+  }
+  return getMe(phone);
+}
+
+/* ------------------------------ Staff approvals ------------------------------ */
+
+export type { PendingStaff };
+
+const STAFF_SIGNUP: readonly Role[] = ['doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+
+function toPending(profile: Profile): PendingStaff {
+  return {
+    phone: profile.phone, role: profile.role as PendingStaff['role'], name: profile.name,
+    approval: profile.approval ?? 'approved', bmdc: profile.bmdc, departmentId: profile.departmentId,
+    staffId: profile.staffId, designation: profile.designation, organization: profile.organization,
+    hospitalId: profile.hospitalId, hospitalName: { en: profile.organization, bn: profile.organization }, requestedAt: '',
+  };
+}
+
+/** Demo mode scope: the super admin decides everyone; a hospital admin their hospital's doctors and front desk. */
+function inScope(admin: Profile | null, staff: Profile): boolean {
+  if (!STAFF_SIGNUP.includes(staff.role)) return false;
+  if (!admin || admin.role === 'superAdmin') return true;
+  return admin.role === 'hospitalAdmin' && (staff.role === 'doctor' || staff.role === 'receptionist')
+    && staff.hospitalId !== '' && staff.hospitalId === admin.hospitalId;
+}
+
+/** Staff accounts waiting for this admin's decision. Backend: GET /v1/admin/staff/pending. */
+export async function listPendingStaff(admin: Profile | null): Promise<PendingStaff[]> {
+  if (isBackendConfigured()) return apiPendingStaff();
+  return (await readUsers())
+    .filter((u) => u.profile.approval === 'pending' && inScope(admin, u.profile))
+    .map((u) => toPending(u.profile));
+}
+
+/** Approve or reject a pending staff account. Backend: POST /v1/admin/staff/{phone}/decision. */
+export async function decideStaff(admin: Profile | null, phone: string, approve: boolean): Promise<void> {
+  if (isBackendConfigured()) {
+    await apiDecideStaff(phone, approve);
+    return;
+  }
+  const users = await readUsers();
+  const target = users.find((u) => u.phone === phone);
+  if (!target || target.profile.approval !== 'pending' || !inScope(admin, target.profile)) return;
+  const approval: Approval = approve ? 'approved' : 'rejected';
+  await writeUsers(users.map((u) => (u === target ? { ...u, profile: { ...u.profile, approval } } : u)));
 }
 
 /** Demo role switcher: the demo account for a role (undefined for roles without one). */

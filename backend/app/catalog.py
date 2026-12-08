@@ -191,6 +191,8 @@ def ensure_doctor_for_user(user: dict) -> str | None:
     if user.get("role") != "doctor":
         return None
     profile = user.get("profile", {})
+    if profile.get("approval", "approved") != "approved":
+        return None  # a doctor waiting for approval is not bookable yet
     db = get_db()
     existing = db.doctors.find_one({"userId": user["_id"]})
     doctor_id = existing["_id"] if existing else DOCTOR_USERS.get(user["_id"], f"doctor-{user['_id']}")

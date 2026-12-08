@@ -1,11 +1,12 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
 import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
-import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePoll } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
@@ -31,6 +32,15 @@ const STATUS_STYLE: Record<OrderStatus, { label: TranslationKey; bg: string; fg:
 
 const POLL_MS = 5000;
 
+type Filter = 'all' | 'new' | 'preparing' | 'ready';
+
+const FILTERS: Record<Filter, (o: PharmacyOrder) => boolean> = {
+  all: () => true,
+  new: (o) => o.status === 'requested',
+  preparing: (o) => o.status === 'accepted' || o.status === 'partial',
+  ready: (o) => o.status === 'ready',
+};
+
 /**
  * Pharmacist home: pickup reservations for this pharmacist's own pharmacy (GET /v1/pharmacy/orders), newest
  * first, with accept / partial / reject and then "Mark ready". Prices come from the pharmacy's stock list,
@@ -38,8 +48,8 @@ const POLL_MS = 5000;
  */
 export default function PharmacyRequestsScreen() {
   const { t, L, language } = useLanguage();
-  const { session } = useAuth();
   const [inbox, setInbox] = useState<PharmacyInbox | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
   const [loadError, setLoadError] = useState('');
   const inFlight = useRef(false);
 
@@ -61,18 +71,44 @@ export default function PharmacyRequestsScreen() {
 
   const pharmacyName = inbox?.pharmacy?.name[language];
   const notLinked = isBackendConfigured() && inbox !== null && inbox.pharmacy === null;
+  const orders = inbox?.orders ?? [];
+  const shown = orders.filter(FILTERS[filter]);
+  const count = (f: Filter) => orders.filter(FILTERS[f]).length;
+  // Tapping the active filter again shows every order.
+  const pick = (next: Filter) => setFilter((current) => (current === next ? 'all' : next));
 
   return (
     <AppScreen
-      header={<ScreenHeader title={L('destPharmacist')} extra={[pharmacyName, session?.name[language]].filter(Boolean).join(' · ')} />}
+      header={<ScreenHeader title={L('destPharmacist')} extra={pharmacyName} />}
       contentStyle={styles.content}
       footer={<StaffFooter />}
     >
-      <BiText text={L('pharmacyReservations')} style={styles.heading} />
+      <RoleWelcome workplace={pharmacyName} />
+      <QuickActions
+        actions={[
+          { key: 'new', icon: 'notifications-outline', label: t('phFilterNew'), onPress: () => pick('new'), count: count('new'), active: filter === 'new', alert: true },
+          { key: 'preparing', icon: 'flask-outline', label: t('phFilterPreparing'), onPress: () => pick('preparing'), count: count('preparing'), active: filter === 'preparing' },
+          { key: 'ready', icon: 'bag-check-outline', label: t('phFilterReady'), onPress: () => pick('ready'), count: count('ready'), active: filter === 'ready' },
+          { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
+        ]}
+      />
+
+      <View style={styles.listHead}>
+        <BiText text={L('pharmacyReservations')} style={styles.heading} />
+        {filter !== 'all' ? (
+          <Pressable accessibilityRole="button" onPress={() => setFilter('all')} hitSlop={8}>
+            <AppText style={styles.showAll}>{t('qaAll')}</AppText>
+          </Pressable>
+        ) : null}
+      </View>
 
       {loadError ? <Card style={styles.warn}><AppText style={styles.warnText}>{loadError}</AppText></Card> : null}
       {notLinked ? <Card style={styles.warn}><AppText style={styles.warnText}>{t('phNotLinked')}</AppText></Card> : null}
       {inbox === null && !loadError ? <ActivityIndicator color={colors.brand} /> : null}
+
+      {inbox && orders.length > 0 && shown.length === 0 ? (
+        <Card style={styles.empty}><AppText style={styles.meta}>{t('qaNothingHere')}</AppText></Card>
+      ) : null}
 
       {inbox && inbox.orders.length === 0 && !notLinked ? (
         <Card style={styles.empty}>
@@ -81,7 +117,7 @@ export default function PharmacyRequestsScreen() {
         </Card>
       ) : null}
 
-      {(inbox?.orders ?? []).map((order) => <OrderCard key={order.id} order={order} />)}
+      {shown.map((order) => <OrderCard key={order.id} order={order} />)}
     </AppScreen>
   );
 }
@@ -186,6 +222,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingTop: 16, gap: 14 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  showAll: { color: colors.brand, fontSize: 13, fontWeight: '700' },
   card: { gap: 12 },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   title: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '700' },

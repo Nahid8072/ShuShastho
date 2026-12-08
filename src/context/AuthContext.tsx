@@ -10,6 +10,7 @@ import {
   getDemoProfile,
   getMe,
   login as serviceLogin,
+  refreshMe,
   register,
   restoreAuthToken,
   updateMe,
@@ -30,10 +31,16 @@ export type Role = 'patient' | 'doctor' | 'receptionist' | 'pharmacist' | 'hospi
 export const ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
 
 /**
- * Roles a person can sign up as: patients only. Staff accounts (doctor, front desk, pharmacy, admins) see
- * other people's health data, so they are created by the platform, never by self sign-up.
+ * Roles a person can sign up as. Staff accounts see other people's health data, so a self-registered doctor,
+ * front desk, pharmacist or hospital admin starts "pending": they only see a "waiting for approval" screen until
+ * the super admin (or their hospital's admin) approves them. The super admin is never self-registered.
  */
-export const SIGNUP_ROLES: readonly Role[] = ['patient'];
+export const SIGNUP_ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+
+/** True when this staff account still waits for an admin, or was rejected (it gets the pending screen only). */
+export function awaitingApproval(profile: Profile | null): boolean {
+  return profile !== null && profile.role !== 'patient' && (profile.approval ?? 'approved') !== 'approved';
+}
 
 /** Admin dashboards are laid out for wide screens, so the demo switcher only offers them on web. */
 export const WEB_ONLY_ROLES: readonly Role[] = ['hospitalAdmin', 'superAdmin'];
@@ -71,6 +78,8 @@ type AuthContextValue = {
    */
   signUp: (profile: Profile, password: string) => Promise<AuthErrorCode | 'unavailable' | null>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
+  /** Re-read the account from the server (e.g. has an admin approved me?). Throws ApiError when offline. */
+  refreshProfile: () => Promise<void>;
   /** False when the current password is wrong. */
   changePassword: (current: string, next: string) => Promise<boolean>;
   /** Demo role switcher: jump straight into a role without logging in again. */
@@ -179,6 +188,13 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     [session],
   );
 
+  const phone = session?.phone;
+  const refreshProfile = useCallback(async () => {
+    if (!phone) return;
+    const fresh = await refreshMe(phone);
+    if (fresh) setProfile(fresh);
+  }, [phone]);
+
   const changePassword = useCallback(
     async (current: string, next: string) => (session ? serviceChangePassword(session.phone, current, next) : false),
     [session],
@@ -210,10 +226,10 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      ready, session, profile, login, signUp, updateProfile, changePassword, switchRole, signOut,
+      ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, signOut,
       switcherOpen, openSwitcher, closeSwitcher,
     }),
-    [ready, session, profile, login, signUp, updateProfile, changePassword, switchRole, signOut, switcherOpen, openSwitcher, closeSwitcher],
+    [ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, signOut, switcherOpen, openSwitcher, closeSwitcher],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

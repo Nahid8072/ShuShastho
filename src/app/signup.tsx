@@ -134,6 +134,12 @@ export default function SignupScreen() {
               <View style={styles.flex}>
                 <BiText text={L(ROLE_META[role].label)} style={styles.roleName} subStyle={styles.roleSub} />
                 <AppText style={styles.roleDesc}>{t(ROLE_DESC[role])}</AppText>
+                {role !== 'patient' ? (
+                  <View style={styles.approvalChip}>
+                    <Ionicons name="shield-checkmark-outline" size={12} color={colors.yellowText} />
+                    <AppText style={styles.approvalText}>{t('suNeedsApproval')}</AppText>
+                  </View>
+                ) : null}
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.brand} />
             </Pressable>
@@ -152,6 +158,7 @@ export default function SignupScreen() {
         <>
           <BiText text={L('suDetailsTitle')} style={styles.title} />
           <AppText style={styles.roleTag}>{t(ROLE_META[draft.role].label)}</AppText>
+          {draft.role !== 'patient' ? <AppText style={styles.reviewNote}>{t('suStaffReviewNote')}</AppText> : null}
           <DetailFields draft={draft} patch={patch} errors={errors} />
         </>
       )}
@@ -189,6 +196,12 @@ const styles = StyleSheet.create({
   roleName: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   roleSub: { fontSize: 10, lineHeight: 14 },
   roleDesc: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  approvalChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 4,
+    backgroundColor: colors.yellow, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 2,
+  },
+  approvalText: { color: colors.yellowText, fontSize: 10, lineHeight: 14, fontWeight: '600' },
+  reviewNote: { color: colors.yellowText, backgroundColor: colors.yellow, borderRadius: 12, padding: 10, fontSize: 12, lineHeight: 18 },
   roleTag: { alignSelf: 'flex-start', color: colors.brand, backgroundColor: colors.mint2, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 4, fontSize: 12, fontWeight: '700' },
   shield: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
   sent: { color: colors.text, fontSize: 13, lineHeight: 20 },

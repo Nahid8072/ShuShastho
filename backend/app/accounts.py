@@ -175,8 +175,14 @@ def _check_password(password: str):
         raise _err(400, f"Password must be at least {MIN_PASSWORD} characters", "password_short")
 
 
-def current_user(authorization: str | None = Header(default=None)) -> dict:
-    """Resolve `Authorization: Bearer <token>` to the user document."""
+def is_approved(user: dict) -> bool:
+    """Staff who signed up themselves start "pending" until an admin approves them; everyone else is approved."""
+    return user.get("profile", {}).get("approval", "approved") == "approved"
+
+
+def account_user(authorization: str | None = Header(default=None)) -> dict:
+    """Resolve `Authorization: Bearer <token>` to the user document, approved or not. Only for the user's own
+    account routes (profile, password): a pending staff member may see and fix their own details, nothing else."""
     if not authorization or not authorization.lower().startswith("bearer "):
         raise _err(401, "Sign in to continue", "unauthorized")
     db = get_db()
@@ -184,6 +190,15 @@ def current_user(authorization: str | None = Header(default=None)) -> dict:
     user = db.users.find_one({"_id": session["userId"]}) if session else None
     if user is None:
         raise _err(401, "Your session has expired. Please log in again.", "unauthorized")
+    return user
+
+
+def current_user(authorization: str | None = Header(default=None)) -> dict:
+    """The signed-in, approved user. Staff waiting for approval (or rejected) get 403 account_pending, so they
+    never see a hospital's queue, patients or orders before an admin has checked them."""
+    user = account_user(authorization)
+    if not is_approved(user):
+        raise _err(403, "Your account is waiting for approval by an admin.", "account_pending")
     return user
 
 
@@ -207,11 +222,11 @@ STAFF_SIGNUP_ROLES = ("doctor", "receptionist", "pharmacist", "hospitalAdmin")
 
 @router.post("/register", status_code=201)
 def register(body: RegisterIn):
-    """Self sign-up is for patients only: staff accounts can see other people's health data."""
-    if body.profile.role != "patient":
-        raise _err(403, "Staff accounts are created by the ShuShastho team. Please sign up as a patient.",
-                   "staff_signup_closed")
-    doc = _create_account(body)
+    """Anyone can sign up as a patient or a staff role. Staff accounts see other people's health data, so they
+    start "pending": they can log in and see their own profile, but every staff route answers 403 until the super
+    admin (or their hospital's admin) approves them. The super admin role cannot sign up (the model rejects it)."""
+    approval = "approved" if body.profile.role == "patient" else "pending"
+    doc = _create_account(body, approval)
     return {"token": _new_session(doc["_id"]), "profile": doc["profile"]}
 
 
@@ -222,11 +237,11 @@ def create_staff(body: RegisterIn, authorization: str | None = Header(default=No
         raise _err(403, "Only the super admin can create staff accounts", "forbidden")
     if body.profile.role not in STAFF_SIGNUP_ROLES:
         raise _err(400, "Choose a staff role", "role_invalid")
-    return {"profile": _create_account(body)["profile"]}
+    return {"profile": _create_account(body, "approved")["profile"]}
 
 
-def _create_account(body: RegisterIn) -> dict:
-    profile = body.profile.model_dump()
+def _create_account(body: RegisterIn, approval: str) -> dict:
+    profile = {**body.profile.model_dump(), "approval": approval}
     phone = normalize_phone(profile["phone"])
     if phone is None:
         raise _err(400, "Enter a valid mobile number", "phone_invalid")
@@ -291,12 +306,12 @@ def reset_password(body: ResetIn):
 
 @users_router.get("/me")
 def get_me(authorization: str | None = Header(default=None)):
-    return current_user(authorization)["profile"]
+    return account_user(authorization)["profile"]
 
 
 @users_router.put("/me")
 def update_me(body: ProfilePatch, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
+    user = account_user(authorization)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
     if "name" in changes and not changes["name"].strip():
         raise _err(400, "Name is required", "name_required")
@@ -307,6 +322,11 @@ def update_me(body: ProfilePatch, authorization: str | None = Header(default=Non
     if other:
         raise _err(409, "An account with this email already exists", "email_taken")
     profile = {**user["profile"], **changes, "email": email}
+    # The workplace decides whose patients a staff member sees, so moving to another hospital or pharmacy
+    # needs a fresh approval (the new hospital's admin or the super admin).
+    if user["role"] in ("doctor", "receptionist", "pharmacist", "hospitalAdmin") and any(
+            profile.get(k, "") != user["profile"].get(k, "") for k in ("hospitalId", "organization")):
+        profile["approval"] = "pending"
     get_db().users.update_one({"_id": user["_id"]}, {"$set": {"profile": profile, "emailLower": email.lower() or None}})
     ensure_doctor_for_user({**user, "profile": profile})  # keep the doctor's listing in step with the profile
     return profile
@@ -314,7 +334,7 @@ def update_me(body: ProfilePatch, authorization: str | None = Header(default=Non
 
 @users_router.post("/me/change-password")
 def change_password(body: ChangePasswordIn, authorization: str | None = Header(default=None)):
-    user = current_user(authorization)
+    user = account_user(authorization)
     if not verify_password(body.currentPassword, user["passwordHash"]):
         raise _err(400, "The current password is wrong", "wrong_password")
     _check_password(body.newPassword)

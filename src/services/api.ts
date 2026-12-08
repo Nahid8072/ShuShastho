@@ -654,6 +654,34 @@ export function apiUpdateMe(patch: Partial<ApiProfile>): Promise<ApiProfile> {
   return request('/v1/users/me', { method: 'PUT', body: JSON.stringify(patch) }, isProfile);
 }
 
+/** A staff account that signed up itself and waits for an admin (GET /v1/admin/staff/pending). */
+export type PendingStaff = {
+  phone: string;
+  role: 'doctor' | 'receptionist' | 'pharmacist' | 'hospitalAdmin';
+  name: string;
+  approval: 'approved' | 'pending' | 'rejected';
+  bmdc: string;
+  departmentId: string;
+  staffId: string;
+  designation: string;
+  organization: string;
+  hospitalId: string;
+  hospitalName: { en: string; bn: string };
+  requestedAt: string;
+};
+
+const isPendingStaff = (value: unknown): value is PendingStaff =>
+  isRecord(value) && typeof value.phone === 'string' && typeof value.role === 'string' && isRecord(value.hospitalName);
+const isPendingList = (value: unknown): value is PendingStaff[] => Array.isArray(value) && value.every(isPendingStaff);
+
+export function apiPendingStaff(): Promise<PendingStaff[]> {
+  return request('/v1/admin/staff/pending', { method: 'GET' }, isPendingList);
+}
+
+export function apiDecideStaff(phone: string, approve: boolean): Promise<PendingStaff> {
+  return request(`/v1/admin/staff/${encodeURIComponent(phone)}/decision`, { method: 'POST', body: JSON.stringify({ approve }) }, isPendingStaff);
+}
+
 export function apiChangePassword(currentPassword: string, newPassword: string) {
   return request('/v1/users/me/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }, isOk);
 }

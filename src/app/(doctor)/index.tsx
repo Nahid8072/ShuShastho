@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AiSummary } from '../../components/AiSummary';
+import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
 import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
-import { useAuth } from '../../context/AuthContext';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
@@ -18,8 +18,8 @@ import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDocto
 /** Doctor's "today" screen: who is with the doctor, who is next (with AI pre-visit summary), Call next. */
 export default function DoctorQueueScreen() {
   const { t, tf, L, nf, language } = useLanguage();
-  const { session } = useAuth();
   const desk = useDesk();
+  const { scrollRef, mark, scrollTo } = useSectionScroll();
   const workplace = useWorkplaceName();
   useQueuePoll();
 
@@ -28,7 +28,8 @@ export default function DoctorQueueScreen() {
     .filter((p) => p.status === 'waiting')
     .sort((a, b) => Number(b.priority) - Number(a.priority) || a.serial - b.serial);
   const seen = desk.patients.filter((p) => p.status === 'done').length;
-  const focus = desk.serving ?? desk.nextCallable;
+  const serving = desk.serving;
+  const focus = serving ?? desk.nextCallable;
 
   const open = (serial: number) => router.push({ pathname: '/consult', params: { serial: String(serial) } });
   const callNext = () => {
@@ -38,12 +39,28 @@ export default function DoctorQueueScreen() {
 
   return (
     <AppScreen
-      header={<ScreenHeader title={L('destDoctor')} extra={[workplace, session?.name[language]].filter(Boolean).join(' · ')} />}
+      header={<ScreenHeader title={L('destDoctor')} extra={workplace} />}
       contentStyle={styles.content}
+      scrollRef={scrollRef}
       footer={<StaffFooter />}
     >
+      <RoleWelcome workplace={workplace} />
       <EmergencyAlerts />
       <StaffDoctorPicker />
+
+      <QuickActions
+        actions={[
+          serving
+            ? { key: 'consult', icon: 'document-text-outline', label: t('drOpenConsult'), onPress: () => open(serving.serial) }
+            : { key: 'next', icon: 'megaphone-outline', label: t('drCallNext'), onPress: callNext, count: waiting.length, disabled: !desk.nextCallable },
+          { key: 'list', icon: 'people-outline', label: L('drWaitingList')[language], onPress: () => scrollTo('waiting'), count: waiting.length },
+          // Visiting days, times and fee: saved on the server, so needs a backend.
+          ...(isBackendConfigured()
+            ? [{ key: 'schedule', icon: 'calendar-outline' as const, label: t('schLink'), onPress: () => router.push('/schedule') }]
+            : []),
+          { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
+        ]}
+      />
 
       <View style={styles.stats}>
         <Stat label={t('areaWaiting')} value={nf(waiting.length)} />
@@ -73,7 +90,7 @@ export default function DoctorQueueScreen() {
         </Card>
       )}
 
-      <BiText text={L('drWaitingList')} style={styles.heading} />
+      <View onLayout={mark('waiting')}><BiText text={L('drWaitingList')} style={styles.heading} /></View>
       <Card style={styles.list}>
         {waiting.length === 0 ? <AppText style={[styles.meta, styles.pad]}>{t('drNoWaiting')}</AppText> : null}
         {waiting.map((patient, index) => (
@@ -88,10 +105,6 @@ export default function DoctorQueueScreen() {
         ))}
       </Card>
 
-      {/* Visiting days, times and fee: saved on the server, so needs a backend. */}
-      {isBackendConfigured() ? (
-        <ActionButton label={t('schLink')} onPress={() => router.push('/schedule')} variant="secondary" />
-      ) : null}
     </AppScreen>
   );
 }

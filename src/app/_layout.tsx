@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { RoleSwitcher } from '../components/RoleSwitcher';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { AuthProvider, awaitingApproval, useAuth } from '../context/AuthContext';
 import { DeskProvider } from '../context/DeskContext';
 import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 import { JourneyProvider } from '../context/JourneyContext';
@@ -19,12 +19,14 @@ warmUpBackend();
 
 function AppStack() {
   const { ready } = useLanguage();
-  const { ready: authReady, session } = useAuth();
+  const { ready: authReady, session, profile } = useAuth();
   // Hold the first render until the saved language and session are known (no flashes).
   if (!ready || !authReady) return null;
 
-  const role = session?.role;
   const signedOut = !session;
+  // Self-registered staff waiting for an admin only get the pending screen (no queue, patients or orders).
+  const pending = !signedOut && awaitingApproval(profile);
+  const role = pending ? undefined : session?.role;
   const patient = role === 'patient';
 
   return (
@@ -42,6 +44,9 @@ function AppStack() {
           <Stack.Screen name="my-profile" />
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="change-password" />
+        </Stack.Protected>
+        <Stack.Protected guard={pending} redirectTo="/splash">
+          <Stack.Screen name="(pending)" />
         </Stack.Protected>
         <Stack.Protected guard={patient} redirectTo="/splash">
           <Stack.Screen name="(tabs)" />
@@ -101,12 +106,15 @@ export default function RootLayout() {
  * logout and role switch, so nobody sees the previous user's serial, queue or prescription.
  */
 function SessionProviders({ children }: React.PropsWithChildren) {
-  const { session } = useAuth();
-  const key = session ? `${session.role}:${session.phone}` : 'signed-out';
+  const { session, profile } = useAuth();
+  // A pending staff account gets no role here (nothing is fetched); approval re-creates the providers.
+  const pending = awaitingApproval(profile);
+  const role = pending ? undefined : session?.role;
+  const key = session ? `${session.role}:${session.phone}:${pending ? 'pending' : 'ok'}` : 'signed-out';
   return (
-    <QueueProvider key={key} role={session?.role}>
+    <QueueProvider key={key} role={role}>
       <DeskProvider>
-        <JourneyProvider role={session?.role}>{children}</JourneyProvider>
+        <JourneyProvider role={role}>{children}</JourneyProvider>
       </DeskProvider>
     </QueueProvider>
   );
