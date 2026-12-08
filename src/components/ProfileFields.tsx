@@ -144,16 +144,19 @@ export function BasicFields({ draft, patch, errors, creating }: { draft: Draft; 
           </>
         ) : null}
         <View style={formStyles.row}>
-          <View style={formStyles.flex}>
-            <FormInput
-              label={L('pfAge')}
-              value={nf(dobAge !== null ? String(dobAge) : draft.age)}
-              editable={dobAge === null}
-              onChangeText={(text) => patch({ age: digits(text, 3) })}
-              keyboardType="number-pad"
-              error={errors.age}
-            />
-          </View>
+          {/* Sign-up asks only for the birth date (age is worked out from it); editing still allows a plain age. */}
+          {!creating ? (
+            <View style={formStyles.flex}>
+              <FormInput
+                label={L('pfAge')}
+                value={nf(dobAge !== null ? String(dobAge) : draft.age)}
+                editable={dobAge === null}
+                onChangeText={(text) => patch({ age: digits(text, 3) })}
+                keyboardType="number-pad"
+                error={errors.age}
+              />
+            </View>
+          ) : null}
           <View style={formStyles.flex}>
             <FormInput
               label={L('pfDob')}
