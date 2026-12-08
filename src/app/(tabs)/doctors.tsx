@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ActionButton, AppScreen, AppText, BiText, Card, Field, ScreenHeader } from '../../components/ui';
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
+import { getApproxLocation } from '../../hooks/useApproxLocation';
 import { useDoctors } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
 import { catalogHospital, useCatalog } from '../../services/catalog';
@@ -45,11 +46,20 @@ export default function DoctorsScreen() {
   const { language, t, tf, nf, L } = useLanguage();
   const doctors = useDoctors();
   const catalog = useCatalog();
-  const [search, setSearch] = useState('');
+  // Home's "Hospitals near you" opens this tab filtered to one hospital.
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [search, setSearch] = useState(params.q ?? '');
+  const [lastQ, setLastQ] = useState(params.q);
+  if (params.q !== lastQ) {
+    // Opened again from Home with another hospital: show that one.
+    setLastQ(params.q);
+    if (params.q) setSearch(params.q);
+  }
   const [todayOnly, setTodayOnly] = useState(false);
   const [nearby, setNearby] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [origin, setOrigin] = useState<{ coords: Coords; areaId?: string } | null>(null);
+  /** Where distances are measured from: GPS, the approximate IP location (`city`), or an area the user picked. */
+  const [origin, setOrigin] = useState<{ coords: Coords; areaId?: string; city?: string } | null>(null);
   const [needArea, setNeedArea] = useState(false);
   const attempt = useRef(0);
 
@@ -76,8 +86,11 @@ export default function DoctorsScreen() {
       if (attempt.current !== mine) return;
       setOrigin({ coords: { lat: position.coords.latitude, lng: position.coords.longitude } });
     } catch {
-      // Denied, unavailable or timed out: let the user pick an area instead.
-      if (attempt.current === mine) setNeedArea(true);
+      // Denied, unavailable or timed out: the approximate location from the internet connection, else an area.
+      const approx = await getApproxLocation();
+      if (attempt.current !== mine) return;
+      if (approx) setOrigin({ coords: approx.coords, city: approx.city });
+      else setNeedArea(true);
     } finally {
       if (attempt.current === mine) setLocating(false);
     }
@@ -141,10 +154,14 @@ export default function DoctorsScreen() {
           onPress={() => { void toggleNearby(); }}
         />
       </View>
-      {nearby && (needArea || origin?.areaId) ? (
+      {nearby && (needArea || origin?.areaId || origin?.city) ? (
         <View style={styles.areaBox}>
           <AppText style={styles.areaHint}>
-            {origin?.areaId ? tf('nearbyFromArea', { area: areaName ?? '' }) : t('nearbyPickArea')}
+            {origin?.areaId
+              ? tf('nearbyFromArea', { area: areaName ?? '' })
+              : origin?.city
+                ? tf('nearbyApprox', { city: origin.city })
+                : t('nearbyPickArea')}
           </AppText>
           <View style={styles.filterRow}>
             {AREAS.map((area) => (

@@ -7,7 +7,7 @@ import type { RiskLevel } from './api';
 
 export type Localized = { en: string; bn: string };
 
-/** Mock one-time code for every demo OTP step (sign-up, forgot password). A real deployment sends an SMS. */
+/** Pure demo mode only (no backend): the sign-up / forgot-password code. With a backend the code comes by SMS. */
 export const DEMO_OTP = '123456';
 
 export const DEMO = {

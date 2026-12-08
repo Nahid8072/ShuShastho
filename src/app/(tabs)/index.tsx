@@ -9,6 +9,7 @@ import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueue } from '../../context/QueueContext';
 import colors from '../../constants/colors';
+import { byDistance, useApproxLocation } from '../../hooks/useApproxLocation';
 import { catalogDoctor, catalogHospital, useCatalog } from '../../services/catalog';
 import { timeLabel, type Localized } from '../../services/mock';
 import { MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../utils/format';
@@ -20,7 +21,11 @@ export default function HomeScreen() {
   const queue = useQueue();
   const { session } = useAuth();
   const firstName = session?.name[language].trim().split(/\s+/)[0] ?? '';
-  useCatalog(); // re-render once doctors and hospitals have loaded
+  const catalog = useCatalog(); // re-render once doctors and hospitals have loaded
+  // Nearest hospitals from the approximate location of the internet connection (no permission prompt).
+  const here = useApproxLocation();
+  const nearest = here ? byDistance(catalog.hospitals, here.coords, (h) => ({ lat: h.lat, lng: h.lng })).slice(0, 3) : [];
+  const doctorCount = (hospitalId: string) => catalog.doctors.filter((d) => d.hospitalId === hospitalId).length;
   // The signed-in patient's own tracked booking (none: no card with someone else's serial).
   const doctor = queue.serial > 0 ? catalogDoctor(queue.doctorId) : undefined;
   const hospital = catalogHospital(doctor?.hospitalId);
@@ -38,7 +43,7 @@ export default function HomeScreen() {
       header={
         <ScreenHeader brand>
           <View style={styles.greeting}>
-            <AppText style={styles.eyebrow}>{weekday} · {t('dhaka')}</AppText>
+            <AppText style={styles.eyebrow}>{weekday} · {here?.city || t('dhaka')}</AppText>
             <BiText text={firstName ? L('greetingName', { name: firstName }) : L('greeting')} style={styles.greetingTitle} />
             <BiText text={L('greetingSubtitle')} style={styles.subtitle} />
           </View>
@@ -102,6 +107,36 @@ export default function HomeScreen() {
         </KanthaCard>
         )}
       </View>
+
+      {here && nearest.length > 0 ? (
+        <View style={styles.section}>
+          <SectionTitle text={L('nearYou')} />
+          <AppText style={styles.nearNote}>{tf('nearYouApprox', { city: here.city })}</AppText>
+          <Card style={styles.nearList}>
+            {nearest.map(({ item: place, km }, index) => (
+              <Pressable
+                key={place.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${place.name[language]}, ${tf('distanceKm', { km: km.toFixed(1) })}`}
+                onPress={() => router.push({ pathname: '/doctors', params: { q: place.name[language] } })}
+                style={({ pressed }) => [styles.nearRow, index > 0 && styles.nearDivider, pressed && styles.pressed]}
+              >
+                <View style={styles.nearIcon}><Ionicons name="business-outline" size={20} color={colors.brand} /></View>
+                <View style={styles.flex}>
+                  <AppText style={styles.nearName} numberOfLines={1}>{place.name[language]}</AppText>
+                  <AppText style={styles.meta} numberOfLines={1}>
+                    {[place.area[language], tf('doctorsCountBase', { n: doctorCount(place.id) })].join(' · ')}
+                  </AppText>
+                </View>
+                <View style={styles.nearRight}>
+                  <AppText style={styles.nearKm}>{tf('distanceKm', { km: km.toFixed(1) })}</AppText>
+                  <AppText style={styles.linkText}>{t('nearYouSeeDoctors')}</AppText>
+                </View>
+              </Pressable>
+            ))}
+          </Card>
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <SectionTitle text={L('quickActions')} />
@@ -184,6 +219,14 @@ const styles = StyleSheet.create({
   assistantSub: { color: '#B5D9C9' },
   pressed: { opacity: 0.83 },
   section: { gap: 12 },
+  nearNote: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: -6 },
+  nearList: { paddingVertical: 4 },
+  nearRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
+  nearDivider: { borderTopWidth: 1, borderTopColor: colors.border },
+  nearIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.mint2, alignItems: 'center', justifyContent: 'center' },
+  nearName: { color: colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  nearRight: { alignItems: 'flex-end', gap: 2 },
+  nearKm: { color: colors.brand, fontSize: 13, fontWeight: '700' },
   appointmentCard: { gap: 14 },
   appointmentTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   doctorName: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },

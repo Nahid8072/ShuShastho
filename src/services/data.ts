@@ -3,18 +3,21 @@ import {
   ApiError,
   apiChangePassword,
   apiDecideStaff,
-  apiForgotPassword,
   apiGetMe,
   apiPendingStaff,
   apiLogin,
   apiRegister,
   apiResetPassword,
+  apiSendOtp,
+  apiVerifyOtp,
   apiUpdateMe,
   cancelAppointmentApi,
   createAppointment as apiCreateAppointment,
   fetchMyAppointments,
   fetchSlots,
   type ApiAppointment,
+  type OtpIdentity,
+  type OtpPurpose,
   type PaymentInfo,
   type PendingStaff,
   hasAuthToken,
@@ -309,12 +312,68 @@ async function setLocalPassword(phone: string, password: string): Promise<void> 
   await writeUsers(users.map((u) => (u.phone === phone ? { ...u, passwordHash: hashPassword(phone, password) } : u)));
 }
 
-/** Create an account (after OTP). Throws AuthError when the phone or email is already used. */
-export async function register(profile: Profile, password: string): Promise<Profile> {
+/* ---- SMS codes (sign-up, forgot password) ----
+ * Backend: POST /v1/auth/otp/send sends a real SMS; /otp/verify returns a single-use verification token that
+ * register() / resetPassword() hand to the server. Pure demo mode (no backend): no SMS, the code is 123456.
+ */
+
+export type { OtpIdentity, OtpPurpose };
+/** `code` is set while SMS is paused: the app shows it on screen. */
+export type CodeSent = { to: string; resendIn: number; code?: string };
+
+const DEMO_TOKEN = 'demo:';
+
+function maskPhone(phone: string): string {
+  return phone.slice(0, 3) + '*'.repeat(Math.max(phone.length - 5, 0)) + phone.slice(-2);
+}
+
+/**
+ * Sign-up: the new phone number. Reset: the account's phone or email, plus the account's name and birth date / age.
+ * Null when there is no such account. Throws AuthError('phone_taken') or ApiError (e.g. identity_mismatch).
+ */
+export async function sendCode(purpose: OtpPurpose, identifier: string, identity?: OtpIdentity): Promise<CodeSent | null> {
+  if (isBackendConfigured()) {
+    try {
+      const sent = await apiSendOtp(purpose, identifier, identity);
+      return { to: sent.to, resendIn: sent.resendIn, code: sent.delivery === 'screen' ? sent.code : undefined };
+    } catch (error) {
+      if (definite(error, 'not_found')) return null;
+      if (definite(error, 'phone_taken')) throw new AuthError('phone_taken');
+      throw error;
+    }
+  }
+  const users = await readUsers();
+  if (purpose === 'signup') {
+    const phone = normalizePhone(identifier) ?? identifier;
+    if (users.some((u) => u.phone === phone)) throw new AuthError('phone_taken');
+    return { to: maskPhone(phone), resendIn: 60, code: DEMO_OTP };
+  }
+  const user = users.find((u) => matches(u, identifier));
+  if (!user) return null;
+  // Same check as the server: the name as saved (case / spacing ignored).
+  const norm = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!identity || norm(identity.name) !== norm(user.profile.name)) {
+    throw new ApiError('These details do not match the account.', 'http', 400, 'identity_mismatch');
+  }
+  return { to: maskPhone(user.phone), resendIn: 60, code: DEMO_OTP };
+}
+
+/** Check the code; resolves to the verification token. A wrong / expired code rejects with an ApiError (code otp_*). */
+export async function verifyCode(purpose: OtpPurpose, identifier: string, code: string): Promise<string> {
+  if (isBackendConfigured()) return apiVerifyOtp(purpose, identifier, code);
+  if (code !== DEMO_OTP) throw new ApiError('The code is not correct.', 'http', 400, 'otp_wrong');
+  const phone = purpose === 'signup'
+    ? normalizePhone(identifier) ?? identifier
+    : (await readUsers()).find((u) => matches(u, identifier))?.phone ?? '';
+  return `${DEMO_TOKEN}${purpose}:${phone}`;
+}
+
+/** Create an account with the token from verifyCode('signup'). Throws AuthError when the phone or email is used. */
+export async function register(profile: Profile, password: string, verificationToken: string): Promise<Profile> {
   if (isBackendConfigured()) {
     let session;
     try {
-      session = await apiRegister(profile, password);
+      session = await apiRegister(profile, password, verificationToken);
     } catch (error) {
       if (definite(error, 'phone_taken', 'email_taken')) {
         throw new AuthError((error as ApiError).code === 'email_taken' ? 'email_taken' : 'phone_taken');
@@ -324,6 +383,9 @@ export async function register(profile: Profile, password: string): Promise<Prof
     await saveLocal(session.profile, password);
     await rememberToken(session.token);
     return { ...EMPTY_PROFILE, ...session.profile };
+  }
+  if (verificationToken !== `${DEMO_TOKEN}signup:${profile.phone}`) {
+    throw new ApiError('Please verify this phone number first.', 'http', 400, 'otp_token_invalid');
   }
   const taken = await isTaken(profile.phone, profile.email);
   if (taken) throw new AuthError(taken);
@@ -356,27 +418,16 @@ export async function login(identifier: string, password: string): Promise<Profi
   return user.profile;
 }
 
-/** Forgot password, step 1: is there an account for this phone / email? */
-export async function accountExists(identifier: string): Promise<boolean> {
-  if (isBackendConfigured()) {
-    try {
-      await apiForgotPassword(identifier);
-      return true;
-    } catch (error) {
-      if (definite(error, 'not_found')) return false;
-      throw error;
-    }
-  }
-  return (await readUsers()).some((u) => matches(u, identifier));
-}
-
-/** Forgot password, last step (after OTP): set a new password. */
-export async function resetPassword(identifier: string, newPassword: string): Promise<boolean> {
+/**
+ * Forgot password, last step: set a new password with the token from verifyCode('reset'). False when the account
+ * is gone; an expired token rejects with an ApiError (otp_token_invalid).
+ */
+export async function resetPassword(identifier: string, verificationToken: string, newPassword: string): Promise<boolean> {
   const users = await readUsers();
   const local = users.find((u) => matches(u, identifier));
   if (isBackendConfigured()) {
     try {
-      await apiResetPassword(identifier, DEMO_OTP, newPassword);
+      await apiResetPassword(verificationToken, newPassword);
     } catch (error) {
       if (definite(error, 'not_found')) return false;
       throw error;
@@ -384,7 +435,7 @@ export async function resetPassword(identifier: string, newPassword: string): Pr
     if (local) await setLocalPassword(local.phone, newPassword);
     return true;
   }
-  if (!local) return false;
+  if (!local || verificationToken !== `${DEMO_TOKEN}reset:${local.phone}`) return false;
   await setLocalPassword(local.phone, newPassword);
   return true;
 }

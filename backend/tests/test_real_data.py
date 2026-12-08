@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app import accounts, clinic, db, main, triage
 from app.seed import seed
+from conftest import signup
 
 
 @pytest.fixture
@@ -29,8 +30,7 @@ def _login(client, phone, password="demo123"):
 
 
 def _register(client, role, phone, name, **extra):
-    profile = {"role": role, "name": name, "phone": phone, **extra}
-    r = client.post("/v1/auth/register", json={"password": "secret1", "profile": profile})
+    r = signup(client, {"role": role, "name": name, "phone": phone, **extra})
     assert r.status_code == 201, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
@@ -169,8 +169,7 @@ def test_demo_login_is_a_real_session(client):
 
 def test_staff_sign_up_waits_for_approval(client):
     # The super admin role can never be self-registered.
-    r = client.post("/v1/auth/register", json={"password": "secret1",
-                                               "profile": {"role": "superAdmin", "name": "X", "phone": "01999000049"}})
+    r = signup(client, {"role": "superAdmin", "name": "X", "phone": "01999000049"})
     assert r.status_code == 422
 
     # A doctor signs up: pending, can read their own profile, but no staff route and not bookable.

@@ -21,8 +21,9 @@ import { DEMO_STAFF, Localized } from '../services/mock';
 
 /**
  * Accounts (frontend demo, local storage; the same calls can go to the backend later):
- * - Sign up: role → details → OTP (mock code 123456) → account created → that role's home.
- * - Log in: phone or email + password. Stay logged in: the saved session opens the role's home on the next
+ * - Sign up: role → details → SMS code (verified by the server; 123456 in pure demo mode) → account created →
+ *   that role's home.
+ * - Log in: phone or email + password only (no code). Stay logged in: the saved session opens the role's home on the next
  *   app start (no login, no OTP) until Log out.
  * - Demo accounts (password demo123) and the hidden role switcher keep the pitch quick.
  */
@@ -73,10 +74,11 @@ type AuthContextValue = {
   /** Phone/email + password for the chosen role. Fails when the details are wrong or the account has another role. */
   login: (identifier: string, password: string) => Promise<LoginResult>;
   /**
-   * Create the account and sign in. Resolves to an error code when the phone/email is already used, or
-   * 'unavailable' when the server could not be reached or failed (no account is created then).
+   * Create the account and sign in, with the token from verifyCode('signup'). Resolves to an error code when the
+   * phone/email is already used, 'verification_expired' when the phone must be verified again, or 'unavailable'
+   * when the server could not be reached or failed (no account is created then).
    */
-  signUp: (profile: Profile, password: string) => Promise<AuthErrorCode | 'unavailable' | null>;
+  signUp: (profile: Profile, password: string, verificationToken: string) => Promise<AuthErrorCode | 'verification_expired' | 'unavailable' | null>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
   /** Re-read the account from the server (e.g. has an admin approved me?). Throws ApiError when offline. */
   refreshProfile: () => Promise<void>;
@@ -161,13 +163,14 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   );
 
   const signUp = useCallback(
-    async (newProfile: Profile, password: string) => {
+    async (newProfile: Profile, password: string, verificationToken: string) => {
       try {
-        const created = await register(newProfile, password);
+        const created = await register(newProfile, password, verificationToken);
         start(created, sessionFor(created));
         return null;
       } catch (error) {
         if (error instanceof AuthError) return error.code;
+        if (error instanceof ApiError && error.code === 'otp_token_invalid') return 'verification_expired';
         if (error instanceof ApiError) return 'unavailable';
         throw error;
       }

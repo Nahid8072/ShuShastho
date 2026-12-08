@@ -4,7 +4,11 @@ Users live in the MongoDB "users" collection (_id = canonical phone number). Pas
 plain text: they are hashed with scrypt and a random salt. Login returns an opaque session token (collection
 "sessions") that the app sends as `Authorization: Bearer <token>`.
 
-OTP is mocked for the demo: the code is always 123456 (a real deployment would send an SMS).
+Sign-up and password reset need a phone number verified by a one-time code (POST /v1/auth/otp/send + /otp/verify,
+see otp.py): the verify step returns a single-use verification token that /register and /reset-password require.
+While SMS is paused (OTP_MODE=screen, the default) the code is returned to the app and shown on screen, and a reset
+first checks the account's name + date of birth / age.
+Log in is phone/email + password only (no code).
 """
 import hashlib
 import hmac
@@ -18,13 +22,13 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 from pymongo.errors import DuplicateKeyError
 
+from . import otp, sms
 from .catalog import ensure_doctor_for_user
 from .db import get_db
 
 Role = Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin"]
 Gender = Literal["female", "male", "other", ""]
 
-DEMO_OTP = "123456"
 DEMO_PASSWORD = "demo123"
 MIN_PASSWORD = 6
 
@@ -102,13 +106,29 @@ class LoginIn(BaseModel):
     password: str
 
 
-class ForgotIn(BaseModel):
+class SignupIn(RegisterIn):
+    """Self sign-up: the profile's phone must have been verified by SMS (POST /v1/auth/otp/verify)."""
+    verificationToken: str
+
+
+class OtpSendIn(BaseModel):
+    purpose: otp.Purpose
+    # signup: the new mobile number; reset: the account's phone number or email (the code goes to its phone)
     identifier: str
+    # Reset while SMS is paused: who the person says they are, checked against the account.
+    name: str = ""
+    dob: str = ""
+    age: str = ""
+
+
+class OtpVerifyIn(BaseModel):
+    purpose: otp.Purpose
+    identifier: str
+    code: str
 
 
 class ResetIn(BaseModel):
-    identifier: str
-    code: str
+    verificationToken: str
     newPassword: str
 
 
@@ -220,11 +240,121 @@ def ensure_indexes():
 STAFF_SIGNUP_ROLES = ("doctor", "receptionist", "pharmacist", "hospitalAdmin")
 
 
+def _otp_error(error: otp.OtpError) -> HTTPException:
+    detail = {"error": {"message": error.message, "code": error.code, **error.extra}}
+    headers = {"Retry-After": str(error.extra["retryAfter"])} if "retryAfter" in error.extra else None
+    return HTTPException(error.status, detail=detail, headers=headers)
+
+
+def _otp_phone(purpose: str, identifier: str) -> str:
+    """The phone number the code goes to: the new number (sign-up) or the account's own number (reset)."""
+    if purpose == "signup":
+        phone = normalize_phone(identifier)
+        if phone is None:
+            raise _err(400, "Enter a valid mobile number", "phone_invalid")
+        if get_db().users.find_one({"_id": phone}):
+            raise _err(409, "An account with this phone number already exists", "phone_taken")
+        return phone
+    user = _find_user(identifier)
+    if user is None:
+        raise _err(404, "No account found with these details", "not_found")
+    return user["_id"]
+
+
+IDENTITY_TRIES_PER_HOUR = 5
+
+
+def _age_from_dob(dob: str) -> int | None:
+    try:
+        born = datetime.strptime(dob.strip(), "%d/%m/%Y").date()
+    except ValueError:
+        return None
+    today = datetime.now(timezone.utc).date()
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+
+def _identity_matches(profile: dict, name: str, dob: str, age: str) -> bool:
+    """Name as saved (spacing / case ignored), plus the birth date or age when the account has one."""
+    norm = lambda text: " ".join(text.split()).casefold()  # noqa: E731
+    if not name.strip() or norm(name) != norm(profile.get("name", "")):
+        return False
+    saved_dob, saved_age = profile.get("dob", "").strip(), str(profile.get("age", "")).strip()
+    if saved_dob:
+        derived = _age_from_dob(saved_dob)
+        return dob.strip() == saved_dob or (age.strip() != "" and derived is not None and age.strip() == str(derived))
+    if saved_age:
+        return age.strip() == saved_age
+    return True  # nothing else on file: the name is all there is to check
+
+
+def _check_identity(phone: str, body: OtpSendIn):
+    """Reset while codes are shown on screen: the person must know the account's details. 5 wrong tries per hour."""
+    db = get_db()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    record = db.otp_identity.find_one({"_id": phone}) or {}
+    misses = [t for t in record.get("times", []) if (now - t).total_seconds() < 3600]
+    if len(misses) >= IDENTITY_TRIES_PER_HOUR:
+        raise _err(429, "Too many tries. Please try again in an hour.", "identity_locked")
+    user = db.users.find_one({"_id": phone})
+    if not _identity_matches(user.get("profile", {}), body.name, body.dob, body.age):
+        db.otp_identity.replace_one({"_id": phone}, {"times": [*misses, now]}, upsert=True)
+        raise _err(400, "These details do not match the account.", "identity_mismatch")
+    db.otp_identity.delete_one({"_id": phone})
+
+
+@router.post("/otp/send")
+def send_otp(body: OtpSendIn):
+    """A 6-digit code for sign-up or password reset: by SMS (OTP_MODE=sms), or for now returned to be shown on screen."""
+    phone = _otp_phone(body.purpose, body.identifier)
+    on_screen = otp.mode() == "screen"
+    if on_screen and body.purpose == "reset":
+        _check_identity(phone, body)
+    try:
+        code = otp.issue(body.purpose, phone)
+    except otp.OtpError as error:
+        raise _otp_error(error)
+    if on_screen:
+        # TEMPORARY while SMS is paused: the app shows this code to the user.
+        return {"sent": True, "to": otp.mask(phone), "expiresIn": otp.CODE_TTL, "resendIn": otp.RESEND_AFTER,
+                "delivery": "screen", "code": code}
+    try:
+        sms.send_sms(phone, f"ShuShastho code: {code}. Valid for {otp.CODE_TTL // 60} minutes. Do not share it with anyone.")
+    except sms.SmsError:
+        try:
+            otp.cancel(body.purpose, phone)
+        except otp.OtpError:
+            pass
+        raise _err(502, "Could not send the SMS. Please try again.", "sms_failed")
+    return {"sent": True, "to": otp.mask(phone), "expiresIn": otp.CODE_TTL, "resendIn": otp.RESEND_AFTER, "delivery": "sms"}
+
+
+@router.post("/otp/verify")
+def verify_otp(body: OtpVerifyIn):
+    """Check the SMS code; returns a single-use verification token for /register or /reset-password."""
+    phone = _otp_phone(body.purpose, body.identifier) if body.purpose == "reset" else normalize_phone(body.identifier)
+    if phone is None:
+        raise _err(400, "Enter a valid mobile number", "phone_invalid")
+    try:
+        token = otp.verify(body.purpose, phone, body.code)
+    except otp.OtpError as error:
+        raise _otp_error(error)
+    return {"verificationToken": token, "expiresIn": otp.TOKEN_TTL}
+
+
 @router.post("/register", status_code=201)
-def register(body: RegisterIn):
+def register(body: SignupIn):
     """Anyone can sign up as a patient or a staff role. Staff accounts see other people's health data, so they
     start "pending": they can log in and see their own profile, but every staff route answers 403 until the super
     admin (or their hospital's admin) approves them. The super admin role cannot sign up (the model rejects it)."""
+    phone = normalize_phone(body.profile.phone)
+    if phone is None:
+        raise _err(400, "Enter a valid mobile number", "phone_invalid")
+    try:
+        verified = otp.consume(body.verificationToken, "signup")
+    except otp.OtpError as error:
+        raise _otp_error(error)
+    if verified != phone:
+        raise _err(400, "Please verify this phone number first.", "otp_token_invalid")
     approval = "approved" if body.profile.role == "patient" else "pending"
     doc = _create_account(body, approval)
     return {"token": _new_session(doc["_id"]), "profile": doc["profile"]}
@@ -280,23 +410,18 @@ def login(body: LoginIn):
     return {"token": _new_session(user["_id"]), "profile": user["profile"]}
 
 
-@router.post("/forgot-password")
-def forgot_password(body: ForgotIn):
-    if _find_user(body.identifier) is None:
-        raise _err(404, "No account found with these details", "not_found")
-    # Demo: no SMS is sent; the code is always 123456.
-    return {"sent": True}
-
-
 @router.post("/reset-password")
 def reset_password(body: ResetIn):
-    user = _find_user(body.identifier)
+    """Set a new password with the token from /otp/verify (purpose "reset")."""
+    _check_password(body.newPassword)  # before spending the token, so a short password can be retried
+    try:
+        phone = otp.consume(body.verificationToken, "reset")
+    except otp.OtpError as error:
+        raise _otp_error(error)
+    db = get_db()
+    user = db.users.find_one({"_id": phone})
     if user is None:
         raise _err(404, "No account found with these details", "not_found")
-    if body.code != DEMO_OTP:
-        raise _err(400, "Wrong code", "invalid_code")
-    _check_password(body.newPassword)
-    db = get_db()
     db.users.update_one({"_id": user["_id"]}, {"$set": {"passwordHash": hash_password(body.newPassword)}})
     db.sessions.delete_many({"userId": user["_id"]})  # log out everywhere
     return {"ok": True}
