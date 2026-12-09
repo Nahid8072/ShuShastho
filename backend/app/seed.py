@@ -6,6 +6,7 @@
 - Medicines, pharmacy stock lists and the demo patient's lab reports (care.py): inserted if missing.
   Rahim's #17 is no longer pre-seeded: the first real booking for Dr. Farhana on a day gets the next serial.
 """
+from .beds import seed_beds
 from .care import seed_care
 from .catalog import EVERY_DAY, DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
 from .db import get_db
@@ -101,6 +102,7 @@ def seed() -> bool:
         db.queue.insert_many(queue_docs())
         added += 1
     added += seed_care(_insert_missing)
+    added += seed_beds(_insert_missing)
     # The old seed pre-booked Rahim as #17 (demoSlot); that placeholder is no longer used.
     db.queue.delete_many({"demoSlot": True})
     # Doctors who signed up before sign-up created a bookable doctor: create it now.
