@@ -480,6 +480,37 @@ export type ApiHospital = {
   emergency24h?: boolean;
 };
 export type ApiDepartment = { id: string; name: Localized };
+
+/* ------------------------------ Emergency beds ------------------------------ */
+export type ApiBedType = 'general' | 'cabin' | 'icu' | 'ccu' | 'nicu';
+export type ApiBedHospital = Omit<ApiHospital, 'beds'> & {
+  beds: Record<ApiBedType, { total: number; available: number }>;
+};
+export type ApiBedRequest = {
+  id: string; reference: string; hospitalId: string; hospitalName: Localized; bedType: ApiBedType;
+  status: 'held' | 'cancelled' | 'expired'; createdAt: string; expiresAt: string;
+};
+
+const isBedHospital = (v: unknown) => isRecord(v) && typeof v.id === 'string' && isRecord(v.name) && isRecord(v.beds);
+
+/** GET /v1/beds: free beds per type at Dhaka hospitals (public, like the catalog). */
+export function fetchBedHospitals(): Promise<ApiBedHospital[]> {
+  return request('/v1/beds', { method: 'GET' }, isArrayOf<ApiBedHospital>(isBedHospital), { auth: false });
+}
+
+/** POST /v1/beds/requests: holds one bed for 30 minutes. 409 no_bed_free when it was just taken. */
+export function postBedRequest(body: { hospitalId: string; bedType: ApiBedType; patientName?: string; phone?: string }) {
+  return request('/v1/beds/requests', { method: 'POST', body: JSON.stringify(body) },
+    (v): v is { request: ApiBedRequest; hospital: ApiBedHospital } =>
+      isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isBedHospital(v.hospital),
+    { auth: false });
+}
+
+/** POST /v1/beds/requests/{id}/cancel: gives the held bed back. */
+export function cancelBedRequest(id: string) {
+  return request(`/v1/beds/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
+    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
+}
 export type ApiSlot = { time: string; available: boolean };
 
 const isArrayOf = <T,>(check: (item: unknown) => boolean) => (value: unknown): value is T[] =>

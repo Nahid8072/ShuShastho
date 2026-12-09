@@ -19,7 +19,8 @@ const DURATION = 460;
  */
 export function AssistantLauncher() {
   const { t, L, language } = useLanguage();
-  const progress = useRef(new Animated.Value(0)).current;
+  // useState keeps one Animated.Value for the life of the component (reading it in render is fine, unlike a ref).
+  const [progress] = useState(() => new Animated.Value(0));
   const [areaHeight, setAreaHeight] = useState(0);
   const opening = useRef(false);
 
