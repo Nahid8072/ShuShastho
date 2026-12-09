@@ -20,16 +20,23 @@ EVERY_DAY = {"weekdays": [0, 1, 2, 3, 4, 5, 6], "days": {"en": "Every day", "bn"
 MORNING = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30"]
 EVENING = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30"]
 
+# Bed availability (fictional demo figures) for the emergency bed finder: per bed type, total and free now.
+# total 0 = the hospital has no such unit. Types: general ward, cabin, ICU, CCU (cardiac), NICU (newborn).
+BED_TYPES = ["general", "cabin", "icu", "ccu", "nicu"]
+
 HOSPITALS = [
     {"_id": "dhaka-medicare", "name": {"en": "Dhaka Medicare Hospital, Dhanmondi", "bn": "ঢাকা মেডিকেয়ার হাসপাতাল, ধানমন্ডি"},
      "area": {"en": "Dhanmondi, Dhaka", "bn": "ধানমন্ডি, ঢাকা"},
-     "address": {"en": "Road 27, Dhanmondi", "bn": "রোড ২৭, ধানমন্ডি"}, "lat": 23.7465, "lng": 90.376},
+     "address": {"en": "Road 27, Dhanmondi", "bn": "রোড ২৭, ধানমন্ডি"}, "lat": 23.7465, "lng": 90.376,
+     "emergency24h": True, "beds": {"general": {"total": 120, "available": 14}, "cabin": {"total": 40, "available": 3}, "icu": {"total": 16, "available": 2}, "ccu": {"total": 10, "available": 1}, "nicu": {"total": 12, "available": 0}}},
     {"_id": "city-care", "name": {"en": "City Care Clinic, Mirpur", "bn": "সিটি কেয়ার ক্লিনিক, মিরপুর"},
      "area": {"en": "Mirpur 10, Dhaka", "bn": "মিরপুর ১০, ঢাকা"},
-     "address": {"en": "Section 10, Mirpur", "bn": "সেকশন ১০, মিরপুর"}, "lat": 23.8069, "lng": 90.3687},
+     "address": {"en": "Section 10, Mirpur", "bn": "সেকশন ১০, মিরপুর"}, "lat": 23.8069, "lng": 90.3687,
+     "emergency24h": True, "beds": {"general": {"total": 60, "available": 9}, "cabin": {"total": 20, "available": 5}, "icu": {"total": 6, "available": 0}, "ccu": {"total": 0, "available": 0}, "nicu": {"total": 8, "available": 3}}},
     {"_id": "niramoy", "name": {"en": "Niramoy Health Centre, Mohammadpur", "bn": "নিরাময় হেলথ সেন্টার, মোহাম্মদপুর"},
      "area": {"en": "Mohammadpur, Dhaka", "bn": "মোহাম্মদপুর, ঢাকা"},
-     "address": {"en": "Town Hall Road, Mohammadpur", "bn": "টাউন হল রোড, মোহাম্মদপুর"}, "lat": 23.764, "lng": 90.3586},
+     "address": {"en": "Town Hall Road, Mohammadpur", "bn": "টাউন হল রোড, মোহাম্মদপুর"}, "lat": 23.764, "lng": 90.3586,
+     "emergency24h": True, "beds": {"general": {"total": 45, "available": 6}, "cabin": {"total": 12, "available": 2}, "icu": {"total": 4, "available": 1}, "ccu": {"total": 0, "available": 0}, "nicu": {"total": 0, "available": 0}}},
 ]
 
 DEPARTMENTS = [

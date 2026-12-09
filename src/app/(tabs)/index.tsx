@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { AssistantLauncher, LAUNCHER_HEIGHT } from '../../components/AssistantLauncher';
 import { QueueNotices } from '../../components/QueueNotices';
 import { AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader, SectionTitle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -39,7 +40,9 @@ export default function HomeScreen() {
   const visit = [dayLabel, queue.time ? timeLabel(queue.time)[language] : ''].filter(Boolean).join(' · ');
 
   return (
+    <View style={styles.flex}>
     <AppScreen
+      contentStyle={styles.screenContent}
       header={
         <ScreenHeader brand>
           <View style={styles.greeting}>
@@ -52,34 +55,27 @@ export default function HomeScreen() {
     >
       <QueueNotices />
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('assistantAction')}
-        onPress={() => router.push('/assistant')}
-        style={({ pressed }) => [styles.assistantCard, pressed && styles.pressed]}
-      >
-        <View style={styles.assistantIcon}><Ionicons name="sparkles" size={22} color="#D7F2E6" /></View>
-        <View style={styles.assistantCopy}>
-          <AppText style={styles.assistantEyebrow}>{t('aiBrand')}</AppText>
-          <BiText text={L('assistantTitle')} style={styles.assistantTitle} subStyle={styles.assistantSub} />
-          <BiText text={L('assistantDescription')} style={styles.assistantSubtitle} subStyle={styles.assistantSub} />
-        </View>
-        <Ionicons name="chevron-forward" size={24} color={colors.surface} />
-      </Pressable>
+      {/* Two separate entry points: a doctor's serial, or an emergency bed / ICU / NICU right now. */}
+      <View style={styles.bookRow}>
+        <BookButton
+          icon="calendar-outline"
+          title={L('bookSerialTitle')}
+          meta={L('bookSerialMeta')}
+          tone="green"
+          onPress={() => router.push('/new-serial')}
+        />
+        <BookButton
+          icon="bed-outline"
+          title={L('bedsButtonTitle')}
+          meta={L('bedsButtonMeta')}
+          tone="red"
+          onPress={() => router.push('/beds')}
+        />
+      </View>
 
+      {doctor ? (
       <View style={styles.section}>
         <SectionTitle text={L('appointment')} />
-        {!doctor ? (
-          <Card style={styles.reminderCard}>
-            <View style={styles.flex}>
-              <AppText style={styles.meta}>{t('noUpcomingSerial')}</AppText>
-            </View>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/new-serial')} style={styles.statusRow}>
-              <AppText style={styles.linkText}>{t('newSerial')}</AppText>
-              <Ionicons name="chevron-forward" size={14} color={colors.brand} />
-            </Pressable>
-          </Card>
-        ) : (
         <KanthaCard style={styles.appointmentCard}>
           <View style={styles.appointmentTop}>
             <View style={styles.flex}>
@@ -105,8 +101,8 @@ export default function HomeScreen() {
             </Pressable>
           </View>
         </KanthaCard>
-        )}
       </View>
+      ) : null}
 
       {here && nearest.length > 0 ? (
         <View style={styles.section}>
@@ -144,7 +140,6 @@ export default function HomeScreen() {
           <QuickAction icon="medkit-outline" label={L('doctors')} color={colors.mint2} onPress={() => router.push('/(tabs)/doctors')} />
           <QuickAction icon="medical-outline" label={L('medicine')} color={colors.yellow} onPress={() => router.push('/prescription')} />
           <QuickAction icon="document-text-outline" label={L('reports')} color={colors.blue} onPress={() => router.push('/report')} />
-          <QuickAction icon="people-outline" label={L('family')} color={colors.pink} onPress={() => router.push('/(tabs)/profile')} />
         </View>
       </View>
 
@@ -175,6 +170,34 @@ export default function HomeScreen() {
         <Ionicons name="chevron-forward" size={22} color={colors.danger} />
       </Pressable>
     </AppScreen>
+    {/* AI chat: floating just above the tab bar; grows into the chat on tap. */}
+    <AssistantLauncher />
+    </View>
+  );
+}
+
+function BookButton({ icon, title, meta, tone, onPress }: {
+  icon: IconName;
+  title: Localized;
+  meta: Localized;
+  tone: 'green' | 'red';
+  onPress: () => void;
+}) {
+  const { language } = useLanguage();
+  const red = tone === 'red';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title[language]}
+      onPress={onPress}
+      style={({ pressed }) => [styles.bookButton, red ? styles.bookRed : styles.bookGreen, pressed && styles.pressed]}
+    >
+      <View style={[styles.bookIcon, { backgroundColor: red ? colors.danger : colors.brand }]}>
+        <Ionicons name={icon} size={22} color={colors.surface} />
+      </View>
+      <BiText text={title} style={[styles.bookTitle, red && { color: '#A73D47' }]} subStyle={styles.bookSub} />
+      <AppText style={styles.bookMeta} numberOfLines={2}>{meta[language]}</AppText>
+    </Pressable>
   );
 }
 
@@ -204,19 +227,15 @@ const styles = StyleSheet.create({
   eyebrow: { color: colors.muted, fontSize: 12, fontWeight: '600' },
   greetingTitle: { color: colors.text, fontSize: 26, lineHeight: 36, fontWeight: '700' },
   subtitle: { color: colors.muted, fontSize: 14, lineHeight: 22 },
-  assistantCard: {
-    minHeight: 138, padding: 18, borderRadius: 16, backgroundColor: colors.brand,
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-  },
-  assistantIcon: {
-    width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  assistantCopy: { flex: 1, gap: 4 },
-  assistantEyebrow: { color: '#C6E8D9', fontSize: 10, fontWeight: '700', letterSpacing: 1.2 },
-  assistantTitle: { color: colors.surface, fontSize: 18, lineHeight: 26, fontWeight: '700' },
-  assistantSubtitle: { color: '#D7EEE4', fontSize: 13, lineHeight: 20 },
-  assistantSub: { color: '#B5D9C9' },
+  screenContent: { paddingBottom: LAUNCHER_HEIGHT + 32 },
+  bookRow: { flexDirection: 'row', gap: 10 },
+  bookButton: { flex: 1, borderRadius: 16, padding: 14, gap: 8, borderWidth: 1 },
+  bookGreen: { backgroundColor: colors.mint2, borderColor: colors.mint3 },
+  bookRed: { backgroundColor: colors.redSoft, borderColor: '#F6C9CF' },
+  bookIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  bookTitle: { color: colors.brand, fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  bookSub: { fontSize: 10 },
+  bookMeta: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   pressed: { opacity: 0.83 },
   section: { gap: 12 },
   nearNote: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: -6 },

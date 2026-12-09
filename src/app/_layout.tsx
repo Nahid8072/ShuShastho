@@ -49,10 +49,12 @@ function AppStack() {
         </Stack.Protected>
         <Stack.Protected guard={patient} redirectTo="/splash">
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="assistant" />
+          {/* Fades in: the Home AI banner grows to full screen and dissolves into the chat. */}
+          <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
           <Stack.Screen name="booking" />
           <Stack.Screen name="new-serial" />
           <Stack.Screen name="emergency" />
+          <Stack.Screen name="beds" />
           <Stack.Screen name="prescription" />
           <Stack.Screen name="report" />
           <Stack.Screen name="checkin" />

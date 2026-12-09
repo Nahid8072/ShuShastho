@@ -87,7 +87,17 @@ export const DEMO_QUEUE: DemoQueuePatient[] = [
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-export type Hospital = { id: string; name: Localized; area: Localized; address: Localized; lat: number; lng: number };
+export type BedType = 'general' | 'cabin' | 'icu' | 'ccu' | 'nicu';
+export const BED_TYPES: BedType[] = ['general', 'cabin', 'icu', 'ccu', 'nicu'];
+/** Per bed type: total beds and free right now. total 0 = the hospital has no such unit. */
+export type HospitalBeds = Record<BedType, { total: number; available: number }>;
+
+export type Hospital = {
+  id: string; name: Localized; area: Localized; address: Localized; lat: number; lng: number;
+  /** Bed / ICU / NICU availability for the emergency bed finder (fictional demo figures). */
+  beds?: HospitalBeds;
+  emergency24h?: boolean;
+};
 
 export const CATALOG_HOSPITALS: Hospital[] = [
   {
@@ -97,6 +107,8 @@ export const CATALOG_HOSPITALS: Hospital[] = [
     address: { en: 'Road 27, Dhanmondi', bn: 'রোড ২৭, ধানমন্ডি' },
     lat: 23.7465,
     lng: 90.376,
+    emergency24h: true,
+    beds: { general: { total: 120, available: 14 }, cabin: { total: 40, available: 3 }, icu: { total: 16, available: 2 }, ccu: { total: 10, available: 1 }, nicu: { total: 12, available: 0 } },
   },
   {
     id: 'city-care',
@@ -105,6 +117,8 @@ export const CATALOG_HOSPITALS: Hospital[] = [
     address: { en: 'Section 10, Mirpur', bn: 'সেকশন ১০, মিরপুর' },
     lat: 23.8069,
     lng: 90.3687,
+    emergency24h: true,
+    beds: { general: { total: 60, available: 9 }, cabin: { total: 20, available: 5 }, icu: { total: 6, available: 0 }, ccu: { total: 0, available: 0 }, nicu: { total: 8, available: 3 } },
   },
   {
     id: 'niramoy',
@@ -113,6 +127,8 @@ export const CATALOG_HOSPITALS: Hospital[] = [
     address: { en: 'Town Hall Road, Mohammadpur', bn: 'টাউন হল রোড, মোহাম্মদপুর' },
     lat: 23.764,
     lng: 90.3586,
+    emergency24h: true,
+    beds: { general: { total: 45, available: 6 }, cabin: { total: 12, available: 2 }, icu: { total: 4, available: 1 }, ccu: { total: 0, available: 0 }, nicu: { total: 0, available: 0 } },
   },
 ];
 
