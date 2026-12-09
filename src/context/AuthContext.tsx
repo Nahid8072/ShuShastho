@@ -10,6 +10,7 @@ import {
   getDemoProfile,
   getMe,
   login as serviceLogin,
+  refreshMe,
   register,
   restoreAuthToken,
   updateMe,
@@ -20,8 +21,9 @@ import { DEMO_STAFF, Localized } from '../services/mock';
 
 /**
  * Accounts (frontend demo, local storage; the same calls can go to the backend later):
- * - Sign up: role → details → OTP (mock code 123456) → account created → that role's home.
- * - Log in: phone or email + password. Stay logged in: the saved session opens the role's home on the next
+ * - Sign up: role → details → SMS code (verified by the server; 123456 in pure demo mode) → account created →
+ *   that role's home.
+ * - Log in: phone or email + password only (no code). Stay logged in: the saved session opens the role's home on the next
  *   app start (no login, no OTP) until Log out.
  * - Demo accounts (password demo123) and the hidden role switcher keep the pitch quick.
  */
@@ -30,10 +32,16 @@ export type Role = 'patient' | 'doctor' | 'receptionist' | 'pharmacist' | 'hospi
 export const ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
 
 /**
- * Roles a person can sign up as: patients only. Staff accounts (doctor, front desk, pharmacy, admins) see
- * other people's health data, so they are created by the platform, never by self sign-up.
+ * Roles a person can sign up as. Staff accounts see other people's health data, so a self-registered doctor,
+ * front desk, pharmacist or hospital admin starts "pending": they only see a "waiting for approval" screen until
+ * the super admin (or their hospital's admin) approves them. The super admin is never self-registered.
  */
-export const SIGNUP_ROLES: readonly Role[] = ['patient'];
+export const SIGNUP_ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+
+/** True when this staff account still waits for an admin, or was rejected (it gets the pending screen only). */
+export function awaitingApproval(profile: Profile | null): boolean {
+  return profile !== null && profile.role !== 'patient' && (profile.approval ?? 'approved') !== 'approved';
+}
 
 /** Admin dashboards are laid out for wide screens, so the demo switcher only offers them on web. */
 export const WEB_ONLY_ROLES: readonly Role[] = ['hospitalAdmin', 'superAdmin'];
@@ -66,11 +74,14 @@ type AuthContextValue = {
   /** Phone/email + password for the chosen role. Fails when the details are wrong or the account has another role. */
   login: (identifier: string, password: string) => Promise<LoginResult>;
   /**
-   * Create the account and sign in. Resolves to an error code when the phone/email is already used, or
-   * 'unavailable' when the server could not be reached or failed (no account is created then).
+   * Create the account and sign in, with the token from verifyCode('signup'). Resolves to an error code when the
+   * phone/email is already used, 'verification_expired' when the phone must be verified again, or 'unavailable'
+   * when the server could not be reached or failed (no account is created then).
    */
-  signUp: (profile: Profile, password: string) => Promise<AuthErrorCode | 'unavailable' | null>;
+  signUp: (profile: Profile, password: string, verificationToken: string) => Promise<AuthErrorCode | 'verification_expired' | 'unavailable' | null>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
+  /** Re-read the account from the server (e.g. has an admin approved me?). Throws ApiError when offline. */
+  refreshProfile: () => Promise<void>;
   /** False when the current password is wrong. */
   changePassword: (current: string, next: string) => Promise<boolean>;
   /** Demo role switcher: jump straight into a role without logging in again. */
@@ -152,13 +163,14 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   );
 
   const signUp = useCallback(
-    async (newProfile: Profile, password: string) => {
+    async (newProfile: Profile, password: string, verificationToken: string) => {
       try {
-        const created = await register(newProfile, password);
+        const created = await register(newProfile, password, verificationToken);
         start(created, sessionFor(created));
         return null;
       } catch (error) {
         if (error instanceof AuthError) return error.code;
+        if (error instanceof ApiError && error.code === 'otp_token_invalid') return 'verification_expired';
         if (error instanceof ApiError) return 'unavailable';
         throw error;
       }
@@ -178,6 +190,13 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     },
     [session],
   );
+
+  const phone = session?.phone;
+  const refreshProfile = useCallback(async () => {
+    if (!phone) return;
+    const fresh = await refreshMe(phone);
+    if (fresh) setProfile(fresh);
+  }, [phone]);
 
   const changePassword = useCallback(
     async (current: string, next: string) => (session ? serviceChangePassword(session.phone, current, next) : false),
@@ -210,10 +229,10 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      ready, session, profile, login, signUp, updateProfile, changePassword, switchRole, signOut,
+      ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, signOut,
       switcherOpen, openSwitcher, closeSwitcher,
     }),
-    [ready, session, profile, login, signUp, updateProfile, changePassword, switchRole, signOut, switcherOpen, openSwitcher, closeSwitcher],
+    [ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, signOut, switcherOpen, openSwitcher, closeSwitcher],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

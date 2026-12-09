@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from app import accounts, clinic, db, main, triage
 from app.seed import seed
+from conftest import signup
 
 
 @pytest.fixture
@@ -29,14 +30,13 @@ def _login(client, phone, password="demo123"):
 
 
 def _register(client, role, phone, name, **extra):
-    profile = {"role": role, "name": name, "phone": phone, **extra}
-    r = client.post("/v1/auth/register", json={"password": "secret1", "profile": profile})
+    r = signup(client, {"role": role, "name": name, "phone": phone, **extra})
     assert r.status_code == 201, r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
 
 def _staff(client, role, phone, name, **extra):
-    """Staff accounts are created by the super admin (self sign-up is patients only); returns their headers."""
+    """Staff accounts created (already approved) by the super admin; returns their headers."""
     admin = _login(client, "01711000006")
     profile = {"role": role, "name": name, "phone": phone, **extra}
     r = client.post("/v1/admin/staff", headers=admin, json={"password": "secret1", "profile": profile})
@@ -167,20 +167,75 @@ def test_demo_login_is_a_real_session(client):
     assert client.get("/v1/users/me/workplace", headers=headers).json()["doctorIds"] == ["doctor-farhana"]
 
 
-def test_only_patients_can_sign_up(client):
-    for role in ("doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"):
-        r = client.post("/v1/auth/register", json={"password": "secret1",
-                                                   "profile": {"role": role, "name": "Someone", "phone": "01999000050"}})
-        assert r.status_code in (403, 422), (role, r.text)
-        if r.status_code == 403:
-            assert r.json()["error"]["code"] == "staff_signup_closed"
-    _register(client, "patient", "01999000050", "Real Patient")  # patients still sign up
+def test_staff_sign_up_waits_for_approval(client):
+    # The super admin role can never be self-registered.
+    r = signup(client, {"role": "superAdmin", "name": "X", "phone": "01999000049"})
+    assert r.status_code == 422
 
-    # Only the super admin creates staff, and only staff roles.
-    patient = _login(client, "01999000050", "secret1")
-    staff_body = {"password": "secret1", "profile": {"role": "receptionist", "name": "Desk", "phone": "01999000051"}}
+    # A doctor signs up: pending, can read their own profile, but no staff route and not bookable.
+    doctor = _register(client, "doctor", "01999000050", "Dr. New Signup", bmdc="A-1", departmentId="medicine",
+                       hospitalId="dhaka-medicare")
+    me = client.get("/v1/users/me", headers=doctor).json()
+    assert me["approval"] == "pending"
+    r = client.get("/v1/users/me/workplace", headers=doctor)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "account_pending"
+    assert not any(d.get("name", {}).get("en") == "Dr. New Signup" for d in client.get("/v1/doctors").json())
+    # The approval flag cannot be changed through the profile.
+    client.put("/v1/users/me", headers=doctor, json={"approval": "approved", "name": "Dr. New Signup"})
+    assert client.get("/v1/users/me", headers=doctor).json()["approval"] == "pending"
+
+    # A pharmacist signs up too; patients are approved straight away.
+    _register(client, "pharmacist", "01999000051", "New Pharmacist", organization="Somewhere", staffId="P-1")
+    patient = _register(client, "patient", "01999000052", "Real Patient")
+    assert client.get("/v1/users/me", headers=patient).json()["approval"] == "approved"
+    assert client.get("/v1/admin/staff/pending", headers=patient).status_code == 403
+
+    # The hospital admin sees only their hospital's doctor / front desk; the super admin sees everyone.
+    hospital_admin = _login(client, "01711000005")
+    assert [s["phone"] for s in client.get("/v1/admin/staff/pending", headers=hospital_admin).json()] == ["01999000050"]
+    super_admin = _login(client, "01711000006")
+    phones = {s["phone"] for s in client.get("/v1/admin/staff/pending", headers=super_admin).json()}
+    assert phones == {"01999000050", "01999000051"}
+    r = client.post("/v1/admin/staff/01999000051/decision", headers=hospital_admin, json={"approve": True})
+    assert r.status_code == 404  # pharmacists are not the hospital admin's to approve
+
+    # Approve the doctor: staff routes open and the doctor is bookable.
+    r = client.post("/v1/admin/staff/01999000050/decision", headers=hospital_admin, json={"approve": True})
+    assert r.status_code == 200 and r.json()["approval"] == "approved"
+    assert client.get("/v1/users/me/workplace", headers=doctor).status_code == 200
+    assert any(d.get("name", {}).get("en") == "Dr. New Signup" for d in client.get("/v1/doctors").json())
+    assert client.post("/v1/admin/staff/01999000050/decision", headers=hospital_admin,
+                       json={"approve": False}).status_code == 409
+
+    # Reject the pharmacist: still locked out.
+    r = client.post("/v1/admin/staff/01999000051/decision", headers=super_admin, json={"approve": False})
+    assert r.json()["approval"] == "rejected"
+    pharmacist = _login(client, "01999000051", "secret1")
+    assert client.get("/v1/pharmacy/orders", headers=pharmacist).status_code == 403
+
+
+def test_super_admin_creates_approved_staff(client):
+    patient = _register(client, "patient", "01999000060", "Real Patient")
+    staff_body = {"password": "secret1", "profile": {"role": "receptionist", "name": "Desk", "phone": "01999000061"}}
     assert client.post("/v1/admin/staff", headers=patient, json=staff_body).status_code == 403
     admin = _login(client, "01711000006")
-    bad = {"password": "secret1", "profile": {"role": "patient", "name": "X", "phone": "01999000052"}}
+    bad = {"password": "secret1", "profile": {"role": "patient", "name": "X", "phone": "01999000062"}}
     assert client.post("/v1/admin/staff", headers=admin, json=bad).status_code == 400
-    assert client.post("/v1/admin/staff", headers=admin, json=staff_body).status_code == 201
+    r = client.post("/v1/admin/staff", headers=admin, json=staff_body)
+    assert r.status_code == 201 and r.json()["profile"]["approval"] == "approved"
+
+
+def test_staff_moving_hospital_needs_new_approval(client):
+    desk = _login(client, "01711000003")  # seeded front desk, Dhaka Medicare
+    assert client.get("/v1/users/me/workplace", headers=desk).status_code == 200
+    # Editing other details keeps the approval.
+    client.put("/v1/users/me", headers=desk, json={"name": "Nasrin Akter"})
+    assert client.get("/v1/users/me", headers=desk).json().get("approval", "approved") == "approved"
+    assert client.get("/v1/users/me/workplace", headers=desk).status_code == 200
+    # Moving to another hospital locks staff routes until an admin approves again.
+    r = client.put("/v1/users/me", headers=desk, json={"hospitalId": "other-hospital", "organization": "Other"})
+    assert r.status_code == 200 and r.json()["approval"] == "pending"
+    assert client.get("/v1/users/me/workplace", headers=desk).status_code == 403
+    admin = _login(client, "01711000006")
+    assert client.post("/v1/admin/staff/01711000003/decision", headers=admin, json={"approve": True}).status_code == 200
+    assert client.get("/v1/users/me/workplace", headers=desk).status_code == 200

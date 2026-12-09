@@ -2,17 +2,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ApiError,
   apiChangePassword,
-  apiForgotPassword,
+  apiDecideStaff,
+  apiGetMe,
+  apiPendingStaff,
   apiLogin,
   apiRegister,
   apiResetPassword,
+  apiSendOtp,
+  apiVerifyOtp,
   apiUpdateMe,
   cancelAppointmentApi,
   createAppointment as apiCreateAppointment,
   fetchMyAppointments,
   fetchSlots,
   type ApiAppointment,
+  type OtpIdentity,
+  type OtpPurpose,
   type PaymentInfo,
+  type PendingStaff,
   hasAuthToken,
   isBackendConfigured,
   isDemoMode,
@@ -103,8 +110,13 @@ export async function getSlots(doctorId: string, date: string): Promise<Slot[]> 
 
 /* --------------------------------- Account --------------------------------- */
 
+/** Self-registered staff wait for an admin; patients, seeded and admin-created accounts are approved. */
+export type Approval = 'approved' | 'pending' | 'rejected';
+
 export type Profile = {
   role: Role;
+  /** Set by the server (or this device in demo mode), never by the user. Missing on older accounts = approved. */
+  approval?: Approval;
   name: string;
   /** Canonical 11-digit mobile number, e.g. 01711000001 (also the login id). */
   phone: string;
@@ -170,7 +182,7 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
   { name: DEMO_STAFF.receptionist, profile: {
     ...EMPTY_PROFILE, role: 'receptionist', name: DEMO_STAFF.receptionist.en, phone: '01711000003',
     age: '29', gender: 'female', district: 'Dhaka', area: 'Dhanmondi',
-    organization: DEMO.hospital.en, staffId: 'DMH-R-014' } },
+    organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', staffId: 'DMH-R-014' } },
   { name: DEMO_STAFF.pharmacist, profile: {
     ...EMPTY_PROFILE, role: 'pharmacist', name: DEMO_STAFF.pharmacist.en, phone: '01711000004',
     age: '36', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
@@ -178,7 +190,7 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
   { name: DEMO_STAFF.hospitalAdmin, profile: {
     ...EMPTY_PROFILE, role: 'hospitalAdmin', name: DEMO_STAFF.hospitalAdmin.en, phone: '01711000005',
     age: '45', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
-    organization: DEMO.hospital.en, designation: 'Hospital Manager' } },
+    organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', designation: 'Hospital Manager' } },
   { name: DEMO_STAFF.superAdmin, profile: {
     ...EMPTY_PROFILE, role: 'superAdmin', name: DEMO_STAFF.superAdmin.en, phone: '01711000006', email: 'sabrina@example.com',
     age: '39', gender: 'female', district: 'Dhaka', area: 'Gulshan',
@@ -206,7 +218,15 @@ async function readUsers(): Promise<StoredUser[]> {
   let users: StoredUser[] = [];
   try {
     const raw = await AsyncStorage.getItem(USERS_KEY);
-    if (raw) users = (JSON.parse(raw) as StoredUser[]).map((u) => ({ ...u, profile: { ...EMPTY_PROFILE, ...u.profile } }));
+    if (raw) {
+      users = (JSON.parse(raw) as StoredUser[]).map((u) => {
+        const profile: Profile = { ...EMPTY_PROFILE, ...u.profile };
+        // Demo accounts saved before they had a hospital id (needed to scope staff approvals).
+        const demo = DEMO_ACCOUNTS.find((d) => d.profile.phone === u.phone)?.profile;
+        if (demo && !profile.hospitalId) profile.hospitalId = demo.hospitalId;
+        return { ...u, profile };
+      });
+    }
   } catch {
     users = [];
   }
@@ -292,12 +312,68 @@ async function setLocalPassword(phone: string, password: string): Promise<void> 
   await writeUsers(users.map((u) => (u.phone === phone ? { ...u, passwordHash: hashPassword(phone, password) } : u)));
 }
 
-/** Create an account (after OTP). Throws AuthError when the phone or email is already used. */
-export async function register(profile: Profile, password: string): Promise<Profile> {
+/* ---- SMS codes (sign-up, forgot password) ----
+ * Backend: POST /v1/auth/otp/send sends a real SMS; /otp/verify returns a single-use verification token that
+ * register() / resetPassword() hand to the server. Pure demo mode (no backend): no SMS, the code is 123456.
+ */
+
+export type { OtpIdentity, OtpPurpose };
+/** `code` is set while SMS is paused: the app shows it on screen. */
+export type CodeSent = { to: string; resendIn: number; code?: string };
+
+const DEMO_TOKEN = 'demo:';
+
+function maskPhone(phone: string): string {
+  return phone.slice(0, 3) + '*'.repeat(Math.max(phone.length - 5, 0)) + phone.slice(-2);
+}
+
+/**
+ * Sign-up: the new phone number. Reset: the account's phone or email, plus the account's name and birth date / age.
+ * Null when there is no such account. Throws AuthError('phone_taken') or ApiError (e.g. identity_mismatch).
+ */
+export async function sendCode(purpose: OtpPurpose, identifier: string, identity?: OtpIdentity): Promise<CodeSent | null> {
+  if (isBackendConfigured()) {
+    try {
+      const sent = await apiSendOtp(purpose, identifier, identity);
+      return { to: sent.to, resendIn: sent.resendIn, code: sent.delivery === 'screen' ? sent.code : undefined };
+    } catch (error) {
+      if (definite(error, 'not_found')) return null;
+      if (definite(error, 'phone_taken')) throw new AuthError('phone_taken');
+      throw error;
+    }
+  }
+  const users = await readUsers();
+  if (purpose === 'signup') {
+    const phone = normalizePhone(identifier) ?? identifier;
+    if (users.some((u) => u.phone === phone)) throw new AuthError('phone_taken');
+    return { to: maskPhone(phone), resendIn: 60, code: DEMO_OTP };
+  }
+  const user = users.find((u) => matches(u, identifier));
+  if (!user) return null;
+  // Same check as the server: the name as saved (case / spacing ignored).
+  const norm = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!identity || norm(identity.name) !== norm(user.profile.name)) {
+    throw new ApiError('These details do not match the account.', 'http', 400, 'identity_mismatch');
+  }
+  return { to: maskPhone(user.phone), resendIn: 60, code: DEMO_OTP };
+}
+
+/** Check the code; resolves to the verification token. A wrong / expired code rejects with an ApiError (code otp_*). */
+export async function verifyCode(purpose: OtpPurpose, identifier: string, code: string): Promise<string> {
+  if (isBackendConfigured()) return apiVerifyOtp(purpose, identifier, code);
+  if (code !== DEMO_OTP) throw new ApiError('The code is not correct.', 'http', 400, 'otp_wrong');
+  const phone = purpose === 'signup'
+    ? normalizePhone(identifier) ?? identifier
+    : (await readUsers()).find((u) => matches(u, identifier))?.phone ?? '';
+  return `${DEMO_TOKEN}${purpose}:${phone}`;
+}
+
+/** Create an account with the token from verifyCode('signup'). Throws AuthError when the phone or email is used. */
+export async function register(profile: Profile, password: string, verificationToken: string): Promise<Profile> {
   if (isBackendConfigured()) {
     let session;
     try {
-      session = await apiRegister(profile, password);
+      session = await apiRegister(profile, password, verificationToken);
     } catch (error) {
       if (definite(error, 'phone_taken', 'email_taken')) {
         throw new AuthError((error as ApiError).code === 'email_taken' ? 'email_taken' : 'phone_taken');
@@ -308,12 +384,17 @@ export async function register(profile: Profile, password: string): Promise<Prof
     await rememberToken(session.token);
     return { ...EMPTY_PROFILE, ...session.profile };
   }
+  if (verificationToken !== `${DEMO_TOKEN}signup:${profile.phone}`) {
+    throw new ApiError('Please verify this phone number first.', 'http', 400, 'otp_token_invalid');
+  }
   const taken = await isTaken(profile.phone, profile.email);
   if (taken) throw new AuthError(taken);
+  // Decided here, never taken from the form: staff wait for an admin.
+  const created: Profile = { ...profile, approval: profile.role === 'patient' ? 'approved' : 'pending' };
   const users = await readUsers();
-  await writeUsers([...users, userFromProfile(profile, password)]);
+  await writeUsers([...users, userFromProfile(created, password)]);
   await rememberToken(null);
-  return profile;
+  return created;
 }
 
 /** Log in with phone or email + password. Resolves to the profile, or null when the details are wrong. */
@@ -337,27 +418,16 @@ export async function login(identifier: string, password: string): Promise<Profi
   return user.profile;
 }
 
-/** Forgot password, step 1: is there an account for this phone / email? */
-export async function accountExists(identifier: string): Promise<boolean> {
-  if (isBackendConfigured()) {
-    try {
-      await apiForgotPassword(identifier);
-      return true;
-    } catch (error) {
-      if (definite(error, 'not_found')) return false;
-      throw error;
-    }
-  }
-  return (await readUsers()).some((u) => matches(u, identifier));
-}
-
-/** Forgot password, last step (after OTP): set a new password. */
-export async function resetPassword(identifier: string, newPassword: string): Promise<boolean> {
+/**
+ * Forgot password, last step: set a new password with the token from verifyCode('reset'). False when the account
+ * is gone; an expired token rejects with an ApiError (otp_token_invalid).
+ */
+export async function resetPassword(identifier: string, verificationToken: string, newPassword: string): Promise<boolean> {
   const users = await readUsers();
   const local = users.find((u) => matches(u, identifier));
   if (isBackendConfigured()) {
     try {
-      await apiResetPassword(identifier, DEMO_OTP, newPassword);
+      await apiResetPassword(verificationToken, newPassword);
     } catch (error) {
       if (definite(error, 'not_found')) return false;
       throw error;
@@ -365,7 +435,7 @@ export async function resetPassword(identifier: string, newPassword: string): Pr
     if (local) await setLocalPassword(local.phone, newPassword);
     return true;
   }
-  if (!local) return false;
+  if (!local || verificationToken !== `${DEMO_TOKEN}reset:${local.phone}`) return false;
   await setLocalPassword(local.phone, newPassword);
   return true;
 }
@@ -401,14 +471,77 @@ export async function updateMe(phone: string, patch: Partial<Profile>): Promise<
   const users = await readUsers();
   const user = users.find((u) => u.phone === phone);
   if (!user) return null;
-  let profile: Profile = { ...user.profile, ...patch, role: user.profile.role, phone: user.profile.phone };
+  let profile: Profile = { ...user.profile, ...patch, role: user.profile.role, phone: user.profile.phone, approval: user.profile.approval };
+  // Same rule as the server: staff who move to another hospital / pharmacy need a fresh approval.
+  const staff = profile.role !== 'patient' && profile.role !== 'superAdmin';
+  if (staff && (profile.hospitalId !== user.profile.hospitalId || profile.organization !== user.profile.organization)) {
+    profile.approval = 'pending';
+  }
   if (isBackendConfigured() && hasAuthToken()) {
-    const { role: _role, phone: _phone, ...editable } = profile;
+    const { role: _role, phone: _phone, approval: _approval, ...editable } = profile;
     const saved = await apiUpdateMe(editable);
     profile = { ...profile, ...saved, role: user.profile.role, phone: user.profile.phone };
   }
   await writeUsers(users.map((u) => (u === user ? { ...u, email: profile.email.trim().toLowerCase(), profile } : u)));
   return profile;
+}
+
+/**
+ * Re-read the signed-in account (a pending staff member checking whether an admin has approved them).
+ * Backend: GET /v1/users/me, then the device copy is updated. Demo mode: the device copy.
+ */
+export async function refreshMe(phone: string): Promise<Profile | null> {
+  if (isBackendConfigured() && hasAuthToken()) {
+    const saved = { ...EMPTY_PROFILE, ...(await apiGetMe()) };
+    const users = await readUsers();
+    await writeUsers(users.map((u) => (u.phone === saved.phone ? { ...u, profile: saved } : u)));
+    return saved;
+  }
+  return getMe(phone);
+}
+
+/* ------------------------------ Staff approvals ------------------------------ */
+
+export type { PendingStaff };
+
+const STAFF_SIGNUP: readonly Role[] = ['doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+
+function toPending(profile: Profile): PendingStaff {
+  return {
+    phone: profile.phone, role: profile.role as PendingStaff['role'], name: profile.name,
+    approval: profile.approval ?? 'approved', bmdc: profile.bmdc, departmentId: profile.departmentId,
+    staffId: profile.staffId, designation: profile.designation, organization: profile.organization,
+    hospitalId: profile.hospitalId, hospitalName: { en: profile.organization, bn: profile.organization }, requestedAt: '',
+  };
+}
+
+/** Demo mode scope: the super admin decides everyone; a hospital admin their hospital's doctors and front desk. */
+function inScope(admin: Profile | null, staff: Profile): boolean {
+  if (!STAFF_SIGNUP.includes(staff.role)) return false;
+  if (!admin || admin.role === 'superAdmin') return true;
+  return admin.role === 'hospitalAdmin' && (staff.role === 'doctor' || staff.role === 'receptionist')
+    && staff.hospitalId !== '' && staff.hospitalId === admin.hospitalId;
+}
+
+/** Staff accounts waiting for this admin's decision. Backend: GET /v1/admin/staff/pending. */
+export async function listPendingStaff(admin: Profile | null): Promise<PendingStaff[]> {
+  if (isBackendConfigured()) return apiPendingStaff();
+  return (await readUsers())
+    .filter((u) => u.profile.approval === 'pending' && inScope(admin, u.profile))
+    .map((u) => toPending(u.profile));
+}
+
+/** Approve or reject a pending staff account. Backend: POST /v1/admin/staff/{phone}/decision. */
+export async function decideStaff(admin: Profile | null, phone: string, approve: boolean): Promise<void> {
+  if (isBackendConfigured()) {
+    await apiDecideStaff(phone, approve);
+    return;
+  }
+  const users = await readUsers();
+  const target = users.find((u) => u.phone === phone);
+  if (!target || target.profile.approval !== 'pending' || !inScope(admin, target.profile)) return;
+  const approval: Approval = approve ? 'approved' : 'rejected';
+  await writeUsers(users.map((u) => (u === target ? { ...u, profile: { ...u.profile, approval } } : u)));
 }
 
 /** Demo role switcher: the demo account for a role (undefined for roles without one). */

@@ -42,9 +42,11 @@ function familyForWeight(weight: TextStyle['fontWeight']): string {
   }
 }
 
-export function AppScreen({ children, scroll = true, contentStyle, header, footer, backgroundColor }: {
+export function AppScreen({ children, scroll = true, contentStyle, header, footer, backgroundColor, scrollRef }: {
   children: React.ReactNode;
   scroll?: boolean;
+  /** Lets the screen scroll to a section (dashboard quick actions). */
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
   contentStyle?: StyleProp<ViewStyle>;
   /** Full-bleed block above the scrolling content (see ScreenHeader). */
   header?: React.ReactNode;
@@ -58,6 +60,7 @@ export function AppScreen({ children, scroll = true, contentStyle, header, foote
       {header}
       {scroll ? (
         <ScrollView
+          ref={scrollRef}
           style={styles.flex}
           contentContainerStyle={[styles.screenContent, contentStyle]}
           keyboardShouldPersistTaps="handled"

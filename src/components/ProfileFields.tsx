@@ -65,12 +65,16 @@ export function validateDetails(draft: Draft, t: (key: TranslationKey) => string
       if (draft.fee !== '' && !(Number(draft.fee) >= 0)) errors.fee = required;
       break;
     case 'receptionist':
+      // The hospital decides whose queue they see and which hospital admin approves them.
+      if (!draft.hospitalId && !draft.organization.trim()) errors.hospitalId = required;
+      if (!draft.staffId.trim()) errors.staffId = required;
+      break;
     case 'pharmacist':
       if (!draft.organization.trim()) errors.organization = required;
       if (!draft.staffId.trim()) errors.staffId = required;
       break;
     case 'hospitalAdmin':
-      if (!draft.organization.trim()) errors.organization = required;
+      if (!draft.hospitalId && !draft.organization.trim()) errors.hospitalId = required;
       if (!draft.designation.trim()) errors.designation = required;
       break;
     default:
@@ -140,16 +144,19 @@ export function BasicFields({ draft, patch, errors, creating }: { draft: Draft; 
           </>
         ) : null}
         <View style={formStyles.row}>
-          <View style={formStyles.flex}>
-            <FormInput
-              label={L('pfAge')}
-              value={nf(dobAge !== null ? String(dobAge) : draft.age)}
-              editable={dobAge === null}
-              onChangeText={(text) => patch({ age: digits(text, 3) })}
-              keyboardType="number-pad"
-              error={errors.age}
-            />
-          </View>
+          {/* Sign-up asks only for the birth date (age is worked out from it); editing still allows a plain age. */}
+          {!creating ? (
+            <View style={formStyles.flex}>
+              <FormInput
+                label={L('pfAge')}
+                value={nf(dobAge !== null ? String(dobAge) : draft.age)}
+                editable={dobAge === null}
+                onChangeText={(text) => patch({ age: digits(text, 3) })}
+                keyboardType="number-pad"
+                error={errors.age}
+              />
+            </View>
+          ) : null}
           <View style={formStyles.flex}>
             <FormInput
               label={L('pfDob')}
@@ -250,7 +257,28 @@ export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Pa
     );
   }
 
-  if (draft.role === 'receptionist' || draft.role === 'pharmacist') {
+  // Front desk and hospital admin pick their hospital from the catalog (sets the id and the name).
+  const hospitalPicker = (
+    <FormField label={L('suHospital')} error={errors.hospitalId}>
+      <View style={formStyles.chips}>
+        {catalog.status === 'error' ? <AppText style={{ color: colors.danger }}>{t('connectionError')}</AppText> : null}
+        {catalog.hospitals.map((h) => (
+          <Chip key={h.id} label={h.name[language]} active={draft.hospitalId === h.id} onPress={() => patch({ hospitalId: h.id, organization: h.name.en })} />
+        ))}
+      </View>
+    </FormField>
+  );
+
+  if (draft.role === 'receptionist') {
+    return (
+      <View style={{ gap: 16 }}>
+        {hospitalPicker}
+        <FormInput label={L('suStaffId')} value={draft.staffId} onChangeText={(staffId) => patch({ staffId })} autoCapitalize="characters" error={errors.staffId} />
+      </View>
+    );
+  }
+
+  if (draft.role === 'pharmacist') {
     return (
       <View style={{ gap: 16 }}>
         <FormInput label={L('suOrganization')} value={draft.organization} onChangeText={(organization) => patch({ organization })} error={errors.organization} />
@@ -262,7 +290,7 @@ export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Pa
   if (draft.role === 'hospitalAdmin') {
     return (
       <View style={{ gap: 16 }}>
-        <FormInput label={L('suHospitalName')} value={draft.organization} onChangeText={(organization) => patch({ organization })} error={errors.organization} />
+        {hospitalPicker}
         <FormInput label={L('suDesignation')} value={draft.designation} onChangeText={(designation) => patch({ designation })} placeholder={t('suDesignationHint')} error={errors.designation} />
       </View>
     );

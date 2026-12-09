@@ -4,63 +4,98 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Alpana } from '../components/Alpana';
 import { FormInput, PasswordInput } from '../components/form';
-import { DEMO_OTP, OTP_LENGTH, OtpInput } from '../components/OtpInput';
+import { OnScreenCode, OTP_LENGTH, OtpInput, otpErrorText, ResendCode } from '../components/OtpInput';
 import { MIN_PASSWORD } from '../components/ProfileFields';
 import { ActionButton, AppScreen, AppText, BackButton, BiText, LanguagePill } from '../components/ui';
 import colors from '../constants/colors';
 import { useLanguage } from '../context/LanguageContext';
-import { accountExists, resetPassword } from '../services/data';
+import { ApiError } from '../services/api';
+import { resetPassword, sendCode, verifyCode } from '../services/data';
+import { formatDobInput, toAsciiDigits } from '../utils/format';
 import { goBack } from '../utils/navigation';
 
 type Step = 'identify' | 'otp' | 'password';
 
-/** Forgot password: phone/email → OTP (mock 123456) → new password → back to Log in. */
+/**
+ * Forgot password: phone/email (+ name and birth date / age while SMS is paused) → a code for the account's phone
+ * (shown on screen for now; by SMS later) → new password, saved with the verification token → back to Log in.
+ */
 export default function ForgotPasswordScreen() {
-  const { t, L } = useLanguage();
+  const { t, L, nf } = useLanguage();
   const [step, setStep] = useState<Step>('identify');
   const [identifier, setIdentifier] = useState('');
+  const [name, setName] = useState('');
+  const [dob, setDob] = useState('');
+  const [age, setAge] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<{ to: string; resendIn: number; at: number; code?: string } | null>(null);
+  const [token, setToken] = useState('');
 
   const back = () => {
     setError('');
+    setNotice('');
     if (step === 'otp') setStep('identify');
-    else if (step === 'password') setStep('otp');
+    // The code was used up by verifying: going back means asking for a new one.
+    else if (step === 'password') { setToken(''); setCode(''); setStep('identify'); }
     else goBack('/login');
   };
 
-  const sendCode = async () => {
-    if (busy) return;
+  /** Send (or resend) the code to the account's phone. False when nothing was sent (error shown). */
+  const requestCode = async (): Promise<boolean> => {
+    if (busy || identifier.trim() === '') {
+      if (identifier.trim() === '') setError(t('fpNotFound'));
+      return false;
+    }
     setBusy(true);
-    let found: boolean;
     try {
-      found = identifier.trim() !== '' && (await accountExists(identifier));
-    } catch {
+      const result = await sendCode('reset', identifier.trim(), { name: name.trim(), dob: toAsciiDigits(dob), age: toAsciiDigits(age) });
+      if (!result) {
+        setError(t('fpNotFound'));
+        return false;
+      }
+      setSent({ to: result.to, resendIn: result.resendIn, at: Date.now(), code: result.code });
+      setError('');
+      return true;
+    } catch (e) {
+      setError(otpErrorText(e, t));
+      return false;
+    } finally {
       setBusy(false);
-      setError(t('connectionError'));
-      return;
     }
-    setBusy(false);
-    if (!found) {
-      setError(t('fpNotFound'));
-      return;
-    }
-    setError('');
-    setCode('');
-    setStep('otp');
   };
 
-  const verify = () => {
-    if (code.length < OTP_LENGTH) return;
-    if (code !== DEMO_OTP) {
-      setError(t('otpWrong'));
-      return;
+  const start = async () => {
+    if (await requestCode()) {
+      setCode('');
+      setNotice('');
+      setStep('otp');
     }
-    setError('');
-    setStep('password');
+  };
+
+  const resend = async () => {
+    setCode('');
+    setNotice('');
+    if (await requestCode()) setNotice(t('otpResent'));
+  };
+
+  const verify = async () => {
+    if (busy || code.length < OTP_LENGTH) return;
+    setBusy(true);
+    try {
+      setToken(await verifyCode('reset', identifier.trim(), code));
+      setError('');
+      setNotice('');
+      setStep('password');
+    } catch (e) {
+      setError(otpErrorText(e, t));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const save = async () => {
@@ -70,10 +105,16 @@ export default function ForgotPasswordScreen() {
     setBusy(true);
     let changed: boolean;
     try {
-      changed = await resetPassword(identifier, password);
-    } catch {
+      changed = await resetPassword(identifier.trim(), token, password);
+    } catch (e) {
       setBusy(false);
-      setError(t('connectionError'));
+      if (e instanceof ApiError && e.code === 'otp_token_invalid') {
+        // Took too long (or already used): verify the phone again.
+        setToken('');
+        setCode('');
+        setStep('otp');
+      }
+      setError(otpErrorText(e, t));
       return;
     }
     if (!changed) {
@@ -109,17 +150,45 @@ export default function ForgotPasswordScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
-            error={error}
           />
-          <ActionButton label={busy ? '…' : t('fpSendCode')} onPress={sendCode} disabled={busy} />
+          <AppText style={styles.subtitle}>{t('fpIdentityNote')}</AppText>
+          <FormInput label={L('pfFullName')} value={name} onChangeText={(text) => { setName(text); setError(''); }} autoCapitalize="words" />
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <FormInput
+                label={L('pfDob')}
+                value={nf(dob)}
+                onChangeText={(text) => { setDob(formatDobInput(text)); setError(''); }}
+                keyboardType="number-pad"
+                placeholder={t('pfDobHint')}
+                maxLength={10}
+              />
+            </View>
+            <View style={styles.ageBox}>
+              <FormInput
+                label={L('pfAge')}
+                value={nf(age)}
+                onChangeText={(text) => { setAge(toAsciiDigits(text).replace(/D/g, '').slice(0, 3)); setError(''); }}
+                keyboardType="number-pad"
+              />
+            </View>
+          </View>
+          <AppText style={styles.hint}>{t('fpDobOrAge')}</AppText>
+          {error ? <AppText style={styles.error}>{error}</AppText> : null}
+          <ActionButton label={busy ? '…' : t('fpSendCode')} onPress={start} disabled={busy} />
         </>
       )}
 
       {step === 'otp' && (
         <>
-          <OtpInput value={code} onChange={(next) => { setCode(next); setError(''); }} label={t('otpTitle')} error={!!error} />
+          {sent?.code
+            ? <OnScreenCode code={sent.code} onFill={() => { setCode(sent.code ?? ''); setError(''); }} />
+            : sent ? <AppText style={styles.subtitle}>{t('otpSentTo').replace('{phone}', nf(sent.to))}</AppText> : null}
+          <OtpInput value={code} onChange={(next) => { setCode(next); setError(''); setNotice(''); }} label={t('otpTitle')} error={!!error} />
           {error ? <AppText style={styles.error}>{error}</AppText> : null}
-          <ActionButton label={t('otpVerify')} onPress={verify} disabled={code.length < OTP_LENGTH} />
+          {notice ? <AppText style={styles.notice}>{notice}</AppText> : null}
+          <ActionButton label={busy ? '…' : t('otpVerify')} onPress={verify} disabled={busy || code.length < OTP_LENGTH} />
+          {sent ? <ResendCode seconds={sent.resendIn} sentAt={sent.at} onResend={resend} busy={busy} /> : null}
         </>
       )}
 
@@ -144,4 +213,9 @@ const styles = StyleSheet.create({
   headingSub: { color: colors.muted, fontSize: 15, lineHeight: 22 },
   subtitle: { color: colors.muted, fontSize: 13, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 13, lineHeight: 19 },
+  hint: { color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: -8 },
+  row: { flexDirection: 'row', gap: 10 },
+  flex: { flex: 1 },
+  ageBox: { width: 96 },
+  notice: { color: colors.brand, fontSize: 13, lineHeight: 19 },
 });

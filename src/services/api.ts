@@ -110,6 +110,8 @@ export class ApiError extends Error {
     readonly status?: number,
     /** Machine-readable reason from the backend, e.g. "phone_taken". */
     readonly code?: string,
+    /** Extra numbers the backend sent with the error, e.g. retryAfter / attemptsLeft for SMS codes. */
+    readonly details: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = 'ApiError';
@@ -187,7 +189,8 @@ async function requestOnce<T>(
       ? body.error.message
       : `Health service request failed (${response.status}).`;
     const code = isRecord(body) && isRecord(body.error) && typeof body.error.code === 'string' ? body.error.code : undefined;
-    throw new ApiError(message, 'http', response.status, code);
+    const details = isRecord(body) && isRecord(body.error) ? body.error : {};
+    throw new ApiError(message, 'http', response.status, code, details);
   }
   if (!validate(body)) {
     throw new ApiError('Health service returned an unexpected response.', 'invalid_response', response.status);
@@ -630,20 +633,43 @@ const isSession = (value: unknown): value is ApiSession =>
 const isProfile = (value: unknown): value is ApiProfile => isRecord(value) && typeof value.phone === 'string';
 const isOk = (value: unknown): value is Record<string, unknown> => isRecord(value);
 
-export function apiRegister(profile: ApiProfile, password: string): Promise<ApiSession> {
-  return request('/v1/auth/register', { method: 'POST', body: JSON.stringify({ password, profile }) }, isSession, { auth: false });
+/** Sign-up needs the token from apiVerifyOtp('signup', phone, code). */
+export function apiRegister(profile: ApiProfile, password: string, verificationToken: string): Promise<ApiSession> {
+  return request('/v1/auth/register', { method: 'POST', body: JSON.stringify({ password, profile, verificationToken }) }, isSession, { auth: false });
+}
+
+export type OtpPurpose = 'signup' | 'reset';
+/**
+ * `to` is the masked phone number; times are in seconds. While SMS is paused the server answers with
+ * delivery "screen" and the code itself, which the app shows to the user.
+ */
+export type OtpSent = { sent: true; to: string; expiresIn: number; resendIn: number; delivery?: 'sms' | 'screen'; code?: string };
+/** Password reset while codes are shown on screen: the account's details, checked by the server. */
+export type OtpIdentity = { name: string; dob?: string; age?: string };
+
+const isOtpSent = (value: unknown): value is OtpSent =>
+  isRecord(value) && value.sent === true && typeof value.to === 'string' && typeof value.resendIn === 'number';
+const isOtpVerified = (value: unknown): value is { verificationToken: string } =>
+  isRecord(value) && typeof value.verificationToken === 'string';
+
+/** Ask for a 6-digit code. Sign-up: the new number. Reset: the account's phone or email (+ identity while on screen). */
+export function apiSendOtp(purpose: OtpPurpose, identifier: string, identity?: OtpIdentity): Promise<OtpSent> {
+  return request('/v1/auth/otp/send', { method: 'POST', body: JSON.stringify({ purpose, identifier, ...identity }) }, isOtpSent, { auth: false });
+}
+
+/** Check the SMS code; returns a single-use verification token for register / reset-password. */
+export async function apiVerifyOtp(purpose: OtpPurpose, identifier: string, code: string): Promise<string> {
+  const body = await request('/v1/auth/otp/verify', { method: 'POST', body: JSON.stringify({ purpose, identifier, code }) }, isOtpVerified, { auth: false });
+  return body.verificationToken;
 }
 
 export function apiLogin(identifier: string, password: string): Promise<ApiSession> {
   return request('/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) }, isSession, { auth: false });
 }
 
-export function apiForgotPassword(identifier: string) {
-  return request('/v1/auth/forgot-password', { method: 'POST', body: JSON.stringify({ identifier }) }, isOk, { auth: false });
-}
-
-export function apiResetPassword(identifier: string, code: string, newPassword: string) {
-  return request('/v1/auth/reset-password', { method: 'POST', body: JSON.stringify({ identifier, code, newPassword }) }, isOk, { auth: false });
+/** Set a new password with the token from apiVerifyOtp('reset', ...). */
+export function apiResetPassword(verificationToken: string, newPassword: string) {
+  return request('/v1/auth/reset-password', { method: 'POST', body: JSON.stringify({ verificationToken, newPassword }) }, isOk, { auth: false });
 }
 
 export function apiGetMe(): Promise<ApiProfile> {
@@ -652,6 +678,34 @@ export function apiGetMe(): Promise<ApiProfile> {
 
 export function apiUpdateMe(patch: Partial<ApiProfile>): Promise<ApiProfile> {
   return request('/v1/users/me', { method: 'PUT', body: JSON.stringify(patch) }, isProfile);
+}
+
+/** A staff account that signed up itself and waits for an admin (GET /v1/admin/staff/pending). */
+export type PendingStaff = {
+  phone: string;
+  role: 'doctor' | 'receptionist' | 'pharmacist' | 'hospitalAdmin';
+  name: string;
+  approval: 'approved' | 'pending' | 'rejected';
+  bmdc: string;
+  departmentId: string;
+  staffId: string;
+  designation: string;
+  organization: string;
+  hospitalId: string;
+  hospitalName: { en: string; bn: string };
+  requestedAt: string;
+};
+
+const isPendingStaff = (value: unknown): value is PendingStaff =>
+  isRecord(value) && typeof value.phone === 'string' && typeof value.role === 'string' && isRecord(value.hospitalName);
+const isPendingList = (value: unknown): value is PendingStaff[] => Array.isArray(value) && value.every(isPendingStaff);
+
+export function apiPendingStaff(): Promise<PendingStaff[]> {
+  return request('/v1/admin/staff/pending', { method: 'GET' }, isPendingList);
+}
+
+export function apiDecideStaff(phone: string, approve: boolean): Promise<PendingStaff> {
+  return request(`/v1/admin/staff/${encodeURIComponent(phone)}/decision`, { method: 'POST', body: JSON.stringify({ approve }) }, isPendingStaff);
 }
 
 export function apiChangePassword(currentPassword: string, newPassword: string) {
@@ -663,3 +717,22 @@ export function apiChangePassword(currentPassword: string, newPassword: string) 
 /** The same client (timeouts, GET retry, typed ApiError, offline flag) for the other service modules (care.ts). */
 export { isRecord, request as apiRequest };
 export type { RequestOptions };
+
+/** Approximate location from the caller's IP address (GET /v1/geo/ip, ip-api.com behind the server). */
+export type IpLocation = {
+  city: string;
+  district: string;
+  region: string;
+  country: string;
+  countryCode: string;
+  lat: number;
+  lng: number;
+  approximate: true;
+};
+
+const isIpLocation = (value: unknown): value is IpLocation =>
+  isRecord(value) && typeof value.lat === 'number' && typeof value.lng === 'number' && typeof value.countryCode === 'string';
+
+export function fetchIpLocation(): Promise<IpLocation> {
+  return request('/v1/geo/ip', { method: 'GET' }, isIpLocation, { auth: false });
+}

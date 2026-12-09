@@ -1,9 +1,11 @@
+import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
+import { StaffApprovals, usePendingStaff } from '../../components/StaffApprovals';
 import { StaffFooter } from '../../components/StaffFooter';
 import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
-import { useAuth } from '../../context/AuthContext';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
@@ -16,8 +18,9 @@ import { formatTaka } from '../../utils/format';
 /** Hospital admin dashboard (web). Queue numbers are live from the front-desk / doctor state. */
 export default function HospitalAdminScreen() {
   const { t, L, nf, language } = useLanguage();
-  const { session } = useAuth();
   const desk = useDesk();
+  const pending = usePendingStaff();
+  const { scrollRef, mark, scrollTo } = useSectionScroll();
   const queue = useQueue();
   const workplace = useWorkplaceName();
   // This hospital's doctors only (all doctors without a backend / before the workplace has loaded).
@@ -36,11 +39,20 @@ export default function HospitalAdminScreen() {
 
   return (
     <AppScreen
-      header={<ScreenHeader title={L('destHospitalAdmin')} extra={[workplace, session?.name[language]].filter(Boolean).join(' · ')} />}
+      header={<ScreenHeader title={L('destHospitalAdmin')} extra={workplace} />}
       contentStyle={styles.content}
+      scrollRef={scrollRef}
       footer={<StaffFooter />}
     >
+      <RoleWelcome workplace={workplace} />
       <EmergencyAlerts />
+      <QuickActions
+        actions={[
+          { key: 'approvals', icon: 'shield-checkmark-outline', label: t('stTitle'), onPress: () => scrollTo('approvals'), count: pending.items?.length ?? 0, alert: true },
+          { key: 'doctors', icon: 'medkit-outline', label: t('qaSeeDoctors'), onPress: () => scrollTo('doctors'), count: doctors.length },
+          { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
+        ]}
+      />
       <StaffDoctorPicker />
 
       <View style={styles.grid}>
@@ -56,7 +68,11 @@ export default function HospitalAdminScreen() {
       </View>
       <AppText style={styles.note}>{t('haLiveNote')}</AppText>
 
-      <BiText text={L('haDoctors')} style={styles.heading} />
+      <View onLayout={mark('approvals')}>
+        <StaffApprovals state={pending} scope="hospital" />
+      </View>
+
+      <View onLayout={mark('doctors')}><BiText text={L('haDoctors')} style={styles.heading} /></View>
       <Card style={styles.table}>
         <View style={[styles.row, styles.head]}>
           <AppText style={[styles.cell, styles.cellWide, styles.headText]}>{t('haDoctors')}</AppText>

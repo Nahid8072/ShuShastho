@@ -6,7 +6,7 @@ import type { TranslationKey } from './i18n';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-/** Label, icon and "what opens after login" text per role (shared by login, OTP and the demo switcher). */
+/** Label, icon and "what opens after login" text per role (shared by login, sign-up and the demo switcher). */
 export const ROLE_META: Record<Role, { icon: IconName; label: TranslationKey; destination: TranslationKey }> = {
   patient: { icon: 'person-outline', label: 'rolePatient', destination: 'destPatient' },
   doctor: { icon: 'medkit-outline', label: 'roleDoctor', destination: 'destDoctor' },

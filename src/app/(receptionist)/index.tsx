@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
-import { ActionButton, AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
+import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
-import { useAuth } from '../../context/AuthContext';
 import { DeskPatient, useDesk, VisitStatus } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueuePoll } from '../../hooks/usePolling';
@@ -22,41 +22,63 @@ const STATUS_STYLE: Record<VisitStatus, { label: TranslationKey; bg: string; fg:
   noShow: { label: 'fdNoShow', bg: colors.redSoft, fg: colors.danger },
 };
 
+type Filter = 'all' | 'waiting' | 'urgent' | 'noShow';
+
+const FILTERS: Record<Filter, (p: DeskPatient) => boolean> = {
+  all: () => true,
+  waiting: (p) => p.status === 'waiting',
+  urgent: (p) => p.status === 'waiting' && p.priority,
+  noShow: (p) => p.status === 'noShow',
+};
+
 /**
  * Receptionist home. Booked patients join the doctor's line by themselves (no check-in); the desk sees the
  * queue and handles the exceptions: urgent priority, walk-ins, no-show / restore.
  */
 export default function FrontDeskScreen() {
-  const { t, L, nf, language } = useLanguage();
-  const { session } = useAuth();
+  const { t, L } = useLanguage();
   const desk = useDesk();
   const workplace = useWorkplaceName();
+  const [filter, setFilter] = useState<Filter>('all');
   useQueuePoll();
-
+  const shown = desk.patients.filter(FILTERS[filter]);
+  // Tapping the active filter again shows everyone.
+  const pick = (next: Filter) => setFilter((current) => (current === next ? 'all' : next));
 
   return (
     <AppScreen
-      header={<ScreenHeader title={L('destReceptionist')} extra={[workplace, session?.name[language]].filter(Boolean).join(' · ')} />}
+      header={<ScreenHeader title={L('destReceptionist')} extra={workplace} />}
       contentStyle={styles.content}
       footer={<StaffFooter />}
     >
+      <RoleWelcome workplace={workplace} />
       <StaffDoctorPicker />
-      <View style={styles.stats}>
-        <Stat label={t('areaWaiting')} value={nf(desk.counts.waiting)} bg={colors.mint2} fg={colors.brand} />
-        <Stat label={t('urgentTag')} value={nf(desk.counts.urgent)} bg={colors.redSoft} fg={colors.danger} />
-        <Stat label={t('fdNoShow')} value={nf(desk.counts.noShow)} bg={colors.redSoft} fg={colors.danger} />
-      </View>
+      <QuickActions
+        actions={[
+          { key: 'walkIn', icon: 'person-add-outline', label: t('fdWalkIn'), onPress: () => router.push('/walk-in') },
+          { key: 'waiting', icon: 'time-outline', label: t('areaWaiting'), onPress: () => pick('waiting'), count: desk.counts.waiting, active: filter === 'waiting' },
+          { key: 'urgent', icon: 'alert-circle-outline', label: t('urgentTag'), onPress: () => pick('urgent'), count: desk.counts.urgent, active: filter === 'urgent', alert: true },
+          { key: 'noShow', icon: 'person-remove-outline', label: t('fdNoShow'), onPress: () => pick('noShow'), count: desk.counts.noShow, active: filter === 'noShow' },
+        ]}
+      />
 
       <Card style={styles.roleCard}>
         <Ionicons name="information-circle-outline" size={20} color={colors.brand} />
         <AppText style={styles.roleText}>{t('fdRoleHint')}</AppText>
       </Card>
-      <ActionButton label={t('fdWalkIn')} onPress={() => router.push('/walk-in')} variant="secondary" />
 
-      <BiText text={L('fdQueue')} style={styles.heading} />
+      <View style={styles.listHead}>
+        <BiText text={L('fdQueue')} style={styles.heading} />
+        {filter !== 'all' ? (
+          <Pressable accessibilityRole="button" onPress={() => setFilter('all')} hitSlop={8}>
+            <AppText style={styles.showAll}>{t('qaAll')}</AppText>
+          </Pressable>
+        ) : null}
+      </View>
       <Card style={styles.list}>
         {desk.patients.length === 0 ? <AppText style={styles.emptyList}>{t('fdQueueEmpty')}</AppText> : null}
-        {desk.patients.map((patient, index) => (
+        {desk.patients.length > 0 && shown.length === 0 ? <AppText style={styles.emptyList}>{t('qaNothingHere')}</AppText> : null}
+        {shown.map((patient, index) => (
           <PatientRow key={patient.serial} patient={patient} first={index === 0} />
         ))}
       </Card>
@@ -149,26 +171,15 @@ function SmallButton({ label, onPress, primary = false, danger = false }: { labe
   );
 }
 
-function Stat({ label, value, bg, fg }: { label: string; value: string; bg: string; fg: string }) {
-  return (
-    <View style={[styles.stat, { backgroundColor: bg }]}>
-      <AppText style={[styles.statValue, { color: fg }]}>{value}</AppText>
-      <AppText style={styles.statLabel}>{label}</AppText>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingTop: 16, gap: 14 },
-  stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, borderRadius: 16, paddingVertical: 12, alignItems: 'center' },
-  statValue: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
-  statLabel: { color: colors.muted, fontSize: 11 },
   roleCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.mint },
   roleText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 20 },
   actions: { flexDirection: 'row', gap: 10 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  listHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  showAll: { color: colors.brand, fontSize: 13, fontWeight: '700' },
   list: { paddingVertical: 4 },
   row: { paddingVertical: 10, gap: 8 },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },

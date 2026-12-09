@@ -1,9 +1,11 @@
+import { router } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
+import { StaffApprovals, usePendingStaff } from '../../components/StaffApprovals';
 import { StaffFooter } from '../../components/StaffFooter';
 import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
-import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePoll } from '../../hooks/usePolling';
 import { approveHospital, fetchAdminOverview, type AdminOverview } from '../../services/care';
@@ -15,7 +17,8 @@ import { apiErrorText } from '../../utils/apiError';
  */
 export default function SuperAdminScreen() {
   const { t, tf, L, nf, language } = useLanguage();
-  const { session } = useAuth();
+  const pending = usePendingStaff();
+  const { scrollRef, mark, scrollTo } = useSectionScroll();
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [error, setError] = useState('');
   const [approving, setApproving] = useState('');
@@ -43,13 +46,24 @@ export default function SuperAdminScreen() {
   }
 
   const totals = overview?.totals;
+  const hospitalsToApprove = (overview?.hospitals ?? []).filter((h) => !h.approved).length;
 
   return (
     <AppScreen
-      header={<ScreenHeader title={L('destSuperAdmin')} extra={session?.name[language]} />}
+      header={<ScreenHeader title={L('destSuperAdmin')} />}
       contentStyle={styles.content}
+      scrollRef={scrollRef}
       footer={<StaffFooter />}
     >
+      <RoleWelcome />
+      <QuickActions
+        actions={[
+          { key: 'approvals', icon: 'shield-checkmark-outline', label: t('stTitle'), onPress: () => scrollTo('approvals'), count: pending.items?.length ?? 0, alert: true },
+          { key: 'hospitals', icon: 'business-outline', label: t('qaPendingHospitals'), onPress: () => scrollTo('hospitals'), count: hospitalsToApprove, alert: true },
+          { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
+        ]}
+      />
+
       {error ? <Card style={styles.warn}><AppText style={styles.warnText}>{t('saLoadError')} {error}</AppText></Card> : null}
       {!overview && !error ? <ActivityIndicator color={colors.brand} /> : null}
 
@@ -62,7 +76,11 @@ export default function SuperAdminScreen() {
         </View>
       ) : null}
 
-      <BiText text={L('saHospitals')} style={styles.heading} />
+      <View onLayout={mark('approvals')}>
+        <StaffApprovals state={pending} scope="all" />
+      </View>
+
+      <View onLayout={mark('hospitals')}><BiText text={L('saHospitals')} style={styles.heading} /></View>
       <Card style={styles.table}>
         {(overview?.hospitals ?? []).map((hospital, index) => {
           const ok = hospital.approved;

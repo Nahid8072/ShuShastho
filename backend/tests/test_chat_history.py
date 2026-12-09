@@ -1,6 +1,8 @@
 """Chat history on the server: the same account sees its chats on every device; nobody else can."""
 import mongomock
 import pytest
+
+from conftest import signup
 from fastapi.testclient import TestClient
 
 from app import accounts, db, main, triage
@@ -28,7 +30,7 @@ def _login(client, phone="01711000001"):
 
 def _register(client, phone):
     profile = {"role": "patient", "name": "Test Patient", "phone": phone}
-    r = client.post("/v1/auth/register", json={"password": "secret1", "profile": profile})
+    r = signup(client, profile)
     assert r.status_code in (200, 201), r.text
     return {"Authorization": f"Bearer {r.json()['token']}"}
 
