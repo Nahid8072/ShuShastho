@@ -474,7 +474,11 @@ export type ApiDoctor = {
   slotTimes: string[];
 };
 
-export type ApiHospital = { id: string; name: Localized; area: Localized; address: Localized; lat: number; lng: number };
+export type ApiHospital = {
+  id: string; name: Localized; area: Localized; address: Localized; lat: number; lng: number;
+  beds?: Record<'general' | 'cabin' | 'icu' | 'ccu' | 'nicu', { total: number; available: number }>;
+  emergency24h?: boolean;
+};
 export type ApiDepartment = { id: string; name: Localized };
 export type ApiSlot = { time: string; available: boolean };
 

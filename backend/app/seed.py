@@ -1,6 +1,6 @@
 """Seeds the starting data into MongoDB. Safe to run on every start: it only adds what is missing.
 
-- Catalog (hospitals, departments, the 15 catalog doctors): inserted if missing, so older databases that only
+- Catalog (hospitals with bed / ICU / NICU availability, departments, the 15 catalog doctors): inserted if missing, so older databases that only
   had 2 doctors get the full catalog too. Existing documents are left as they are.
 - Dr. Farhana's waiting room (serials 12-16, now serving 12): only on a fresh database.
 - Medicines, pharmacy stock lists and the demo patient's lab reports (care.py): inserted if missing.
@@ -76,6 +76,11 @@ def seed() -> bool:
     db = get_db()
     fresh = db.doctors.estimated_document_count() == 0
     added = _insert_missing(db.hospitals, HOSPITALS) + _insert_missing(db.departments, DEPARTMENTS)
+    # Older databases have hospitals without bed availability: add it (existing figures are left as they are).
+    for hospital in HOSPITALS:
+        for field in ("beds", "emergency24h"):
+            result = db.hospitals.update_one({"_id": hospital["_id"], field: {"$exists": False}}, {"$set": {field: hospital[field]}})
+            added += result.modified_count
     # Older databases have Farhana/Tanvir without the full catalog fields: fill only the missing ones.
     for doctor in DOCTORS:
         existing = db.doctors.find_one({"_id": doctor["_id"]})
