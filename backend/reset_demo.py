@@ -9,6 +9,6 @@ from app.seed import seed
 
 db = get_db()
 for name in ("hospitals", "departments", "doctors", "chambers", "queue", "pharmacies", "queue_state", "counters",
-             "medicines", "prescriptions", "pharmacy_orders", "checkins", "reports"):
+             "medicines", "prescriptions", "pharmacy_orders", "checkins", "reports", "ambulances", "ambulance_requests"):
     db[name].drop()
 print("Reseeded" if seed() else "Nothing seeded")

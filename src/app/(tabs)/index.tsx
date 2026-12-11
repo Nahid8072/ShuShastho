@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -55,7 +55,7 @@ export default function HomeScreen() {
     >
       <QueueNotices />
 
-      {/* Two separate entry points: a doctor's serial, or an emergency bed / ICU / NICU right now. */}
+      {/* Booking entry points: a doctor's serial, an emergency bed / ICU / NICU right now, or an ambulance. */}
       <View style={styles.bookRow}>
         <BookButton
           icon="calendar-outline"
@@ -72,6 +72,21 @@ export default function HomeScreen() {
           onPress={() => router.push('/beds')}
         />
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('ambulanceButtonTitle')}
+        onPress={() => router.push('/ambulance')}
+        style={({ pressed }) => [styles.ambulanceButton, pressed && styles.pressed]}
+      >
+        <View style={[styles.bookIcon, { backgroundColor: colors.danger }]}>
+          <MaterialCommunityIcons name="ambulance" size={24} color={colors.surface} />
+        </View>
+        <View style={styles.flex}>
+          <BiText text={L('ambulanceButtonTitle')} style={[styles.bookTitle, { color: '#A73D47' }]} subStyle={styles.bookSub} />
+          <AppText style={styles.bookMeta} numberOfLines={1}>{t('ambulanceButtonMeta')}</AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.danger} />
+      </Pressable>
 
       {doctor ? (
       <View style={styles.section}>
@@ -232,6 +247,7 @@ const styles = StyleSheet.create({
   bookButton: { flex: 1, borderRadius: 16, padding: 14, gap: 8, borderWidth: 1 },
   bookGreen: { backgroundColor: colors.mint2, borderColor: colors.mint3 },
   bookRed: { backgroundColor: colors.redSoft, borderColor: '#F6C9CF' },
+  ambulanceButton: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12, borderWidth: 1, backgroundColor: colors.redSoft, borderColor: '#F6C9CF', marginTop: -8 },
   bookIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   bookTitle: { color: colors.brand, fontSize: 15, lineHeight: 22, fontWeight: '700' },
   bookSub: { fontSize: 10 },

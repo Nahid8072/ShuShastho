@@ -511,6 +511,41 @@ export function cancelBedRequest(id: string) {
   return request(`/v1/beds/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
     (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
 }
+/* ------------------------------ Ambulances ------------------------------ */
+export type ApiAmbulanceType = 'basic' | 'ac' | 'icu';
+export type ApiAmbulance = {
+  id: string; name: Localized; area: Localized; lat: number; lng: number; phone: string; type: ApiAmbulanceType;
+  /** Hospital this fleet belongs to (bed finder / catalog id), null for a private service. */
+  hospitalId: string | null;
+  units: number; available: number; baseFare: number; farePerKm: number;
+  oxygen: boolean; paramedic: boolean; available24h: boolean;
+};
+export type ApiAmbulanceRequest = {
+  id: string; reference: string; ambulanceId: string; ambulanceName: Localized; type: ApiAmbulanceType;
+  driverPhone: string; pickup: string; etaMinutes: number;
+  status: 'booked' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
+};
+
+const isAmbulance = (v: unknown) => isRecord(v) && typeof v.id === 'string' && isRecord(v.name) && typeof v.available === 'number';
+
+/** GET /v1/ambulances: ambulance services and how many vehicles are free now (public). */
+export function fetchAmbulances(): Promise<ApiAmbulance[]> {
+  return request('/v1/ambulances', { method: 'GET' }, isArrayOf<ApiAmbulance>(isAmbulance), { auth: false });
+}
+
+/** POST /v1/ambulances/requests: books one vehicle. 409 no_ambulance_free when the last one was just taken. */
+export function postAmbulanceRequest(body: { ambulanceId: string; pickup?: string; patientName?: string; phone?: string; distanceKm?: number }) {
+  return request('/v1/ambulances/requests', { method: 'POST', body: JSON.stringify(body) },
+    (v): v is { request: ApiAmbulanceRequest; ambulance: ApiAmbulance } =>
+      isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isAmbulance(v.ambulance),
+    { auth: false });
+}
+
+/** POST /v1/ambulances/requests/{id}/cancel: gives the vehicle back. */
+export function cancelAmbulanceRequest(id: string) {
+  return request(`/v1/ambulances/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
+    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
+}
 export type ApiSlot = { time: string; available: boolean };
 
 const isArrayOf = <T,>(check: (item: unknown) => boolean) => (value: unknown): value is T[] =>

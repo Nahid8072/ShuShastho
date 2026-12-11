@@ -3,9 +3,11 @@
 - Catalog (hospitals with bed / ICU / NICU availability, departments, the 15 catalog doctors): inserted if missing, so older databases that only
   had 2 doctors get the full catalog too. Existing documents are left as they are.
 - Dr. Farhana's waiting room (serials 12-16, now serving 12): only on a fresh database.
+- Ambulance services (ambulances.py): inserted if missing.
 - Medicines, pharmacy stock lists and the demo patient's lab reports (care.py): inserted if missing.
   Rahim's #17 is no longer pre-seeded: the first real booking for Dr. Farhana on a day gets the next serial.
 """
+from .ambulances import seed_ambulances
 from .beds import seed_beds
 from .care import seed_care
 from .catalog import EVERY_DAY, DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
@@ -103,6 +105,7 @@ def seed() -> bool:
         added += 1
     added += seed_care(_insert_missing)
     added += seed_beds(_insert_missing)
+    added += seed_ambulances(_insert_missing)
     # The old seed pre-booked Rahim as #17 (demoSlot); that placeholder is no longer used.
     db.queue.delete_many({"demoSlot": True})
     # Doctors who signed up before sign-up created a bookable doctor: create it now.

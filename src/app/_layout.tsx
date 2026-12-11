@@ -55,6 +55,7 @@ function AppStack() {
           <Stack.Screen name="new-serial" />
           <Stack.Screen name="emergency" />
           <Stack.Screen name="beds" />
+          <Stack.Screen name="ambulance" />
           <Stack.Screen name="prescription" />
           <Stack.Screen name="report" />
           <Stack.Screen name="checkin" />

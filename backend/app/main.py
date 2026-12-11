@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import accounts, auth, beds, care, catalog, clinic, emergency, geo, staff, transcribe, triage
+from . import accounts, ambulances, auth, beds, care, catalog, clinic, emergency, geo, staff, transcribe, triage
 from .db import get_db
 from .seed import seed
 
@@ -46,6 +46,7 @@ app.include_router(staff.router)
 app.include_router(geo.router)
 app.include_router(catalog.router)
 app.include_router(beds.router)
+app.include_router(ambulances.router)
 app.include_router(clinic.router)
 app.include_router(care.router)
 app.include_router(emergency.router)

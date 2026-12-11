@@ -1,0 +1,169 @@
+"""Ambulance booking: AC, non-AC and ICU (life-support) ambulances around Dhaka, and booking one to a pickup point.
+
+Data lives in the `ambulances` collection (seeded from AMBULANCES below). Each provider has a number of vehicles
+of one type; `available` is how many are free right now. Some providers belong to a hospital (`hospitalId`, the
+same ids as the bed finder), the rest are private services. All names, phone numbers and figures are fictional.
+
+A booking takes one vehicle at once (atomically, never below 0). It comes back when the booking is cancelled or
+when the trip is over (TRIP_MINUTES after booking; released on the next read, like expired bed holds).
+"""
+import secrets
+from datetime import datetime, timedelta, timezone
+from typing import Literal
+
+from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
+
+from .accounts import optional_user
+from .db import get_db
+
+router = APIRouter(prefix="/v1/ambulances", tags=["ambulances"])
+
+AmbulanceType = Literal["basic", "ac", "icu"]
+TRIP_MINUTES = 90
+# Average Dhaka traffic speed for the arrival estimate, plus the time to get the crew on the road.
+_KMH = 18
+_DISPATCH_MIN = 5
+
+
+def _a(aid, en, bn, area_en, area_bn, lat, lng, phone, kind, units, free, base, per_km, hospital_id=None,
+       oxygen=True, paramedic=False) -> dict:
+    return {
+        "_id": aid, "name": {"en": en, "bn": bn}, "area": {"en": area_en, "bn": area_bn}, "lat": lat, "lng": lng,
+        "phone": phone, "type": kind, "hospitalId": hospital_id, "units": units, "available": free,
+        "baseFare": base, "farePerKm": per_km, "oxygen": oxygen, "paramedic": paramedic, "available24h": True,
+    }
+
+
+# Fictional providers. Fares in taka: base fare (first 5 km) + per km after that.
+AMBULANCES = [
+    # Hospital fleets (same ids as catalog.HOSPITALS and beds.EMERGENCY_HOSPITALS)
+    _a("amb-dhaka-medicare-icu", "Dhaka Medicare ICU Ambulance", "ঢাকা মেডিকেয়ার আইসিইউ অ্যাম্বুলেন্স",
+       "Dhanmondi, Dhaka", "ধানমন্ডি, ঢাকা", 23.7465, 90.3760, "01700-110201", "icu", 2, 1, 4500, 120,
+       "dhaka-medicare", paramedic=True),
+    _a("amb-dhaka-medicare-ac", "Dhaka Medicare AC Ambulance", "ঢাকা মেডিকেয়ার এসি অ্যাম্বুলেন্স",
+       "Dhanmondi, Dhaka", "ধানমন্ডি, ঢাকা", 23.7465, 90.3760, "01700-110202", "ac", 4, 2, 1800, 60,
+       "dhaka-medicare"),
+    _a("amb-city-care", "City Care Ambulance", "সিটি কেয়ার অ্যাম্বুলেন্স", "Mirpur 10, Dhaka", "মিরপুর ১০, ঢাকা",
+       23.8069, 90.3687, "01700-110301", "ac", 3, 1, 1600, 55, "city-care"),
+    _a("amb-niramoy", "Niramoy Ambulance", "নিরাময় অ্যাম্বুলেন্স", "Mohammadpur, Dhaka", "মোহাম্মদপুর, ঢাকা",
+       23.7640, 90.3586, "01700-110401", "basic", 2, 2, 900, 40, "niramoy"),
+    _a("amb-gulshan-lakeview", "Gulshan Lakeview Critical Care Ambulance", "গুলশান লেকভিউ ক্রিটিক্যাল কেয়ার অ্যাম্বুলেন্স",
+       "Gulshan 2, Dhaka", "গুলশান ২, ঢাকা", 23.7935, 90.4148, "01700-110501", "icu", 3, 2, 5000, 130,
+       "gulshan-lakeview", paramedic=True),
+    _a("amb-uttara-crescent", "Uttara Crescent Ambulance", "উত্তরা ক্রিসেন্ট অ্যাম্বুলেন্স",
+       "Uttara Sector 7, Dhaka", "উত্তরা সেক্টর ৭, ঢাকা", 23.8710, 90.3980, "01700-110601", "ac", 5, 3, 1700, 55,
+       "uttara-crescent"),
+    _a("amb-shyamoli-cardiac", "Shyamoli Heart Cardiac Ambulance", "শ্যামলী হার্ট কার্ডিয়াক অ্যাম্বুলেন্স",
+       "Shyamoli, Dhaka", "শ্যামলী, ঢাকা", 23.7740, 90.3650, "01700-110701", "icu", 2, 0, 4800, 125,
+       "shyamoli-heart-chest", paramedic=True),
+    _a("amb-jatrabari-trauma", "Jatrabari Trauma Rescue Ambulance", "যাত্রাবাড়ী ট্রমা রেসকিউ অ্যাম্বুলেন্স",
+       "Jatrabari, Dhaka", "যাত্রাবাড়ী, ঢাকা", 23.7100, 90.4340, "01700-110801", "icu", 2, 1, 4200, 115,
+       "jatrabari-trauma", paramedic=True),
+    _a("amb-bashundhara-shishu", "Bashundhara Mother & Child Ambulance", "বসুন্ধরা মা ও শিশু অ্যাম্বুলেন্স",
+       "Bashundhara R/A, Dhaka", "বসুন্ধরা আ/এ, ঢাকা", 23.8190, 90.4290, "01700-110901", "ac", 2, 1, 1800, 60,
+       "bashundhara-shishu-matri"),
+    # Private services
+    _a("amb-dhanmondi-rescue", "Dhanmondi Rescue Ambulance Service", "ধানমন্ডি রেসকিউ অ্যাম্বুলেন্স সার্ভিস",
+       "Dhanmondi 15, Dhaka", "ধানমন্ডি ১৫, ঢাকা", 23.7440, 90.3700, "01800-220101", "basic", 6, 4, 800, 35),
+    _a("amb-mirpur-seba", "Mirpur Seba Ambulance", "মিরপুর সেবা অ্যাম্বুলেন্স", "Mirpur 1, Dhaka", "মিরপুর ১, ঢাকা",
+       23.7980, 90.3530, "01800-220201", "ac", 4, 2, 1500, 50),
+    _a("amb-badda-alo", "Badda Alo Ambulance", "বাড্ডা আলো অ্যাম্বুলেন্স", "Middle Badda, Dhaka", "মধ্য বাড্ডা, ঢাকা",
+       23.7800, 90.4260, "01800-220301", "basic", 3, 0, 850, 35, oxygen=False),
+    _a("amb-motijheel-24", "Motijheel 24 Ambulance", "মতিঝিল ২৪ অ্যাম্বুলেন্স", "Motijheel, Dhaka", "মতিঝিল, ঢাকা",
+       23.7330, 90.4172, "01800-220401", "ac", 3, 2, 1600, 55),
+    _a("amb-old-dhaka-sheba", "Old Dhaka Sheba Ambulance", "পুরান ঢাকা সেবা অ্যাম্বুলেন্স", "Lalbagh, Old Dhaka",
+       "লালবাগ, পুরান ঢাকা", 23.7190, 90.3880, "01800-220501", "basic", 4, 3, 750, 30),
+    _a("amb-mohakhali-lifeline", "Mohakhali Lifeline ICU Ambulance", "মহাখালী লাইফলাইন আইসিইউ অ্যাম্বুলেন্স",
+       "Mohakhali, Dhaka", "মহাখালী, ঢাকা", 23.7800, 90.4000, "01800-220601", "icu", 2, 1, 4600, 120,
+       paramedic=True),
+    _a("amb-uttara-dorshon", "Uttara Dorshon Ambulance", "উত্তরা দর্শন অ্যাম্বুলেন্স", "Uttara Sector 11, Dhaka",
+       "উত্তরা সেক্টর ১১, ঢাকা", 23.8760, 90.3890, "01800-220701", "basic", 3, 2, 900, 38),
+]
+
+
+def seed_ambulances(insert_missing) -> int:
+    return insert_missing(get_db().ambulances, AMBULANCES)
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _err(status: int, message: str, code: str):
+    return HTTPException(status, detail={"error": {"message": message, "code": code}})
+
+
+def _release_finished(db) -> None:
+    now = _now().isoformat()
+    for booking in db.ambulance_requests.find({"status": "booked", "endsAt": {"$lt": now}}):
+        claimed = db.ambulance_requests.update_one({"_id": booking["_id"], "status": "booked"},
+                                                   {"$set": {"status": "completed"}})
+        if claimed.modified_count:
+            db.ambulances.update_one({"_id": booking["ambulanceId"]}, {"$inc": {"available": 1}})
+
+
+def _ambulance_out(doc: dict) -> dict:
+    return {**{k: v for k, v in doc.items() if k != "_id"}, "id": doc["_id"]}
+
+
+def _request_out(doc: dict) -> dict:
+    return {**{k: v for k, v in doc.items() if k not in ("_id", "userId")}, "id": doc["_id"]}
+
+
+def eta_minutes(km: float | None) -> int:
+    """Rough arrival time in Dhaka traffic; without a distance, a typical city-wide estimate."""
+    if km is None:
+        return 25
+    return _DISPATCH_MIN + round(km / _KMH * 60)
+
+
+@router.get("")
+def list_ambulances():
+    db = get_db()
+    _release_finished(db)
+    return [_ambulance_out(a) for a in db.ambulances.find().sort("_id", 1)]
+
+
+class AmbulanceRequestIn(BaseModel):
+    ambulanceId: str
+    pickup: str = Field(default="", max_length=200)
+    patientName: str = ""
+    phone: str | None = None
+    distanceKm: float | None = Field(default=None, ge=0, le=200)
+
+
+@router.post("/requests", status_code=201)
+def request_ambulance(body: AmbulanceRequestIn, authorization: str | None = Header(default=None)):
+    db = get_db()
+    _release_finished(db)
+    taken = db.ambulances.find_one_and_update(
+        {"_id": body.ambulanceId, "available": {"$gt": 0}}, {"$inc": {"available": -1}}, return_document=True)
+    if taken is None:
+        if db.ambulances.find_one({"_id": body.ambulanceId}) is None:
+            raise _err(404, "Ambulance service not found.", "ambulance_not_found")
+        raise _err(409, "No ambulance of this service is free right now.", "no_ambulance_free")
+    user = optional_user(authorization) or {}
+    profile = user.get("profile", {})
+    now = _now()
+    doc = {
+        "_id": secrets.token_hex(6), "reference": f"AMB-{secrets.randbelow(9000) + 1000}",
+        "ambulanceId": body.ambulanceId, "ambulanceName": taken["name"], "type": taken["type"],
+        "driverPhone": taken["phone"], "pickup": body.pickup.strip(),
+        "patientName": body.patientName.strip() or profile.get("name") or "", "phone": body.phone or profile.get("phone"),
+        "userId": user.get("_id"), "status": "booked", "etaMinutes": eta_minutes(body.distanceKm),
+        "createdAt": now.isoformat(), "endsAt": (now + timedelta(minutes=TRIP_MINUTES)).isoformat(),
+    }
+    db.ambulance_requests.insert_one(doc)
+    return {"request": _request_out(doc), "ambulance": _ambulance_out(taken)}
+
+
+@router.post("/requests/{request_id}/cancel")
+def cancel_ambulance(request_id: str):
+    db = get_db()
+    booking = db.ambulance_requests.find_one_and_update(
+        {"_id": request_id, "status": "booked"}, {"$set": {"status": "cancelled"}})
+    if booking is None:
+        raise _err(404, "This ambulance booking is no longer active.", "booking_not_active")
+    db.ambulances.update_one({"_id": booking["ambulanceId"]}, {"$inc": {"available": 1}})
+    return {"ok": True}
