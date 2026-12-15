@@ -251,9 +251,13 @@ function matches(user: StoredUser, identifier: string): boolean {
   return phone !== null && user.phone === phone;
 }
 
-/** Name to show in headers: the fictional demo accounts have a Bangla name too. */
+/**
+ * Name to show in headers. The seeded (fictional) demo accounts have a Bangla spelling too; it is only a
+ * translation of the name the server has, so it is used only while that name is unchanged.
+ */
 export function displayName(profile: Pick<Profile, 'name' | 'phone'>): Localized {
-  return DEMO_ACCOUNTS.find((demo) => demo.profile.phone === profile.phone)?.name ?? { en: profile.name, bn: profile.name };
+  const demo = DEMO_ACCOUNTS.find((d) => d.profile.phone === profile.phone && d.name.en === profile.name.trim());
+  return demo?.name ?? { en: profile.name, bn: profile.name };
 }
 
 /** True when this phone or email already belongs to an account. */
