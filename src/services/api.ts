@@ -24,6 +24,8 @@ export type SymptomAgentReply = {
   suggestedSpecialty?: string;
   /** The app's department id for the "book" button (e.g. psychiatry), when the backend detected one. */
   department?: string;
+  /** False when no symptom has been described yet ("hello", only "I'm pregnant"): no risk level is shown. */
+  assessed?: boolean;
   sources: { title: string; url?: string }[];
 };
 
