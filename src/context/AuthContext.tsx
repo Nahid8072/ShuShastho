@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { ApiError, setBackendRole } from '../services/api';
+import { ApiError, hasAuthToken, isBackendConfigured, setBackendRole } from '../services/api';
 import {
   AuthError,
   clearAuthToken,
   changePassword as serviceChangePassword,
+  demoLogin,
   displayName,
   getDemoProfile,
   getMe,
@@ -84,8 +85,13 @@ type AuthContextValue = {
   refreshProfile: () => Promise<void>;
   /** False when the current password is wrong. */
   changePassword: (current: string, next: string) => Promise<boolean>;
-  /** Demo role switcher: jump straight into a role without logging in again. */
-  switchRole: (role: Role) => void;
+  /**
+   * Demo role switcher: jump straight into a role without logging in again. With a backend this signs in as the
+   * seeded account of that role (a real server session); resolves to false when that failed (see switchError).
+   */
+  switchRole: (role: Role) => Promise<boolean>;
+  /** Why the last role switch failed (server unreachable ...), or null. */
+  switchError: unknown;
   signOut: () => void;
   switcherOpen: boolean;
   openSwitcher: () => void;
@@ -119,13 +125,16 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
         const saved = await AsyncStorage.getItem(SESSION_KEY);
         if (!saved) return;
         const parsed = JSON.parse(saved) as Session;
+        // With a backend a session is only valid with its server token. Without it the user logs in again: the
+        // app never falls back to another (demo) account's data.
+        if (isBackendConfigured() && !hasAuthToken()) return;
         const me = await getMe(parsed.phone);
         if (!active) return;
         // Stay logged in. A saved session whose account no longer exists is dropped (except the account-less demo admin).
         if (me) {
           setProfile(me);
           setSession(parsed);
-        } else if (parsed.role === 'superAdmin') {
+        } else if (parsed.role === 'superAdmin' && !isBackendConfigured()) {
           setSession(parsed);
         }
       } catch {
@@ -203,17 +212,34 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     [session],
   );
 
+  const [switchError, setSwitchError] = useState<unknown>(null);
   const switchRole = useCallback(
-    (role: Role) => {
+    async (role: Role) => {
+      setSwitchError(null);
+      if (isBackendConfigured()) {
+        // A real session of the seeded account: every screen then reads that account's rows from the server.
+        try {
+          const me = await demoLogin(role);
+          setSwitcherOpen(false);
+          start(me, sessionFor(me));
+          return true;
+        } catch (error) {
+          setSwitchError(error); // the switcher stays open with the reason and the current user stays signed in
+          return false;
+        }
+      }
+      // Pure demo (no backend): the accounts on this device.
       setSwitcherOpen(false);
-      clearAuthToken(); // demo accounts are local; never send the previous user's token
+      clearAuthToken();
       const demo = getDemoProfile(role);
       if (demo) {
         // Read the saved copy so a demo account edited earlier keeps its changes.
-        getMe(demo.phone).then((me) => start(me ?? demo, sessionFor(me ?? demo)));
+        const me = await getMe(demo.phone);
+        start(me ?? demo, sessionFor(me ?? demo));
       } else {
         start(null, { role, phone: '', name: DEMO_STAFF.superAdmin });
       }
+      return true;
     },
     [start],
   );
@@ -224,15 +250,18 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     persist(SESSION_KEY, null);
     clearAuthToken();
   }, []);
-  const openSwitcher = useCallback(() => setSwitcherOpen(true), []);
+  const openSwitcher = useCallback(() => {
+    setSwitchError(null);
+    setSwitcherOpen(true);
+  }, []);
   const closeSwitcher = useCallback(() => setSwitcherOpen(false), []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, signOut,
-      switcherOpen, openSwitcher, closeSwitcher,
+      ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, switchError,
+      signOut, switcherOpen, openSwitcher, closeSwitcher,
     }),
-    [ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, signOut, switcherOpen, openSwitcher, closeSwitcher],
+    [ready, session, profile, login, signUp, updateProfile, refreshProfile, changePassword, switchRole, switchError, signOut, switcherOpen, openSwitcher, closeSwitcher],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AiSummary } from '../../components/AiSummary';
 import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
-import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ErrorRetry, KanthaCard, ScreenHeader } from '../../components/ui';
+import { STAFF_QUEUE_POLL_MS } from '../../constants/clinical';
+import { apiErrorText } from '../../utils/apiError';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -21,7 +23,9 @@ export default function DoctorQueueScreen() {
   const desk = useDesk();
   const { scrollRef, mark, scrollTo } = useSectionScroll();
   const workplace = useWorkplaceName();
-  useQueuePoll();
+  useQueuePoll(STAFF_QUEUE_POLL_MS);
+  const [calling, setCalling] = useState(false);
+  const [callError, setCallError] = useState('');
 
   // In calling order: urgent patients first, then by serial (serial numbers never change).
   const waiting = desk.patients
@@ -32,10 +36,21 @@ export default function DoctorQueueScreen() {
   const focus = serving ?? desk.nextCallable;
 
   const open = (serial: number) => router.push({ pathname: '/consult', params: { serial: String(serial) } });
-  const callNext = () => {
-    const called = desk.callNext();
-    if (called) open(called.serial);
+  // Opens the consultation only after the server has called the patient; otherwise the reason shows with Retry.
+  const callNext = async () => {
+    if (calling) return;
+    setCalling(true);
+    setCallError('');
+    try {
+      const serial = await desk.callNext();
+      if (serial) open(serial);
+    } catch (error) {
+      setCallError(`${t('actionNotSaved')} ${apiErrorText(error, t)}`);
+    } finally {
+      setCalling(false);
+    }
   };
+  const queueError = desk.loadError ? `${t('queueLoadFailed')} ${apiErrorText(desk.loadError, t)}` : '';
 
   return (
     <AppScreen
@@ -52,7 +67,7 @@ export default function DoctorQueueScreen() {
         actions={[
           serving
             ? { key: 'consult', icon: 'document-text-outline', label: t('drOpenConsult'), onPress: () => open(serving.serial) }
-            : { key: 'next', icon: 'megaphone-outline', label: t('drCallNext'), onPress: callNext, count: waiting.length, disabled: !desk.nextCallable },
+            : { key: 'next', icon: 'megaphone-outline', label: t('drCallNext'), onPress: () => { void callNext(); }, count: waiting.length, disabled: !desk.nextCallable || calling },
           { key: 'list', icon: 'people-outline', label: L('drWaitingList')[language], onPress: () => scrollTo('waiting'), count: waiting.length },
           // Visiting days, times and fee: saved on the server, so needs a backend.
           ...(isBackendConfigured()
@@ -61,6 +76,9 @@ export default function DoctorQueueScreen() {
           { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
         ]}
       />
+
+      {queueError ? <ErrorRetry message={queueError} onRetry={desk.reload} /> : null}
+      {callError ? <ErrorRetry message={callError} onRetry={() => { void callNext(); }} busy={calling} /> : null}
 
       <View style={styles.stats}>
         <Stat label={t('areaWaiting')} value={nf(waiting.length)} />
@@ -81,9 +99,9 @@ export default function DoctorQueueScreen() {
           <AiSummary summary={focus.summary} />
           {desk.serving
             ? <ActionButton label={t('drOpenConsult')} onPress={() => open(focus.serial)} />
-            : <ActionButton label={t('drCallNext')} onPress={callNext} />}
+            : <ActionButton label={calling ? t('pleaseWait') : t('drCallNext')} onPress={() => { void callNext(); }} disabled={calling} />}
         </KanthaCard>
-      ) : (
+      ) : queueError ? null : (
         <Card style={styles.empty}>
           <Ionicons name="people-outline" size={26} color={colors.muted} />
           <AppText style={styles.meta}>{t('drNoWaiting')}</AppText>
@@ -92,7 +110,7 @@ export default function DoctorQueueScreen() {
 
       <View onLayout={mark('waiting')}><BiText text={L('drWaitingList')} style={styles.heading} /></View>
       <Card style={styles.list}>
-        {waiting.length === 0 ? <AppText style={[styles.meta, styles.pad]}>{t('drNoWaiting')}</AppText> : null}
+        {waiting.length === 0 && !queueError ? <AppText style={[styles.meta, styles.pad]}>{t('drNoWaiting')}</AppText> : null}
         {waiting.map((patient, index) => (
           <View key={patient.serial} style={[styles.row, index > 0 && styles.divider]}>
             <View style={styles.serial}><AppText style={styles.serialText}>#{nf(patient.serial)}</AppText></View>

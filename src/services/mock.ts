@@ -461,23 +461,7 @@ export function demoReports(latestDate: string) {
   ];
 }
 
-/* --------------------------------- Check-in --------------------------------- */
-
-/** Check-in form limits (app rules, not patient data). */
-export const CHECKIN = {
-  defaultTempF: 98.6,
-  minTempF: 96,
-  maxTempF: 106,
-  /** Temperature at or above this is a warning sign on its own. */
-  redFlagTempF: 103,
-};
-
-export const checkinSymptoms = [
-  { id: 'belly', labelKey: 'symBelly' },
-  { id: 'bleeding', labelKey: 'symBleeding' },
-  { id: 'vomiting', labelKey: 'symVomiting' },
-  { id: 'weakness', labelKey: 'symWeakness' },
-] as const satisfies readonly { id: string; labelKey: TranslationKey }[];
+/* Check-in form settings (CHECKIN, checkinSymptoms) moved to src/constants/clinical.ts: they are not demo data. */
 
 /** Maps an AI "suggested specialty" (any language) to a department id; undefined when unknown. */
 export function matchDepartment(text?: string | null): string | undefined {

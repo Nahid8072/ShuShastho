@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
 import { StaffApprovals, usePendingStaff } from '../../components/StaffApprovals';
 import { StaffFooter } from '../../components/StaffFooter';
-import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
+import { AppScreen, AppText, BiText, Card, ErrorRetry, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -12,7 +12,8 @@ import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { useDoctors, useQueuePoll } from '../../hooks/usePolling';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 import { useQueue } from '../../context/QueueContext';
-import { DEMO } from '../../services/mock';
+import { MINUTES_PER_PATIENT, STAFF_QUEUE_POLL_MS } from '../../constants/clinical';
+import { apiErrorText } from '../../utils/apiError';
 import { formatTaka } from '../../utils/format';
 
 /** Hospital admin dashboard (web). Queue numbers are live from the front-desk / doctor state. */
@@ -25,7 +26,8 @@ export default function HospitalAdminScreen() {
   const workplace = useWorkplaceName();
   // This hospital's doctors only (all doctors without a backend / before the workplace has loaded).
   const doctors = useDoctors().filter((doctor) => !queue.staffHospitalId || doctor.hospitalId === queue.staffHospitalId);
-  useQueuePoll();
+  useQueuePoll(STAFF_QUEUE_POLL_MS);
+  const queueError = desk.loadError ? `${t('queueLoadFailed')} ${apiErrorText(desk.loadError, t)}` : '';
 
   const seenPatients = desk.patients.filter((p) => p.status === 'done');
   const seen = seenPatients.length;
@@ -54,6 +56,7 @@ export default function HospitalAdminScreen() {
         ]}
       />
       <StaffDoctorPicker />
+      {queueError ? <ErrorRetry message={queueError} onRetry={desk.reload} /> : null}
 
       <View style={styles.grid}>
         <Kpi label={t('haPatientsToday')} value={nf(desk.patients.length)} bg={colors.mint2} fg={colors.brand} />
@@ -61,7 +64,7 @@ export default function HospitalAdminScreen() {
         <Kpi label={t('areaSeen')} value={nf(seen)} bg={colors.mint2} fg={colors.brand} />
         <Kpi label={t('fdNoShow')} value={nf(desk.counts.noShow)} bg={colors.redSoft} fg={colors.danger} />
         <Kpi label={t('fdWalkInTag')} value={nf(walkIns)} bg={colors.pink} fg={colors.pinkText} />
-        <Kpi label={t('haWaitMinutes')} value={nf(desk.counts.waiting * DEMO.minutesPerPatient)} bg={colors.yellow} fg={colors.yellowText} />
+        <Kpi label={t('haWaitMinutes')} value={nf(desk.counts.waiting * MINUTES_PER_PATIENT)} bg={colors.yellow} fg={colors.yellowText} />
         <Kpi label={t('haFees')} value={nf(formatTaka(fees))} bg={colors.mint2} fg={colors.brand} />
         <Kpi label={t('haOnlinePaid')} value={nf(formatTaka(onlinePaid))} bg={colors.mint3} fg={colors.brand} />
         <Kpi label={t('haCashDue')} value={nf(formatTaka(cashDue))} bg={colors.yellow} fg={colors.yellowText} />

@@ -155,6 +155,9 @@ export const messages = {
     aiConsent: 'I agree to share this message with the secure health service for guidance.',
     specialistRecommendation: 'Suggested specialist',
     connectionError: 'Could not reach the health service. Please check your connection and try again.',
+    sessionExpired: 'Your session has ended. Please log out and log in again.',
+    queueLoadFailed: 'Could not load the queue.',
+    actionNotSaved: 'Not saved.',
     backendRequired: 'Booking requires a connection to your healthcare provider.',
     tryAgain: 'Try again',
 
@@ -928,6 +931,9 @@ export const messages = {
     aiConsent: 'পরামর্শের জন্য এই বার্তাটি নিরাপদ স্বাস্থ্যসেবার সাথে শেয়ার করতে সম্মতি দিচ্ছি।',
     specialistRecommendation: 'প্রস্তাবিত বিশেষজ্ঞ',
     connectionError: 'স্বাস্থ্যসেবার সাথে সংযোগ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।',
+    sessionExpired: 'আপনার সেশন শেষ হয়েছে। লগ আউট করে আবার লগ ইন করুন।',
+    queueLoadFailed: 'সিরিয়ালের তালিকা লোড করা যায়নি।',
+    actionNotSaved: 'সংরক্ষণ হয়নি।',
     backendRequired: 'বুকিংয়ের জন্য আপনার স্বাস্থ্যসেবা প্রতিষ্ঠানের সাথে সংযোগ প্রয়োজন।',
     tryAgain: 'আবার চেষ্টা করুন',
 

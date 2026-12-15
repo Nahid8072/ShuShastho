@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ErrorRetry, KanthaCard, ScreenHeader } from '../../components/ui';
 import type { TranslationKey } from '../../constants/i18n';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { useJourney } from '../../context/JourneyContext';
@@ -46,24 +46,25 @@ export default function SerialsScreen() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [confirmCancel, setConfirmCancel] = useState('');
   const [loadError, setLoadError] = useState('');
-  // Reload the list whenever the tab is shown (e.g. right after booking) and after any change.
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  const loadAppointments = useCallback(() => {
+    getMyAppointments()
+      .then((list) => {
+        if (!mounted.current) return;
+        setAppointments(list);
+        setLoadError('');
+      })
+      .catch((error) => mounted.current && setLoadError(apiErrorText(error, t)));
+  }, [t]);
+  // Reload the list whenever the tab is shown (e.g. right after booking), after any change and on Retry.
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      const load = () => {
-        getMyAppointments()
-          .then((list) => {
-            if (!active) return;
-            setAppointments(list);
-            setLoadError('');
-          })
-          .catch((error) => active && setLoadError(apiErrorText(error, t)));
-      };
-      load();
-      const unsubscribe = subscribeAppointments(load);
-      return () => { active = false; unsubscribe(); };
-    }, [t]),
+      loadAppointments();
+      return subscribeAppointments(loadAppointments);
+    }, [loadAppointments]),
   );
+  const queueError = queue.loadError ? `${t('queueLoadFailed')} ${apiErrorText(queue.loadError, t)}` : '';
 
   const today = toIsoDate(new Date());
   // A booking is doctor + serial + day: the same serial (e.g. #1) can exist with the same doctor on two days.
@@ -179,6 +180,7 @@ export default function SerialsScreen() {
         </Card>
       ) : (
       <KanthaCard style={styles.queueCard}>
+        {queueError ? <ErrorRetry message={queueError} onRetry={queue.refresh} /> : null}
         <View style={styles.queueHeader}>
           <View style={styles.flex}>
             <View style={styles.liveRow}>
@@ -259,11 +261,7 @@ export default function SerialsScreen() {
       </Card>
 
       <BiText text={L('bkMyAppointments')} style={styles.listTitle} />
-      {loadError ? (
-        <Card style={styles.errorCard}>
-          <AppText style={styles.errorText} accessibilityRole="alert">{loadError}</AppText>
-        </Card>
-      ) : null}
+      {loadError ? <ErrorRetry message={loadError} onRetry={loadAppointments} /> : null}
       {appointments.length === 0 && !loadError ? (
         <Card style={styles.infoCard}>
           <AppText style={styles.meta}>{t('bkNoAppointments')}</AppText>

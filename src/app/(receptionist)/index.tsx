@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
-import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../../components/ui';
+import { AppScreen, AppText, BiText, Card, ErrorRetry, ScreenHeader } from '../../components/ui';
+import { STAFF_QUEUE_POLL_MS } from '../../constants/clinical';
 import colors from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
 import { DeskPatient, useDesk, VisitStatus } from '../../context/DeskContext';
@@ -40,7 +41,8 @@ export default function FrontDeskScreen() {
   const desk = useDesk();
   const workplace = useWorkplaceName();
   const [filter, setFilter] = useState<Filter>('all');
-  useQueuePoll();
+  useQueuePoll(STAFF_QUEUE_POLL_MS);
+  const queueError = desk.loadError ? `${t('queueLoadFailed')} ${apiErrorText(desk.loadError, t)}` : '';
   const shown = desk.patients.filter(FILTERS[filter]);
   // Tapping the active filter again shows everyone.
   const pick = (next: Filter) => setFilter((current) => (current === next ? 'all' : next));
@@ -75,8 +77,9 @@ export default function FrontDeskScreen() {
           </Pressable>
         ) : null}
       </View>
+      {queueError ? <ErrorRetry message={queueError} onRetry={desk.reload} /> : null}
       <Card style={styles.list}>
-        {desk.patients.length === 0 ? <AppText style={styles.emptyList}>{t('fdQueueEmpty')}</AppText> : null}
+        {desk.patients.length === 0 && !queueError ? <AppText style={styles.emptyList}>{t('fdQueueEmpty')}</AppText> : null}
         {desk.patients.length > 0 && shown.length === 0 ? <AppText style={styles.emptyList}>{t('qaNothingHere')}</AppText> : null}
         {shown.map((patient, index) => (
           <PatientRow key={patient.serial} patient={patient} first={index === 0} />
@@ -96,6 +99,20 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
   // Urgent priority is saved on the server (it reorders the doctor's calling order and notifies patients).
   const canUrgent = isBackendConfigured() && Boolean(patient.appointmentId)
     && patient.status === 'waiting';
+
+  // No-show / restore: the row changes only after the server saved it; otherwise the reason shows under the row.
+  async function noShow(value: boolean) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await desk.setNoShow(patient.serial, value);
+    } catch (e) {
+      setError(`${t('actionNotSaved')} ${apiErrorText(e, t)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function urgent(reason: UrgentReason | null) {
     setBusy(true);
@@ -140,8 +157,8 @@ function PatientRow({ patient, first }: { patient: DeskPatient; first: boolean }
       {patient.status === 'waiting' || patient.status === 'noShow' ? (
         <View style={styles.rowActions}>
           {patient.status === 'noShow'
-            ? <SmallButton label={t('fdRestore')} onPress={() => desk.setNoShow(patient.serial, false)} primary />
-            : <SmallButton label={t('fdNoShow')} onPress={() => desk.setNoShow(patient.serial, true)} />}
+            ? <SmallButton label={busy ? t('pleaseWait') : t('fdRestore')} onPress={() => { void noShow(false); }} primary />
+            : <SmallButton label={busy ? t('pleaseWait') : t('fdNoShow')} onPress={() => { void noShow(true); }} />}
           {canUrgent && !picking
             ? patient.priority
               ? <SmallButton label={t('urgentRemove')} onPress={() => urgent(null)} />

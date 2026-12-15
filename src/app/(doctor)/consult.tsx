@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AiSummary } from '../../components/AiSummary';
-import { ActionButton, AppScreen, AppText, BiText, FONT_FAMILIES, KanthaCard, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, ErrorRetry, FONT_FAMILIES, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -32,6 +32,7 @@ export default function ConsultScreen() {
 
   const [catalog, setCatalog] = useState<{ medicines: Medicine[]; tests: string[] } | null>(null);
   const [catalogError, setCatalogError] = useState('');
+  const [catalogTry, setCatalogTry] = useState(0);
   const [medicineIds, setMedicineIds] = useState<string[]>(demoStory ? demoRx.medicineIds : []);
   const [tests, setTests] = useState<string[]>(demoStory ? demoRx.tests : []);
   const [diagnosis, setDiagnosis] = useState(demoStory ? demoRx.diagnosis[language] : '');
@@ -43,12 +44,16 @@ export default function ConsultScreen() {
   useEffect(() => {
     let active = true;
     fetchMedicines()
-      .then((list) => active && setCatalog(list))
+      .then((list) => {
+        if (!active) return;
+        setCatalog(list);
+        setCatalogError('');
+      })
       .catch((error) => active && setCatalogError(apiErrorText(error, t)));
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [t, catalogTry]);
 
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   const hasRx = medicineIds.length + tests.length > 0 || diagnosis.trim().length > 0;
@@ -129,7 +134,7 @@ export default function ConsultScreen() {
 
           <View style={styles.section}>
             <BiText text={L('csMedicines')} style={styles.heading} />
-            {catalogError ? <AppText style={styles.error}>{t('csLoadMedicines')} {catalogError}</AppText> : null}
+            {catalogError ? <ErrorRetry message={`${t('csLoadMedicines')} ${catalogError}`} onRetry={() => setCatalogTry((n) => n + 1)} /> : null}
             {!catalog && !catalogError ? <ActivityIndicator color={colors.brand} /> : null}
             {(catalog?.medicines ?? []).map((medicine) => {
               const on = medicineIds.includes(medicine.id);

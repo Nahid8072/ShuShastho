@@ -27,10 +27,13 @@ export function usePoll(task: () => void, ms: number = POLL_MS) {
   );
 }
 
-/** Polls GET /v1/queue/{doctorId} every 3 s while the screen is focused (no-op in demo mode). */
-export function useQueuePoll() {
+/**
+ * Polls GET /v1/queue/{doctorId} while the screen is focused (no-op without a backend): every 3 s for the
+ * patient's live queue, every STAFF_QUEUE_POLL_MS (15 s) on the staff screens. Retry in the banner reloads too.
+ */
+export function useQueuePoll(ms: number = POLL_MS) {
   const { refresh } = useQueue();
-  usePoll(refresh);
+  usePoll(refresh, ms);
 }
 
 /**

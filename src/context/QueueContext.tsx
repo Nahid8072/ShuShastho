@@ -24,6 +24,11 @@ type QueueState = {
 type QueueContextValue = QueueState & {
   /** Latest queue from the backend, or null in demo mode / until it has loaded. */
   remote: QueueResponse | null;
+  /**
+   * Why the last load of the queue (or the staff member's workplace) failed, or null. Screens show it with a
+   * Retry button; the last list that did load stays visible meanwhile and is never replaced by demo data.
+   */
+  loadError: unknown;
   /** People between "now serving" and the patient. */
   ahead: number;
   /** True once the patient's serial is being served. */
@@ -84,6 +89,10 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
   const [remote, setRemote] = useState<QueueResponse | null>(null);
   const [staffDoctorIds, setStaffDoctorIds] = useState<string[]>([]);
   const [staffHospitalId, setStaffHospitalId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  // Staff: bumped to load the workplace again (Retry after it failed).
+  const [workplaceTry, setWorkplaceTry] = useState(0);
+  const [workplaceReady, setWorkplaceReady] = useState(false);
   const nowServing = remote ? remote.nowServing : state.nowServing;
   // The demo timer only runs in demo mode; with a live backend "now serving" comes from the server alone.
   const finished = nowServing >= state.serial || state.manual || remote !== null || !isDemoMode();
@@ -154,13 +163,15 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
     };
   }, [role, bookSerial]);
 
-  // Staff: the doctors they work with.
+  // Staff: the doctors they work with (GET /v1/users/me/workplace).
   useEffect(() => {
     if (!isStaff || !isBackendConfigured()) return;
     let active = true;
     fetchWorkplace()
       .then((workplace) => {
         if (!active) return;
+        setWorkplaceReady(true);
+        setLoadError(null);
         setStaffDoctorIds(workplace.doctorIds);
         setStaffHospitalId(workplace.hospitalId);
         setRemote(null);
@@ -171,11 +182,14 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
           serial: 0,
         }));
       })
-      .catch(() => undefined); // demo mode keeps the demo doctor; otherwise the banner shows
+      .catch((error) => {
+        // Demo mode keeps the demo doctor; otherwise the screen shows the error with Retry.
+        if (active && !isDemoMode()) setLoadError(error);
+      });
     return () => {
       active = false;
     };
-  }, [isStaff]);
+  }, [isStaff, workplaceTry]);
 
   const selectDoctor = useCallback((id: string) => {
     setRemote(null);
@@ -183,23 +197,36 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
   }, []);
 
   const refresh = useCallback(() => {
-    if (!isBackendConfigured() || !doctorId || inFlight.current) return;
+    if (!isBackendConfigured()) return;
+    // Staff whose workplace did not load yet: load that first (it decides which doctor's queue to read).
+    if (isStaff && !workplaceReady) {
+      setWorkplaceTry((n) => n + 1);
+      return;
+    }
+    if (!doctorId || inFlight.current) return;
     inFlight.current = true;
     fetchQueue(doctorId, isStaff ? undefined : date)
       .then((queue) => {
         // Ignore an answer for a doctor/day we have switched away from meanwhile.
-        if (queue.doctorId === watched.current.doctorId) setRemote(queue);
+        if (queue.doctorId === watched.current.doctorId) {
+          setRemote(queue);
+          setLoadError(null);
+        }
       })
-      .catch(() => {
+      .catch((error) => {
         if (isDemoMode()) setRemote(null);
+        else setLoadError(error);
       })
       .finally(() => {
         inFlight.current = false;
       });
-  }, [doctorId, date, isStaff]);
+  }, [doctorId, date, isStaff, workplaceReady]);
 
   const applyRemote = useCallback((queue: QueueResponse) => {
-    if (queue.doctorId === watched.current.doctorId) setRemote(queue);
+    if (queue.doctorId === watched.current.doctorId) {
+      setRemote(queue);
+      setLoadError(null);
+    }
   }, []);
 
   const callNext = useCallback((serial: number) => {
@@ -212,13 +239,16 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
     // place in line and the wait come from there; serial arithmetic is only the demo-mode fallback.
     const mine = state.serial > 0 ? remote?.items.find((item) => item.serialNumber === state.serial) : undefined;
     const fromServer = mine !== undefined && typeof mine.ahead === 'number';
+    // Serial arithmetic (and the demo timing) only in demo mode; with a backend, nothing until the server answered.
+    const demo = isDemoMode();
     return {
       ...state,
       nowServing,
       remote,
-      ahead: fromServer ? mine.ahead ?? 0 : Math.max(0, remaining - 1),
-      isMyTurn: fromServer ? mine.status === 'serving' || mine.status === 'done' : state.serial > 0 && remaining === 0,
-      estimatedMinutes: fromServer ? mine.estimatedMinutes ?? 0 : remaining * DEMO.minutesPerPatient,
+      loadError,
+      ahead: fromServer ? mine.ahead ?? 0 : demo ? Math.max(0, remaining - 1) : 0,
+      isMyTurn: fromServer ? mine.status === 'serving' || mine.status === 'done' : demo && state.serial > 0 && remaining === 0,
+      estimatedMinutes: fromServer ? mine.estimatedMinutes ?? 0 : demo ? remaining * DEMO.minutesPerPatient : 0,
       delayMinutes: fromServer ? mine.delayMinutes ?? 0 : 0,
       staffDoctorIds,
       staffHospitalId,
@@ -228,7 +258,7 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
       refresh,
       applyRemote,
     };
-  }, [state, nowServing, remote, staffDoctorIds, staffHospitalId, selectDoctor, bookSerial, callNext, refresh, applyRemote]);
+  }, [state, nowServing, remote, loadError, staffDoctorIds, staffHospitalId, selectDoctor, bookSerial, callNext, refresh, applyRemote]);
 
   return <QueueContext.Provider value={value}>{children}</QueueContext.Provider>;
 }

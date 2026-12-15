@@ -3,6 +3,7 @@ import {
   ApiError,
   apiChangePassword,
   apiDecideStaff,
+  apiDemoLogin,
   apiGetMe,
   apiPendingStaff,
   apiLogin,
@@ -230,7 +231,9 @@ async function readUsers(): Promise<StoredUser[]> {
   } catch {
     users = [];
   }
-  const missing = DEMO_ACCOUNTS.filter((demo) => !users.some((u) => u.phone === demo.profile.phone));
+  // Pure demo only: the device needs the demo accounts to log in. With a backend the device keeps only copies of
+  // accounts the server confirmed (saveLocal), never invented ones.
+  const missing = offlineDemo() ? DEMO_ACCOUNTS.filter((demo) => !users.some((u) => u.phone === demo.profile.phone)) : [];
   if (missing.length > 0) {
     users = [...users, ...missing.map((demo) => userFromProfile(demo.profile, DEMO_PASSWORD))];
     await writeUsers(users);
@@ -544,9 +547,22 @@ export async function decideStaff(admin: Profile | null, phone: string, approve:
   await writeUsers(users.map((u) => (u === target ? { ...u, profile: { ...u.profile, approval } } : u)));
 }
 
-/** Demo role switcher: the demo account for a role (undefined for roles without one). */
+/** Demo role switcher without a backend: the device's demo account for a role (undefined for roles without one). */
 export function getDemoProfile(role: Role): Profile | undefined {
   return DEMO_ACCOUNTS.find((demo) => demo.profile.role === role)?.profile;
+}
+
+/**
+ * Demo role switcher with a backend: POST /v1/auth/demo-login signs in as the seeded (fictional) account of this
+ * role and returns a real session, so every screen reads that account's own rows from the database. Throws
+ * ApiError when the server cannot be reached or has no such account (nothing is signed in then).
+ */
+export async function demoLogin(role: Role): Promise<Profile> {
+  const session = await apiDemoLogin(role);
+  const profile: Profile = { ...EMPTY_PROFILE, ...(session.profile as Partial<Profile>) };
+  await saveLocal(profile, DEMO_PASSWORD);
+  await rememberToken(session.token);
+  return profile;
 }
 
 /* ------------------------------- Appointments ------------------------------- */

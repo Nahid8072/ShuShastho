@@ -422,6 +422,9 @@ export function hasAuthToken() {
 async function getDemoToken(): Promise<string | null> {
   if (!API_BASE_URL) return null;
   if (authToken) return authToken;
+  // Outside demo mode there is no token without the user's own session: the request is refused ("please log in
+  // again") and the screen shows that. It never borrows a seeded demo account: a new user must not see the demo patient.
+  if (!isDemoMode()) return null;
   if (cachedToken?.role === backendRole) return cachedToken.token;
   const role = backendRole;
   // Network errors and timeouts throw a typed ApiError (and set the offline flag); a refusal returns null.
@@ -440,6 +443,21 @@ async function getDemoToken(): Promise<string | null> {
   if (!response.ok || !isRecord(body) || typeof body.token !== 'string') return null;
   cachedToken = { role, token: body.token };
   return body.token;
+}
+
+export type DemoSession = { token: string; role: string; profile: Record<string, unknown> };
+
+/**
+ * Hidden role switcher with a backend: POST /v1/auth/demo-login returns a real session of the seeded demo
+ * account for this role (fictional people stored in MongoDB). The caller keeps the token like a normal login.
+ */
+export function apiDemoLogin(role: string): Promise<DemoSession> {
+  return request(
+    '/v1/auth/demo-login',
+    { method: 'POST', body: JSON.stringify({ role }) },
+    (value): value is DemoSession => isRecord(value) && typeof value.token === 'string' && isRecord(value.profile),
+    { auth: false },
+  );
 }
 
 /** Registers the demo-login token as the access token for every API request. */

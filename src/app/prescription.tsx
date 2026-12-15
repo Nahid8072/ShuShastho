@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ErrorRetry, KanthaCard, ScreenHeader } from '../components/ui';
 import { useJourney } from '../context/JourneyContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
@@ -47,6 +47,7 @@ export default function PrescriptionScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
+  const [loadTry, setLoadTry] = useState(0);
   useEffect(() => {
     if (!rx) return;
     let active = true;
@@ -60,7 +61,7 @@ export default function PrescriptionScreen() {
     return () => {
       active = false;
     };
-  }, [rx, t]);
+  }, [rx, t, loadTry]);
 
   const selected = picked ?? order?.pharmacyId ?? options?.[0]?.id ?? null;
 
@@ -185,9 +186,7 @@ export default function PrescriptionScreen() {
           </View>
 
           {loadError ? (
-            <Card style={styles.errorCard}>
-              <AppText style={styles.errorText}>{t('rxPharmaciesError')} {loadError}</AppText>
-            </Card>
+            <ErrorRetry message={`${t('rxPharmaciesError')} ${loadError}`} onRetry={() => setLoadTry((n) => n + 1)} />
           ) : null}
           {!options && !loadError ? <ActivityIndicator color={colors.brand} /> : null}
 
