@@ -138,3 +138,27 @@ def test_requests_without_a_session_are_refused(client):
     assert client.get("/v1/records/mine").status_code == 401
     assert client.get(f"/v1/queue/{FARHANA}").status_code == 401
     assert client.get("/v1/users/me/workplace").status_code == 401
+
+
+def test_staff_cannot_use_another_workplace_queue(client):
+    """The queue a staff member reads and changes is their own doctor's (same list as /v1/users/me/workplace)."""
+    from test_real_data import _staff
+
+    patient = _register(client, "patient", "01999000106", "Karim Ali")
+    r, day = _book(client, patient, FARHANA)
+    appointment_id = r.json()["appointmentId"]
+    other_desk = _staff(client, "receptionist", "01999000107", "Other Desk", hospitalId="city-care",
+                        organization="City Care General Hospital")
+    workplace = client.get("/v1/users/me/workplace", headers=other_desk).json()
+    assert FARHANA not in workplace["doctorIds"]
+    assert client.get(f"/v1/queue/{FARHANA}", params={"date": day}, headers=other_desk).status_code == 403
+    assert client.post(f"/v1/queue/{FARHANA}/call-next", headers=other_desk).status_code == 403
+    assert client.post(f"/v1/queue/{appointment_id}/no-show", headers=other_desk).status_code == 403
+    assert client.post(f"/v1/queue/{appointment_id}/priority", headers=other_desk,
+                       json={"reason": "high_fever"}).status_code == 403
+    assert client.post(f"/v1/queue/{FARHANA}/walk-in", headers=other_desk, json={"name": "X"}).status_code == 403
+    # Their own hospital's doctors still work, and the super admin sees every queue.
+    if workplace["doctorIds"]:
+        assert client.get(f"/v1/queue/{workplace['doctorIds'][0]}", headers=other_desk).status_code == 200
+    admin = _login(client, "01711000006")
+    assert client.get(f"/v1/queue/{FARHANA}", headers=admin).status_code == 200

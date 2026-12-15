@@ -125,6 +125,16 @@ def _require_staff(user: dict):
         raise _err(403, "Only clinic staff can do this", "forbidden")
 
 
+def _require_doctor_access(user: dict, doctor_id: str):
+    """Staff only work with the queue of their own doctor(s): a doctor their own, the front desk and hospital
+    admin their hospital's doctors (GET /v1/users/me/workplace), the super admin every doctor."""
+    _require_staff(user)
+    if user.get("role") == "superAdmin":
+        return
+    if doctor_id not in _workplace(user)["doctorIds"]:
+        raise _err(403, "This doctor's queue belongs to another workplace", "not_your_doctor")
+
+
 # ------------------------------- appointments -------------------------------
 
 def _appointment_out(doc: dict) -> dict:
@@ -259,16 +269,20 @@ def cancel_appointment(appointment_id: str, authorization: str | None = Header(d
 def get_queue(doctor_id: str, date: str | None = Query(default=None),
               authorization: str | None = Header(default=None)):
     user = current_user(authorization)
+    if user.get("role") in STAFF_ROLES:
+        _require_doctor_access(user, doctor_id)
     return _queue(doctor_id, _valid_date(date) if date else _today(), user)
 
 
 def _set_flag(appointment_id: str, fields: dict, authorization: str | None) -> dict:
     user = current_user(authorization)
     _require_staff(user)
+    row = get_db().queue.find_one({"_id": appointment_id}, {"doctorId": 1})
+    if row is None:
+        raise _err(404, "Appointment not found", "not_found")
+    _require_doctor_access(user, row["doctorId"])
     doc = get_db().queue.find_one_and_update({"_id": appointment_id}, {"$set": fields},
                                              return_document=ReturnDocument.AFTER)
-    if doc is None:
-        raise _err(404, "Appointment not found", "not_found")
     return _queue(doc["doctorId"], doc.get("date", _today()), user)
 
 
@@ -290,7 +304,7 @@ def restore(appointment_id: str, authorization: str | None = Header(default=None
 @router.post("/queue/{doctor_id}/call-next")
 def call_next(doctor_id: str, authorization: str | None = Header(default=None)):
     user = current_user(authorization)
-    _require_staff(user)
+    _require_doctor_access(user, doctor_id)
     db = get_db()
     day = _today()
     now = _now_serving(doctor_id, day)
@@ -329,6 +343,7 @@ def apply_priority(appointment_id: str, reason: str, note: str, user: dict) -> d
     doc = db.queue.find_one({"_id": appointment_id})
     if doc is None or doc.get("status") == "cancelled":
         raise _err(404, "Appointment not found", "not_found")
+    _require_doctor_access(user, doc["doctorId"])
     day = doc.get("date") or _today()
     now = _now_serving(doc["doctorId"], day)
     if doc.get("priority"):
@@ -378,6 +393,7 @@ def remove_priority(appointment_id: str, authorization: str | None = Header(defa
     doc = db.queue.find_one({"_id": appointment_id})
     if doc is None:
         raise _err(404, "Appointment not found", "not_found")
+    _require_doctor_access(user, doc["doctorId"])
     day = doc.get("date") or _today()
     if _status(doc, _now_serving(doc["doctorId"], day)) != "waiting":
         raise _err(409, "This patient is not waiting any more", "not_waiting")
@@ -434,7 +450,10 @@ def _hospital_for(profile: dict) -> str | None:
 def my_workplace(authorization: str | None = Header(default=None)):
     """The doctors whose queue this staff member works with: a doctor -> themself; front desk / hospital
     admin -> every doctor of their hospital; anyone else -> none."""
-    user = current_user(authorization)
+    return _workplace(current_user(authorization))
+
+
+def _workplace(user: dict) -> dict:
     role: Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"] = user["role"]
     db = get_db()
     if role == "doctor":

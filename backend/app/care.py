@@ -18,7 +18,8 @@ from pymongo import ReturnDocument
 
 from .accounts import current_user
 from .catalog import bookable_doctor
-from .clinic import DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_staff, _today, apply_priority
+from .clinic import (DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_doctor_access, _require_staff,
+                     _today, apply_priority)
 from .db import get_db
 
 router = APIRouter(prefix="/v1", tags=["care"])
@@ -214,6 +215,7 @@ def finish_visit(appointment_id: str, authorization: str | None = Header(default
         raise _err(404, "Appointment not found", "not_found")
     if user["role"] == "doctor" and appt.get("doctorId") != _doctor_of(user)["_id"]:
         raise _err(404, "Appointment not found", "not_found")
+    _require_doctor_access(user, appt["doctorId"])
     _finish(appt)
     return _queue(appt["doctorId"], appt.get("date", _today()), user)
 
@@ -453,6 +455,7 @@ def walk_in(doctor_id: str, body: WalkInIn, authorization: str | None = Header(d
     doctor = db.doctors.find_one({"_id": doctor_id})
     if doctor is None or not bookable_doctor(doctor):
         raise _err(404, "Doctor not found", "doctor_not_found")
+    _require_doctor_access(user, doctor_id)
     name = body.name.strip()
     if not name:
         raise _err(400, "Patient name is required", "patient_name_required")
