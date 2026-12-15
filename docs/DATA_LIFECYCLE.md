@@ -137,7 +137,7 @@ Who can read what (enforced by the server, tested in `backend/tests/`):
 |---|---|
 | Training and test sentences (BUBT), disease–symptom lists (KUET) | **Real research data**, published and anonymous. They contain no information about our users |
 | Guideline rules | **Real guidelines**, summarised by hand |
-| Demo people: Rahim Uddin, Dr. Farhana Ahmed, Nasrin Akter, Kamal Hossain, Tanvir Rahman, Sabrina Chowdhury, and the waiting room #12–#16 | **Synthetic.** Fictional names, phone numbers 01711000001–06 / 01711000012–16, password `demo123` |
+| Demo people: Ezaz (patient), Dr. Karim (doctor), Mokhles (receptionist), Shafiqul Islam (pharmacist), Habibur Rahman (hospital admin), Nusrat Jahan (super admin), and the waiting room #12–#16 | **Synthetic.** Fictional names, phone numbers 01711000001–06 / 01711000012–16, password `demo123` |
 | Hospitals, doctors, BMDC numbers, fees, pharmacy stock and prices, bed and ambulance availability | **Synthetic** demo data |
 | Medicine names (for example paracetamol, ORS) | Real generic names. Doses and schedules are illustrative and are chosen by the doctor, never by the AI |
 | Demo lab reports | **Synthetic** |
@@ -180,7 +180,7 @@ python -X utf8 reset_demo.py --chats    # also clear the demo accounts' saved AI
   - queues: `queue`, `queue_state`, `counters`, `notifications`
   - clinical records: `medicines`, `pharmacies`, `prescriptions`, `pharmacy_orders`, `checkins`, `reports`
   - emergency: `bed_hospitals`, `bed_requests`, `ambulances`, `ambulance_requests`, `emergency_alerts`
-- **Result**: Dr. Farhana is serving **#12**, the waiting room is #12–#16 and the next booking gets **#17**. The demo patient's two lab reports are back, and there are no leftover prescriptions, alerts, holds or notices.
+- **Result**: Dr. Karim is serving **#12**, the waiting room is #12–#16 and the next booking gets **#17**. The demo patient's two lab reports are back, and there are no leftover prescriptions, alerts, holds or notices.
 - **Keeps**: user accounts and sessions (people stay logged in) and other users' chats. Doctors who signed up get their bookable doctor back.
 - **Database**: the script works on the database in `backend/.env`. It drops collections, so run it only against the demo database.
 - **Tests**: `backend/tests/test_reset_demo.py` runs a full rehearsal (booking, call next, prescription, pharmacy order, alert), resets, and checks the starting state.

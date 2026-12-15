@@ -56,7 +56,7 @@ def test_t05_staff_sign_up_stays_pending_on_the_server(client):
     # No staff data: no workplace, no queue, no prescriptions, not bookable.
     assert client.get("/v1/users/me/workplace", headers=doctor).status_code == 403
     assert client.get(f"/v1/queue/{FARHANA}", headers=doctor).status_code == 403
-    patient = _register(client, "patient", "01999000202", "Karim Ali")
+    patient = _register(client, "patient", "01999000202", "Jamal Ali")
     r, _ = _book(client, patient, FARHANA)
     rx = client.post("/v1/prescriptions", headers=doctor,
                      json={"appointmentId": r.json()["appointmentId"], "medicineIds": ["ors"]})

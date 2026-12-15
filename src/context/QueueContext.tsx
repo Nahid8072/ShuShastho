@@ -61,7 +61,7 @@ const STAFF_ROLES: readonly Role[] = ['doctor', 'receptionist', 'hospitalAdmin']
 
 function initialState(): QueueState {
   const today = toIsoDate(new Date());
-  // Demo mode starts on the demo story (Dr. Farhana, #17, now serving #12); otherwise on nothing until the
+  // Demo mode starts on the demo story (Dr. Karim, #17, now serving #12); otherwise on nothing until the
   // patient's bookings (or the staff member's workplace) have loaded from the server.
   return isDemoMode()
     ? { doctorId: DEMO.doctorId, serial: DEMO.serial, date: today, time: DEMO.visitTime24, nowServing: DEMO.startServing, version: 0, manual: false }

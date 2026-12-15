@@ -34,7 +34,7 @@ def test_list_and_book_and_cancel(client):
     assert len(listed) == len(ambulances.AMBULANCES)
     before = _free(client, "amb-dhaka-medicare-ac")
     r = client.post("/v1/ambulances/requests", json={
-        "ambulanceId": "amb-dhaka-medicare-ac", "pickup": "Road 27, Dhanmondi", "patientName": "Rahim Uddin",
+        "ambulanceId": "amb-dhaka-medicare-ac", "pickup": "Road 27, Dhanmondi", "patientName": "Ezaz",
         "distanceKm": 3})
     assert r.status_code == 201, r.text
     booking = r.json()["request"]

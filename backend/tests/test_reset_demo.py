@@ -1,4 +1,4 @@
-"""reset_demo.py gives a clean stage after a rehearsal: Dr. Farhana serving #12, the next booking #17, no leftover
+"""reset_demo.py gives a clean stage after a rehearsal: Dr. Karim serving #12, the next booking #17, no leftover
 records, alerts, notices or bed holds; accounts (and their logins) are kept."""
 import mongomock
 import pytest

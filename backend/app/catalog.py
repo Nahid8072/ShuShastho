@@ -61,7 +61,7 @@ SPECIALTY = {
 
 # id, en, bn, initials, department, hospital, degrees en/bn, rating, fee, room en/bn, schedule, times
 _SPECS = [
-    ("doctor-farhana", "Dr. Farhana Ahmed", "ডা. ফারহানা আহমেদ", ("FA", "ফা"), "medicine", "dhaka-medicare",
+    ("doctor-farhana", "Dr. Karim", "ডা. করিম", ("K", "ক"), "medicine", "dhaka-medicare",
      "MBBS, FCPS (Medicine)", "এমবিবিএস, এফসিপিএস (মেডিসিন)", 4.9, 800, ("Room 304", "রুম ৩০৪"), SAT_THU,
      ["10:30", "11:00", "11:30", "12:00"]),
     ("doctor-imran", "Dr. Imran Hossain", "ডা. ইমরান হোসেন", ("IH", "ই"), "medicine", "city-care",

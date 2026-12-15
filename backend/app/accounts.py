@@ -479,18 +479,18 @@ HOSPITAL = "Dhaka Medicare Hospital, Dhanmondi"
 # (superAdmin is seeded only: it cannot be created through /register.)
 # Same phone numbers / names as DEMO_ACCOUNTS in src/services/data.ts (password demo123).
 DEMO_USERS = [
-    {**_BASE, "role": "patient", "name": "Rahim Uddin", "phone": "01711000001", "email": "rahim@example.com",
+    {**_BASE, "role": "patient", "name": "Ezaz", "phone": "01711000001", "email": "ezaz@example.com",
      "age": "34", "gender": "male", "bloodGroup": "B+", "emergencyContact": "01811234567"},
-    {**_BASE, "role": "doctor", "name": "Dr. Farhana Ahmed", "phone": "01711000002", "email": "farhana@example.com",
-     "age": "41", "gender": "female", "bmdc": "A-48213", "departmentId": "medicine", "hospitalId": "dhaka-medicare",
+    {**_BASE, "role": "doctor", "name": "Dr. Karim", "phone": "01711000002", "email": "karim@example.com",
+     "age": "41", "gender": "male", "bmdc": "A-48213", "departmentId": "medicine", "hospitalId": "dhaka-medicare",
      "degrees": "MBBS, FCPS (Medicine)", "fee": "800"},
-    {**_BASE, "role": "receptionist", "name": "Nasrin Akter", "phone": "01711000003", "age": "29", "gender": "female",
+    {**_BASE, "role": "receptionist", "name": "Mokhles", "phone": "01711000003", "age": "29", "gender": "male",
      "organization": HOSPITAL, "hospitalId": "dhaka-medicare", "staffId": "DMH-R-014"},
-    {**_BASE, "role": "pharmacist", "name": "Kamal Hossain", "phone": "01711000004", "age": "36", "gender": "male",
-     "organization": "Rahman Pharmacy, Dhanmondi", "staffId": "RP-007"},
-    {**_BASE, "role": "hospitalAdmin", "name": "Tanvir Rahman", "phone": "01711000005", "age": "45", "gender": "male",
+    {**_BASE, "role": "pharmacist", "name": "Shafiqul Islam", "phone": "01711000004", "age": "36", "gender": "male",
+     "organization": "Rahman Pharmacy, Dhanmondi", "pharmacyId": "rahman", "staffId": "RP-007"},
+    {**_BASE, "role": "hospitalAdmin", "name": "Habibur Rahman", "phone": "01711000005", "age": "45", "gender": "male",
      "organization": HOSPITAL, "hospitalId": "dhaka-medicare", "designation": "Hospital Manager"},
-    {**_BASE, "role": "superAdmin", "name": "Sabrina Chowdhury", "phone": "01711000006", "email": "sabrina@example.com",
+    {**_BASE, "role": "superAdmin", "name": "Nusrat Jahan", "phone": "01711000006", "email": "nusrat@example.com",
      "age": "39", "gender": "female", "area": "Gulshan", "organization": "ShuShastho Platform",
      "designation": "Platform Administrator"},
 ]

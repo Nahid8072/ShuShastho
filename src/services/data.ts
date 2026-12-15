@@ -163,7 +163,12 @@ export class AuthError extends Error {
   }
 }
 
-type StoredUser = { phone: string; email: string; passwordHash: string; profile: Profile };
+/**
+ * An account kept on this device. Without a backend (demo mode) these are the accounts, with a password hash.
+ * With a backend they are only copies of what the server confirmed (`server: true`, no password: the server
+ * checks passwords), used to show the profile until the next server answer.
+ */
+type StoredUser = { phone: string; email: string; passwordHash: string; profile: Profile; server?: boolean };
 
 const USERS_KEY = 'shushastho.users';
 const APPOINTMENTS_KEY = 'shushastho.appointments';
@@ -174,10 +179,10 @@ export const DEMO_PASSWORD = 'demo123';
 /** Fictional accounts so the pitch works without signing up. Keep the same phone numbers in the backend seed. */
 export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
   { name: DEMO.patient, profile: {
-    ...EMPTY_PROFILE, role: 'patient', name: DEMO.patient.en, phone: '01711000001', email: 'rahim@example.com',
+    ...EMPTY_PROFILE, role: 'patient', name: DEMO.patient.en, phone: '01711000001', email: 'ezaz@example.com',
     age: '34', gender: 'male', district: 'Dhaka', area: 'Dhanmondi', bloodGroup: 'B+', emergencyContact: '01811234567' } },
   { name: DEMO_STAFF.doctor, profile: {
-    ...EMPTY_PROFILE, role: 'doctor', name: DEMO_STAFF.doctor.en, phone: '01711000002', email: 'farhana@example.com',
+    ...EMPTY_PROFILE, role: 'doctor', name: DEMO_STAFF.doctor.en, phone: '01711000002', email: 'karim@example.com',
     age: '41', gender: 'female', district: 'Dhaka', area: 'Dhanmondi', bmdc: 'A-48213', departmentId: 'medicine',
     hospitalId: 'dhaka-medicare', degrees: 'MBBS, FCPS (Medicine)', fee: String(DEMO.fee) } },
   { name: DEMO_STAFF.receptionist, profile: {
@@ -193,7 +198,7 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
     age: '45', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
     organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', designation: 'Hospital Manager' } },
   { name: DEMO_STAFF.superAdmin, profile: {
-    ...EMPTY_PROFILE, role: 'superAdmin', name: DEMO_STAFF.superAdmin.en, phone: '01711000006', email: 'sabrina@example.com',
+    ...EMPTY_PROFILE, role: 'superAdmin', name: DEMO_STAFF.superAdmin.en, phone: '01711000006', email: 'nusrat@example.com',
     age: '39', gender: 'female', district: 'Dhaka', area: 'Gulshan',
     organization: 'ShuShastho Platform', designation: 'Platform Administrator' } },
 ];
@@ -231,9 +236,19 @@ async function readUsers(): Promise<StoredUser[]> {
   } catch {
     users = [];
   }
-  // Pure demo only: the device needs the demo accounts to log in. With a backend the device keeps only copies of
-  // accounts the server confirmed (saveLocal), never invented ones.
-  const missing = offlineDemo() ? DEMO_ACCOUNTS.filter((demo) => !users.some((u) => u.phone === demo.profile.phone)) : [];
+  if (!offlineDemo()) {
+    // With a backend the device keeps only copies of accounts the server confirmed. Accounts an older version made
+    // on the device (the demo logins, offline sign-ups) and their password hashes are dropped: the demo logins are
+    // real server accounts (backend/scripts/seed_demo_users.py).
+    const confirmed = users.filter((u) => u.server);
+    if (confirmed.length !== users.length || confirmed.some((u) => u.passwordHash)) {
+      users = confirmed.map((u) => ({ ...u, passwordHash: '' }));
+      await writeUsers(users);
+    }
+    return users;
+  }
+  // Demo mode without a backend (isDemoMode() is true): the device needs the demo accounts to log in.
+  const missing = DEMO_ACCOUNTS.filter((demo) => !users.some((u) => u.phone === demo.profile.phone));
   if (missing.length > 0) {
     users = [...users, ...missing.map((demo) => userFromProfile(demo.profile, DEMO_PASSWORD))];
     await writeUsers(users);
@@ -307,14 +322,16 @@ function definite(error: unknown, ...codes: string[]): boolean {
   return error instanceof ApiError && error.code !== undefined && codes.includes(error.code);
 }
 
-/** Keep a local copy of an account the server knows (so it also logs in offline). */
-async function saveLocal(profile: Profile, password: string): Promise<void> {
+/** Keep a copy of an account the server confirmed (its profile only: no password is kept on the device). */
+async function saveLocal(profile: Profile): Promise<void> {
   const full: Profile = { ...EMPTY_PROFILE, ...profile };
   const users = (await readUsers()).filter((u) => u.phone !== full.phone);
-  await writeUsers([...users, userFromProfile(full, password)]);
+  await writeUsers([...users, { phone: full.phone, email: full.email.trim().toLowerCase(), passwordHash: '', profile: full, server: true }]);
 }
 
+/** Demo mode without a backend only: the device's own accounts have a password. */
 async function setLocalPassword(phone: string, password: string): Promise<void> {
+  if (!offlineDemo()) return;
   const users = await readUsers();
   await writeUsers(users.map((u) => (u.phone === phone ? { ...u, passwordHash: hashPassword(phone, password) } : u)));
 }
@@ -387,7 +404,7 @@ export async function register(profile: Profile, password: string, verificationT
       }
       throw error;
     }
-    await saveLocal(session.profile, password);
+    await saveLocal(session.profile);
     await rememberToken(session.token);
     return { ...EMPTY_PROFILE, ...session.profile };
   }
@@ -414,7 +431,7 @@ export async function login(identifier: string, password: string): Promise<Profi
       if (definite(error, 'invalid_credentials')) return null;
       throw error;
     }
-    await saveLocal(session.profile, password);
+    await saveLocal(session.profile);
     await rememberToken(session.token);
     return { ...EMPTY_PROFILE, ...session.profile };
   }
@@ -564,7 +581,7 @@ export function getDemoProfile(role: Role): Profile | undefined {
 export async function demoLogin(role: Role): Promise<Profile> {
   const session = await apiDemoLogin(role);
   const profile: Profile = { ...EMPTY_PROFILE, ...(session.profile as Partial<Profile>) };
-  await saveLocal(profile, DEMO_PASSWORD);
+  await saveLocal(profile);
   await rememberToken(session.token);
   return profile;
 }
@@ -708,7 +725,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
 const DEMO_APPOINTMENT_ID = 'apt-demo-17';
 
 /**
- * Pure demo mode only (no backend): the demo story's booking (Rahim Uddin · Dr. Farhana · #17, today).
+ * Pure demo mode only (no backend): the demo story's booking (Ezaz · Dr. Karim · #17, today).
  * It is only stored once the user cancels it or books a new #17 over it.
  */
 function demoAppointment(): Appointment {

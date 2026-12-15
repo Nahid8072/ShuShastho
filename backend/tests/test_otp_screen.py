@@ -8,7 +8,7 @@ from app import accounts, db, main, otp_screen
 from app.seed import seed
 
 PHONE = "01999555001"
-RAHIM = {"name": "Rahim Uddin", "age": "34"}  # the seeded demo patient 01711000001 (no birth date on file)
+EZAZ = {"name": "Ezaz", "age": "34"}  # the seeded demo patient 01711000001 (no birth date on file)
 
 
 @pytest.fixture
@@ -83,10 +83,10 @@ def test_wrong_codes_and_cooldown(client):
 
 def test_reset_needs_the_account_details(client):
     assert _send(client, "reset", "01711000001").json()["error"]["code"] == "identity_mismatch"
-    assert _send(client, "reset", "01711000001", name="Rahim Uddin", age="35").json()["error"]["code"] == "identity_mismatch"
-    r = _send(client, "reset", "rahim@example.com", name="  rahim   UDDIN ", age="34")
+    assert _send(client, "reset", "01711000001", name="Ezaz", age="35").json()["error"]["code"] == "identity_mismatch"
+    r = _send(client, "reset", "ezaz@example.com", name="  eZAZ   ", age="34")
     assert r.status_code == 200 and r.json()["to"] == "017******01"
-    token = _verify(client, "reset", "rahim@example.com", r.json()["code"]).json()["verificationToken"]
+    token = _verify(client, "reset", "ezaz@example.com", r.json()["code"]).json()["verificationToken"]
     assert client.post("/v1/auth/reset-password", json={"verificationToken": token, "newPassword": "newpass1"}).status_code == 200
     assert client.post("/v1/auth/login", json={"identifier": "01711000001", "password": "newpass1"}).status_code == 200
 
@@ -95,13 +95,13 @@ def test_reset_identity_checks_are_limited(client):
     for _ in range(5):
         assert _send(client, "reset", "01711000001", name="Someone", age="34").json()["error"]["code"] == "identity_mismatch"
     # Locked for an hour, even with the right details.
-    assert _send(client, "reset", "01711000001", **RAHIM).json()["error"]["code"] == "identity_locked"
+    assert _send(client, "reset", "01711000001", **EZAZ).json()["error"]["code"] == "identity_locked"
 
 
 def test_birth_date_on_file_is_checked(client):
     db.get_db().users.update_one({"_id": "01711000001"}, {"$set": {"profile.dob": "15/03/1990"}})
-    assert _send(client, "reset", "01711000001", name="Rahim Uddin", dob="16/03/1990").json()["error"]["code"] == "identity_mismatch"
-    assert _send(client, "reset", "01711000001", name="Rahim Uddin", dob="15/03/1990").status_code == 200
+    assert _send(client, "reset", "01711000001", name="Ezaz", dob="16/03/1990").json()["error"]["code"] == "identity_mismatch"
+    assert _send(client, "reset", "01711000001", name="Ezaz", dob="15/03/1990").status_code == 200
     assert accounts._age_from_dob("15/03/1990") is not None
 
 

@@ -26,13 +26,13 @@ def client(monkeypatch):
 
 
 def test_booking_saves_the_real_patient_with_a_server_serial(client):
-    patient = _register(client, "patient", "01999000101", "Karim Ali", age="30", gender="male")
+    patient = _register(client, "patient", "01999000101", "Jamal Ali", age="30", gender="male")
     r, day = _book(client, patient, FARHANA)
     assert r.status_code == 201, r.text
     body = r.json()
     appt = body["appointment"]
     assert appt["doctorId"] == FARHANA and appt["date"] == day
-    assert appt["patient"]["name"] == "Karim Ali" and appt["patient"]["phone"] == "01999000101"
+    assert appt["patient"]["name"] == "Jamal Ali" and appt["patient"]["phone"] == "01999000101"
     # The serial comes from the server: after the seeded waiting room (#12-#16) the first booking is #17.
     assert body["serialNumber"] == "17" and appt["serial"] == 17
 
@@ -49,7 +49,7 @@ def test_booking_saves_the_real_patient_with_a_server_serial(client):
 
 
 def test_staff_read_the_queue_of_their_own_doctor(client):
-    patient = _register(client, "patient", "01999000103", "Karim Ali", age="30")
+    patient = _register(client, "patient", "01999000103", "Jamal Ali", age="30")
     r, day = _book(client, patient, FARHANA)
     appointment_id = r.json()["appointmentId"]
 
@@ -59,7 +59,7 @@ def test_staff_read_the_queue_of_their_own_doctor(client):
         assert FARHANA in workplace["doctorIds"]
         queue = client.get(f"/v1/queue/{FARHANA}", params={"date": day}, headers=staff).json()
         row = next(i for i in queue["items"] if i["appointmentId"] == appointment_id)
-        assert row["patientName"]["en"] == "Karim Ali" and row["serialNumber"] == 17
+        assert row["patientName"]["en"] == "Jamal Ali" and row["serialNumber"] == 17
 
     # The pharmacist has no queue; the patient only sees their own row of the same queue.
     pharmacist = _login(client, "01711000004")
@@ -86,7 +86,7 @@ def test_call_next_answers_with_the_server_queue(client):
 
 
 def test_prescription_reaches_records_and_the_pharmacy(client):
-    patient = _register(client, "patient", "01999000104", "Karim Ali", age="30")
+    patient = _register(client, "patient", "01999000104", "Jamal Ali", age="30")
     r, _ = _book(client, patient, FARHANA)
     appointment_id = r.json()["appointmentId"]
 
@@ -99,7 +99,7 @@ def test_prescription_reaches_records_and_the_pharmacy(client):
 
     records = client.get("/v1/records/mine", headers=patient).json()
     assert [p["id"] for p in records["prescriptions"]] == [rx_id]
-    assert records["prescriptions"][0]["patientName"]["en"] == "Karim Ali"
+    assert records["prescriptions"][0]["patientName"]["en"] == "Jamal Ali"
 
     order = client.post("/v1/pharmacy-orders", headers=patient, json={"prescriptionId": rx_id, "pharmacyId": "rahman"})
     assert order.status_code == 201, order.text
@@ -108,7 +108,7 @@ def test_prescription_reaches_records_and_the_pharmacy(client):
     pharmacist = _login(client, "01711000004")
     inbox = client.get("/v1/pharmacy/orders", headers=pharmacist).json()
     assert [o["id"] for o in inbox["orders"]] == [order_id]
-    assert inbox["orders"][0]["patientName"]["en"] == "Karim Ali"
+    assert inbox["orders"][0]["patientName"]["en"] == "Jamal Ali"
     accepted = client.post(f"/v1/pharmacy-orders/{order_id}/respond", headers=pharmacist, json={"status": "accepted"})
     assert accepted.status_code == 200 and accepted.json()["status"] == "accepted"
     ready = client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=pharmacist)
@@ -126,7 +126,7 @@ def test_role_switcher_session_reads_only_that_account(client):
     assert session["profile"]["phone"] == "01711000001"
     r, _ = _book(client, rahim, FARHANA)
     assert r.status_code == 201
-    assert r.json()["appointment"]["patient"]["name"] == "Rahim Uddin"
+    assert r.json()["appointment"]["patient"]["name"] == "Ezaz"
 
     # A brand-new patient sees none of it.
     new = _register(client, "patient", "01999000105", "New Person")
@@ -144,7 +144,7 @@ def test_staff_cannot_use_another_workplace_queue(client):
     """The queue a staff member reads and changes is their own doctor's (same list as /v1/users/me/workplace)."""
     from test_real_data import _staff
 
-    patient = _register(client, "patient", "01999000106", "Karim Ali")
+    patient = _register(client, "patient", "01999000106", "Jamal Ali")
     r, day = _book(client, patient, FARHANA)
     appointment_id = r.json()["appointmentId"]
     other_desk = _staff(client, "receptionist", "01999000107", "Other Desk", hospitalId="city-care",

@@ -11,7 +11,7 @@ export type Localized = { en: string; bn: string };
 export const DEMO_OTP = '123456';
 
 export const DEMO = {
-  patient: { en: 'Rahim Uddin', bn: 'রহিম উদ্দিন' } satisfies Localized,
+  patient: { en: 'Ezaz', bn: 'ইজাজ' } satisfies Localized,
   hospital: {
     en: 'Dhaka Medicare Hospital, Dhanmondi',
     bn: 'ঢাকা মেডিকেয়ার হাসপাতাল, ধানমন্ডি',
@@ -33,11 +33,11 @@ export const DEMO = {
 
 /** Fictional staff accounts for the demo role switcher / mock login. */
 export const DEMO_STAFF = {
-  doctor: { en: 'Dr. Farhana Ahmed', bn: 'ডা. ফারহানা আহমেদ' } satisfies Localized,
-  receptionist: { en: 'Nasrin Akter', bn: 'নাসরিন আক্তার' } satisfies Localized,
-  pharmacist: { en: 'Kamal Hossain', bn: 'কামাল হোসেন' } satisfies Localized,
-  hospitalAdmin: { en: 'Tanvir Rahman', bn: 'তানভীর রহমান' } satisfies Localized,
-  superAdmin: { en: 'Sabrina Chowdhury', bn: 'সাবরিনা চৌধুরী' } satisfies Localized,
+  doctor: { en: 'Dr. Karim', bn: 'ডা. করিম' } satisfies Localized,
+  receptionist: { en: 'Mokhles', bn: 'মোখলেস' } satisfies Localized,
+  pharmacist: { en: 'Shafiqul Islam', bn: 'শফিকুল ইসলাম' } satisfies Localized,
+  hospitalAdmin: { en: 'Habibur Rahman', bn: 'হাবিবুর রহমান' } satisfies Localized,
+  superAdmin: { en: 'Nusrat Jahan', bn: 'নুসরাত জাহান' } satisfies Localized,
   /** Number prefilled on the login screen so the demo can proceed with one tap. */
   phone: '1711234567',
 };
@@ -53,7 +53,7 @@ export const HOSPITALS: DemoHospital[] = [
 
 export const PLATFORM = { patients: 12480, aiChatsToday: 342 };
 
-/** Fictional patients in Dr. Farhana's list (front desk + doctor screens). Serial #17 is the demo patient. */
+/** Fictional patients in Dr. Karim's list (front desk + doctor screens). Serial #17 is the demo patient. */
 export type DemoQueuePatient = {
   serial: number;
   name: Localized;
@@ -214,7 +214,7 @@ export function timeLabel(time: string): Localized {
 }
 
 const DOCTOR_SPECS: DoctorSpec[] = [
-  { id: DEMO.doctorId, en: 'Dr. Farhana Ahmed', bn: 'ডা. ফারহানা আহমেদ', init: ['FA', 'ফা'], dept: 'medicine', hospital: 'dhaka-medicare',
+  { id: DEMO.doctorId, en: 'Dr. Karim', bn: 'ডা. করিম', init: ['K', 'ক'], dept: 'medicine', hospital: 'dhaka-medicare',
     degEn: 'MBBS, FCPS (Medicine)', degBn: 'এমবিবিএস, এফসিপিএস (মেডিসিন)', rating: 4.9, fee: DEMO.fee,
     room: ['Room 304', 'রুম ৩০৪'], days: DAYS_SAT_THU, times: ['10:30', '11:00', '11:30', '12:00'] },
   { id: 'doctor-imran', en: 'Dr. Imran Hossain', bn: 'ডা. ইমরান হোসেন', init: ['IH', 'ই'], dept: 'medicine', hospital: 'city-care',

@@ -1,4 +1,4 @@
-"""Reset demo data to the starting state (Dr. Farhana serving #12, next booking #17):
+"""Reset demo data to the starting state (Dr. Karim serving #12, next booking #17):
 
     python -X utf8 reset_demo.py            # before a rehearsal or the stage demo
     python -X utf8 reset_demo.py --chats    # also clear the seeded demo accounts' saved AI chats

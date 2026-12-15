@@ -5,7 +5,7 @@ Also read AGENTS.md (Expo rules: use `npx expo install`, check versioned docs, r
 
 ## DEADLINE: competition Friday 20 Nov — FRONTEND ONLY
 - No backend for the demo. When `EXPO_PUBLIC_API_URL` is not set, use **demo mode** with mock data from `src/services/mock.ts`. Keep the real API code in `src/services/api.ts` for later.
-- One consistent demo story everywhere (same as Figma): patient **Rahim Uddin**, doctor **Dr. Farhana Ahmed** (Medicine), **Dhaka Medicare Hospital, Dhanmondi**, serial **#17**, now serving **#12**, fee **৳800**.
+- One consistent demo story everywhere (same as Figma): patient **Ezaz**, doctor **Dr. Karim** (Medicine), **Dhaka Medicare Hospital, Dhanmondi**, serial **#17**, now serving **#12**, fee **৳800**.
 - AI chat in demo mode = scripted replies (fever 3 days + rash → asks temperature → Medium risk, consider dengue/viral fever, CBC + NS1, Medicine specialist, source DGHS dengue guideline).
 - Live queue = `setInterval` that advances "now serving" every ~8 s until it reaches the patient's serial.
 - Hidden **demo role switcher** (long-press the logo) to jump between Patient / Receptionist / Doctor without logging in again.

@@ -22,7 +22,7 @@ def client(monkeypatch):
 
 
 def _patient_with_rx(client, medicine_ids=("paracetamol", "ors", "cetirizine")):
-    patient = _register(client, "patient", "01999000001", "Karim Ali", age="30")
+    patient = _register(client, "patient", "01999000001", "Jamal Ali", age="30")
     r, _ = _book(client, patient, FARHANA)
     assert r.status_code == 201, r.text
     appointment_id = r.json()["appointmentId"]
@@ -51,7 +51,7 @@ def test_prescription_reaches_only_that_patient(client):
 
 
 def test_only_the_appointments_doctor_can_prescribe(client):
-    patient = _register(client, "patient", "01999000001", "Karim Ali")
+    patient = _register(client, "patient", "01999000001", "Jamal Ali")
     r, _ = _book(client, patient, FARHANA)
     body = {"appointmentId": r.json()["appointmentId"], "medicineIds": ["ors"]}
     other_doctor = _staff(client, "doctor", "01999000009", "Dr. Other", hospitalId="city-care",
@@ -79,7 +79,7 @@ def test_pharmacy_stock_and_order_flow(client):
     inbox = client.get("/v1/pharmacy/orders", headers=pharmacist).json()
     assert inbox["pharmacy"]["id"] == "rahman"
     assert [o["id"] for o in inbox["orders"]] == [order_id]
-    assert inbox["orders"][0]["patientName"]["en"] == "Karim Ali"
+    assert inbox["orders"][0]["patientName"]["en"] == "Jamal Ali"
 
     # Not ready before it is accepted; a partial answer recomputes the price.
     assert client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=pharmacist).status_code == 409
