@@ -9,7 +9,7 @@ import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
 import type { TranslationKey } from '../constants/i18n';
 import { daysBetween, submitCheckIn, type CheckInSymptom, type Mood } from '../services/care';
-import { CHECKIN, checkinSymptoms } from '../services/mock';
+import { CHECKIN, checkinSymptoms } from '../constants/clinical';
 import { apiErrorText } from '../utils/apiError';
 import { toIsoDate } from '../utils/format';
 import { call999 } from '../utils/emergency';
@@ -32,7 +32,7 @@ export default function CheckInScreen() {
   const rx = journey.rx;
   const day = rx ? daysBetween(rx.date, toIsoDate(new Date())) + 1 : null;
   const inCourse = rx !== null && day !== null && rx.courseDays > 0 && day >= 1 && day <= rx.courseDays;
-  const firstName = session?.name[language].trim().split(/s+/)[0] ?? '';
+  const firstName = session?.name[language].trim().split(/\s+/)[0] ?? '';
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [mood, setMood] = useState<Mood>('same');

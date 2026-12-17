@@ -3,18 +3,35 @@ import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AiSummary } from '../../components/AiSummary';
-import { ActionButton, AppScreen, AppText, BiText, FONT_FAMILIES, KanthaCard, ScreenHeader } from '../../components/ui';
+import { DoseTimes } from '../../components/DoseTimes';
+import { ActionButton, AppScreen, AppText, BiText, ErrorRetry, FONT_FAMILIES, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useQueue } from '../../context/QueueContext';
 import { isBackendConfigured } from '../../services/api';
-import { demoAppointmentId, fetchMedicines, finishVisit, sendPrescription, type Medicine } from '../../services/care';
-import { DEMO, prescription as demoRx } from '../../services/mock';
+import { demoAppointmentId, fetchMedicines, finishVisit, sendPrescription, type Medicine, type RxItemInput } from '../../services/care';
+import { DEMO, MEDICINES, prescription as demoRx } from '../../services/mock';
 import { apiErrorText } from '../../utils/apiError';
+import { doseCode, MEAL_LABEL, type Dose, type MealTiming } from '../../utils/dose';
 import { goBack } from '../../utils/navigation';
 
 const FOLLOW_UP_DAYS = [null, 3, 7, 14] as const;
+const COURSE_DAYS = [3, 5, 7, 14, 30] as const;
+const MEALS: MealTiming[] = ['before', 'after', 'any'];
+const NO_DOSE: Dose = { morning: 0, noon: 0, night: 0, meal: 'any' };
+
+/** One medicine line the doctor is writing: a catalog medicine (`id`) or a typed one (`name`). */
+type Draft = { key: string; id: string; name: string; dose: Dose; days: number; note: string };
+
+let draftSeq = 0;
+const draftKey = () => `d${++draftSeq}`;
+
+function draftFrom(medicine: Medicine): Draft {
+  return { key: draftKey(), id: medicine.id, name: '', dose: medicine.dose ?? NO_DOSE, days: medicine.days, note: medicine.note?.en ?? '' };
+}
+
+const hasTimes = (dose: Dose) => dose.morning + dose.noon + dose.night > 0;
 
 /**
  * Consultation + e-prescription. "Send & finish" stores the prescription for this visit on the server (the
@@ -32,7 +49,16 @@ export default function ConsultScreen() {
 
   const [catalog, setCatalog] = useState<{ medicines: Medicine[]; tests: string[] } | null>(null);
   const [catalogError, setCatalogError] = useState('');
-  const [medicineIds, setMedicineIds] = useState<string[]>(demoStory ? demoRx.medicineIds : []);
+  const [catalogTry, setCatalogTry] = useState(0);
+  const [drafts, setDrafts] = useState<Draft[]>(() =>
+    demoStory
+      ? demoRx.items.map((item) => ({
+          key: draftKey(), id: item.id, name: item.name, dose: item.dose ?? NO_DOSE, days: item.days,
+          note: typeof item.note === 'string' ? item.note : item.note[language],
+        }))
+      : [],
+  );
+  const [customName, setCustomName] = useState('');
   const [tests, setTests] = useState<string[]>(demoStory ? demoRx.tests : []);
   const [diagnosis, setDiagnosis] = useState(demoStory ? demoRx.diagnosis[language] : '');
   const [followUp, setFollowUp] = useState<number | null>(demoStory ? demoRx.followUpInDays : null);
@@ -43,15 +69,32 @@ export default function ConsultScreen() {
   useEffect(() => {
     let active = true;
     fetchMedicines()
-      .then((list) => active && setCatalog(list))
+      .then((list) => {
+        if (!active) return;
+        setCatalog(list);
+        setCatalogError('');
+      })
       .catch((error) => active && setCatalogError(apiErrorText(error, t)));
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [t, catalogTry]);
 
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
-  const hasRx = medicineIds.length + tests.length > 0 || diagnosis.trim().length > 0;
+  const hasRx = drafts.length + tests.length > 0 || diagnosis.trim().length > 0;
+  const updateDraft = (key: string, change: Partial<Draft>) =>
+    setDrafts((list) => list.map((d) => (d.key === key ? { ...d, ...change } : d)));
+  const removeDraft = (key: string) => setDrafts((list) => list.filter((d) => d.key !== key));
+  const toggleMedicine = (medicine: Medicine) =>
+    setDrafts((list) => (list.some((d) => d.id === medicine.id) ? list.filter((d) => d.id !== medicine.id) : [...list, draftFrom(medicine)]));
+  function addCustom() {
+    const name = customName.replace(/\s+/g, ' ').trim();
+    if (!name) return;
+    setDrafts((list) => [...list, { key: draftKey(), id: '', name, dose: { morning: 1, noon: 0, night: 1, meal: 'after' }, days: 5, note: '' }]);
+    setCustomName('');
+  }
+  const draftName = (d: Draft) =>
+    d.id ? (catalog?.medicines ?? MEDICINES).find((m) => m.id === d.id)?.name[language] ?? d.id : d.name;
 
   async function sendAndFinish() {
     if (!patient || sending) return;
@@ -64,7 +107,10 @@ export default function ConsultScreen() {
     setSendError('');
     try {
       if (hasRx) {
-        await sendPrescription({ appointmentId, diagnosis: diagnosis.trim(), medicineIds, tests, followUpDays: followUp });
+        const items: RxItemInput[] = drafts.map((d) => ({
+          id: d.id, name: d.name, dose: hasTimes(d.dose) ? d.dose : null, days: d.days, note: d.note.trim(),
+        }));
+        await sendPrescription({ appointmentId, diagnosis: diagnosis.trim(), items, tests, followUpDays: followUp });
         queue.refresh();
       } else {
         const updated = await finishVisit(appointmentId);
@@ -129,16 +175,16 @@ export default function ConsultScreen() {
 
           <View style={styles.section}>
             <BiText text={L('csMedicines')} style={styles.heading} />
-            {catalogError ? <AppText style={styles.error}>{t('csLoadMedicines')} {catalogError}</AppText> : null}
+            {catalogError ? <ErrorRetry message={`${t('csLoadMedicines')} ${catalogError}`} onRetry={() => setCatalogTry((n) => n + 1)} /> : null}
             {!catalog && !catalogError ? <ActivityIndicator color={colors.brand} /> : null}
             {(catalog?.medicines ?? []).map((medicine) => {
-              const on = medicineIds.includes(medicine.id);
+              const on = drafts.some((d) => d.id === medicine.id);
               return (
                 <Pressable
                   key={medicine.id}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}
-                  onPress={() => setMedicineIds((list) => toggle(list, medicine.id))}
+                  onPress={() => toggleMedicine(medicine)}
                   style={[styles.pick, on && styles.pickOn]}
                 >
                   <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? colors.brand : colors.muted} />
@@ -150,7 +196,93 @@ export default function ConsultScreen() {
                 </Pressable>
               );
             })}
+
+            <View style={styles.addRow}>
+              <TextInput
+                accessibilityLabel={t('csMedicinePlaceholder')}
+                value={customName}
+                onChangeText={setCustomName}
+                onSubmitEditing={addCustom}
+                placeholder={t('csMedicinePlaceholder')}
+                placeholderTextColor={colors.muted}
+                maxLength={80}
+                returnKeyType="done"
+                style={[styles.input, styles.flex]}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('csAddMedicine')}
+                onPress={addCustom}
+                disabled={!customName.trim()}
+                style={[styles.addButton, !customName.trim() && styles.addButtonOff]}
+              >
+                <Ionicons name="add" size={20} color={colors.surface} />
+                <AppText style={styles.addText}>{t('csAdd')}</AppText>
+              </Pressable>
+            </View>
           </View>
+
+          {drafts.length > 0 ? (
+            <View style={styles.section}>
+              <BiText text={L('csWhen')} style={styles.heading} />
+              <AppText style={styles.meta}>{tf('csWrittenCount', { n: nf(drafts.length) })} · {t('csDoseHint')}</AppText>
+              {drafts.map((d) => (
+                <KanthaCard key={d.key} style={styles.draft}>
+                  <View style={styles.draftTop}>
+                    <MaterialCommunityIcons name="pill" size={20} color={colors.green2} />
+                    <AppText style={[styles.pickName, styles.flex]}>{draftName(d)}</AppText>
+                    {hasTimes(d.dose) ? <AppText style={styles.code}>{doseCode(d.dose)[language]}</AppText> : null}
+                    <Pressable accessibilityRole="button" accessibilityLabel={t('csRemove')} onPress={() => removeDraft(d.key)} hitSlop={8}>
+                      <Ionicons name="close-circle" size={22} color={colors.muted} />
+                    </Pressable>
+                  </View>
+                  <DoseTimes dose={d.dose} onChange={(dose) => updateDraft(d.key, { dose })} />
+                  <View style={styles.chips}>
+                    {MEALS.map((meal) => {
+                      const on = d.dose.meal === meal;
+                      return (
+                        <Pressable
+                          key={meal}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: on }}
+                          onPress={() => updateDraft(d.key, { dose: { ...d.dose, meal } })}
+                          style={[styles.smallChip, on && styles.chipOn]}
+                        >
+                          <AppText style={[styles.smallChipText, on && styles.chipTextOn]}>{MEAL_LABEL[meal][language]}</AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <AppText style={styles.meta}>{t('csDays')}</AppText>
+                  <View style={styles.chips}>
+                    {[...new Set<number>([...COURSE_DAYS, d.days])].filter((n) => n > 0).sort((x, y) => x - y).map((n) => {
+                      const on = d.days === n;
+                      return (
+                        <Pressable
+                          key={n}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: on }}
+                          onPress={() => updateDraft(d.key, { days: n })}
+                          style={[styles.smallChip, on && styles.chipOn]}
+                        >
+                          <AppText style={[styles.smallChipText, on && styles.chipTextOn]}>{tf('csFollowUpDays', { n: nf(n) })}</AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <TextInput
+                    accessibilityLabel={t('csNotePlaceholder')}
+                    value={d.note}
+                    onChangeText={(note) => updateDraft(d.key, { note })}
+                    placeholder={t('csNotePlaceholder')}
+                    placeholderTextColor={colors.muted}
+                    maxLength={120}
+                    style={[styles.input, styles.noteInput]}
+                  />
+                </KanthaCard>
+              ))}
+            </View>
+          ) : null}
 
           <View style={styles.section}>
             <BiText text={L('csTests')} style={styles.heading} />
@@ -222,6 +354,16 @@ const styles = StyleSheet.create({
   chipText: { color: colors.text, fontSize: 14, fontWeight: '600' },
   chipTextOn: { color: colors.surface },
   error: { color: colors.danger, fontSize: 12, lineHeight: 18 },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  addButton: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.brand },
+  addButtonOff: { opacity: 0.5 },
+  addText: { color: colors.surface, fontSize: 14, fontWeight: '600' },
+  draft: { gap: 10 },
+  draftTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  code: { color: colors.brand, fontSize: 15, fontWeight: '700' },
+  smallChip: { minHeight: 34, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  smallChipText: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  noteInput: { minHeight: 44, fontSize: 14 },
   done: { alignItems: 'center', gap: 8, paddingVertical: 28 },
   doneIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   doneTitle: { color: colors.brand, fontSize: 22, lineHeight: 30, fontWeight: '700' },

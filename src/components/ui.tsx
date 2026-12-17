@@ -120,6 +120,28 @@ export function ActionButton({ label, onPress, variant = 'primary', disabled = f
   );
 }
 
+/**
+ * A failed server call: the reason in the user's language and a Retry button. Used instead of showing old or
+ * made-up data, so the user always knows nothing was loaded / saved.
+ */
+export function ErrorRetry({ message, onRetry, busy = false, style }: {
+  message: string;
+  onRetry: () => void;
+  busy?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { t } = useLanguage();
+  return (
+    <View style={[styles.card, styles.errorCard, style]} accessibilityRole="alert">
+      <View style={styles.errorRow}>
+        <Ionicons name="cloud-offline-outline" size={20} color={colors.yellowText} />
+        <AppText style={styles.errorText}>{message}</AppText>
+      </View>
+      <ActionButton label={busy ? t('pleaseWait') : t('retry')} onPress={onRetry} variant="secondary" disabled={busy} />
+    </View>
+  );
+}
+
 /** Green rounded square + red circle (flag) + white plus. */
 export function Logo({ size = 42 }: { size?: number }) {
   const auth = useOptionalAuth();
@@ -321,6 +343,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 16,
   },
+  errorCard: { backgroundColor: colors.yellow, borderColor: colors.yellow, gap: 10 },
+  errorRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  errorText: { flex: 1, color: colors.yellowText, fontSize: 13, lineHeight: 20 },
   kantha: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.green2 },
   button: {
     minHeight: 48,

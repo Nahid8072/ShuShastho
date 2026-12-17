@@ -22,7 +22,7 @@ def client(monkeypatch):
 
 
 def _patient_with_rx(client, medicine_ids=("paracetamol", "ors", "cetirizine")):
-    patient = _register(client, "patient", "01999000001", "Karim Ali", age="30")
+    patient = _register(client, "patient", "01999000001", "Jamal Ali", age="30")
     r, _ = _book(client, patient, FARHANA)
     assert r.status_code == 201, r.text
     appointment_id = r.json()["appointmentId"]
@@ -51,7 +51,7 @@ def test_prescription_reaches_only_that_patient(client):
 
 
 def test_only_the_appointments_doctor_can_prescribe(client):
-    patient = _register(client, "patient", "01999000001", "Karim Ali")
+    patient = _register(client, "patient", "01999000001", "Jamal Ali")
     r, _ = _book(client, patient, FARHANA)
     body = {"appointmentId": r.json()["appointmentId"], "medicineIds": ["ors"]}
     other_doctor = _staff(client, "doctor", "01999000009", "Dr. Other", hospitalId="city-care",
@@ -79,7 +79,7 @@ def test_pharmacy_stock_and_order_flow(client):
     inbox = client.get("/v1/pharmacy/orders", headers=pharmacist).json()
     assert inbox["pharmacy"]["id"] == "rahman"
     assert [o["id"] for o in inbox["orders"]] == [order_id]
-    assert inbox["orders"][0]["patientName"]["en"] == "Karim Ali"
+    assert inbox["orders"][0]["patientName"]["en"] == "Jamal Ali"
 
     # Not ready before it is accepted; a partial answer recomputes the price.
     assert client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=pharmacist).status_code == 409
@@ -122,16 +122,52 @@ def test_reports_belong_to_their_patient(client):
     reports = client.get("/v1/records/mine", headers=demo).json()["reports"]
     assert [r["id"] for r in reports] == ["report-demo-2", "report-demo-1"]
     assert client.post("/v1/reports/report-demo-2/viewed", headers=demo).json()["viewed"] is True
-    # No doctor yet to share with.
-    assert client.post("/v1/reports/report-demo-2/share", headers=demo).status_code == 409
+    # Shared with the doctor of the seeded demo prescription (Dr. Karim).
+    shared = client.post("/v1/reports/report-demo-2/share", headers=demo).json()
+    assert shared["sharedWithDoctorId"] == FARHANA
 
     newcomer = _register(client, "patient", "01999000003", "New Person")
     assert client.get("/v1/records/mine", headers=newcomer).json()["reports"] == []
     assert client.post("/v1/reports/report-demo-2/viewed", headers=newcomer).status_code == 404
+    assert client.post("/v1/reports/report-demo-2/share", headers=newcomer).status_code == 404
 
-    _book(client, demo, FARHANA)
-    shared = client.post("/v1/reports/report-demo-2/share", headers=demo).json()
-    assert shared["sharedWithDoctorId"] == FARHANA
+
+def test_demo_patient_has_a_prescription_with_times(client):
+    demo = _login(client, "01711000001")
+    rx = client.get("/v1/records/mine", headers=demo).json()["prescriptions"]
+    assert [p["id"] for p in rx] == ["rx-demo-1"]
+    para = rx[0]["medicines"][0]
+    assert para["dose"] == {"morning": 1, "noon": 1, "night": 1, "meal": "after"}
+    assert para["schedule"]["bn"].startswith("সকাল · দুপুর · রাত · খাবারের পরে")
+    assert rx[0]["medicines"][1]["dose"] is None and rx[0]["medicines"][1]["note"]["bn"] == "দিনে ৬ বার"
+
+
+def test_doctor_writes_dose_and_a_medicine_not_in_the_list(client):
+    patient = _register(client, "patient", "01999000001", "Jamal Ali")
+    r, _ = _book(client, patient, FARHANA)
+    doctor = _login(client, "01711000002")
+    rx = client.post("/v1/prescriptions", headers=doctor, json={
+        "appointmentId": r.json()["appointmentId"], "diagnosis": "Gastritis",
+        "items": [
+            {"id": "omeprazole", "dose": {"morning": 1, "noon": 0, "night": 1, "meal": "before"}, "days": 10},
+            {"id": "", "name": "  Antacid   syrup ", "dose": {"morning": 0, "noon": 0, "night": 2, "meal": "after"},
+             "days": 7, "note": "2 spoons"},
+        ]})
+    assert rx.status_code == 201, rx.text
+    meds = rx.json()["medicines"]
+    assert meds[0]["id"] == "omeprazole" and meds[0]["name"]["en"] == "Omeprazole 20 mg"
+    assert meds[0]["schedule"]["en"] == "Morning · Night · Before meal · 10 days"
+    assert meds[1]["id"] == "custom-2" and meds[1]["name"]["en"] == "Antacid syrup"
+    assert meds[1]["schedule"]["bn"] == "রাত ×২ · খাবারের পরে · 2 spoons · ৭ দিন"
+    assert rx.json()["courseDays"] == 10
+    # The pharmacies do not stock a typed medicine: it shows as missing.
+    options = {o["id"]: o for o in client.get(f"/v1/prescriptions/{rx.json()['id']}/pharmacies",
+                                               headers=patient).json()}
+    assert options["hospital"]["missing"] == ["custom-2"]
+    # A line with an unknown id and no name is refused.
+    bad = client.post("/v1/prescriptions", headers=doctor, json={
+        "appointmentId": r.json()["appointmentId"], "items": [{"id": "not-a-medicine"}]})
+    assert bad.status_code == 400
 
 
 def test_walk_in_gets_next_serial_and_links_account(client):

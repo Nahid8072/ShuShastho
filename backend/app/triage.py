@@ -27,6 +27,7 @@ from .emergency import AlertIn, create_alert
 from . import mental_health as mh_mode
 from .departments import detect
 from .redflags import classify
+from .small_talk import describes_nothing
 
 log = logging.getLogger("triage")
 GEMINI_TIMEOUT = 9.0  # one model at most this long
@@ -62,7 +63,8 @@ Rules (never break them):
 - Just give the advice: never say where it comes from (no guideline, book, organisation or study names, no "according to"). sources is always []. Never invent URLs or doctors, hospitals, prices or availability.
 - If anything sounds life-threatening, tell them to call 999 now and set riskLevel to "emergency".
 - riskLevel is one of: low, moderate, high, emergency.
-Return ONLY JSON: {"reply": string, "riskLevel": string, "requiresUrgentCare": boolean, "suggestedSpecialty": string|null, "sources": [{"title": string}]}"""
+- symptomsDescribed: false while the person has not described any symptom or health problem in the whole conversation (a greeting, a question about you, or only saying she is pregnant). Then ask what is bothering them, set riskLevel "low" and suggestedSpecialty null, and never mention a symptom they did not write.
+Return ONLY JSON: {"reply": string, "riskLevel": string, "requiresUrgentCare": boolean, "symptomsDescribed": boolean, "suggestedSpecialty": string|null, "sources": [{"title": string}]}"""
 
 router = APIRouter(prefix="/v1/ai/agents/symptom-triage", tags=["ai"])
 
@@ -97,6 +99,8 @@ class SymptomAgentReply(BaseModel):
     requiresUrgentCare: bool
     suggestedSpecialty: str | None = None
     sources: list[Source] = []
+    # False while the conversation describes no symptom yet (greeting, "I'm pregnant"): nothing to rate.
+    symptomsDescribed: bool = True
 
 
 def _thinking(model: str) -> dict:
@@ -169,8 +173,9 @@ def send_message(body: MessageIn, authorization: str | None = Header(default=Non
 
 def _remember(cid: str, user: dict | None, existing: dict, message: str, out: dict) -> None:
     """Store the message and the reply as the app shows them, so the chat can be reopened later."""
-    shown = {"role": "assistant", "text": out["reply"], "risk": out["riskLevel"],
-             "requiresUrgentCare": out["requiresUrgentCare"]}
+    shown = {"role": "assistant", "text": out["reply"], "requiresUrgentCare": out["requiresUrgentCare"]}
+    if out.get("assessed", True):  # no risk level is stored (or shown) for a greeting / "I'm pregnant" only
+        shown["risk"] = out["riskLevel"]
     for src, dst in (("suggestedSpecialty", "specialty"), ("department", "department")):
         if out.get(src):
             shown[dst] = out[src]
@@ -253,6 +258,12 @@ def _answer(body: MessageIn, cid: str, authorization: str | None) -> dict:
                 out["riskLevel"] = "high"
         if ai.suggestedSpecialty:
             out["suggestedSpecialty"] = ai.suggestedSpecialty
+        if _nothing_to_assess(level, ai, conv["history"]):
+            # T10/T11: a greeting or only "I'm pregnant" is not rated. The department found by the rules
+            # (e.g. gynaecology for a pregnancy) stays, so the app can still offer to book.
+            out.update(assessed=False, riskLevel="low", requiresUrgentCare=False)
+            if not out.get("department"):
+                out.pop("suggestedSpecialty", None)
         if out["requiresUrgentCare"]:
             out["emergencyNumber"] = "999"
         return out
@@ -263,6 +274,15 @@ def _answer(body: MessageIn, cid: str, authorization: str | None) -> dict:
         return {"conversationId": cid, "reply": t["urgent"], "riskLevel": "high",
                 "requiresUrgentCare": True, "sources": [], "emergencyNumber": "999", **extra}
     raise HTTPException(503, detail={"error": {"message": t["unavailable"], "code": "ai_unavailable"}})
+
+
+def _nothing_to_assess(level: str | None, ai: SymptomAgentReply, history: list[dict]) -> bool:
+    """No symptom described yet in this conversation, so no risk level is shown. Never when a red-flag rule
+    matched or the AI itself sees something urgent."""
+    if level is not None or ai.requiresUrgentCare or ai.riskLevel != "low":
+        return False
+    user_turns = [part.get("text", "") for turn in history if turn.get("role") == "user" for part in turn.get("parts", [])]
+    return not ai.symptomsDescribed or all(describes_nothing(text) for text in user_turns)
 
 
 def _mental_health_reply(cid: str, body: MessageIn, ai: SymptomAgentReply, mh: dict, extra: dict,

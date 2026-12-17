@@ -216,7 +216,8 @@ export default function AssistantScreen() {
           id: `${Date.now()}-assistant`,
           role: 'assistant',
           text: reply.reply,
-          risk: reply.riskLevel,
+          // Nothing described yet (a greeting, only "I'm pregnant"): no risk badge.
+          risk: reply.assessed === false ? undefined : reply.riskLevel,
           requiresUrgentCare: reply.requiresUrgentCare,
           specialty: reply.suggestedSpecialty,
           department: reply.department,

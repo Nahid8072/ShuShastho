@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
-import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ErrorRetry, KanthaCard, ScreenHeader } from '../../components/ui';
 import colors from '../../constants/colors';
 import type { TranslationKey } from '../../constants/i18n';
 import { useLanguage } from '../../context/LanguageContext';
@@ -102,7 +102,7 @@ export default function PharmacyRequestsScreen() {
         ) : null}
       </View>
 
-      {loadError ? <Card style={styles.warn}><AppText style={styles.warnText}>{loadError}</AppText></Card> : null}
+      {loadError ? <ErrorRetry message={loadError} onRetry={load} /> : null}
       {notLinked ? <Card style={styles.warn}><AppText style={styles.warnText}>{t('phNotLinked')}</AppText></Card> : null}
       {inbox === null && !loadError ? <ActivityIndicator color={colors.brand} /> : null}
 

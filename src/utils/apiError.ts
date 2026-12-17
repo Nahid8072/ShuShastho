@@ -13,9 +13,10 @@ export function apiErrorText(error: unknown, t: (key: TranslationKey) => string)
       return (error.status ?? 0) >= 500
         ? t('serverError').replace('{status}', String(error.status))
         : error.message;
+    case 'unauthorized':
+      return t('sessionExpired');
     case 'network':
     case 'not_configured':
-    case 'unauthorized':
     case 'invalid_response':
     default:
       return t('connectionError');

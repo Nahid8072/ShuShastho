@@ -61,22 +61,33 @@ type DeskContextValue = {
   serving: DeskPatient | null;
   /** Next patient the doctor can call: urgent ones first, then by serial (a booking is enough, no check-in). */
   nextCallable: DeskPatient | null;
-  setNoShow: (serial: number, noShow: boolean) => void;
+  /** Why the queue could not be loaded (null when it loaded). With a backend the list is empty until it has. */
+  loadError: unknown;
+  /** Load the queue again now (Retry). */
+  reload: () => void;
+  /** Mark / undo a no-show. With a backend it resolves once the server saved it and rejects with its error. */
+  setNoShow: (serial: number, noShow: boolean) => Promise<void>;
   /** Registers a walk-in for today (server: POST /v1/queue/{doctorId}/walk-in). Resolves to the new serial. */
   addWalkIn: (input: { name: string; phone: string; age: number; reason: string; urgentReason?: UrgentReason | null }) => Promise<number>;
   /** Mark / unmark a waiting patient as urgent (backend). Rejects with the server's error. */
   setUrgent: (serial: number, reason: UrgentReason | null) => Promise<void>;
-  callNext: () => DeskPatient | null;
+  /**
+   * Doctor: call the next patient. With a backend: POST /v1/queue/{doctorId}/call-next, then the serial the server
+   * now serves (rejects with the server's error; nothing changes then). Demo mode: the next local patient.
+   */
+  callNext: () => Promise<number | null>;
   finishVisit: (serial: number) => void;
 };
 
 const DeskContext = createContext<DeskContextValue | null>(null);
 
-const initialEntries: Entry[] = DEMO_QUEUE.map((patient) => ({ ...patient, walkIn: false, noShow: false, done: false }));
+// Demo mode only: the demo waiting room. With a backend every row comes from the server.
+const demoEntries = (): Entry[] =>
+  isDemoMode() ? DEMO_QUEUE.map((patient) => ({ ...patient, walkIn: false, noShow: false, done: false })) : [];
 
 export function DeskProvider({ children }: React.PropsWithChildren) {
   const queue = useQueue();
-  const [entries, setEntries] = useState<Entry[]>(initialEntries);
+  const [entries, setEntries] = useState<Entry[]>(demoEntries);
   // Demo mode only (one device plays every role): the patient's own booking carries the payment chosen in the
   // booking wizard. With a backend the payment comes with each queue row from the server.
   const [myAppointments, setMyAppointments] = useState<Appointment[]>([]);
@@ -86,9 +97,9 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     load();
     return subscribeAppointments(load);
   }, []);
-  const { nowServing, callNext: queueCallNext, remote, applyRemote, refresh } = queue;
-  // Consultation fee of the selected doctor (catalog); the demo fee only when the doctor is unknown.
-  const fee = catalogDoctor(queue.doctorId)?.fee ?? DEMO.fee;
+  const { nowServing, callNext: queueCallNext, remote, applyRemote, refresh, loadError } = queue;
+  // Consultation fee of the selected doctor (catalog); the demo fee only in demo mode. Server rows carry their own.
+  const fee = catalogDoctor(queue.doctorId)?.fee ?? (isDemoMode() ? DEMO.fee : 0);
 
   // Backend queue (walk-ins included). Without server data: the local demo list in demo mode, otherwise nothing
   // (the connection banner shows).
@@ -163,21 +174,26 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     setEntries((current) => current.map((e) => (e.serial === serial ? { ...e, ...changes } : e)));
   }, []);
 
-  /** Calls the backend for a patient (when it is reachable); a failure switches the app to offline demo mode. */
+  /** Calls the backend for a patient row. Rejects on failure (after reloading the server's queue). */
   const callApi = useCallback(
-    (serial: number, action: (appointmentId: string) => Promise<QueueResponse>) => {
+    async (serial: number, action: (appointmentId: string) => Promise<QueueResponse>) => {
       const appointmentId = remote?.items.find((item) => item.serialNumber === serial)?.appointmentId;
-      if (!isBackendConfigured() || !appointmentId) return;
-      // On failure, reload the server's queue so the screen shows what was really saved.
-      action(appointmentId).then(applyRemote).catch(() => refresh());
+      if (!appointmentId) throw new Error('not on the server');
+      try {
+        applyRemote(await action(appointmentId));
+      } catch (error) {
+        refresh(); // show what the server really has
+        throw error;
+      }
     },
     [remote, applyRemote, refresh],
   );
 
   const setNoShow = useCallback(
-    (serial: number, noShow: boolean) => {
+    async (serial: number, noShow: boolean) => {
+      // Backend: only the server's answer changes the list (no optimistic "saved").
+      if (isBackendConfigured()) return callApi(serial, noShow ? markNoShow : restoreAppointment);
       patch(serial, { noShow });
-      callApi(serial, noShow ? markNoShow : restoreAppointment);
     },
     [patch, callApi],
   );
@@ -212,18 +228,29 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
     [remote, applyRemote],
   );
 
-  const callNext = useCallback(() => {
+  const callNext = useCallback(async () => {
+    if (isBackendConfigured()) {
+      if (!remote) throw new Error('queue not loaded');
+      let updated: QueueResponse;
+      try {
+        updated = await callNextPatient(remote.doctorId);
+      } catch (error) {
+        refresh();
+        throw error;
+      }
+      applyRemote(updated);
+      return updated.items.find((item) => item.status === 'serving')?.serialNumber ?? updated.nowServing ?? null;
+    }
     if (!nextCallable) return null;
     queueCallNext(nextCallable.serial);
-    if (remote && isBackendConfigured()) {
-      callNextPatient(remote.doctorId).then(applyRemote).catch(() => refresh());
-    }
-    return nextCallable;
+    return nextCallable.serial;
   }, [nextCallable, queueCallNext, remote, applyRemote, refresh]);
 
   const value = useMemo<DeskContextValue>(
-    () => ({ patients, counts, serving, nextCallable, setNoShow, addWalkIn, setUrgent, callNext, finishVisit }),
-    [patients, counts, serving, nextCallable, setNoShow, addWalkIn, setUrgent, callNext, finishVisit],
+    () => ({
+      patients, counts, serving, nextCallable, loadError, reload: refresh, setNoShow, addWalkIn, setUrgent, callNext, finishVisit,
+    }),
+    [patients, counts, serving, nextCallable, loadError, refresh, setNoShow, addWalkIn, setUrgent, callNext, finishVisit],
   );
 
   return <DeskContext.Provider value={value}>{children}</DeskContext.Provider>;

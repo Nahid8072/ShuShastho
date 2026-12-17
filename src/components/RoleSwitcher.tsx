@@ -1,19 +1,31 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import colors from '../constants/colors';
 import { ROLE_META } from '../constants/roles';
 import { useAuth, VISIBLE_ROLES } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { apiErrorText } from '../utils/apiError';
 import { ActionButton, AppText, BiText } from './ui';
 
 /**
  * Hidden demo role switcher — opened by long-pressing the logo anywhere.
- * Jumps straight into a role (no login); the root layout's guards do the routing.
+ * Jumps straight into a role (no login); the root layout's guards do the routing. With a backend it signs in as
+ * the seeded account of that role (real server session); a failure keeps the current user and shows the reason.
  */
 export function RoleSwitcher() {
-  const { switcherOpen, closeSwitcher, switchRole, session } = useAuth();
+  const { switcherOpen, closeSwitcher, switchRole, switchError, session } = useAuth();
   const { t, L } = useLanguage();
+  const [busyRole, setBusyRole] = useState<string | null>(null);
+  const choose = async (role: (typeof VISIBLE_ROLES)[number]) => {
+    if (busyRole) return;
+    setBusyRole(role);
+    try {
+      await switchRole(role);
+    } finally {
+      setBusyRole(null);
+    }
+  };
 
   return (
     <Modal visible={switcherOpen} transparent animationType="fade" onRequestClose={closeSwitcher}>
@@ -31,7 +43,8 @@ export function RoleSwitcher() {
                   key={role}
                   accessibilityRole="button"
                   accessibilityState={{ selected: current }}
-                  onPress={() => switchRole(role)}
+                  disabled={busyRole !== null}
+                  onPress={() => { void choose(role); }}
                   style={({ pressed }) => [styles.row, current && styles.rowCurrent, pressed && styles.pressed]}
                 >
                   <View style={styles.icon}><Ionicons name={meta.icon} size={20} color={colors.brand} /></View>
@@ -39,11 +52,15 @@ export function RoleSwitcher() {
                     <BiText text={L(meta.label)} style={styles.roleName} />
                     <AppText style={styles.destination}>{t(meta.destination)}</AppText>
                   </View>
-                  {current ? <AppText style={styles.currentTag}>{t('demoRoleCurrent')}</AppText> : null}
+                  {busyRole === role ? <AppText style={styles.currentTag}>{t('pleaseWait')}</AppText> : null}
+                  {current && busyRole !== role ? <AppText style={styles.currentTag}>{t('demoRoleCurrent')}</AppText> : null}
                 </Pressable>
               );
             })}
           </View>
+          {switchError ? (
+            <AppText style={styles.error} accessibilityRole="alert">{apiErrorText(switchError, t)}</AppText>
+          ) : null}
           <ActionButton label={t('close')} onPress={closeSwitcher} variant="secondary" />
         </Pressable>
       </Pressable>
@@ -65,4 +82,5 @@ const styles = StyleSheet.create({
   roleName: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '600' },
   destination: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   currentTag: { color: colors.brand, fontSize: 11, fontWeight: '700' },
+  error: { color: colors.danger, fontSize: 12, lineHeight: 18 },
 });

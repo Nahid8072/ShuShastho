@@ -2,7 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { AppScreen, AppText, BiText, KanthaCard, ScreenHeader } from '../../components/ui';
+import { AppScreen, AppText, BiText, ErrorRetry, KanthaCard, ScreenHeader } from '../../components/ui';
 import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
@@ -227,7 +227,7 @@ export default function RecordsScreen() {
       {loading ? (
         <View style={styles.loading}><ActivityIndicator color={colors.brand} /><AppText style={styles.empty}>{t('loadingRecords')}</AppText></View>
       ) : journey.status === 'error' && items.length === 0 ? (
-        <AppText style={styles.empty}>{t('connectionError')}</AppText>
+        <ErrorRetry message={t('connectionError')} onRetry={journey.reload} />
       ) : items.length === 0 ? (
         <AppText style={styles.empty}>{t('recordsEmpty')}</AppText>
       ) : visible.length === 0 ? (

@@ -18,7 +18,8 @@ from pymongo import ReturnDocument
 
 from .accounts import current_user
 from .catalog import bookable_doctor
-from .clinic import DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_staff, _today, apply_priority
+from .clinic import (DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_doctor_access, _require_staff,
+                     _today, apply_priority)
 from .db import get_db
 
 router = APIRouter(prefix="/v1", tags=["care"])
@@ -28,20 +29,50 @@ def _loc(en: str, bn: str) -> dict:
     return {"en": en, "bn": bn}
 
 
-# Medicines a doctor can prescribe (seeded; the database is the source after that).
+_BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+_TIMES = (("morning", "Morning", "সকাল"), ("noon", "Noon", "দুপুর"), ("night", "Night", "রাত"))
+_MEAL = {"before": ("Before meal", "খাবারের আগে"), "after": ("After meal", "খাবারের পরে")}
+
+
+def _schedule(dose: dict | None, days: int, note: dict | None) -> dict:
+    """"Morning · Night · After meal · 5 days". Must match scheduleText() in src/utils/dose.ts."""
+    en: list[str] = []
+    bn: list[str] = []
+    if dose:
+        for key, label_en, label_bn in _TIMES:
+            n = dose.get(key, 0)
+            if n <= 0:
+                continue
+            en.append(label_en if n == 1 else f"{label_en} ×{n}")
+            bn.append(label_bn if n == 1 else f"{label_bn} ×{str(n).translate(_BN)}")
+        if dose.get("meal") in _MEAL:
+            en.append(_MEAL[dose["meal"]][0])
+            bn.append(_MEAL[dose["meal"]][1])
+    if note and note.get("en", "").strip():
+        en.append(note["en"].strip())
+        bn.append(note.get("bn", "").strip() or note["en"].strip())
+    if days > 0:
+        en.append(f"{days} days")
+        bn.append(f"{str(days).translate(_BN)} দিন")
+    return _loc(" · ".join(en), " · ".join(bn))
+
+
+def _dose(morning: int, noon: int, night: int, meal: str) -> dict:
+    return {"morning": morning, "noon": noon, "night": night, "meal": meal}
+
+
+def _med(mid: str, name: dict, dose: dict | None, days: int, note: dict | None = None) -> dict:
+    return {"_id": mid, "name": name, "dose": dose, "days": days, "note": note, "schedule": _schedule(dose, days, note)}
+
+
+# Medicines a doctor can prescribe, with their usual dose (seeded; the database is the source after that).
 MEDICINES = [
-    {"_id": "paracetamol", "name": _loc("Paracetamol 500 mg", "প্যারাসিটামল ৫০০ মি.গ্রা."),
-     "schedule": _loc("Morning · Noon · Night · 5 days", "সকাল · দুপুর · রাত · ৫ দিন"), "days": 5},
-    {"_id": "ors", "name": _loc("ORS saline", "ওআরএস স্যালাইন"),
-     "schedule": _loc("6 times a day · 3 days", "দিনে ৬ বার · ৩ দিন"), "days": 3},
-    {"_id": "cetirizine", "name": _loc("Cetirizine 10 mg", "সেটিরিজিন ১০ মি.গ্রা."),
-     "schedule": _loc("Night · 7 days", "রাত · ৭ দিন"), "days": 7},
-    {"_id": "omeprazole", "name": _loc("Omeprazole 20 mg", "ওমিপ্রাজল ২০ মি.গ্রা."),
-     "schedule": _loc("Before breakfast · 14 days", "নাস্তার আগে · ১৪ দিন"), "days": 14},
-    {"_id": "amoxicillin", "name": _loc("Amoxicillin 500 mg", "অ্যামোক্সিসিলিন ৫০০ মি.গ্রা."),
-     "schedule": _loc("Morning · Noon · Night · 7 days", "সকাল · দুপুর · রাত · ৭ দিন"), "days": 7},
-    {"_id": "metformin", "name": _loc("Metformin 500 mg", "মেটফরমিন ৫০০ মি.গ্রা."),
-     "schedule": _loc("After breakfast and dinner · 30 days", "নাস্তা ও রাতের খাবারের পরে · ৩০ দিন"), "days": 30},
+    _med("paracetamol", _loc("Paracetamol 500 mg", "প্যারাসিটামল ৫০০ মি.গ্রা."), _dose(1, 1, 1, "after"), 5),
+    _med("ors", _loc("ORS saline", "ওআরএস স্যালাইন"), None, 3, _loc("6 times a day", "দিনে ৬ বার")),
+    _med("cetirizine", _loc("Cetirizine 10 mg", "সেটিরিজিন ১০ মি.গ্রা."), _dose(0, 0, 1, "after"), 7),
+    _med("omeprazole", _loc("Omeprazole 20 mg", "ওমিপ্রাজল ২০ মি.গ্রা."), _dose(1, 0, 0, "before"), 14),
+    _med("amoxicillin", _loc("Amoxicillin 500 mg", "অ্যামোক্সিসিলিন ৫০০ মি.গ্রা."), _dose(1, 1, 1, "after"), 7),
+    _med("metformin", _loc("Metformin 500 mg", "মেটফরমিন ৫০০ মি.গ্রা."), _dose(1, 0, 1, "after"), 30),
 ]
 
 TESTS = ["CBC", "NS1", "Urine R/E", "Blood sugar", "Lipid profile", "Chest X-ray"]
@@ -95,6 +126,27 @@ def demo_reports(today: str) -> list[dict]:
     ]
 
 
+def demo_prescription(today: str) -> dict:
+    """The demo patient's prescription from Dr. Karim two days ago (fictional), so the Prescription screen,
+    the home reminders and the recovery check-in have something to show. A new visit's prescription replaces
+    it as the latest."""
+    day = (Date.fromisoformat(today) - timedelta(days=2)).isoformat()
+    fever = _loc("When fever is over 100°F", "জ্বর ১০০°F-এর বেশি হলে")
+    medicines = [
+        {**_medicine_out(MEDICINES[0]), "note": fever, "schedule": _schedule(MEDICINES[0]["dose"], 5, fever)},
+        _medicine_out(MEDICINES[1]),
+        _medicine_out(MEDICINES[2]),
+    ]
+    return {
+        "_id": "rx-demo-1", "appointmentId": "demo-visit-1", "doctorId": "doctor-farhana",
+        "hospitalId": "dhaka-medicare", "patientUserId": DEMO_PATIENT, "patientName": _loc("Ezaz", "ইজাজ"),
+        "date": day, "diagnosis": _loc("Suspected dengue fever", "সন্দেহজনক ডেঙ্গু জ্বর"),
+        "medicines": medicines, "tests": ["CBC", "NS1"], "courseDays": max(m["days"] for m in medicines),
+        "followUpDate": (Date.fromisoformat(day) + timedelta(days=3)).isoformat(),
+        "createdAt": f"{day}T05:30:00+00:00",
+    }
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -108,29 +160,76 @@ def _doctor_of(user: dict) -> dict:
     return doctor
 
 
+def _medicine_out(doc: dict) -> dict:
+    return {"id": doc["_id"], "name": doc["name"], "schedule": doc["schedule"], "days": doc.get("days", 0),
+            "dose": doc.get("dose"), "note": doc.get("note")}
+
+
 def _medicines(ids: list[str]) -> list[dict]:
+    """Catalog medicines with their usual dose (older clients send only ids)."""
     docs = {m["_id"]: m for m in get_db().medicines.find({"_id": {"$in": ids}})}
     unknown = [i for i in ids if i not in docs]
     if unknown:
         raise _err(400, f"Unknown medicine: {', '.join(unknown)}", "medicine_unknown")
-    return [{"id": i, "name": docs[i]["name"], "schedule": docs[i]["schedule"], "days": docs[i].get("days", 0)}
-            for i in dict.fromkeys(ids)]
+    return [_medicine_out(docs[i]) for i in dict.fromkeys(ids)]
+
+
+def _rx_medicines(items: list["RxItemIn"]) -> list[dict]:
+    """The doctor's lines: a catalog id (name from the catalog) or a typed name (a medicine not in the list).
+    Dose, days and note are the doctor's. Same rules as demoMedicines() in src/services/care.ts."""
+    ids = [i.id for i in items if i.id and not i.id.startswith("custom-")]
+    docs = {m["_id"]: m for m in get_db().medicines.find({"_id": {"$in": ids}})}
+    out: list[dict] = []
+    seen: set[str] = set()
+    for index, item in enumerate(items, start=1):
+        name = " ".join(item.name.split())
+        known = docs.get(item.id)
+        if known is None and not name:
+            raise _err(400, f"Unknown medicine: {item.id or '(no name)'}", "medicine_unknown")
+        mid = known["_id"] if known else f"custom-{index}"
+        if mid in seen:
+            continue
+        seen.add(mid)
+        dose = item.dose.model_dump() if item.dose else None
+        note = " ".join(item.note.split())
+        note_loc = _loc(note, note) if note else None
+        out.append({"id": mid, "name": known["name"] if known else _loc(name, name), "dose": dose,
+                    "days": item.days, "note": note_loc, "schedule": _schedule(dose, item.days, note_loc)})
+    return out
 
 
 # --------------------------------- medicines ---------------------------------
 
 @router.get("/medicines")
 def list_medicines():
-    return {"medicines": [{"id": m["_id"], "name": m["name"], "schedule": m["schedule"], "days": m.get("days", 0)}
-                          for m in get_db().medicines.find().sort("_id", 1)],
+    return {"medicines": [_medicine_out(m) for m in get_db().medicines.find().sort("_id", 1)],
             "tests": TESTS}
 
 
 # ------------------------------- prescriptions -------------------------------
 
+class DoseIn(BaseModel):
+    """How many to take in the morning, at noon and at night ("1+0+1"), and before/after food."""
+    morning: int = Field(default=0, ge=0, le=4)
+    noon: int = Field(default=0, ge=0, le=4)
+    night: int = Field(default=0, ge=0, le=4)
+    meal: Literal["before", "after", "any"] = "after"
+
+
+class RxItemIn(BaseModel):
+    """One medicine line: a catalog id, or a typed name for a medicine that is not in the list."""
+    id: str = Field(default="", max_length=60)
+    name: str = Field(default="", max_length=80)
+    dose: DoseIn | None = None
+    days: int = Field(default=0, ge=0, le=365)
+    note: str = Field(default="", max_length=120)
+
+
 class PrescriptionIn(BaseModel):
     appointmentId: str
     diagnosis: str = Field(default="", max_length=300)
+    # Either the doctor's lines (dose per medicine) or, from older clients, catalog ids with their usual dose.
+    items: list[RxItemIn] = Field(default_factory=list, max_length=20)
     medicineIds: list[str] = Field(default_factory=list, max_length=20)
     tests: list[str] = Field(default_factory=list, max_length=20)
     followUpDays: int | None = Field(default=None, ge=1, le=90)
@@ -161,9 +260,9 @@ def create_prescription(body: PrescriptionIn, authorization: str | None = Header
         raise _err(404, "Appointment not found", "not_found")
     tests = [t.strip()[:60] for t in body.tests if t.strip()]
     diagnosis = body.diagnosis.strip()
-    if not body.medicineIds and not tests and not diagnosis:
+    if not body.items and not body.medicineIds and not tests and not diagnosis:
         raise _err(400, "Add a diagnosis, a medicine or a test", "prescription_empty")
-    medicines = _medicines(body.medicineIds)
+    medicines = _rx_medicines(body.items) if body.items else _medicines(body.medicineIds)
     day = _today()
     course = max([m["days"] for m in medicines] or [0])
     follow = body.followUpDays
@@ -214,6 +313,7 @@ def finish_visit(appointment_id: str, authorization: str | None = Header(default
         raise _err(404, "Appointment not found", "not_found")
     if user["role"] == "doctor" and appt.get("doctorId") != _doctor_of(user)["_id"]:
         raise _err(404, "Appointment not found", "not_found")
+    _require_doctor_access(user, appt["doctorId"])
     _finish(appt)
     return _queue(appt["doctorId"], appt.get("date", _today()), user)
 
@@ -453,6 +553,7 @@ def walk_in(doctor_id: str, body: WalkInIn, authorization: str | None = Header(d
     doctor = db.doctors.find_one({"_id": doctor_id})
     if doctor is None or not bookable_doctor(doctor):
         raise _err(404, "Doctor not found", "doctor_not_found")
+    _require_doctor_access(user, doctor_id)
     name = body.name.strip()
     if not name:
         raise _err(400, "Patient name is required", "patient_name_required")
@@ -572,5 +673,10 @@ def seed_care(insert_missing) -> int:
         db.pharmacies.update_one({"_id": p["_id"], "stock": {"$exists": False}},
                                  {"$set": {"stock": p["stock"], "detail": p["detail"]},
                                   "$unset": {"price": "", "inStock": "", "missing": ""}})
+    # Older databases have medicines without a dose: give them the usual one.
+    for m in MEDICINES:
+        db.medicines.update_one({"_id": m["_id"], "dose": {"$exists": False}},
+                                {"$set": {"dose": m["dose"], "note": m["note"], "schedule": m["schedule"]}})
     added += insert_missing(db.reports, demo_reports(_today()))
+    added += insert_missing(db.prescriptions, [demo_prescription(_today())])
     return added

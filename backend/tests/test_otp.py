@@ -95,7 +95,7 @@ def test_sms_failure_lets_the_user_retry(client, monkeypatch):
 
 def test_password_reset_by_email_sends_to_the_account_phone(client, sms_outbox):
     assert _send(client, "reset", "nobody@example.com").json()["error"]["code"] == "not_found"
-    token = verified_token(client, sms_outbox, "reset", "rahim@example.com")
+    token = verified_token(client, sms_outbox, "reset", "ezaz@example.com")
     assert sms_outbox[-1][0] == "01711000001"
     # A sign-up token cannot reset a password, and vice versa.
     signup_token = verified_token(client, sms_outbox, "signup", PHONE)

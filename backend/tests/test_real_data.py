@@ -96,7 +96,7 @@ def test_booking_reaches_the_receptionist_with_the_real_patient(client):
     queue = client.get("/v1/queue/doctor-farhana", params={"date": day}, headers=desk).json()
     mine = [i for i in queue["items"] if i["serialNumber"] == serial]
     assert mine and mine[0]["patientName"]["en"] == "Karim Mia"
-    assert all(i["patientName"]["en"] != "Rahim Uddin" for i in queue["items"])
+    assert all(i["patientName"]["en"] != "Ezaz" for i in queue["items"])
 
     # Check-in by the desk is saved on the server.
     r = client.post(f"/v1/queue/{mine[0]['appointmentId']}/check-in", headers=desk)
@@ -229,7 +229,7 @@ def test_staff_moving_hospital_needs_new_approval(client):
     desk = _login(client, "01711000003")  # seeded front desk, Dhaka Medicare
     assert client.get("/v1/users/me/workplace", headers=desk).status_code == 200
     # Editing other details keeps the approval.
-    client.put("/v1/users/me", headers=desk, json={"name": "Nasrin Akter"})
+    client.put("/v1/users/me", headers=desk, json={"name": "Mokhles"})
     assert client.get("/v1/users/me", headers=desk).json().get("approval", "approved") == "approved"
     assert client.get("/v1/users/me/workplace", headers=desk).status_code == 200
     # Moving to another hospital locks staff routes until an admin approves again.

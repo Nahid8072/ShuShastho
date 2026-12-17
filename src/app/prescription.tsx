@@ -2,7 +2,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { ActionButton, AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader } from '../components/ui';
+import { DoseTimes } from '../components/DoseTimes';
+import { ActionButton, AppScreen, AppText, BiText, Card, ErrorRetry, KanthaCard, ScreenHeader } from '../components/ui';
 import { useJourney } from '../context/JourneyContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
@@ -11,6 +12,7 @@ import { fetchRxPharmacies, reservePharmacy, type OrderStatus, type PharmacyOpti
 import { catalogDoctor, useCatalog } from '../services/catalog';
 import type { Localized } from '../services/mock';
 import { apiErrorText } from '../utils/apiError';
+import { doseCode, MEAL_LABEL } from '../utils/dose';
 import { formatTaka, MONTHS_SHORT, toBanglaDigits } from '../utils/format';
 import { goBack } from '../utils/navigation';
 
@@ -47,6 +49,7 @@ export default function PrescriptionScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
+  const [loadTry, setLoadTry] = useState(0);
   useEffect(() => {
     if (!rx) return;
     let active = true;
@@ -60,7 +63,7 @@ export default function PrescriptionScreen() {
     return () => {
       active = false;
     };
-  }, [rx, t]);
+  }, [rx, t, loadTry]);
 
   const selected = picked ?? order?.pharmacyId ?? options?.[0]?.id ?? null;
 
@@ -137,15 +140,47 @@ export default function PrescriptionScreen() {
         ) : null}
 
         {total === 0 ? <AppText style={styles.note}>{t('rxNoMedicines')}</AppText> : null}
-        {rx.medicines.map((medicine) => (
-          <View key={medicine.id} style={styles.medRow}>
-            <MaterialCommunityIcons name="pill" size={20} color={colors.green2} />
-            <View style={styles.flex}>
-              <AppText style={styles.medName}>{medicine.name[language]}</AppText>
-              <AppText style={styles.medSchedule}>{medicine.schedule[language]}</AppText>
+        {total > 0 ? <AppText style={styles.sectionSub}>{t('rxHowToTake')}</AppText> : null}
+        {rx.medicines.map((medicine) => {
+          const dose = medicine.dose ?? null;
+          const note = medicine.note?.[language]?.trim();
+          // Older prescriptions have no dose/note: their one-line schedule says it all.
+          const structured = medicine.dose !== undefined || medicine.note !== undefined;
+          return (
+            <View key={medicine.id} style={styles.med}>
+              <View style={styles.medRow}>
+                <MaterialCommunityIcons name="pill" size={20} color={colors.green2} />
+                <View style={styles.flex}>
+                  <AppText style={styles.medName}>{medicine.name[language]}</AppText>
+                  {medicine.id.startsWith('custom-') ? <AppText style={styles.medSchedule}>{t('rxNotInList')}</AppText> : null}
+                </View>
+                {dose ? <AppText style={styles.code}>{doseCode(dose)[language]}</AppText> : null}
+              </View>
+              {structured ? (
+                <>
+                  {dose ? <DoseTimes dose={dose} /> : null}
+                  <View style={styles.chips}>
+                    {dose && dose.meal !== 'any' ? (
+                      <View style={[styles.chip, { backgroundColor: colors.mint2 }]}>
+                        <MaterialCommunityIcons name="silverware-fork-knife" size={14} color={colors.brand} />
+                        <AppText style={[styles.chipText, { color: colors.brand }]}>{MEAL_LABEL[dose.meal][language]}</AppText>
+                      </View>
+                    ) : null}
+                    {medicine.days > 0 ? (
+                      <View style={[styles.chip, { backgroundColor: colors.grey }]}>
+                        <Ionicons name="time-outline" size={14} color={colors.text} />
+                        <AppText style={[styles.chipText, { color: colors.text }]}>{tf('rxTakeDays', { n: nf(medicine.days) })}</AppText>
+                      </View>
+                    ) : null}
+                  </View>
+                  {note ? <AppText style={styles.medNote}>{note}</AppText> : null}
+                </>
+              ) : (
+                <AppText style={styles.medSchedule}>{medicine.schedule[language]}</AppText>
+              )}
             </View>
-          </View>
-        ))}
+          );
+        })}
 
         <View style={styles.chips}>
           {rx.tests.map((test) => (
@@ -185,9 +220,7 @@ export default function PrescriptionScreen() {
           </View>
 
           {loadError ? (
-            <Card style={styles.errorCard}>
-              <AppText style={styles.errorText}>{t('rxPharmaciesError')} {loadError}</AppText>
-            </Card>
+            <ErrorRetry message={`${t('rxPharmaciesError')} ${loadError}`} onRetry={() => setLoadTry((n) => n + 1)} />
           ) : null}
           {!options && !loadError ? <ActivityIndicator color={colors.brand} /> : null}
 
@@ -237,7 +270,10 @@ const styles = StyleSheet.create({
   newTag: { backgroundColor: colors.mint2, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
   newTagText: { color: colors.brand, fontSize: 12, fontWeight: '600' },
   diagnosis: { color: colors.text, fontSize: 15, lineHeight: 23, fontWeight: '600' },
+  med: { gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border },
   medRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  code: { color: colors.brand, fontSize: 16, fontWeight: '700' },
+  medNote: { color: colors.yellowText, backgroundColor: colors.yellow, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, lineHeight: 18 },
   medName: { color: colors.text, fontSize: 15, lineHeight: 22, fontWeight: '600' },
   medSchedule: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

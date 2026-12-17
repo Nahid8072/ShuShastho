@@ -2,10 +2,10 @@
 
 - Catalog (hospitals with bed / ICU / NICU availability, departments, the 15 catalog doctors): inserted if missing, so older databases that only
   had 2 doctors get the full catalog too. Existing documents are left as they are.
-- Dr. Farhana's waiting room (serials 12-16, now serving 12): only on a fresh database.
+- Dr. Karim's waiting room (serials 12-16, now serving 12): only on a fresh database.
 - Ambulance services (ambulances.py): inserted if missing.
 - Medicines, pharmacy stock lists and the demo patient's lab reports (care.py): inserted if missing.
-  Rahim's #17 is no longer pre-seeded: the first real booking for Dr. Farhana on a day gets the next serial.
+  Ezaz's #17 is no longer pre-seeded: the first real booking for Dr. Karim on a day gets the next serial.
 """
 from .ambulances import seed_ambulances
 from .beds import seed_beds
@@ -13,7 +13,7 @@ from .care import seed_care
 from .catalog import EVERY_DAY, DEPARTMENTS, DOCTOR_USERS, DOCTORS, HOSPITALS, ensure_doctor_for_user
 from .db import get_db
 
-# Patients already in Dr. Farhana's waiting room (no date: they appear on every day's list).
+# Patients already in Dr. Karim's waiting room (no date: they appear on every day's list).
 _PATIENTS = [
     (12, "Rafiq Mia", "রফিক মিয়া", "01711000012", 58, True,
      "Blood pressure review · no new symptoms", "রক্তচাপ পর্যালোচনা · নতুন উপসর্গ নেই"),
@@ -84,7 +84,7 @@ def seed() -> bool:
         for field in ("beds", "emergency24h"):
             result = db.hospitals.update_one({"_id": hospital["_id"], field: {"$exists": False}}, {"$set": {field: hospital[field]}})
             added += result.modified_count
-    # Older databases have Farhana/Tanvir without the full catalog fields: fill only the missing ones.
+    # Older databases have doctor-farhana/doctor-tanvir without the full catalog fields: fill only the missing ones.
     for doctor in DOCTORS:
         existing = db.doctors.find_one({"_id": doctor["_id"]})
         if existing is None:
@@ -106,7 +106,7 @@ def seed() -> bool:
     added += seed_care(_insert_missing)
     added += seed_beds(_insert_missing)
     added += seed_ambulances(_insert_missing)
-    # The old seed pre-booked Rahim as #17 (demoSlot); that placeholder is no longer used.
+    # The old seed pre-booked the demo patient as #17 (demoSlot); that placeholder is no longer used.
     db.queue.delete_many({"demoSlot": True})
     # Doctors who signed up before sign-up created a bookable doctor: create it now.
     for user in db.users.find({"role": "doctor"}):

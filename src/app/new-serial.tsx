@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { PaymentSheet } from '../components/PaymentSheet';
-import { ActionButton, AppScreen, AppText, BiText, Card, Field, FONT_FAMILIES, ScreenHeader } from '../components/ui';
+import { ActionButton, AppScreen, AppText, BiText, Card, ErrorRetry, FONT_FAMILIES, Field, ScreenHeader } from '../components/ui';
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -46,6 +46,7 @@ export default function NewSerialScreen() {
   const [booking, setBooking] = useState(false);
   const [error, setError] = useState('');
   const [booked, setBooked] = useState<Appointment | null>(null);
+  const [slotsTry, setSlotsTry] = useState(0);
 
   const [forSelf, setForSelf] = useState(true);
   const [otherName, setOtherName] = useState('');
@@ -85,13 +86,14 @@ export default function NewSerialScreen() {
     getSlots(doctorId, selectedDate).then((list) => {
       if (!active) return;
       setSlots(list);
+      setError('');
       setTime((current) => (list.some((s) => s.time === current && s.available) ? current : ''));
     }).catch((reason) => {
       if (active) setError(apiErrorText(reason, t));
     });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doctorId, selectedDate]);
+  }, [doctorId, selectedDate, slotsTry]);
 
   function dayLabel(day: (typeof days)[number]) {
     const name = day.offset === 0 ? t('today') : day.offset === 1 ? t('tomorrow') : WEEKDAYS[language][day.weekday];
@@ -243,7 +245,7 @@ export default function NewSerialScreen() {
 
       {step === 'time' && doctor && hospital && (
         <>
-          {error && !confirmOpen ? <Card style={styles.errorCard}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
+          {error && !confirmOpen ? <ErrorRetry message={error} onRetry={() => setSlotsTry((n) => n + 1)} /> : null}
           <Card style={styles.summaryCard}>
             <AppText style={styles.doctorName}>{doctor.name[language]}</AppText>
             <AppText style={styles.specialty}>{[doctor.specialty[language], catalogDepartment(doctor.departmentId)?.name[language]].filter(Boolean).join(' · ')}</AppText>
