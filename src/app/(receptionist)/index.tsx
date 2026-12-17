@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
 import { AppScreen, AppText, BiText, Card, ErrorRetry, ScreenHeader } from '../../components/ui';
@@ -34,7 +35,8 @@ const FILTERS: Record<Filter, (p: DeskPatient) => boolean> = {
 
 /**
  * Receptionist home. Booked patients join the doctor's line by themselves (no check-in); the desk sees the
- * queue and handles the exceptions: urgent priority, walk-ins, no-show / restore.
+ * queue and handles the exceptions: emergency alerts (SOS / AI red flags), urgent priority, walk-ins,
+ * no-show / restore.
  */
 export default function FrontDeskScreen() {
   const { t, L } = useLanguage();
@@ -54,6 +56,7 @@ export default function FrontDeskScreen() {
       footer={<StaffFooter />}
     >
       <RoleWelcome workplace={workplace} />
+      <EmergencyAlerts />
       <StaffDoctorPicker />
       <QuickActions
         actions={[
