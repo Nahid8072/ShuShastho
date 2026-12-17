@@ -18,7 +18,9 @@ import {
   TESTS,
   type DemoReportRow,
   type Localized,
+  type RxItemInput,
 } from './mock';
+import { scheduleText, type Dose } from '../utils/dose';
 import { addDays, toIsoDate } from '../utils/format';
 
 /**
@@ -31,7 +33,14 @@ import { addDays, toIsoDate } from '../utils/format';
  * Any change calls the `subscribeCare` listeners, so open screens reload.
  */
 
-export type Medicine = { id: string; name: Localized; schedule: Localized; days: number };
+/**
+ * A medicine on a prescription (or in the medicine list). `dose` is the doctor's morning/noon/night count and
+ * before/after food (null when it does not fit, e.g. ORS "6 times a day": then `note`/`schedule` say how).
+ * Older prescriptions have no `dose`/`note`: show `schedule`.
+ */
+export type Medicine = { id: string; name: Localized; schedule: Localized; days: number; dose?: Dose | null; note?: Localized | null };
+
+export type { RxItemInput };
 
 export type Prescription = {
   id: string;
@@ -144,12 +153,29 @@ const DEMO_APPOINTMENT = `demo-${DEMO.serial}`;
 const now = () => new Date().toISOString();
 const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
 
-function demoMedicines(ids: string[]): Medicine[] {
-  return ids.flatMap((id) => MEDICINES.filter((m) => m.id === id));
+const asLocalized = (text: string | Localized): Localized => (typeof text === 'string' ? { en: text, bn: text } : text);
+
+/** The doctor's lines → prescription medicines (same rules as `_rx_medicines()` in backend/app/care.py). */
+function demoMedicines(items: RxItemInput[]): Medicine[] {
+  return items.flatMap((item, index) => {
+    const known = MEDICINES.find((m) => m.id === item.id);
+    const name = item.name.trim();
+    if (!known && !name) return [];
+    const note = asLocalized(item.note);
+    const hasNote = note.en.trim().length > 0;
+    return [{
+      id: known ? known.id : `custom-${index + 1}`,
+      name: known ? known.name : { en: name, bn: name },
+      dose: item.dose,
+      days: item.days,
+      note: hasNote ? note : null,
+      schedule: scheduleText(item.dose, item.days, hasNote ? note : null),
+    }];
+  });
 }
 
-function buildDemoRx(input: { diagnosis: Localized; medicineIds: string[]; tests: string[]; followUpDays: number | null; date: string }): Prescription {
-  const medicines = demoMedicines(input.medicineIds);
+function buildDemoRx(input: { diagnosis: Localized; items: RxItemInput[]; tests: string[]; followUpDays: number | null; date: string }): Prescription {
+  const medicines = demoMedicines(input.items);
   return {
     id: `rx-${DEMO_APPOINTMENT}`,
     appointmentId: DEMO_APPOINTMENT,
@@ -171,7 +197,7 @@ const local: Records & { consulted: boolean } = {
   prescriptions: [
     buildDemoRx({
       diagnosis: demoPrescription.diagnosis,
-      medicineIds: demoPrescription.medicineIds,
+      items: demoPrescription.items,
       tests: demoPrescription.tests,
       followUpDays: demoPrescription.followUpInDays,
       date: toIsoDate(addDays(new Date(), -2)),
@@ -327,14 +353,15 @@ export async function fetchMedicines(): Promise<{ medicines: Medicine[]; tests: 
 export async function sendPrescription(input: {
   appointmentId: string;
   diagnosis: string;
-  medicineIds: string[];
+  /** One line per medicine: dose (morning/noon/night, before/after food), days and a note. */
+  items: RxItemInput[];
   tests: string[];
   followUpDays: number | null;
 }): Promise<Prescription> {
   if (!isBackendConfigured()) {
     // One device plays every role: only the demo patient's visit shows up on the patient side.
     const rx = buildDemoRx({
-      diagnosis: { en: input.diagnosis, bn: input.diagnosis }, medicineIds: input.medicineIds, tests: input.tests,
+      diagnosis: { en: input.diagnosis, bn: input.diagnosis }, items: input.items, tests: input.tests,
       followUpDays: input.followUpDays, date: toIsoDate(new Date()),
     });
     if (input.appointmentId === DEMO_APPOINTMENT) {
@@ -344,7 +371,12 @@ export async function sendPrescription(input: {
     }
     return changed(rx);
   }
-  return changed(await apiRequest('/v1/prescriptions', json('POST', input), hasId<Prescription>));
+  const items = input.items.map((item) => ({
+    id: item.id, name: item.name.trim(), dose: item.dose, days: item.days,
+    note: (typeof item.note === 'string' ? item.note : item.note.en).trim(),
+  }));
+  const body = { appointmentId: input.appointmentId, diagnosis: input.diagnosis, tests: input.tests, followUpDays: input.followUpDays, items };
+  return changed(await apiRequest('/v1/prescriptions', json('POST', body), hasId<Prescription>));
 }
 
 /** Finishes a visit without a prescription. Returns the doctor's queue (null in pure demo mode). */

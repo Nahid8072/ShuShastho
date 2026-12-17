@@ -2,6 +2,7 @@ import type { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import type { TranslationKey } from '../constants/i18n';
 import type { RiskLevel } from './api';
+import { scheduleText, type Dose } from '../utils/dose';
 
 // Demo mode data (used when EXPO_PUBLIC_API_URL is not set). Fictional data only.
 
@@ -374,16 +375,23 @@ export function mockAssistantReply(message: string, userMessageCount: number): M
 /* ------------------- Prescription, pharmacies, lab reports ------------------- */
 /* Pure demo mode only (no backend): the same shapes the API returns (see services/care.ts). */
 
-export type DemoMedicine = { id: string; name: Localized; schedule: Localized; days: number };
+export type DemoMedicine = { id: string; name: Localized; schedule: Localized; days: number; dose: Dose | null };
 
-/** Medicines a doctor can prescribe (backend: GET /v1/medicines). */
+/** One medicine line the doctor writes: a catalog id, or a typed name for a medicine not in the list. */
+export type RxItemInput = { id: string; name: string; dose: Dose | null; days: number; note: string | Localized };
+
+const med = (id: string, name: Localized, dose: Dose | null, days: number, note: Localized | null = null): DemoMedicine => ({
+  id, name, dose, days, schedule: scheduleText(dose, days, note),
+});
+
+/** Medicines a doctor can prescribe, with their usual dose (backend: GET /v1/medicines). */
 export const MEDICINES: DemoMedicine[] = [
-  { id: 'paracetamol', name: { en: 'Paracetamol 500 mg', bn: 'প্যারাসিটামল ৫০০ মি.গ্রা.' }, schedule: { en: 'Morning · Noon · Night · 5 days', bn: 'সকাল · দুপুর · রাত · ৫ দিন' }, days: 5 },
-  { id: 'ors', name: { en: 'ORS saline', bn: 'ওআরএস স্যালাইন' }, schedule: { en: '6 times a day · 3 days', bn: 'দিনে ৬ বার · ৩ দিন' }, days: 3 },
-  { id: 'cetirizine', name: { en: 'Cetirizine 10 mg', bn: 'সেটিরিজিন ১০ মি.গ্রা.' }, schedule: { en: 'Night · 7 days', bn: 'রাত · ৭ দিন' }, days: 7 },
-  { id: 'omeprazole', name: { en: 'Omeprazole 20 mg', bn: 'ওমিপ্রাজল ২০ মি.গ্রা.' }, schedule: { en: 'Before breakfast · 14 days', bn: 'নাস্তার আগে · ১৪ দিন' }, days: 14 },
-  { id: 'amoxicillin', name: { en: 'Amoxicillin 500 mg', bn: 'অ্যামোক্সিসিলিন ৫০০ মি.গ্রা.' }, schedule: { en: 'Morning · Noon · Night · 7 days', bn: 'সকাল · দুপুর · রাত · ৭ দিন' }, days: 7 },
-  { id: 'metformin', name: { en: 'Metformin 500 mg', bn: 'মেটফরমিন ৫০০ মি.গ্রা.' }, schedule: { en: 'After breakfast and dinner · 30 days', bn: 'নাস্তা ও রাতের খাবারের পরে · ৩০ দিন' }, days: 30 },
+  med('paracetamol', { en: 'Paracetamol 500 mg', bn: 'প্যারাসিটামল ৫০০ মি.গ্রা.' }, { morning: 1, noon: 1, night: 1, meal: 'after' }, 5),
+  med('ors', { en: 'ORS saline', bn: 'ওআরএস স্যালাইন' }, null, 3, { en: '6 times a day', bn: 'দিনে ৬ বার' }),
+  med('cetirizine', { en: 'Cetirizine 10 mg', bn: 'সেটিরিজিন ১০ মি.গ্রা.' }, { morning: 0, noon: 0, night: 1, meal: 'after' }, 7),
+  med('omeprazole', { en: 'Omeprazole 20 mg', bn: 'ওমিপ্রাজল ২০ মি.গ্রা.' }, { morning: 1, noon: 0, night: 0, meal: 'before' }, 14),
+  med('amoxicillin', { en: 'Amoxicillin 500 mg', bn: 'অ্যামোক্সিসিলিন ৫০০ মি.গ্রা.' }, { morning: 1, noon: 1, night: 1, meal: 'after' }, 7),
+  med('metformin', { en: 'Metformin 500 mg', bn: 'মেটফরমিন ৫০০ মি.গ্রা.' }, { morning: 1, noon: 0, night: 1, meal: 'after' }, 30),
 ];
 
 export const TESTS = ['CBC', 'NS1', 'Urine R/E', 'Blood sugar', 'Lipid profile', 'Chest X-ray'];
@@ -391,7 +399,11 @@ export const TESTS = ['CBC', 'NS1', 'Urine R/E', 'Blood sugar', 'Lipid profile',
 /** The demo patient's prescription (the doctor can replace it from the consultation screen). */
 export const prescription = {
   diagnosis: { en: 'Suspected dengue fever', bn: 'সন্দেহজনক ডেঙ্গু জ্বর' } satisfies Localized,
-  medicineIds: ['paracetamol', 'ors', 'cetirizine'],
+  items: [
+    { id: 'paracetamol', name: '', dose: { morning: 1, noon: 1, night: 1, meal: 'after' }, days: 5, note: { en: 'When fever is over 100°F', bn: 'জ্বর ১০০°F-এর বেশি হলে' } },
+    { id: 'ors', name: '', dose: null, days: 3, note: { en: '6 times a day', bn: 'দিনে ৬ বার' } },
+    { id: 'cetirizine', name: '', dose: { morning: 0, noon: 0, night: 1, meal: 'after' }, days: 7, note: '' },
+  ] satisfies RxItemInput[],
   tests: ['CBC', 'NS1'],
   /** Follow-up is this many days after the visit. */
   followUpInDays: 3,

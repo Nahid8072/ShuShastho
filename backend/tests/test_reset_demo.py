@@ -41,7 +41,7 @@ def test_reset_gives_the_starting_state(client):
     new_patient = _register(client, "patient", "01999000300", "Rehearsal Person")
     rahim = _rehearsal(client)
     database = db.get_db()
-    assert database.prescriptions.count_documents({}) == 1 and database.emergency_alerts.count_documents({}) == 1
+    assert database.prescriptions.count_documents({}) == 2 and database.emergency_alerts.count_documents({}) == 1
 
     reset_demo.reset(database)
 
@@ -53,9 +53,10 @@ def test_reset_gives_the_starting_state(client):
     assert r.json()["appointment"]["serial"] == 17
 
     # No leftover records, orders, alerts or notices.
-    for name in ("prescriptions", "pharmacy_orders", "checkins", "emergency_alerts", "notifications", "bed_requests"):
+    for name in ("pharmacy_orders", "checkins", "emergency_alerts", "notifications", "bed_requests"):
         assert database[name].count_documents({}) == 0, name
-    # The demo patient's lab reports are seeded again; the catalog is back.
+    # Only the demo patient's seeded prescription and lab reports are back; the catalog is back.
+    assert [d["_id"] for d in database.prescriptions.find()] == ["rx-demo-1"]
     assert client.get("/v1/records/mine", headers=rahim).json()["reports"] != []
     assert len(client.get("/v1/doctors").json()) == 17
 
