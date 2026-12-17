@@ -11,13 +11,15 @@ import { apiErrorText } from '../../utils/apiError';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
 import { UrgentBadge } from '../../components/UrgentPicker';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 
-/** Doctor's "today" screen: who is with the doctor, who is next (with AI pre-visit summary), Call next. */
+/**
+ * Doctor's "today" screen: the booked-serial queue — who is with the doctor, who is next (with AI pre-visit
+ * summary), Call next. Emergency alerts go to the receptionist (and hospital admin), not here.
+ */
 export default function DoctorQueueScreen() {
   const { t, tf, L, nf, language } = useLanguage();
   const desk = useDesk();
@@ -60,7 +62,6 @@ export default function DoctorQueueScreen() {
       footer={<StaffFooter />}
     >
       <RoleWelcome workplace={workplace} />
-      <EmergencyAlerts />
       <StaffDoctorPicker />
 
       <QuickActions
