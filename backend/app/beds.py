@@ -1,7 +1,8 @@
 """Emergency bed finder: free general beds, cabins, ICU, CCU and NICU at Dhaka hospitals, and short bed holds.
 
-Data lives in the `bed_hospitals` collection: the 3 catalog hospitals (catalog.HOSPITALS, which also have doctors)
-plus the emergency-only hospitals below. All names and figures are fictional demo data.
+Data lives in the `bed_hospitals` collection: the catalog hospitals (catalog.HOSPITALS, which also have doctors)
+plus the emergency-only hospitals below. All bed figures are fictional demo data; so are all hospital names except
+BIRDEM (a real hospital, see catalog.py).
 
 A bed request holds one bed for HOLD_MINUTES: `available` goes down by one at once (atomically, never below 0) and
 comes back when the hold is cancelled or expires (expired holds are released on the next read).

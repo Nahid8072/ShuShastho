@@ -37,6 +37,12 @@ HOSPITALS = [
      "area": {"en": "Mohammadpur, Dhaka", "bn": "মোহাম্মদপুর, ঢাকা"},
      "address": {"en": "Town Hall Road, Mohammadpur", "bn": "টাউন হল রোড, মোহাম্মদপুর"}, "lat": 23.764, "lng": 90.3586,
      "emergency24h": True, "beds": {"general": {"total": 45, "available": 6}, "cabin": {"total": 12, "available": 2}, "icu": {"total": 4, "available": 1}, "ccu": {"total": 0, "available": 0}, "nicu": {"total": 0, "available": 0}}},
+    # A real hospital (name and address are real); its doctors, fees and bed figures below are fictional demo data.
+    {"_id": "birdem", "name": {"en": "BIRDEM General Hospital, Shahbag", "bn": "বারডেম জেনারেল হাসপাতাল, শাহবাগ"},
+     "area": {"en": "Shahbag, Dhaka", "bn": "শাহবাগ, ঢাকা"},
+     "address": {"en": "122 Kazi Nazrul Islam Avenue, Shahbag", "bn": "১২২ কাজী নজরুল ইসলাম এভিনিউ, শাহবাগ"},
+     "lat": 23.7386, "lng": 90.3960,
+     "emergency24h": True, "beds": {"general": {"total": 300, "available": 21}, "cabin": {"total": 80, "available": 6}, "icu": {"total": 20, "available": 2}, "ccu": {"total": 12, "available": 1}, "nicu": {"total": 0, "available": 0}}},
 ]
 
 DEPARTMENTS = [
@@ -97,6 +103,14 @@ _SPECS = [
      "MBBS, FCPS (Psychiatry)", "এমবিবিএস, এফসিপিএস (মনোরোগ)", 4.8, 1000, ("Room 312", "রুম ৩১২"), SUN_THU, EVENING),
     ("doctor-rafiq", "Dr. Rafiqul Bari", "ডা. রফিকুল বারী", ("RB", "র"), "psychiatry", "niramoy",
      "MBBS, MD (Psychiatry)", "এমবিবিএস, এমডি (মনোরোগ)", 4.6, 700, ("Room 11", "রুম ১১"), SAT_THU, MORNING),
+    # BIRDEM (fictional doctors).
+    ("doctor-rehana", "Dr. Rehana Parvin", "ডা. রেহানা পারভীন", ("RP", "রে"), "medicine", "birdem",
+     "MBBS, FCPS (Medicine), CCD (Diabetology)", "এমবিবিএস, এফসিপিএস (মেডিসিন), সিসিডি (ডায়াবেটোলজি)", 4.8, 1000,
+     ("Room 610", "রুম ৬১০"), SAT_THU, MORNING),
+    ("doctor-saiful", "Dr. Saiful Islam", "ডা. সাইফুল ইসলাম", ("SI", "সা"), "cardiology", "birdem",
+     "MBBS, MD (Cardiology)", "এমবিবিএস, এমডি (কার্ডিওলজি)", 4.7, 1200, ("Room 714", "রুম ৭১৪"), SUN_THU, EVENING),
+    ("doctor-farida", "Dr. Farida Yasmin", "ডা. ফরিদা ইয়াসমিন", ("FY", "ফ"), "gynaecology", "birdem",
+     "MBBS, FCPS (Gynaecology)", "এমবিবিএস, এফসিপিএস (গাইনি)", 4.8, 1000, ("Room 518", "রুম ৫১৮"), SAT_THU, MORNING),
 ]
 
 # The demo doctor keeps the chamber id the app and older databases already use.

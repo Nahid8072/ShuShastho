@@ -13,7 +13,7 @@ import colors from '../../constants/colors';
 import { byDistance, useApproxLocation } from '../../hooks/useApproxLocation';
 import { catalogDoctor, catalogHospital, useCatalog } from '../../services/catalog';
 import { timeLabel, type Localized } from '../../services/mock';
-import { MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../utils/format';
+import { addDays, MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../utils/format';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -36,7 +36,8 @@ export default function HomeScreen() {
   const courseEnd = rx ? new Date(new Date(`${rx.date}T00:00:00`).getTime() + rx.courseDays * 86_400_000) : null;
   const reminders = rx && courseEnd && toIsoDate(courseEnd) >= toIsoDate(new Date()) ? rx.medicines.slice(0, 2) : [];
   const [, month, day] = queue.date.split('-').map(Number);
-  const dayLabel = queue.date === toIsoDate(new Date()) ? t('today') : `${nf(day)} ${MONTHS_SHORT[language][month - 1]}`;
+  const tomorrow = toIsoDate(addDays(new Date(), 1));
+  const dayLabel = queue.date === toIsoDate(new Date()) ? t('today') : queue.date === tomorrow ? t('tomorrow') : `${nf(day)} ${MONTHS_SHORT[language][month - 1]}`;
   const visit = [dayLabel, queue.time ? timeLabel(queue.time)[language] : ''].filter(Boolean).join(' · ');
 
   return (
@@ -107,7 +108,9 @@ export default function HomeScreen() {
             <View style={styles.statusRow}>
               <Ionicons name="ellipse" size={8} color={colors.success} />
               <AppText style={styles.waitingText}>
-                {queue.isMyTurn ? t('yourTurn') : tf('peopleAhead', { n: queue.ahead })}
+                {queue.notStarted
+                  ? tf('queueStartsOn', { day: dayLabel })
+                  : queue.isMyTurn ? t('yourTurn') : tf('peopleAhead', { n: queue.ahead })}
               </AppText>
             </View>
             <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/serials')} style={styles.statusRow}>
