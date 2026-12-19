@@ -131,6 +131,17 @@ export const CATALOG_HOSPITALS: Hospital[] = [
     emergency24h: true,
     beds: { general: { total: 45, available: 6 }, cabin: { total: 12, available: 2 }, icu: { total: 4, available: 1 }, ccu: { total: 0, available: 0 }, nicu: { total: 0, available: 0 } },
   },
+  {
+    // A real hospital (name and address are real); its doctors, fees and bed figures are fictional demo data.
+    id: 'birdem',
+    name: { en: 'BIRDEM General Hospital, Shahbag', bn: 'বারডেম জেনারেল হাসপাতাল, শাহবাগ' },
+    area: { en: 'Shahbag, Dhaka', bn: 'শাহবাগ, ঢাকা' },
+    address: { en: '122 Kazi Nazrul Islam Avenue, Shahbag', bn: '১২২ কাজী নজরুল ইসলাম এভিনিউ, শাহবাগ' },
+    lat: 23.7386,
+    lng: 90.396,
+    emergency24h: true,
+    beds: { general: { total: 300, available: 21 }, cabin: { total: 80, available: 6 }, icu: { total: 20, available: 2 }, ccu: { total: 12, available: 1 }, nicu: { total: 0, available: 0 } },
+  },
 ];
 
 export type Department = { id: string; name: Localized; icon: IconName };
@@ -272,6 +283,17 @@ const DOCTOR_SPECS: DoctorSpec[] = [
   { id: 'doctor-rafiq', en: 'Dr. Rafiqul Bari', bn: 'ডা. রফিকুল বারী', init: ['RB', 'র'], dept: 'psychiatry', hospital: 'niramoy',
     degEn: 'MBBS, MD (Psychiatry)', degBn: 'এমবিবিএস, এমডি (মনোরোগ)', rating: 4.6, fee: 700,
     room: ['Room 11', 'রুম ১১'], days: DAYS_SAT_THU, times: MORNING },
+
+  // BIRDEM (fictional doctors).
+  { id: 'doctor-rehana', en: 'Dr. Rehana Parvin', bn: 'ডা. রেহানা পারভীন', init: ['RP', 'রে'], dept: 'medicine', hospital: 'birdem',
+    degEn: 'MBBS, FCPS (Medicine), CCD (Diabetology)', degBn: 'এমবিবিএস, এফসিপিএস (মেডিসিন), সিসিডি (ডায়াবেটোলজি)', rating: 4.8, fee: 1000,
+    room: ['Room 610', 'রুম ৬১০'], days: DAYS_SAT_THU, times: MORNING },
+  { id: 'doctor-saiful', en: 'Dr. Saiful Islam', bn: 'ডা. সাইফুল ইসলাম', init: ['SI', 'সা'], dept: 'cardiology', hospital: 'birdem',
+    degEn: 'MBBS, MD (Cardiology)', degBn: 'এমবিবিএস, এমডি (কার্ডিওলজি)', rating: 4.7, fee: 1200,
+    room: ['Room 714', 'রুম ৭১৪'], days: DAYS_SUN_THU, times: EVENING },
+  { id: 'doctor-farida', en: 'Dr. Farida Yasmin', bn: 'ডা. ফরিদা ইয়াসমিন', init: ['FY', 'ফ'], dept: 'gynaecology', hospital: 'birdem',
+    degEn: 'MBBS, FCPS (Gynaecology)', degBn: 'এমবিবিএস, এফসিপিএস (গাইনি)', rating: 4.8, fee: 1000,
+    room: ['Room 518', 'রুম ৫১৮'], days: DAYS_SAT_THU, times: MORNING },
 ];
 
 export const doctors: DemoDoctor[] = DOCTOR_SPECS.map((spec) => ({
