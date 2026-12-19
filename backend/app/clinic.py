@@ -52,6 +52,9 @@ def _now_serving(doctor_id: str, day: str) -> int:
     state = get_db().queue_state.find_one({"_id": doctor_id})
     if state is None:
         return 0
+    # A later day's queue has not started yet: nobody is being served there.
+    if day > _today():
+        return 0
     # nowServing belongs to one day; a state without a date is the seeded demo state.
     if state.get("date") not in (None, day):
         return 0

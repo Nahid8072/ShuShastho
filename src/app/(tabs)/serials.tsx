@@ -33,10 +33,12 @@ const byWhen = (a: Appointment, b: Appointment) => `${a.date} ${a.time}`.localeC
 export default function SerialsScreen() {
   const { language, t, tf, nf, L } = useLanguage();
   const queue = useQueue();
+  function dayLabel(date: string) {
+    const [, m, d] = date.split('-').map(Number);
+    return date === toIsoDate(new Date()) ? t('today') : date === toIsoDate(addDays(new Date(), 1)) ? t('tomorrow') : `${nf(d)} ${MONTHS_SHORT[language][m - 1]}`;
+  }
   function shortDate(a: Appointment) {
-    const [, m, d] = a.date.split('-').map(Number);
-    const label = a.date === toIsoDate(new Date()) ? t('today') : a.date === toIsoDate(addDays(new Date(), 1)) ? t('tomorrow') : `${nf(d)} ${MONTHS_SHORT[language][m - 1]}`;
-    return `${label} · ${timeLabel(a.time)[language]}`;
+    return `${dayLabel(a.date)} · ${timeLabel(a.time)[language]}`;
   }
   useQueuePoll();
   useCatalog(); // re-render once doctors and hospitals have loaded
@@ -132,11 +134,11 @@ export default function SerialsScreen() {
     }, DEMO.consultationMs);
   }
 
-  // Booked is always done; a booking puts the patient in line straight away (no front-desk check-in), so
-  // waiting is current until the turn arrives; then consultation.
+  // Booked is always done; on the booking's day the patient is in line straight away (no front-desk check-in),
+  // so waiting is current until the turn arrives; then consultation. A later day's booking is not in line yet.
   const steps: { label: Localized; state: StepState }[] = [
     { label: L('booked'), state: 'done' },
-    { label: L('waitingState'), state: queue.isMyTurn || consulted ? 'done' : 'current' },
+    { label: L('waitingState'), state: queue.isMyTurn || consulted ? 'done' : queue.notStarted ? 'upcoming' : 'current' },
     { label: L('consultation'), state: consulted ? 'done' : queue.isMyTurn ? 'current' : 'upcoming' },
   ];
 
@@ -184,8 +186,17 @@ export default function SerialsScreen() {
         <View style={styles.queueHeader}>
           <View style={styles.flex}>
             <View style={styles.liveRow}>
-              <Ionicons name="ellipse" size={8} color={colors.danger} />
-              <AppText style={styles.liveLabel}>{t('queueLive')}</AppText>
+              {queue.notStarted ? (
+                <>
+                  <Ionicons name="calendar-outline" size={12} color={colors.blueText} />
+                  <AppText style={[styles.liveLabel, styles.upcomingLabel]}>{t('queueUpcoming')}</AppText>
+                </>
+              ) : (
+                <>
+                  <Ionicons name="ellipse" size={8} color={colors.danger} />
+                  <AppText style={styles.liveLabel}>{t('queueLive')}</AppText>
+                </>
+              )}
             </View>
             <AppText style={styles.queueTitle}>{doctor?.name[language] ?? ''}</AppText>
             <AppText style={styles.meta}>{catalogHospital(doctor?.hospitalId)?.name[language] ?? ''}</AppText>
@@ -219,6 +230,14 @@ export default function SerialsScreen() {
           </View>
         ) : null}
 
+        {queue.notStarted ? (
+          <View style={styles.notStartedBanner}>
+            <Ionicons name="calendar" size={18} color={colors.blueText} />
+            <AppText style={styles.notStartedText}>
+              {tf('queueNotStarted', { day: `${dayLabel(queue.date)}${queue.time ? ` · ${timeLabel(queue.time)[language]}` : ''}` })}
+            </AppText>
+          </View>
+        ) : (
         <View style={styles.metrics}>
           <Metric label={L('nowServing')} value={`#${nf(queue.nowServing)}`} />
           <Metric label={L('ahead')} value={nf(queue.ahead)} />
@@ -227,6 +246,7 @@ export default function SerialsScreen() {
             value={queue.isMyTurn ? '—' : `~${tf('minutes', { n: queue.estimatedMinutes })}`}
           />
         </View>
+        )}
 
         <View style={styles.progress}>
           <View style={styles.progressLine} />
@@ -374,6 +394,9 @@ const styles = StyleSheet.create({
   number: { color: colors.brand, fontSize: 26, lineHeight: 34, fontWeight: '700' },
   delayBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.yellow, borderRadius: 12, padding: 12 },
   delayText: { flex: 1, color: colors.yellowText, fontSize: 13, lineHeight: 19, fontWeight: '600' },
+  upcomingLabel: { color: colors.blueText },
+  notStartedBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.blue, borderRadius: 12, padding: 12 },
+  notStartedText: { flex: 1, color: colors.blueText, fontSize: 13, lineHeight: 19, fontWeight: '600' },
   turnBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.mint2, borderRadius: 12, padding: 12 },
   turnText: { color: colors.brand, fontSize: 15, fontWeight: '700' },
   metrics: { flexDirection: 'row', borderRadius: 14, backgroundColor: colors.mint, paddingVertical: 14 },

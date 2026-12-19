@@ -30,6 +30,15 @@ def test_every_doctor_is_open_every_day(client):
     assert client.get(f"/v1/doctors/{FARHANA}/slots", params={"date": friday}).json() != []
 
 
+def test_later_day_queue_has_not_started(client):
+    # The seeded state (now serving #12, no date) is today's; tomorrow nobody is being served yet.
+    today = clinic._today()
+    tomorrow = (clinic.Date.fromisoformat(today) + clinic.timedelta(days=1)).isoformat()
+    patient = _register(client, "patient", "01999333009", "Tomorrow Patient")
+    assert client.get(f"/v1/queue/{FARHANA}", params={"date": today}, headers=patient).json()["nowServing"] == 12
+    assert client.get(f"/v1/queue/{FARHANA}", params={"date": tomorrow}, headers=patient).json()["nowServing"] == 0
+
+
 def test_urgent_walk_in_goes_first_and_delayed_patient_is_told(client):
     patient = _register(client, "patient", "01999333001", "Rumana Islam")
     booked, day = _book(client, patient, FARHANA)

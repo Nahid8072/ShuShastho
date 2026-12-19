@@ -33,6 +33,8 @@ type QueueContextValue = QueueState & {
   ahead: number;
   /** True once the patient's serial is being served. */
   isMyTurn: boolean;
+  /** Patient: the tracked booking is on a later day, so its queue has not started (no "now serving" yet). */
+  notStarted: boolean;
   estimatedMinutes: number;
   /** Extra minutes because urgent patients are seen first (0 = none). The serial itself never changes. */
   delayMinutes: number;
@@ -93,9 +95,12 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
   // Staff: bumped to load the workplace again (Retry after it failed).
   const [workplaceTry, setWorkplaceTry] = useState(0);
   const [workplaceReady, setWorkplaceReady] = useState(false);
-  const nowServing = remote ? remote.nowServing : state.nowServing;
-  // The demo timer only runs in demo mode; with a live backend "now serving" comes from the server alone.
-  const finished = nowServing >= state.serial || state.manual || remote !== null || !isDemoMode();
+  // A booking for a later day: that day's queue has not started, so nobody is "being served" in it yet.
+  const notStarted = state.serial > 0 && state.date > toIsoDate(new Date());
+  const nowServing = notStarted ? 0 : remote ? remote.nowServing : state.nowServing;
+  // The demo timer only runs in demo mode (and only on the booking's own day); with a live backend
+  // "now serving" comes from the server alone.
+  const finished = notStarted || nowServing >= state.serial || state.manual || remote !== null || !isDemoMode();
   const { doctorId, date } = state;
   const isStaff = role !== undefined && STAFF_ROLES.includes(role);
   // Polls run every 3 s but one request can take up to 20 s (+ a retry): never stack them.
@@ -241,11 +246,19 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
     const fromServer = mine !== undefined && typeof mine.ahead === 'number';
     // Serial arithmetic (and the demo timing) only in demo mode; with a backend, nothing until the server answered.
     const demo = isDemoMode();
+    if (notStarted) {
+      return {
+        ...state, nowServing: 0, remote, loadError, notStarted,
+        ahead: 0, isMyTurn: false, estimatedMinutes: 0, delayMinutes: 0,
+        staffDoctorIds, staffHospitalId, selectDoctor, bookSerial, callNext, refresh, applyRemote,
+      };
+    }
     return {
       ...state,
       nowServing,
       remote,
       loadError,
+      notStarted,
       ahead: fromServer ? mine.ahead ?? 0 : demo ? Math.max(0, remaining - 1) : 0,
       isMyTurn: fromServer ? mine.status === 'serving' || mine.status === 'done' : demo && state.serial > 0 && remaining === 0,
       estimatedMinutes: fromServer ? mine.estimatedMinutes ?? 0 : demo ? remaining * DEMO.minutesPerPatient : 0,
@@ -258,7 +271,7 @@ export function QueueProvider({ role, children }: React.PropsWithChildren<{ role
       refresh,
       applyRemote,
     };
-  }, [state, nowServing, remote, loadError, staffDoctorIds, staffHospitalId, selectDoctor, bookSerial, callNext, refresh, applyRemote]);
+  }, [state, nowServing, notStarted, remote, loadError, staffDoctorIds, staffHospitalId, selectDoctor, bookSerial, callNext, refresh, applyRemote]);
 
   return <QueueContext.Provider value={value}>{children}</QueueContext.Provider>;
 }
