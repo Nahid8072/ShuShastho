@@ -1,5 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import { router } from 'expo-router';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppScreen, AppText, BiText, Card, Field, KanthaCard, ScreenHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -17,11 +18,13 @@ import {
   useAmbulances,
   type Ambulance,
   type AmbulanceType,
+  type PickupSource,
 } from '../services/ambulances';
 import { timeLabel } from '../services/mock';
 import { call999 } from '../utils/emergency';
 import { formatTaka } from '../utils/format';
 import { AREAS, distanceKm, type Coords } from '../utils/geo';
+import { coordsText, getDeviceLocation, readableAddress } from '../utils/location';
 import { goBack } from '../utils/navigation';
 
 const TYPE_LABEL: Record<AmbulanceType, TranslationKey> = {
@@ -34,15 +37,19 @@ const TYPE_TONE: Record<AmbulanceType, { bg: string; fg: string }> = {
 };
 
 type Filter = 'all' | AmbulanceType;
-type Origin = 'here' | string;
+/** home = saved home address, gps = the phone's location now, here = approximate (internet) location, else an area id. */
+type Origin = 'home' | 'gps' | 'here' | string;
+type Gps =
+  | { status: 'idle' | 'locating' | 'denied' | 'unavailable' }
+  | { status: 'ok'; coords: Coords; place: string };
 
 const hhmm = (date: Date) => `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
 const dial = (phone: string, onFail: () => void) => Linking.openURL(`tel:${phone.replace(/[^\d+]/g, '')}`).catch(onFail);
 
 /** Ambulance booking: AC, non-AC and ICU ambulances near the pickup area, call or book one. */
 export default function AmbulanceScreen() {
-  const { language, t, tf, L } = useLanguage();
-  const { session } = useAuth();
+  const { language, t, tf, L, nf } = useLanguage();
+  const { session, profile } = useAuth();
   const data = useAmbulances();
   const here = useApproxLocation();
   const [filter, setFilter] = useState<Filter>('all');
@@ -50,11 +57,59 @@ export default function AmbulanceScreen() {
   const [pickup, setPickup] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [gps, setGps] = useState<Gps>({ status: 'idle' });
+  const locateAttempt = useRef(0);
   const booking = data.activeBooking;
 
-  // Pickup area: the user's choice, else "near me" when the location is known, else Dhanmondi (the demo story).
-  const chosen: Origin = origin ?? (here ? 'here' : AREAS[0].id);
-  const from: Coords | null = chosen === 'here' ? here?.coords ?? null : AREAS.find((x) => x.id === chosen)?.coords ?? null;
+  // The patient's saved home address (profile), with its map point when they saved one.
+  const homeAddress = profile?.address?.trim() ?? '';
+  const homePoint: Coords | null = profile && profile.addressLat != null && profile.addressLng != null
+    ? { lat: profile.addressLat, lng: profile.addressLng } : null;
+  const gpsPoint = gps.status === 'ok' ? gps.coords : null;
+
+  // Pickup: the user's choice, else home when saved, else "near me" when the location is known, else Dhanmondi.
+  const chosen: Origin = origin ?? (homeAddress ? 'home' : here ? 'here' : AREAS[0].id);
+  const areaPoint = (id: string) => AREAS.find((x) => x.id === id)?.coords ?? null;
+  // Exact point to send the vehicle to (saved with the booking); distances fall back to an approximate one.
+  const pickupPoint: Coords | null = chosen === 'home' ? homePoint : chosen === 'gps' ? gpsPoint : null;
+  const from: Coords | null = pickupPoint
+    ?? (chosen === 'home' || chosen === 'gps' || chosen === 'here' ? here?.coords ?? null : areaPoint(chosen));
+  const source: PickupSource = chosen === 'home' ? 'home' : chosen === 'gps' && gpsPoint ? 'current' : 'area';
+
+  const chooseHome = () => {
+    locateAttempt.current += 1;
+    setOrigin('home');
+    setPickup(homeAddress);
+  };
+
+  const chooseArea = (id: string) => {
+    locateAttempt.current += 1;
+    setOrigin(id);
+    setPickup('');
+  };
+
+  // "Use my current location": precise location (asks permission); denied / unavailable say what to do instead.
+  const chooseCurrent = async () => {
+    const mine = ++locateAttempt.current;
+    setOrigin('gps');
+    setPickup('');
+    setGps({ status: 'locating' });
+    const found = await getDeviceLocation();
+    if (locateAttempt.current !== mine) return;
+    if (!found.ok) return setGps({ status: found.reason });
+    setGps({ status: 'ok', coords: found.coords, place: '' });
+    const place = await readableAddress(found.coords);
+    if (locateAttempt.current !== mine || !place) return;
+    setGps({ status: 'ok', coords: found.coords, place });
+    setPickup((typed) => typed || place);
+  };
+
+  const defaultPickup = () => {
+    if (chosen === 'home') return homeAddress;
+    if (chosen === 'gps') return gpsPoint ? tf('ambulanceCurrentPlace', { point: coordsText(gpsPoint) }) : '';
+    if (chosen === 'here') return here?.city ?? '';
+    return AREAS.find((x) => x.id === chosen)?.name[language] ?? '';
+  };
   const kmTo = (x: Ambulance) => (from ? distanceKm(from, { lat: x.lat, lng: x.lng }) : null);
 
   const list = data.ambulances
@@ -69,8 +124,9 @@ export default function AmbulanceScreen() {
     setBusyId(ambulance.id);
     setMessage('');
     const result = await bookAmbulance(ambulance, {
-      pickup: pickup || (chosen === 'here' ? here?.city ?? '' : AREAS.find((x) => x.id === chosen)?.name[language] ?? ''),
+      pickup: pickup.trim() || defaultPickup(),
       distanceKm: km, name: session?.name.en, phone: session?.phone,
+      point: pickupPoint, source,
     });
     setBusyId(null);
     if (!result.ok) {
@@ -136,11 +192,35 @@ export default function AmbulanceScreen() {
 
       {!booking ? (
         <View style={styles.section}>
-          <AppText style={styles.label}>{t('ambulanceFrom')}</AppText>
+          <AppText style={styles.label}>{t('ambulancePickupWhere')}</AppText>
+          <PickupOption
+            icon="home"
+            title={t('ambulancePickupHome')}
+            detail={homeAddress || t('ambulancePickupNoHome')}
+            active={chosen === 'home'}
+            disabled={!homeAddress}
+            onPress={chooseHome}
+            action={!homeAddress && profile ? { label: t('ambulanceAddHome'), onPress: () => router.push('/edit-profile') } : undefined}
+          />
+          <PickupOption
+            icon="locate"
+            title={t('ambulancePickupCurrent')}
+            detail={
+              chosen !== 'gps' ? '' : gps.status === 'locating' ? t('ambulanceLocating')
+                : gps.status === 'ok' ? (gps.place || tf('ambulanceLocated', { point: nf(coordsText(gps.coords)) }))
+                  : gps.status === 'denied' ? t('ambulanceLocationDenied')
+                    : gps.status === 'unavailable' ? t('ambulanceLocationUnavailable') : ''
+            }
+            warn={chosen === 'gps' && (gps.status === 'denied' || gps.status === 'unavailable')}
+            busy={chosen === 'gps' && gps.status === 'locating'}
+            active={chosen === 'gps'}
+            onPress={chooseCurrent}
+          />
+          <AppText style={styles.subLabel}>{t('ambulanceOrArea')}</AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {[...(here ? [{ id: 'here', label: `${t('ambulanceNearMe')} · ${here.city}` }] : []),
               ...AREAS.map((x) => ({ id: x.id, label: x.name[language] }))].map(({ id, label }) => (
-              <Chip key={id} label={label} active={chosen === id} onPress={() => setOrigin(id)} icon={id === 'here' ? 'locate' : undefined} />
+              <Chip key={id} label={label} active={chosen === id} onPress={() => chooseArea(id)} icon={id === 'here' ? 'locate' : undefined} />
             ))}
           </ScrollView>
           <Field value={pickup} onChangeText={setPickup} placeholder={t('ambulancePickup')} />
@@ -239,6 +319,39 @@ export default function AmbulanceScreen() {
   );
 }
 
+function PickupOption({ icon, title, detail, active, onPress, disabled = false, busy = false, warn = false, action }: {
+  icon: 'home' | 'locate';
+  title: string;
+  detail: string;
+  active: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+  warn?: boolean;
+  action?: { label: string; onPress: () => void };
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled && !action}
+      onPress={disabled ? action?.onPress : onPress}
+      style={({ pressed }) => [styles.option, active && styles.optionActive, pressed && styles.pressed]}
+    >
+      <View style={[styles.optionIcon, active && styles.optionIconActive]}>
+        {busy ? <ActivityIndicator size="small" color={colors.surface} />
+          : <Ionicons name={icon} size={18} color={active ? colors.surface : colors.brand} />}
+      </View>
+      <View style={styles.flex}>
+        <AppText style={styles.optionTitle}>{title}</AppText>
+        {detail ? <AppText style={[styles.meta, warn && styles.warnText]}>{detail}</AppText> : null}
+        {action ? <AppText style={styles.linkText}>{action.label}</AppText> : null}
+      </View>
+      {active ? <Ionicons name="checkmark-circle" size={20} color={colors.brand} /> : null}
+    </Pressable>
+  );
+}
+
 function Chip({ label, active, onPress, icon }: { label: string; active: boolean; onPress: () => void; icon?: 'locate' }) {
   return (
     <Pressable
@@ -284,6 +397,13 @@ const styles = StyleSheet.create({
   bookButton: { backgroundColor: colors.danger, borderColor: colors.danger },
   section: { gap: 8 },
   label: { color: colors.text, fontSize: 13, fontWeight: '700' },
+  subLabel: { color: colors.muted, fontSize: 12, fontWeight: '600', marginTop: 2 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, padding: 12 },
+  optionActive: { borderColor: colors.brand, backgroundColor: colors.mint },
+  optionIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint2 },
+  optionIconActive: { backgroundColor: colors.brand },
+  optionTitle: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '700' },
+  warnText: { color: colors.yellowText },
   chips: { gap: 8, paddingRight: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 20, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 7 },
   chipActive: { backgroundColor: colors.brand, borderColor: colors.brand },

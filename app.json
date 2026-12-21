@@ -20,7 +20,7 @@
       "expo-font",
       "expo-router",
       "expo-status-bar",
-      ["expo-location", {"locationWhenInUsePermission": "ShuShastho uses your location only to sort doctors by distance. · দূরত্ব অনুযায়ী ডাক্তার সাজাতে সুস্বাস্থ্য আপনার অবস্থান ব্যবহার করে।"}],
+      ["expo-location", {"locationWhenInUsePermission": "ShuShastho uses your location to sort doctors by distance and to send an ambulance to where you are. · দূরত্ব অনুযায়ী ডাক্তার সাজাতে এবং আপনার কাছে অ্যাম্বুলেন্স পাঠাতে সুস্বাস্থ্য আপনার অবস্থান ব্যবহার করে।"}],
       ["expo-audio", {"microphonePermission": "ShuShastho uses the microphone so you can speak your symptoms. · উপসর্গ বলার জন্য সুস্বাস্থ্য মাইক্রোফোন ব্যবহার করে।"}]
     ]
   }

@@ -61,6 +61,7 @@ export function ProfileView({ children }: { children?: React.ReactNode }) {
     case 'patient':
       roleTitle = 'medicalId';
       roleRows = [
+        { label: t('pfHomeAddress'), value: profile.address },
         { label: t('pfBloodGroup'), value: profile.bloodGroup },
         { label: t('pfAllergies'), value: profile.allergies || t('pfNone') },
         { label: t('pfChronic'), value: chronic || t('pfNone') },

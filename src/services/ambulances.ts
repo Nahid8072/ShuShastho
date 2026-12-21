@@ -10,6 +10,7 @@ import {
   type ApiAmbulance,
   type ApiAmbulanceRequest,
   type ApiAmbulanceType,
+  type ApiPickupSource,
 } from './api';
 import { subscribeRetry } from './connection';
 
@@ -22,6 +23,7 @@ import { subscribeRetry } from './connection';
 export type Ambulance = ApiAmbulance;
 export type AmbulanceType = ApiAmbulanceType;
 export type AmbulanceBooking = ApiAmbulanceRequest;
+export type PickupSource = ApiPickupSource;
 export type AmbulanceStatus = 'idle' | 'loading' | 'ready' | 'error';
 export type AmbulanceState = { status: AmbulanceStatus; ambulances: Ambulance[]; loadedAt: number | null; booking: AmbulanceBooking | null };
 
@@ -139,7 +141,11 @@ export type BookResult = { ok: true; booking: AmbulanceBooking } | { ok: false; 
 /** Books one vehicle from this service. One active booking per device. */
 export async function bookAmbulance(
   ambulance: Ambulance,
-  details: { pickup: string; distanceKm: number | null; name?: string; phone?: string },
+  details: {
+    pickup: string; distanceKm: number | null; name?: string; phone?: string;
+    /** Map point to send the vehicle to (home pin or the phone's location), null when only the text is known. */
+    point: { lat: number; lng: number } | null; source: PickupSource;
+  },
 ): Promise<BookResult> {
   if (isActive(state.booking)) return { ok: false, reason: 'has_booking' };
   if (!isBackendConfigured()) {
@@ -149,6 +155,8 @@ export async function bookAmbulance(
       id: `local-${now.getTime()}`, reference: `AMB-${1000 + Math.floor(Math.random() * 9000)}`,
       ambulanceId: ambulance.id, ambulanceName: ambulance.name, type: ambulance.type, driverPhone: ambulance.phone,
       pickup: details.pickup.trim(), etaMinutes: etaMinutes(details.distanceKm), status: 'booked',
+      pickupLat: details.point?.lat ?? null, pickupLng: details.point?.lng ?? null, pickupSource: details.source,
+      hospitalId: ambulance.hospitalId, patientName: details.name ?? '', phone: details.phone ?? null,
       createdAt: now.toISOString(), endsAt: new Date(now.getTime() + TRIP_MINUTES * 60_000).toISOString(),
     };
     changeFree(ambulance.id, -1);
@@ -159,7 +167,8 @@ export async function bookAmbulance(
   try {
     const result = await postAmbulanceRequest({
       ambulanceId: ambulance.id, pickup: details.pickup.trim(), patientName: details.name, phone: details.phone,
-      distanceKm: details.distanceKm ?? undefined,
+      distanceKm: details.distanceKm ?? undefined, pickupSource: details.source,
+      ...(details.point ? { pickupLat: details.point.lat, pickupLng: details.point.lng } : {}),
     });
     set({
       booking: result.request,
@@ -220,4 +229,15 @@ export function useAmbulances(): AmbulanceState & { activeBooking: AmbulanceBook
     return () => clearInterval(timer);
   }, []);
   return { ...value, activeBooking: isActive(value.booking) ? value.booking : null };
+}
+
+/**
+ * Demo mode (no backend): the booking made on this device (also a cancelled / finished one is dropped), so the
+ * hospital screens of the role switcher can show where to send the ambulance.
+ */
+export function useLocalBooking(): AmbulanceBooking | null {
+  useEffect(() => {
+    restoreBooking();
+  }, []);
+  return useSyncExternalStore(subscribe, () => state.booking, () => state.booking);
 }

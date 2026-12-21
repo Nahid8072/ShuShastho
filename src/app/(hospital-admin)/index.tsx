@@ -8,6 +8,7 @@ import { AppScreen, AppText, BiText, Card, ErrorRetry, ScreenHeader } from '../.
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { AmbulanceRequests } from '../../components/AmbulanceRequests';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { useDoctors, useQueuePoll } from '../../hooks/usePolling';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
@@ -48,6 +49,7 @@ export default function HospitalAdminScreen() {
     >
       <RoleWelcome workplace={workplace} />
       <EmergencyAlerts />
+      <AmbulanceRequests />
       <QuickActions
         actions={[
           { key: 'approvals', icon: 'shield-checkmark-outline', label: t('stTitle'), onPress: () => scrollTo('approvals'), count: pending.items?.length ?? 0, alert: true },

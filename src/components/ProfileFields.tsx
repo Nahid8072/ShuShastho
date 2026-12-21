@@ -1,11 +1,13 @@
-import React from 'react';
-import { View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import type { TranslationKey } from '../constants/i18n';
 import { useLanguage } from '../context/LanguageContext';
 import type { Profile } from '../services/data';
 import colors from '../constants/colors';
 import { useCatalog } from '../services/catalog';
 import { ageFromDob, formatDobInput, isValidEmail, normalizePhone, toAsciiDigits } from '../utils/format';
+import { coordsText, getDeviceLocation, readableAddress } from '../utils/location';
 import { Chip, FormField, FormInput, formStyles, PasswordInput } from './form';
 import { AppText } from './ui';
 
@@ -95,6 +97,7 @@ export function toProfile(draft: Draft): Profile {
     age: dobAge !== null ? String(dobAge) : profile.age,
     district: profile.district.trim(),
     area: profile.area.trim(),
+    address: profile.address.trim(),
     allergies: profile.allergies.trim(),
     bmdc: profile.bmdc.trim(),
     degrees: profile.degrees.trim(),
@@ -189,6 +192,75 @@ export function BasicFields({ draft, patch, errors, creating }: { draft: Draft; 
   );
 }
 
+type LocateState = 'idle' | 'locating' | 'denied' | 'unavailable';
+
+/**
+ * Patient's home address (where an ambulance is sent): typed text, plus an optional map point from the phone's
+ * location. "Use my current location" fills the text too when it is empty and the phone can name the place.
+ */
+function HomeAddressField({ draft, patch }: { draft: Draft; patch: Patch }) {
+  const { t, tf, L, nf } = useLanguage();
+  const [locate, setLocate] = useState<LocateState>('idle');
+  const point = draft.addressLat !== null && draft.addressLng !== null ? { lat: draft.addressLat, lng: draft.addressLng } : null;
+
+  const useLocation = async () => {
+    setLocate('locating');
+    const found = await getDeviceLocation();
+    if (!found.ok) return setLocate(found.reason);
+    patch({ addressLat: found.coords.lat, addressLng: found.coords.lng });
+    setLocate('idle');
+    if (!draft.address.trim()) {
+      const text = await readableAddress(found.coords);
+      if (text) patch({ address: text });
+    }
+  };
+
+  return (
+    <View style={{ gap: 8 }}>
+      <FormInput
+        label={L('pfHomeAddress')}
+        value={draft.address}
+        onChangeText={(address) => patch({ address })}
+        placeholder={t('pfHomeAddressHint')}
+        multiline
+        maxLength={300}
+      />
+      {point ? (
+        <View style={styles.pinRow}>
+          <Ionicons name="location" size={15} color={colors.brand} />
+          <AppText style={styles.pinText}>{tf('pfLocationSaved', { point: nf(coordsText(point)) })}</AppText>
+          <Pressable accessibilityRole="button" onPress={() => patch({ addressLat: null, addressLng: null })} hitSlop={8}>
+            <AppText style={styles.link}>{t('pfLocationClear')}</AppText>
+          </Pressable>
+        </View>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        disabled={locate === 'locating'}
+        onPress={useLocation}
+        style={({ pressed }) => [styles.locateButton, pressed && { opacity: 0.85 }]}
+      >
+        {locate === 'locating' ? <ActivityIndicator size="small" color={colors.brand} /> : <Ionicons name="locate" size={16} color={colors.brand} />}
+        <AppText style={styles.link}>{locate === 'locating' ? t('pfLocating') : t('pfUseLocation')}</AppText>
+      </Pressable>
+      {locate === 'denied' || locate === 'unavailable' ? (
+        <AppText style={styles.warn}>{t(locate === 'denied' ? 'pfLocationDenied' : 'pfLocationUnavailable')}</AppText>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pinRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pinText: { flex: 1, color: colors.muted, fontSize: 12, lineHeight: 18 },
+  link: { color: colors.brand, fontSize: 13, fontWeight: '600' },
+  locateButton: {
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, borderWidth: 1,
+    borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 8,
+  },
+  warn: { color: colors.yellowText, fontSize: 12, lineHeight: 18 },
+});
+
 /** Role-specific fields. */
 export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Patch; errors: Errors }) {
   const { language, t, L, nf } = useLanguage();
@@ -200,6 +272,7 @@ export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Pa
   if (draft.role === 'patient') {
     return (
       <View style={{ gap: 16 }}>
+        <HomeAddressField draft={draft} patch={patch} />
         <FormField label={L('pfBloodGroup')}>
           <View style={formStyles.chips}>
             {BLOOD_GROUPS.map((b) => (

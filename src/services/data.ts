@@ -129,7 +129,11 @@ export type Profile = {
   gender: 'female' | 'male' | 'other' | '';
   district: string;
   area: string;
-  /** Patient */
+  /** Patient: home address, where an ambulance is sent ("Home address" in the ambulance booking). */
+  address: string;
+  /** Map point of the home address, from the phone's location when the patient saved it; null = text only. */
+  addressLat: number | null;
+  addressLng: number | null;
   bloodGroup: string;
   allergies: string;
   /** Keys of the chronic-condition chips the user ticked. */
@@ -149,7 +153,7 @@ export type Profile = {
 
 export const EMPTY_PROFILE: Profile = {
   role: 'patient', name: '', phone: '', email: '', age: '', dob: '', gender: '', district: '', area: '',
-  bloodGroup: '', allergies: '', chronic: [], emergencyContact: '',
+  address: '', addressLat: null, addressLng: null, bloodGroup: '', allergies: '', chronic: [], emergencyContact: '',
   bmdc: '', departmentId: '', hospitalId: '', degrees: '', fee: '',
   organization: '', staffId: '', designation: '',
 };
@@ -180,7 +184,9 @@ export const DEMO_PASSWORD = 'demo123';
 export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
   { name: DEMO.patient, profile: {
     ...EMPTY_PROFILE, role: 'patient', name: DEMO.patient.en, phone: '01711000001', email: 'ezaz@example.com',
-    age: '34', gender: 'male', district: 'Dhaka', area: 'Dhanmondi', bloodGroup: 'B+', emergencyContact: '01811234567' } },
+    age: '34', gender: 'male', district: 'Dhaka', area: 'Dhanmondi', bloodGroup: 'B+', emergencyContact: '01811234567',
+    // Fictional; same as DEMO_PATIENT_ADDRESS in backend/app/accounts.py.
+    address: 'House 12, Road 7, Dhanmondi, Dhaka', addressLat: 23.7443, addressLng: 90.3762 } },
   { name: DEMO_STAFF.doctor, profile: {
     ...EMPTY_PROFILE, role: 'doctor', name: DEMO_STAFF.doctor.en, phone: '01711000002', email: 'karim@example.com',
     age: '41', gender: 'female', district: 'Dhaka', area: 'Dhanmondi', bmdc: 'A-48213', departmentId: 'medicine',
@@ -230,6 +236,10 @@ async function readUsers(): Promise<StoredUser[]> {
         // Demo accounts saved before they had a hospital id (needed to scope staff approvals).
         const demo = DEMO_ACCOUNTS.find((d) => d.profile.phone === u.phone)?.profile;
         if (demo && !profile.hospitalId) profile.hospitalId = demo.hospitalId;
+        // ...and before patients had a home address (the ambulance demo picks it up).
+        if (demo && !profile.address && demo.address) {
+          Object.assign(profile, { address: demo.address, addressLat: demo.addressLat, addressLng: demo.addressLng });
+        }
         return { ...u, profile };
       });
     }
