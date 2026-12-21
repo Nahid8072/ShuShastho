@@ -544,7 +544,14 @@ export type ApiAmbulanceRequest = {
   id: string; reference: string; ambulanceId: string; ambulanceName: Localized; type: ApiAmbulanceType;
   driverPhone: string; pickup: string; etaMinutes: number;
   status: 'booked' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
+  /** Where to send the vehicle: a map point when known (home pin or the phone's location), else text only. */
+  pickupLat?: number | null; pickupLng?: number | null;
+  /** home = the patient's saved home address, current = the phone's location, area = typed / picked by hand. */
+  pickupSource?: ApiPickupSource;
+  /** Fleet's hospital (null = private service), and who asked: shown to the hospital that dispatches. */
+  hospitalId?: string | null; patientName?: string; phone?: string | null;
 };
+export type ApiPickupSource = 'home' | 'current' | 'area';
 
 const isAmbulance = (v: unknown) => isRecord(v) && typeof v.id === 'string' && isRecord(v.name) && typeof v.available === 'number';
 
@@ -554,11 +561,20 @@ export function fetchAmbulances(): Promise<ApiAmbulance[]> {
 }
 
 /** POST /v1/ambulances/requests: books one vehicle. 409 no_ambulance_free when the last one was just taken. */
-export function postAmbulanceRequest(body: { ambulanceId: string; pickup?: string; patientName?: string; phone?: string; distanceKm?: number }) {
+export function postAmbulanceRequest(body: {
+  ambulanceId: string; pickup?: string; patientName?: string; phone?: string; distanceKm?: number;
+  pickupLat?: number; pickupLng?: number; pickupSource?: ApiPickupSource;
+}) {
   return request('/v1/ambulances/requests', { method: 'POST', body: JSON.stringify(body) },
     (v): v is { request: ApiAmbulanceRequest; ambulance: ApiAmbulance } =>
       isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isAmbulance(v.ambulance),
     { auth: false });
+}
+
+/** GET /v1/ambulances/requests: hospital staff's dispatch list (their fleet's bookings with pickup location). */
+export function fetchAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
+  return request('/v1/ambulances/requests', { method: 'GET' },
+    isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
 }
 
 /** POST /v1/ambulances/requests/{id}/cancel: gives the vehicle back. */
