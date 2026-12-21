@@ -72,8 +72,8 @@ Legend: ✅ role + ownership enforced · ⚠️ partial · ❌ not enforced (fix
 | Pending staff | `GET /v1/admin/staff/pending` | R | admin home | ✅ own hospital |
 | Approve / reject | `POST /v1/admin/staff/{phone}/decision` | W | admin home | ✅ |
 | Alerts | as receptionist | R/W | admin home | ❌ |
-| Update beds | — (new in step 1a: `PUT /v1/beds/mine`) | W | — | new |
-| Daily report | — (new in step 1a: `GET /v1/reports/daily`) | R | — | new |
+| Update beds | `GET/PUT /v1/beds/mine` (new in step 1a; own hospital only) | W | — | new |
+| Daily report | `GET /v1/admin/daily-report` (new in step 1a; desk, hospital admin, super admin) | R | — | new |
 
 ## Super admin
 | Task | Endpoint | R/W | Screen | Check |
@@ -92,4 +92,6 @@ Not agent tasks: OTP, register, login, reset-password, demo-login, change-passwo
   from a signed-out device) can cancel; a signed-in user cannot cancel someone else's request.
 - Emergency alerts list / update: front desk, hospital admin and super admin only.
 - Staff cancelling an appointment: only for their own workplace's doctors.
-- Transcribe: needs a signed-in user.
+- New `GET /v1/beds/requests/mine` and `GET /v1/ambulances/requests/mine` (the signed-in user's active ones).
+- Transcribe: rate limited per caller (12/min, MongoDB counter in `app/ratelimit.py`). It stays usable signed
+  out because the assistant's voice input works before login.

@@ -14,7 +14,7 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from .accounts import optional_user
+from .accounts import current_user, optional_user
 from .db import get_db
 
 router = APIRouter(prefix="/v1/ambulances", tags=["ambulances"])
@@ -159,11 +159,33 @@ def request_ambulance(body: AmbulanceRequestIn, authorization: str | None = Head
 
 
 @router.post("/requests/{request_id}/cancel")
-def cancel_ambulance(request_id: str):
+def cancel_ambulance(request_id: str, authorization: str | None = Header(default=None)):
+    """Give the vehicle back. A booking made while signed in can only be cancelled by that same account; one made
+    signed out is cancelled with its (random, never listed) id, as the ambulance screen does."""
     db = get_db()
+    booking = db.ambulance_requests.find_one({"_id": request_id})
+    if booking is None or booking.get("status") != "booked" or not _may_change(booking, authorization):
+        raise _err(404, "This ambulance booking is no longer active.", "booking_not_active")
     booking = db.ambulance_requests.find_one_and_update(
         {"_id": request_id, "status": "booked"}, {"$set": {"status": "cancelled"}})
     if booking is None:
         raise _err(404, "This ambulance booking is no longer active.", "booking_not_active")
     db.ambulances.update_one({"_id": booking["ambulanceId"]}, {"$inc": {"available": 1}})
     return {"ok": True}
+
+
+def _may_change(doc: dict, authorization: str | None) -> bool:
+    if not doc.get("userId"):
+        return True
+    user = optional_user(authorization)
+    return user is not None and user["_id"] == doc["userId"]
+
+
+@router.get("/requests/mine")
+def my_ambulance_bookings(authorization: str | None = Header(default=None)):
+    """The signed-in user's active ambulance bookings (newest first)."""
+    user = current_user(authorization)
+    db = get_db()
+    _release_finished(db)
+    return [_request_out(d) for d in db.ambulance_requests.find({"userId": user["_id"], "status": "booked"})
+            .sort("createdAt", -1)]

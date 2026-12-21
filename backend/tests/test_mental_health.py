@@ -116,7 +116,7 @@ def test_yes_to_safety_question_is_an_emergency(client, monkeypatch):
     body = _send(client, "হ্যাঁ, মাঝে মাঝে").json()
     assert body["riskLevel"] == "emergency" and body["emergencyNumber"] == "999"
     assert body["reply"] == triage.TEXT["bn"]["self_harm"]
-    assert len(client.get("/v1/emergency/alerts").json()) == 1
+    assert db.get_db().emergency_alerts.count_documents({}) == 1
 
 
 def test_no_to_safety_question_continues_without_asking_again(client, monkeypatch):
