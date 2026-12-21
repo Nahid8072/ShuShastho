@@ -6,6 +6,11 @@ same ids as the bed finder), the rest are private services. All names, phone num
 
 A booking takes one vehicle at once (atomically, never below 0). It comes back when the booking is cancelled or
 when the trip is over (TRIP_MINUTES after booking; released on the next read, like expired bed holds).
+
+Each booking keeps where to send the vehicle: `pickup` (address text), `pickupLat` / `pickupLng` (a map point, when
+known) and `pickupSource` ("home" = the patient's saved home address, "current" = the phone's location right now,
+"area" = an area / address typed or picked by hand). Hospital staff see their fleet's bookings with that location
+(GET /v1/ambulances/requests).
 """
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -14,12 +19,16 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from .accounts import current_user, optional_user
+from .accounts import _err as _account_err, current_user, optional_user
+from .clinic import _hospital_for
 from .db import get_db
 
 router = APIRouter(prefix="/v1/ambulances", tags=["ambulances"])
 
 AmbulanceType = Literal["basic", "ac", "icu"]
+PickupSource = Literal["home", "current", "area"]
+# Staff who dispatch: front desk and hospital admin see their own hospital's fleet; the super admin sees all.
+DISPATCH_ROLES = ("receptionist", "hospitalAdmin", "doctor")
 TRIP_MINUTES = 90
 # Average Dhaka traffic speed for the arrival estimate, plus the time to get the crew on the road.
 _KMH = 18
@@ -127,14 +136,19 @@ def list_ambulances():
 
 class AmbulanceRequestIn(BaseModel):
     ambulanceId: str
-    pickup: str = Field(default="", max_length=200)
+    pickup: str = Field(default="", max_length=300)
     patientName: str = ""
     phone: str | None = None
     distanceKm: float | None = Field(default=None, ge=0, le=200)
+    pickupLat: float | None = Field(default=None, ge=-90, le=90)
+    pickupLng: float | None = Field(default=None, ge=-180, le=180)
+    pickupSource: PickupSource = "area"
 
 
 @router.post("/requests", status_code=201)
 def request_ambulance(body: AmbulanceRequestIn, authorization: str | None = Header(default=None)):
+    if (body.pickupLat is None) != (body.pickupLng is None):
+        raise _err(400, "Send both latitude and longitude of the pickup, or neither.", "pickup_point_invalid")
     db = get_db()
     _release_finished(db)
     taken = db.ambulances.find_one_and_update(
@@ -149,13 +163,33 @@ def request_ambulance(body: AmbulanceRequestIn, authorization: str | None = Head
     doc = {
         "_id": secrets.token_hex(6), "reference": f"AMB-{secrets.randbelow(9000) + 1000}",
         "ambulanceId": body.ambulanceId, "ambulanceName": taken["name"], "type": taken["type"],
-        "driverPhone": taken["phone"], "pickup": body.pickup.strip(),
+        "hospitalId": taken.get("hospitalId"), "driverPhone": taken["phone"], "pickup": body.pickup.strip(),
+        "pickupLat": body.pickupLat, "pickupLng": body.pickupLng, "pickupSource": body.pickupSource,
         "patientName": body.patientName.strip() or profile.get("name") or "", "phone": body.phone or profile.get("phone"),
         "userId": user.get("_id"), "status": "booked", "etaMinutes": eta_minutes(body.distanceKm),
         "createdAt": now.isoformat(), "endsAt": (now + timedelta(minutes=TRIP_MINUTES)).isoformat(),
     }
     db.ambulance_requests.insert_one(doc)
     return {"request": _request_out(doc), "ambulance": _ambulance_out(taken)}
+
+
+@router.get("/requests")
+def list_requests(authorization: str | None = Header(default=None)):
+    """Dispatch list for hospital staff: bookings of their hospital's ambulances (newest first, last 50), each with
+    the patient, phone and pickup location. The super admin sees every booking, private services included."""
+    user = current_user(authorization)
+    role = user.get("role")
+    query: dict = {}
+    if role in DISPATCH_ROLES:
+        hospital = _hospital_for(user.get("profile", {}))
+        if hospital is None:
+            raise _account_err(409, "Your profile is not linked to a hospital yet", "not_linked")
+        query["hospitalId"] = hospital
+    elif role != "superAdmin":
+        raise _account_err(403, "Only hospital staff can see ambulance requests", "forbidden")
+    db = get_db()
+    _release_finished(db)
+    return [_request_out(doc) for doc in db.ambulance_requests.find(query).sort("createdAt", -1).limit(50)]
 
 
 @router.post("/requests/{request_id}/cancel")

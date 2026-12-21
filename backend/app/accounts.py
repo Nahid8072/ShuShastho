@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
 from . import otp, sms
@@ -75,7 +75,10 @@ class ProfileFields(BaseModel):
     gender: Gender = ""
     district: str = ""
     area: str = ""
-    # patient
+    # patient: home address, where an ambulance is sent (optional map point from the phone's location)
+    address: str = Field(default="", max_length=300)
+    addressLat: float | None = Field(default=None, ge=-90, le=90)
+    addressLng: float | None = Field(default=None, ge=-180, le=180)
     bloodGroup: str = ""
     allergies: str = ""
     chronic: list[str] = []
@@ -141,6 +144,10 @@ class ProfilePatch(BaseModel):
     gender: Gender | None = None
     district: str | None = None
     area: str | None = None
+    address: str | None = Field(default=None, max_length=300)
+    # Sent as null to forget the map point (e.g. the address was retyped by hand).
+    addressLat: float | None = Field(default=None, ge=-90, le=90)
+    addressLng: float | None = Field(default=None, ge=-180, le=180)
     bloodGroup: str | None = None
     allergies: str | None = None
     chronic: list[str] | None = None
@@ -438,6 +445,15 @@ def get_me(authorization: str | None = Header(default=None)):
 def update_me(body: ProfilePatch, authorization: str | None = Header(default=None)):
     user = account_user(authorization)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
+    # The map point may be cleared on purpose (null), unlike the other fields where null means "unchanged".
+    for key in ("addressLat", "addressLng"):
+        if key in body.model_fields_set:
+            changes[key] = getattr(body, key)
+    if (changes.get("addressLat") is None) != (changes.get("addressLng") is None) and (
+            "addressLat" in changes or "addressLng" in changes):
+        raise _err(400, "Send both latitude and longitude, or neither", "address_point_invalid")
+    if "address" in changes:
+        changes["address"] = changes["address"].strip()
     if "name" in changes and not changes["name"].strip():
         raise _err(400, "Name is required", "name_required")
     email = changes.get("email", user["profile"]["email"]).strip()
@@ -470,17 +486,21 @@ def change_password(body: ChangePasswordIn, authorization: str | None = Header(d
 # ---------------------------------- seeding --------------------------------
 
 _BASE = {
-    "email": "", "age": "", "dob": "", "gender": "", "district": "Dhaka", "area": "Dhanmondi", "bloodGroup": "",
+    "email": "", "age": "", "dob": "", "gender": "", "district": "Dhaka", "area": "Dhanmondi",
+    "address": "", "addressLat": None, "addressLng": None, "bloodGroup": "",
     "allergies": "", "chronic": [], "emergencyContact": "", "bmdc": "", "departmentId": "", "hospitalId": "",
     "degrees": "", "fee": "", "organization": "", "staffId": "", "designation": "",
 }
 HOSPITAL = "Dhaka Medicare Hospital, Dhanmondi"
+# Fictional home address of the demo patient (a point in Dhanmondi), so "Home address" works in the ambulance demo.
+DEMO_PATIENT_ADDRESS = {"address": "House 12, Road 7, Dhanmondi, Dhaka", "addressLat": 23.7443, "addressLng": 90.3762}
 
 # (superAdmin is seeded only: it cannot be created through /register.)
 # Same phone numbers / names as DEMO_ACCOUNTS in src/services/data.ts (password demo123).
 DEMO_USERS = [
     {**_BASE, "role": "patient", "name": "Ezaz", "phone": "01711000001", "email": "ezaz@example.com",
-     "age": "34", "gender": "male", "bloodGroup": "B+", "emergencyContact": "01811234567"},
+     "age": "34", "gender": "male", "bloodGroup": "B+", "emergencyContact": "01811234567",
+     **DEMO_PATIENT_ADDRESS},
     {**_BASE, "role": "doctor", "name": "Dr. Karim", "phone": "01711000002", "email": "karim@example.com",
      "age": "41", "gender": "male", "bmdc": "A-48213", "departmentId": "medicine", "hospitalId": "dhaka-medicare",
      "degrees": "MBBS, FCPS (Medicine)", "fee": "800"},
@@ -509,6 +529,9 @@ def seed_users() -> int:
                 "createdAt": datetime.now(timezone.utc),
             })
             added += 1
+    # Accounts seeded before home addresses existed: give the demo patient theirs (only if they have none yet).
+    users.update_one({"_id": DEMO_USERS[0]["phone"], "profile.address": {"$in": [None, ""]}},
+                     {"$set": {f"profile.{k}": v for k, v in DEMO_PATIENT_ADDRESS.items()}})
     return added
 
 
