@@ -7,13 +7,16 @@ import os
 import urllib.request
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+
+from .ratelimit import client_ip, hit
 from pydantic import BaseModel
 
 log = logging.getLogger("transcribe")
 router = APIRouter(prefix="/v1/ai", tags=["ai"])
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+TRANSCRIBE_PER_MINUTE = 12  # per caller: voice notes are short, this only stops abuse of the AI quota
 MAX_AUDIO_BYTES = 3_000_000  # ~15 s of compressed speech is well under this
 ALLOWED_MIME = ("audio/",)
 PROMPT = {
@@ -29,7 +32,8 @@ class TranscribeIn(BaseModel):
 
 
 @router.post("/transcribe")
-def transcribe(body: TranscribeIn):
+def transcribe(body: TranscribeIn, request: Request):
+    hit(f"transcribe:{client_ip(request)}", TRANSCRIBE_PER_MINUTE)
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise HTTPException(503, "Transcription is not configured")

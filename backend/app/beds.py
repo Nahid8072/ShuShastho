@@ -12,10 +12,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from .accounts import optional_user
+from .accounts import current_user, optional_user
 from .catalog import HOSPITALS
+from .clinic import _hospital_for
 from .db import get_db
 
 router = APIRouter(prefix="/v1/beds", tags=["beds"])
@@ -151,11 +152,75 @@ def request_bed(body: BedRequestIn, authorization: str | None = Header(default=N
 
 
 @router.post("/requests/{request_id}/cancel")
-def cancel_bed(request_id: str):
+def cancel_bed(request_id: str, authorization: str | None = Header(default=None)):
+    """Give a held bed back. A hold made while signed in can only be cancelled by that same account; a hold made
+    signed out is cancelled with its (random, never listed) id, as the bed finder does."""
     db = get_db()
+    hold = db.bed_requests.find_one({"_id": request_id})
+    if hold is None or hold.get("status") != "held" or not _may_change(hold, authorization):
+        raise _err(404, "This bed hold is no longer active.", "hold_not_active")
     hold = db.bed_requests.find_one_and_update(
         {"_id": request_id, "status": "held"}, {"$set": {"status": "cancelled"}})
     if hold is None:
         raise _err(404, "This bed hold is no longer active.", "hold_not_active")
     db.bed_hospitals.update_one({"_id": hold["hospitalId"]}, {"$inc": {f"beds.{hold['bedType']}.available": 1}})
     return {"ok": True}
+
+
+def _may_change(doc: dict, authorization: str | None) -> bool:
+    if not doc.get("userId"):
+        return True
+    user = optional_user(authorization)
+    return user is not None and user["_id"] == doc["userId"]
+
+
+@router.get("/requests/mine")
+def my_bed_holds(authorization: str | None = Header(default=None)):
+    """The signed-in user's active bed holds (newest first)."""
+    user = current_user(authorization)
+    db = get_db()
+    _release_expired(db)
+    return [_request_out(d) for d in db.bed_requests.find({"userId": user["_id"], "status": "held"})
+            .sort("createdAt", -1)]
+
+
+# --------------------------- hospital admin: own beds ---------------------------
+
+class BedUpdateIn(BaseModel):
+    bedType: BedType
+    available: int = Field(ge=0, le=5000)
+    total: int | None = Field(default=None, ge=0, le=5000)
+
+
+def _admin_beds(user: dict) -> dict:
+    if user.get("role") != "hospitalAdmin":
+        raise _err(403, "Only a hospital admin can change bed figures.", "forbidden")
+    hospital_id = _hospital_for(user.get("profile", {}))
+    if hospital_id is None:
+        raise _err(409, "Your profile is not linked to a hospital yet.", "not_linked")
+    doc = get_db().bed_hospitals.find_one({"_id": hospital_id})
+    if doc is None:
+        raise _err(404, "Your hospital is not in the bed finder.", "hospital_not_found")
+    return doc
+
+
+@router.get("/mine")
+def my_hospital_beds(authorization: str | None = Header(default=None)):
+    """Hospital admin: their own hospital's bed figures."""
+    db = get_db()
+    _release_expired(db)
+    return _hospital_out(_admin_beds(current_user(authorization)))
+
+
+@router.put("/mine")
+def update_my_beds(body: BedUpdateIn, authorization: str | None = Header(default=None)):
+    """Hospital admin: set how many beds of one type are free (and optionally the total) at their own hospital."""
+    doc = _admin_beds(current_user(authorization))
+    current = doc.get("beds", {}).get(body.bedType, {"total": 0, "available": 0})
+    total = body.total if body.total is not None else current.get("total", 0)
+    if body.available > total:
+        raise _err(400, "Free beds cannot be more than the total.", "beds_over_total")
+    updated = get_db().bed_hospitals.find_one_and_update(
+        {"_id": doc["_id"]},
+        {"$set": {f"beds.{body.bedType}": {"total": total, "available": body.available}}}, return_document=True)
+    return _hospital_out(updated)

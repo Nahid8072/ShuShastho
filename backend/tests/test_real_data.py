@@ -156,7 +156,7 @@ def test_red_flag_alert_uses_the_signed_in_patient(client, monkeypatch):
     r = client.post("/v1/ai/agents/symptom-triage/messages", headers=patient,
                     json={"conversationId": "c2", "message": "I have chest pain", "language": "en"})
     assert r.status_code == 200 and r.json()["riskLevel"] == "emergency"
-    alerts = client.get("/v1/emergency/alerts").json()
+    alerts = client.get("/v1/emergency/alerts", headers=_login(client, "01711000003")).json()
     assert alerts[0]["patientName"] == "Jamal Uddin"
 
 

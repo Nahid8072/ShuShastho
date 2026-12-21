@@ -126,7 +126,7 @@ def test_urgent_case_without_ai_gets_a_fixed_reply_not_an_error(client, monkeypa
     assert r.status_code == 200
     assert r.json()["reply"] == triage.TEXT["bn"]["urgent"]
     assert r.json()["riskLevel"] == "high"
-    assert client.get("/v1/emergency/alerts").json() == []  # urgent is not an emergency alert
+    assert db.get_db().emergency_alerts.count_documents({}) == 0  # urgent is not an emergency alert
 
 
 def test_emergency_never_asks_the_ai(client, monkeypatch):

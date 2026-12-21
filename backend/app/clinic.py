@@ -138,6 +138,15 @@ def _require_doctor_access(user: dict, doctor_id: str):
         raise _err(403, "This doctor's queue belongs to another workplace", "not_your_doctor")
 
 
+def _staff_may_access(user: dict, doctor_id: str) -> bool:
+    """Staff may act on another person's appointment only for a doctor of their own workplace."""
+    try:
+        _require_doctor_access(user, doctor_id)
+    except HTTPException:
+        return False
+    return True
+
+
 # ------------------------------- appointments -------------------------------
 
 def _appointment_out(doc: dict) -> dict:
@@ -257,7 +266,7 @@ def cancel_appointment(appointment_id: str, authorization: str | None = Header(d
     user = current_user(authorization)
     db = get_db()
     doc = db.queue.find_one({"_id": appointment_id})
-    if doc is None or (doc.get("patientUserId") != user["_id"] and user.get("role") not in STAFF_ROLES):
+    if doc is None or (doc.get("patientUserId") != user["_id"] and not _staff_may_access(user, doc["doctorId"])):
         raise _err(404, "Appointment not found", "not_found")
     if doc.get("calledAt") or doc.get("visitDone"):
         raise _err(409, "The doctor has already called you. Please talk to the front desk.", "already_called")

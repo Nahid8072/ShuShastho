@@ -19,7 +19,7 @@ from pymongo import ReturnDocument
 from .accounts import current_user
 from .catalog import bookable_doctor
 from .clinic import (DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_doctor_access, _require_staff,
-                     _today, apply_priority)
+                     _today, _valid_date, _workplace, apply_priority)
 from .db import get_db
 
 router = APIRouter(prefix="/v1", tags=["care"])
@@ -660,6 +660,47 @@ def approve_hospital(hospital_id: str, authorization: str | None = Header(defaul
     if result.matched_count == 0:
         raise _err(404, "Hospital not found", "not_found")
     return admin_overview(authorization)
+
+
+# ------------------------------- daily report -------------------------------
+
+REPORT_ROLES = ("receptionist", "hospitalAdmin", "superAdmin")
+
+
+@router.get("/admin/daily-report")
+def daily_report(date: str | None = None, authorization: str | None = Header(default=None)):
+    """One day at a glance for the front desk / hospital admin (their hospital) or the super admin (everyone):
+    per doctor booked, waiting, seen, no-show, urgent and walk-ins, plus open emergency alerts and free beds."""
+    user = current_user(authorization)
+    if user.get("role") not in REPORT_ROLES:
+        raise _err(403, "Only the front desk and admins can see the daily report", "forbidden")
+    db = get_db()
+    day = _valid_date(date) if date else _today()
+    if user["role"] == "superAdmin":
+        hospital_id = None
+        doctor_ids = [d["_id"] for d in db.doctors.find().sort("_id", 1) if bookable_doctor(d)]
+    else:
+        place = _workplace(user)
+        hospital_id, doctor_ids = place["hospitalId"], place["doctorIds"]
+    rows = []
+    for doctor_id in doctor_ids:
+        queue = _queue(doctor_id, day, user)
+        items = queue["items"]
+        doctor = db.doctors.find_one({"_id": doctor_id}, {"name": 1}) or {}
+        count = lambda status: sum(1 for i in items if i["status"] == status)  # noqa: E731
+        rows.append({
+            "doctorId": doctor_id, "doctorName": doctor.get("name", _loc(doctor_id, doctor_id)),
+            "booked": len(items), "waiting": count("waiting"), "seen": count("done"), "serving": count("serving"),
+            "noShow": count("no_show"), "urgent": sum(1 for i in items if i["priority"]),
+            "walkIns": sum(1 for i in items if i["walkIn"]), "nowServing": queue["nowServing"],
+        })
+    totals = {k: sum(r[k] for r in rows) for k in ("booked", "waiting", "seen", "serving", "noShow", "urgent", "walkIns")}
+    beds = None
+    if hospital_id:
+        bed_doc = db.bed_hospitals.find_one({"_id": hospital_id}, {"beds": 1})
+        beds = bed_doc.get("beds") if bed_doc else None
+    return {"date": day, "hospitalId": hospital_id, "doctors": rows, "totals": totals,
+            "openAlerts": db.emergency_alerts.count_documents({"status": "open"}), "beds": beds}
 
 
 # ------------------------------------ seed ------------------------------------
