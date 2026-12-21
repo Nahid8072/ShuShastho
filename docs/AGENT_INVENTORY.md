@@ -95,3 +95,20 @@ Not agent tasks: OTP, register, login, reset-password, demo-login, change-passwo
 - New `GET /v1/beds/requests/mine` and `GET /v1/ambulances/requests/mine` (the signed-in user's active ones).
 - Transcribe: rate limited per caller (12/min, MongoDB counter in `app/ratelimit.py`). It stays usable signed
   out because the assistant's voice input works before login.
+
+## Final tool list per role (Steps 1-3)
+
+Read tools run at once; write tools (**bold**) only make a confirm card and run after the same user taps
+"হ্যাঁ, করো" (`POST /v1/agent/confirm/{id}`, 5-minute expiry, role checked again, idempotent). Every role also has
+`update_profile` (write) and `open_screen` (read). Feature flag: `AI_ACTIONS_ENABLED` (default on).
+
+- **Patient** (21): symptom_triage, search_doctors, get_slots, **book_serial**, **cancel_serial**, my_serials, queue_status, find_beds, **hold_bed**, **cancel_bed_hold**, find_ambulances, **request_ambulance**, **cancel_ambulance**, my_prescriptions, my_records, pharmacies_for_prescription, **reserve_medicine**, **recovery_checkin**, **share_report**
+- **Receptionist** (13): today_queue, **check_in**, **add_walk_in**, **call_next**, **mark_no_show**, **restore_patient**, **mark_urgent**, **clear_urgent**, queue_summary, alerts, **update_alert**
+- **Doctor** (11): **call_next**, **mark_urgent**, **clear_urgent**, my_queue, patient_summary, draft_prescription, **send_prescription**, **finish_visit**, **update_schedule**
+- **Pharmacist** (6): incoming_prescriptions, **reserve_stock**, **reject_order**, **mark_ready**
+- **Hospital admin** (11): today_queue, alerts, **update_alert**, pending_staff, **approve_staff**, **reject_staff**, my_beds, **update_beds**, daily_report
+- **Super admin** (11): alerts, **update_alert**, pending_staff, **approve_staff**, **reject_staff**, daily_report, system_summary, approvals, **approve_hospital**
+
+Not done by the agent (dropped on purpose): pharmacy low-stock alerts and the doctor's documents toggle (no backend
+endpoint); bed or ambulance holds made by the agent are not shown in the app's local "active hold" banner.
+Red-flag rules (999 first, no model, no tools) apply to patients only, so a doctor's dictation is never blocked.

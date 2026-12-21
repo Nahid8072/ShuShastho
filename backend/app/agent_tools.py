@@ -199,7 +199,7 @@ def _doctor_brief(doc: dict) -> dict:
     chamber = (doc.get("chambers") or [{}])[0]
     return {"doctorId": doc["_id"], "name": doc["name"], "specialty": doc.get("specialty"),
             "hospitalId": doc.get("hospitalId"), "hospital": _hospital_name(doc.get("hospitalId", "")),
-            "fee": doc.get("fee"), "rating": doc.get("rating"), "times": doc.get("slotTimes", []),
+            "fee": doc.get("fee"), "rating": doc.get("rating"), "usualTimes": doc.get("slotTimes", []),
             "days": chamber.get("days"), "room": chamber.get("room")}
 
 
@@ -697,8 +697,11 @@ def t_today_queue(ctx: Ctx, a: dict) -> dict:
     queues = []
     for d in ids[:6]:
         q = _queue(ctx, d, _day(a["date"]) if a.get("date") else None)
+        rows = [_row_brief(r) for r in q["items"]]
+        # Counted here so the model never has to count rows itself (it miscounts, e.g. adds the one being seen).
+        counts = {status: sum(1 for r in rows if r["status"] == status) for status in sorted({r["status"] for r in rows})}
         queues.append({"doctorId": d, "doctor": _doctor_names([d])[0]["name"], "nowServing": q["nowServing"],
-                       "patients": [_row_brief(r) for r in q["items"]]})
+                       "counts": {"total": len(rows), **counts}, "patients": rows})
     route = {"doctor": "/(doctor)", "receptionist": "/(receptionist)"}.get(ctx.role, "/(hospital-admin)")
     return _result({"queues": queues}, {"type": "queue_list", "queues": queues, "route": route})
 
@@ -1124,7 +1127,8 @@ TOOLS: list[Tool] = [
          "Use the department to suggest which specialist to see. Never diagnose or name a medicine.",
          "উপসর্গ থেকে কোন বিভাগের ডাক্তার দেখাবেন তা বের করে", obj({"symptoms": s("The symptoms in the user's words")}, ["symptoms"]),
          PATIENT, "read", t_symptom_triage),
-    Tool("search_doctors", "Find bookable doctors by name, department or hospital. Returns doctorId, fee, times.",
+    Tool("search_doctors", "Find bookable doctors by name, department or hospital. Returns doctorId, fee and usual visiting times "
+         "(not whether they are free: call get_slots for that).",
          "নাম, বিভাগ বা হাসপাতাল দিয়ে ডাক্তার খোঁজে",
          obj({"query": s("Doctor name or words, e.g. 'Karim'"), "departmentId": s("Department", DEPT_IDS),
               "hospitalId": s("Hospital id")}), PATIENT, "read", t_search_doctors, screen="/(tabs)/doctors"),
