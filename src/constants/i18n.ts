@@ -342,6 +342,9 @@ export const messages = {
     // Serials / live queue
     serialsSubtitle: 'Appointment status and queue updates',
     queueLive: 'LIVE QUEUE',
+    queueUpcoming: 'UPCOMING SERIAL',
+    queueNotStarted: 'The queue for {day} has not started yet. The live queue will show here on that day.',
+    queueStartsOn: 'Queue starts {day}',
     yourSerial: 'YOUR SERIAL',
     nowServing: 'Now serving',
     ahead: 'Ahead',
@@ -1158,6 +1161,9 @@ export const messages = {
 
     serialsSubtitle: 'অ্যাপয়েন্টমেন্টের অবস্থা ও সিরিয়ালের আপডেট',
     queueLive: 'লাইভ সিরিয়াল',
+    queueUpcoming: 'আসন্ন সিরিয়াল',
+    queueNotStarted: '{day}-এর সিরিয়াল এখনো শুরু হয়নি। সেদিন এখানে লাইভ সিরিয়াল দেখা যাবে।',
+    queueStartsOn: 'সিরিয়াল শুরু {day}',
     yourSerial: 'আপনার সিরিয়াল',
     nowServing: 'এখন চলছে',
     ahead: 'সামনে',

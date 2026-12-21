@@ -58,7 +58,7 @@ def test_reset_gives_the_starting_state(client):
     # Only the demo patient's seeded prescription and lab reports are back; the catalog is back.
     assert [d["_id"] for d in database.prescriptions.find()] == ["rx-demo-1"]
     assert client.get("/v1/records/mine", headers=rahim).json()["reports"] != []
-    assert len(client.get("/v1/doctors").json()) == 17
+    assert len(client.get("/v1/doctors").json()) == 20
 
     # Accounts and their sessions survive; chats are kept without --chats.
     assert client.get("/v1/users/me", headers=new_patient).status_code == 200

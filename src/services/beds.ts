@@ -16,7 +16,7 @@ import { CATALOG_HOSPITALS, type BedType, type Hospital, type HospitalBeds } fro
  * Emergency bed finder data: free general beds, cabins, ICU, CCU and NICU at Dhaka hospitals.
  * - Backend configured: GET /v1/beds (MongoDB `bed_hospitals`), and bed holds via POST /v1/beds/requests.
  * - Demo mode (or no backend): the mock list below; holds only change the numbers on this device.
- * All hospital names and figures are fictional demo data.
+ * All bed figures are fictional demo data; so are all hospital names except BIRDEM (real, see mock.ts).
  */
 export type BedHospital = Omit<Hospital, 'beds'> & { beds: HospitalBeds };
 export type BedHold = ApiBedRequest;
