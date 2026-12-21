@@ -62,7 +62,7 @@ export default function PendingApprovalScreen() {
     <AppScreen
       header={<ScreenHeader title={L('apTitle')} extra={profile.name} />}
       contentStyle={styles.content}
-      footer={<StaffFooter />}
+      footer={<StaffFooter assistant={false} />}
     >
       <KanthaCard style={styles.status}>
         <View style={[styles.badge, rejected && styles.badgeRejected]}>

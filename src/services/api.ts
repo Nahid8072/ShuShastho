@@ -335,6 +335,8 @@ export type ChatMessageRecord = {
   requiresUrgentCare?: boolean;
   specialty?: string;
   department?: string;
+  /** Agent chats: the tool-result cards shown with this reply. */
+  cards?: ({ type: string } & Record<string, unknown>)[];
 };
 export type ChatSummary = { id: string; title: string; updatedAt: string };
 export type ChatRecord = ChatSummary & { messages: ChatMessageRecord[] };

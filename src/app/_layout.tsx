@@ -47,10 +47,13 @@ function AppStack() {
         <Stack.Protected guard={pending} redirectTo="/splash">
           <Stack.Screen name="(pending)" />
         </Stack.Protected>
+        {/* The AI agent works for every approved role (it only offers that role's own tasks). Fades in: the Home AI
+            banner grows to full screen and dissolves into the chat. */}
+        <Stack.Protected guard={Boolean(role)} redirectTo="/splash">
+          <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
+        </Stack.Protected>
         <Stack.Protected guard={patient} redirectTo="/splash">
           <Stack.Screen name="(tabs)" />
-          {/* Fades in: the Home AI banner grows to full screen and dissolves into the chat. */}
-          <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
           <Stack.Screen name="booking" />
           <Stack.Screen name="new-serial" />
           <Stack.Screen name="emergency" />
