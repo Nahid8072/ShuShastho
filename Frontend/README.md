@@ -63,3 +63,8 @@ The API client for future backend integration is in `src/services/api.ts`.
 - Keep route screens in `src/app/`; put reusable components and utilities outside that directory.
 - This is a frontend demo. Availability, queue details, prices, and other demo content come from local mock data.
 - AI symptom guidance is not a substitute for professional medical advice. Red-flag symptoms should show the emergency call action without delay.
+Backend:
+cd D:\ShuShastho\backend
+.venv\Scripts\activate
+pip install --no-cache-dir -r requirements-dev.txt
+python -X utf8 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
