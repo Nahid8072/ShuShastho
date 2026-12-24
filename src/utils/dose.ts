@@ -29,7 +29,7 @@ export function doseCode(dose: Dose): Localized {
 }
 
 /**
- * The one-line schedule shown wherever a medicine is listed (home reminders, pharmacist):
+ * The one-line schedule shown wherever a medicine is listed (home reminders, prescription):
  * "Morning · Night · After meal · 5 days". Must match `_schedule()` in backend/app/care.py.
  */
 export function scheduleText(dose: Dose | null, days: number, note: Localized | null): Localized {

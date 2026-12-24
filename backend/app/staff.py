@@ -1,4 +1,4 @@
-"""Staff approvals: people who signed up as doctor / front desk / pharmacist / hospital admin start "pending".
+"""Staff approvals: people who signed up as doctor / front desk / hospital admin start "pending".
 
 - Super admin: sees and decides every pending staff account.
 - Hospital admin: sees and decides doctors and front desk of their own hospital only.
@@ -16,7 +16,7 @@ from .db import get_db
 
 router = APIRouter(prefix="/v1/admin/staff", tags=["admin"])
 
-STAFF_ROLES = ("doctor", "receptionist", "pharmacist", "hospitalAdmin")
+STAFF_ROLES = ("doctor", "receptionist", "hospitalAdmin")
 # Roles a hospital admin may approve, and only for their own hospital.
 HOSPITAL_SCOPED = ("doctor", "receptionist")
 

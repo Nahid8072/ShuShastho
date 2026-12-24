@@ -3,7 +3,7 @@
 new patient books -> the row is saved with their own account, a real doctor id and a server serial ->
 the front desk and the doctor read it from the queue of *their* doctor (GET /v1/users/me/workplace) ->
 the doctor calls next and sends the e-prescription -> the patient sees it in Records ->
-the patient reserves it at a pharmacy -> that pharmacy's pharmacist sees, accepts and marks it ready.
+the patient reserves it at a pharmacy for pickup.
 """
 import mongomock
 import pytest
@@ -61,9 +61,7 @@ def test_staff_read_the_queue_of_their_own_doctor(client):
         row = next(i for i in queue["items"] if i["appointmentId"] == appointment_id)
         assert row["patientName"]["en"] == "Jamal Ali" and row["serialNumber"] == 17
 
-    # The pharmacist has no queue; the patient only sees their own row of the same queue.
-    pharmacist = _login(client, "01711000004")
-    assert client.get("/v1/users/me/workplace", headers=pharmacist).json()["doctorIds"] == []
+    # The patient only sees their own row of the same queue.
     own = client.get(f"/v1/queue/{FARHANA}", params={"date": day}, headers=patient).json()["items"]
     assert [i["appointmentId"] for i in own] == [appointment_id]
 
@@ -105,18 +103,10 @@ def test_prescription_reaches_records_and_the_pharmacy(client):
     assert order.status_code == 201, order.text
     order_id = order.json()["id"]
 
-    pharmacist = _login(client, "01711000004")
-    inbox = client.get("/v1/pharmacy/orders", headers=pharmacist).json()
-    assert [o["id"] for o in inbox["orders"]] == [order_id]
-    assert inbox["orders"][0]["patientName"]["en"] == "Jamal Ali"
-    accepted = client.post(f"/v1/pharmacy-orders/{order_id}/respond", headers=pharmacist, json={"status": "accepted"})
-    assert accepted.status_code == 200 and accepted.json()["status"] == "accepted"
-    ready = client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=pharmacist)
-    assert ready.status_code == 200 and ready.json()["status"] == "ready"
-
-    # The patient sees the order status in their records.
+    # The patient sees the reservation in their records.
     orders = client.get("/v1/records/mine", headers=patient).json()["orders"]
-    assert orders[0]["id"] == order_id and orders[0]["status"] == "ready"
+    assert orders[0]["id"] == order_id and orders[0]["status"] == "requested"
+    assert orders[0]["patientName"]["en"] == "Jamal Ali"
 
 
 def test_role_switcher_session_reads_only_that_account(client):

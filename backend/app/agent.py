@@ -47,7 +47,7 @@ HISTORY_ENTRIES = 30
 SECRET_KEYS = ("password", "token", "secret", "otp", "code", "authorization")
 
 ROLE_LABEL = {"patient": "patient", "receptionist": "front desk (receptionist)", "doctor": "doctor",
-              "pharmacist": "pharmacist", "hospitalAdmin": "hospital admin", "superAdmin": "platform super admin"}
+              "hospitalAdmin": "hospital admin", "superAdmin": "platform super admin"}
 ROLE_GUIDE = {
     "patient": "Typical tasks: describe symptoms and find the right doctor, book / cancel a serial, live queue position, "
                "emergency beds and ambulances, prescriptions and reserving medicines, lab reports, recovery check-in, profile.\n"
@@ -60,7 +60,6 @@ ROLE_GUIDE = {
     "doctor": "Typical tasks: my queue, call next, a patient's pre-visit summary, prescription from your dictation "
               "(draft_prescription, then at once send_prescription with its draftId, so the doctor sees the draft on a confirm "
               "card; it is sent only when they tap it), finish a visit, visiting hours.",
-    "pharmacist": "Typical tasks: incoming prescriptions/orders, accept (reserve stock) in full or in part, reject, mark ready.",
     "hospitalAdmin": "Typical tasks: staff waiting for approval (approve / reject), bed figures, emergency alerts, daily report.",
     "superAdmin": "Typical tasks: platform summary, approvals (hospitals and staff), daily report.",
 }

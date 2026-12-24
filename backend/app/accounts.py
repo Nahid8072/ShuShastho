@@ -26,7 +26,7 @@ from . import otp, sms
 from .catalog import ensure_doctor_for_user
 from .db import get_db
 
-Role = Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin"]
+Role = Literal["patient", "doctor", "receptionist", "hospitalAdmin"]
 Gender = Literal["female", "male", "other", ""]
 
 DEMO_PASSWORD = "demo123"
@@ -89,7 +89,7 @@ class ProfileFields(BaseModel):
     hospitalId: str = ""
     degrees: str = ""
     fee: str = ""
-    # receptionist / pharmacist / hospital admin
+    # receptionist / hospital admin
     organization: str = ""
     staffId: str = ""
     designation: str = ""
@@ -244,7 +244,7 @@ def ensure_indexes():
 
 # ------------------------------- auth routes -------------------------------
 
-STAFF_SIGNUP_ROLES = ("doctor", "receptionist", "pharmacist", "hospitalAdmin")
+STAFF_SIGNUP_ROLES = ("doctor", "receptionist", "hospitalAdmin")
 
 
 def _otp_error(error: otp.OtpError) -> HTTPException:
@@ -369,7 +369,7 @@ def register(body: SignupIn):
 
 @admin_router.post("/admin/staff", status_code=201)
 def create_staff(body: RegisterIn, authorization: str | None = Header(default=None)):
-    """Super admin: create a doctor / front desk / pharmacist / hospital admin account."""
+    """Super admin: create a doctor / front desk / hospital admin account."""
     if current_user(authorization).get("role") != "superAdmin":
         raise _err(403, "Only the super admin can create staff accounts", "forbidden")
     if body.profile.role not in STAFF_SIGNUP_ROLES:
@@ -463,9 +463,9 @@ def update_me(body: ProfilePatch, authorization: str | None = Header(default=Non
     if other:
         raise _err(409, "An account with this email already exists", "email_taken")
     profile = {**user["profile"], **changes, "email": email}
-    # The workplace decides whose patients a staff member sees, so moving to another hospital or pharmacy
+    # The workplace decides whose patients a staff member sees, so moving to another hospital
     # needs a fresh approval (the new hospital's admin or the super admin).
-    if user["role"] in ("doctor", "receptionist", "pharmacist", "hospitalAdmin") and any(
+    if user["role"] in STAFF_SIGNUP_ROLES and any(
             profile.get(k, "") != user["profile"].get(k, "") for k in ("hospitalId", "organization")):
         profile["approval"] = "pending"
     get_db().users.update_one({"_id": user["_id"]}, {"$set": {"profile": profile, "emailLower": email.lower() or None}})
@@ -506,8 +506,6 @@ DEMO_USERS = [
      "degrees": "MBBS, FCPS (Medicine)", "fee": "800"},
     {**_BASE, "role": "receptionist", "name": "Mokhles", "phone": "01711000003", "age": "29", "gender": "male",
      "organization": HOSPITAL, "hospitalId": "dhaka-medicare", "staffId": "DMH-R-014"},
-    {**_BASE, "role": "pharmacist", "name": "Shafiqul Islam", "phone": "01711000004", "age": "36", "gender": "male",
-     "organization": "Rahman Pharmacy, Dhanmondi", "pharmacyId": "rahman", "staffId": "RP-007"},
     {**_BASE, "role": "hospitalAdmin", "name": "Habibur Rahman", "phone": "01711000005", "age": "45", "gender": "male",
      "organization": HOSPITAL, "hospitalId": "dhaka-medicare", "designation": "Hospital Manager"},
     {**_BASE, "role": "superAdmin", "name": "Nusrat Jahan", "phone": "01711000006", "email": "nusrat@example.com",

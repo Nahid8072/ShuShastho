@@ -28,12 +28,11 @@ from .departments import detect
 from .redflags import classify
 from .schemas import AppointmentIn, PatientIn
 
-ROLES = ("patient", "receptionist", "doctor", "pharmacist", "hospitalAdmin", "superAdmin")
+ROLES = ("patient", "receptionist", "doctor", "hospitalAdmin", "superAdmin")
 ALL = ROLES
 PATIENT = ("patient",)
 DESK = ("receptionist",)
 DOCTOR = ("doctor",)
-PHARMACIST = ("pharmacist",)
 H_ADMIN = ("hospitalAdmin",)
 SUPER = ("superAdmin",)
 QUEUE_ROLES = ("receptionist", "doctor", "hospitalAdmin")
@@ -615,7 +614,6 @@ SCREENS: dict[str, dict[str, dict]] = {
                      "/(receptionist)/walk-in": _both("Add walk-in", "ওয়াক-ইন যোগ")},
     "doctor": {"/(doctor)": _both("Today's patients", "আজকের রোগী"), "/(doctor)/consult": _both("Consultation", "পরামর্শ"),
                "/(doctor)/schedule": _both("Visiting hours", "ভিজিটিং সময়")},
-    "pharmacist": {"/(pharmacist)": _both("Pharmacy orders", "ফার্মেসি অর্ডার")},
     "hospitalAdmin": {"/(hospital-admin)": _both("Hospital dashboard", "হাসপাতাল ড্যাশবোর্ড")},
     "superAdmin": {"/(super-admin)": _both("Platform dashboard", "প্ল্যাটফর্ম ড্যাশবোর্ড")},
 }
@@ -964,71 +962,6 @@ def r_update_schedule(ctx: Ctx, a: dict) -> dict:
     return _result({"slotTimes": out.get("slotTimes"), "fee": out.get("fee")}, {"type": "schedule", "route": "/(doctor)/schedule"})
 
 
-# ----------------------------------- pharmacist -----------------------------------
-
-def _orders(ctx: Ctx) -> dict:
-    return _call(care.pharmacy_orders, authorization=ctx.authorization)
-
-
-def t_incoming_prescriptions(ctx: Ctx, a: dict) -> dict:
-    inbox = _orders(ctx)
-    open_ = [o for o in inbox["orders"] if a.get("includeDone") or o["status"] in ("requested", "accepted", "partial")]
-    items = [{"orderId": o["id"], "patientName": o["patientName"], "status": o["status"], "price": o["price"],
-              "medicines": [{"id": m["id"], "name": m["name"]} for m in o.get("medicines", [])],
-              "missing": o.get("unavailableMedicineIds"), "createdAt": o["createdAt"]} for o in open_[:10]]
-    return _result({"pharmacy": inbox["pharmacy"], "orders": items}, {"type": "orders", "items": items, "route": "/(pharmacist)"})
-
-
-def _order(ctx: Ctx, a: dict, statuses: tuple) -> dict:
-    orders = [o for o in _orders(ctx)["orders"] if o["status"] in statuses]
-    order = next((o for o in orders if o["id"] == a.get("orderId")), None) or (orders[0] if len(orders) == 1 and not a.get("orderId") else None)
-    if order is None:
-        raise ToolError("Order not found: call incoming_prescriptions", "অর্ডার পাওয়া যায়নি", "not_found")
-    return order
-
-
-def p_reserve_stock(ctx: Ctx, a: dict) -> dict:
-    order = _order(ctx, a, ("requested",))
-    meds = order.get("medicines", [])
-    missing = []
-    for want in a.get("unavailable") or []:
-        hit_ = next((m for m in meds if m["id"] == want or _fuzzy_in(str(want), _loc(m["name"]) + " " + _loc(m["name"], "bn"))), None)
-        if hit_ and hit_["id"] not in missing:
-            missing.append(hit_["id"])
-    status = "partial" if missing else "accepted"
-    names = [_loc(m["name"]) for m in meds if m["id"] in missing]
-    en = f"Accept the order for {_loc(order['patientName'])}" + (f" without {', '.join(names)}." if names else " in full.")
-    bn = f"{_loc(order['patientName'], 'bn')}-এর অর্ডার গ্রহণ করবেন" + (f" ({', '.join(names)} ছাড়া)।" if names else " (সব ওষুধসহ)।")
-    return _pending({"orderId": order["id"], "status": status, "unavailableIds": missing}, en, bn,
-                    {"type": "order", "id": order["id"], "patientName": order["patientName"], "status": status})
-
-
-def r_reserve_stock(ctx: Ctx, a: dict) -> dict:
-    out = _call(care.respond_order, a["orderId"], care.RespondIn(status=a["status"], unavailableIds=a["unavailableIds"]),
-                authorization=ctx.authorization)
-    data = {k: out.get(k) for k in ("id", "status", "price", "unavailableMedicineIds")}
-    return _result(data, {"type": "order", **data, "route": "/(pharmacist)"})
-
-
-def p_reject_order(ctx: Ctx, a: dict) -> dict:
-    order = _order(ctx, a, ("requested",))
-    return _pending({"orderId": order["id"], "status": "rejected", "unavailableIds": []},
-                    f"Reject the order for {_loc(order['patientName'])}.",
-                    f"{_loc(order['patientName'], 'bn')}-এর অর্ডার বাতিল (reject) করবেন।", None)
-
-
-def p_mark_ready(ctx: Ctx, a: dict) -> dict:
-    order = _order(ctx, a, ("accepted", "partial"))
-    return _pending({"orderId": order["id"]}, f"Mark the order for {_loc(order['patientName'])} as ready for pickup.",
-                    f"{_loc(order['patientName'], 'bn')}-এর অর্ডার প্রস্তুত (ready) করবেন।", None)
-
-
-def r_mark_ready(ctx: Ctx, a: dict) -> dict:
-    out = _call(care.order_ready, a["orderId"], authorization=ctx.authorization)
-    return _result({"id": out["id"], "status": out["status"]}, {"type": "order", "id": out["id"], "status": out["status"],
-                                                                 "patientName": out["patientName"], "route": "/(pharmacist)"})
-
-
 # ---------------------------------- admins ----------------------------------
 
 def t_pending_staff(ctx: Ctx, a: dict) -> dict:
@@ -1240,17 +1173,6 @@ TOOLS: list[Tool] = [
          obj({"weekdays": {"type": "array", "items": i("0=Sun ... 6=Sat")}, "slotTimes": {"type": "array", "items": s("HH:MM")},
               "fee": i("Fee in taka")}, ["weekdays", "slotTimes"]), DOCTOR, "write", r_update_schedule, p_update_schedule,
          "/(doctor)/schedule"),
-    # pharmacist
-    Tool("incoming_prescriptions", "Medicine orders sent to the pharmacist's own pharmacy.", "আসা প্রেসক্রিপশন/অর্ডার",
-         obj({"includeDone": {"type": "boolean", "description": "Also finished ones"}}), PHARMACIST, "read",
-         t_incoming_prescriptions, screen="/(pharmacist)"),
-    Tool("reserve_stock", "Accept an order (in full, or without the medicines that are not available) (after confirmation).",
-         "অর্ডার গ্রহণ ও স্টক রিজার্ভ", obj({"orderId": s("Order id"), "unavailable": {"type": "array", "items": s("Medicine not available")}}),
-         PHARMACIST, "write", r_reserve_stock, p_reserve_stock, "/(pharmacist)"),
-    Tool("reject_order", "Reject an order (after confirmation).", "অর্ডার প্রত্যাখ্যান", obj({"orderId": s("Order id")}),
-         PHARMACIST, "write", r_reserve_stock, p_reject_order, "/(pharmacist)"),
-    Tool("mark_ready", "Mark an accepted order ready for pickup (after confirmation).", "অর্ডার প্রস্তুত",
-         obj({"orderId": s("Order id")}), PHARMACIST, "write", r_mark_ready, p_mark_ready, "/(pharmacist)"),
     # hospital admin
     Tool("pending_staff", "Staff sign-ups waiting for this admin's approval.", "অনুমোদনের অপেক্ষায় স্টাফ", obj(),
          ADMINS, "read", t_pending_staff),

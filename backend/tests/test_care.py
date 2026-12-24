@@ -63,7 +63,7 @@ def test_only_the_appointments_doctor_can_prescribe(client):
                        json={**body, "medicineIds": ["not-a-medicine"]}).status_code == 400
 
 
-def test_pharmacy_stock_and_order_flow(client):
+def test_pharmacy_stock_and_reservation(client):
     patient, _, rx = _patient_with_rx(client)
     options = {o["id"]: o for o in client.get(f"/v1/prescriptions/{rx['id']}/pharmacies", headers=patient).json()}
     assert options["hospital"]["price"] == 285 and options["hospital"]["inStock"] == 3
@@ -74,27 +74,14 @@ def test_pharmacy_stock_and_order_flow(client):
     assert order.status_code == 201, order.text
     order_id = order.json()["id"]
 
-    # The demo pharmacist works at Rahman Pharmacy (from their organization).
-    pharmacist = _login(client, "01711000004")
-    inbox = client.get("/v1/pharmacy/orders", headers=pharmacist).json()
-    assert inbox["pharmacy"]["id"] == "rahman"
-    assert [o["id"] for o in inbox["orders"]] == [order_id]
-    assert inbox["orders"][0]["patientName"]["en"] == "Jamal Ali"
-
-    # Not ready before it is accepted; a partial answer recomputes the price.
-    assert client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=pharmacist).status_code == 409
-    answered = client.post(f"/v1/pharmacy-orders/{order_id}/respond", headers=pharmacist,
-                           json={"status": "partial", "unavailableIds": ["cetirizine"]}).json()
-    assert answered["status"] == "partial" and answered["price"] == 190
-    assert client.post(f"/v1/pharmacy-orders/{order_id}/respond", headers=pharmacist,
-                       json={"status": "accepted"}).status_code == 409
-    assert client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=pharmacist).json()["status"] == "ready"
+    assert order.json()["status"] == "requested" and order.json()["pharmacyName"]["en"]
 
     records = client.get("/v1/records/mine", headers=patient).json()
-    assert records["orders"][0]["status"] == "ready"
-    # Once a pharmacy is preparing it, the patient cannot reserve it elsewhere.
-    again = client.post("/v1/pharmacy-orders", headers=patient, json={"prescriptionId": rx["id"], "pharmacyId": "seba"})
-    assert again.status_code == 409
+    assert [o["id"] for o in records["orders"]] == [order_id]
+    assert records["orders"][0]["patientName"]["en"] == "Jamal Ali"
+    # The pharmacist endpoints are gone with the role.
+    assert client.get("/v1/pharmacy/orders", headers=patient).status_code in (404, 405)
+    assert client.post(f"/v1/pharmacy-orders/{order_id}/ready", headers=patient).status_code in (404, 405)
 
 
 def test_a_new_request_replaces_a_waiting_one(client):
@@ -103,7 +90,6 @@ def test_a_new_request_replaces_a_waiting_one(client):
     client.post("/v1/pharmacy-orders", headers=patient, json={"prescriptionId": rx["id"], "pharmacyId": "hospital"})
     orders = client.get("/v1/records/mine", headers=patient).json()["orders"]
     assert [o["pharmacyId"] for o in orders] == ["hospital"]
-    assert client.get("/v1/pharmacy/orders", headers=_login(client, "01711000004")).json()["orders"] == []
 
 
 def test_checkin_is_saved_with_red_flag(client):

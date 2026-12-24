@@ -36,7 +36,6 @@ export const DEMO = {
 export const DEMO_STAFF = {
   doctor: { en: 'Dr. Karim', bn: 'ডা. করিম' } satisfies Localized,
   receptionist: { en: 'Mokhles', bn: 'মোখলেস' } satisfies Localized,
-  pharmacist: { en: 'Shafiqul Islam', bn: 'শফিকুল ইসলাম' } satisfies Localized,
   hospitalAdmin: { en: 'Habibur Rahman', bn: 'হাবিবুর রহমান' } satisfies Localized,
   superAdmin: { en: 'Nusrat Jahan', bn: 'নুসরাত জাহান' } satisfies Localized,
   /** Number prefilled on the login screen so the demo can proceed with one tap. */

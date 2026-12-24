@@ -15,8 +15,7 @@ from app.seed import seed
 
 from test_real_data import _book, _login, _register, _staff
 
-DESK, DOCTOR, PHARMACIST, ADMIN, SUPER, PATIENT = ("01711000003", "01711000002", "01711000004", "01711000005",
-                                                   "01711000006", "01711000001")
+DESK, DOCTOR, ADMIN, SUPER, PATIENT = ("01711000003", "01711000002", "01711000005", "01711000006", "01711000001")
 
 
 @pytest.fixture
@@ -32,7 +31,7 @@ def test_alerts_are_for_front_desk_and_admins_only(client):
     assert created.status_code == 201  # SOS never needs a sign-in
     alert_id = created.json()["id"]
     assert client.get("/v1/emergency/alerts").status_code == 401
-    for phone in (PATIENT, DOCTOR, PHARMACIST):
+    for phone in (PATIENT, DOCTOR):
         assert client.get("/v1/emergency/alerts", headers=_login(client, phone)).status_code == 403
         r = client.patch(f"/v1/emergency/alerts/{alert_id}", json={"status": "resolved"}, headers=_login(client, phone))
         assert r.status_code == 403

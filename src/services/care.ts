@@ -122,8 +122,6 @@ export type LabReport = {
 
 export type Records = { prescriptions: Prescription[]; orders: PharmacyOrder[]; checkins: CheckIn[]; reports: LabReport[] };
 
-export type PharmacyInbox = { pharmacy: { id: string; name: Localized } | null; orders: PharmacyOrder[] };
-
 export type AdminHospital = { id: string; name: Localized; approved: boolean; doctors: number; patientsToday: number };
 export type AdminOverview = {
   totals: { hospitals: number; doctors: number; patients: number; aiChatsToday: number };
@@ -220,18 +218,6 @@ function demoOption(pharmacy: (typeof demoPharmacies)[number], medicines: Medici
     total: medicines.length,
     missing: medicines.filter((m) => !(m.id in pharmacy.stock)).map((m) => m.id),
   };
-}
-
-function demoOrder(id: string): PharmacyOrder {
-  const order = local.orders.find((o) => o.id === id);
-  if (!order) throw new ApiError('Order not found', 'http', 404);
-  return order;
-}
-
-function updateDemoOrder(id: string, changes: Partial<PharmacyOrder>): PharmacyOrder {
-  const next = { ...demoOrder(id), ...changes, updatedAt: now() };
-  local.orders = local.orders.map((o) => (o.id === id ? next : o));
-  return next;
 }
 
 /** Pure demo: the patient's live-queue card marks the visit done ("Start consultation" button). */
@@ -436,48 +422,6 @@ export async function fetchNotifications(): Promise<QueueNotice[]> {
 export async function markNotificationRead(id: string): Promise<void> {
   await apiRequest(`/v1/notifications/${enc(id)}/read`, json('POST'), isRecord);
   changed(undefined);
-}
-
-/* --------------------------------- pharmacist --------------------------------- */
-
-export async function fetchPharmacyInbox(): Promise<PharmacyInbox> {
-  if (!isBackendConfigured()) {
-    const first = local.orders[0];
-    return { pharmacy: first ? { id: first.pharmacyId, name: first.pharmacyName } : null, orders: [...local.orders] };
-  }
-  return apiRequest('/v1/pharmacy/orders', json('GET'), hasArray<PharmacyInbox>('orders'));
-}
-
-export async function respondOrder(
-  id: string,
-  status: 'accepted' | 'partial' | 'rejected',
-  unavailableIds: string[] = [],
-): Promise<PharmacyOrder> {
-  if (!isBackendConfigured()) {
-    const order = demoOrder(id);
-    if (order.status !== 'requested') throw new ApiError('This order was already answered', 'http', 409);
-    const ids = order.medicines.map((m) => m.id);
-    let next = status;
-    let unavailable = status === 'partial' ? unavailableIds.filter((i) => ids.includes(i)) : [];
-    if (next === 'partial' && unavailable.length === 0) next = 'accepted';
-    if (next === 'partial' && unavailable.length === ids.length) next = 'rejected';
-    if (next !== 'partial') unavailable = [];
-    const stock = demoPharmacies.find((p) => p.id === order.pharmacyId)?.stock ?? {};
-    const price = ids.filter((i) => !unavailable.includes(i)).reduce((sum, i) => sum + (stock[i] ?? 0), 0);
-    return changed(updateDemoOrder(id, { status: next, unavailableMedicineIds: unavailable, price }));
-  }
-  return changed(await apiRequest(`/v1/pharmacy-orders/${enc(id)}/respond`, json('POST', { status, unavailableIds }), hasId<PharmacyOrder>));
-}
-
-export async function markOrderReady(id: string): Promise<PharmacyOrder> {
-  if (!isBackendConfigured()) {
-    const order = demoOrder(id);
-    if (order.status !== 'accepted' && order.status !== 'partial') {
-      throw new ApiError('Only an accepted order can be marked ready', 'http', 409);
-    }
-    return changed(updateDemoOrder(id, { status: 'ready' }));
-  }
-  return changed(await apiRequest(`/v1/pharmacy-orders/${enc(id)}/ready`, json('POST'), hasId<PharmacyOrder>));
 }
 
 /* -------------------------------- super admin -------------------------------- */

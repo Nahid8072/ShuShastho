@@ -1,4 +1,4 @@
-"""Make the six demo logins real, approved MongoDB accounts, linked to real records, so judges can log in on the
+"""Make the five demo logins real, approved MongoDB accounts, linked to real records, so judges can log in on the
 live site with the demo password (the login screen shows no hint: give judges the phones and password).
 
     cd backend
@@ -7,7 +7,7 @@ live site with the demo password (the login screen shows no hint: give judges th
     python -X utf8 scripts/seed_demo_users.py --keep-passwords   # apply, but leave changed passwords alone
 
 Accounts (fictional people, from app.accounts.DEMO_USERS, the list server start-up also seeds):
-    01711000001 patient · 01711000002 doctor · 01711000003 receptionist · 01711000004 pharmacist
+    01711000001 patient · 01711000002 doctor · 01711000003 receptionist
     01711000005 hospitalAdmin · 01711000006 superAdmin
 They log in like any account (phone as 01711000001, +8801711000001 or 8801711000001, or email, plus password):
 same "users" document shape and the same scrypt hashing as sign-up (app.accounts.hash_password).
@@ -16,8 +16,8 @@ What it makes sure of (idempotent: matched by phone; a second run changes nothin
 - Each account exists with its role, fictional name and approval "approved"; the password is the demo password
   (unless --keep-passwords). Other profile edits are left as they are.
 - Doctor -> doctor "doctor-farhana" (bookable: chamber + visiting times) at hospital "dhaka-medicare", department
-  "medicine". Receptionist and hospital admin -> hospitalId "dhaka-medicare". Pharmacist -> pharmacy "rahman".
-  Any of these records that is missing is created from the fictional seed catalog (app.catalog, app.care).
+  "medicine". Receptionist and hospital admin -> hospitalId "dhaka-medicare".
+  Any of these records that is missing is created from the fictional seed catalog (app.catalog).
 Uses the database in backend/.env (MONGODB_URI). Prints no passwords, hashes or connection details.
 """
 import argparse
@@ -28,15 +28,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/, so "app" imports when run as a script
 
 from app.accounts import DEMO_PASSWORD, DEMO_USERS, ensure_indexes, hash_password, verify_password  # noqa: E402
-from app.care import PHARMACIES  # noqa: E402
 from app.catalog import DEPARTMENTS, DOCTORS, HOSPITALS, bookable_doctor  # noqa: E402
 
 HOSPITAL_ID = "dhaka-medicare"
 DEPARTMENT_ID = "medicine"
 DOCTOR_ID = "doctor-farhana"
-PHARMACY_ID = "rahman"
 HOSPITAL_NAME = next(h["name"]["en"] for h in HOSPITALS if h["_id"] == HOSPITAL_ID)
-PHARMACY_NAME = next(p["name"]["en"] for p in PHARMACIES if p["_id"] == PHARMACY_ID)
 DOCTOR_PHONE = next(u["phone"] for u in DEMO_USERS if u["role"] == "doctor")
 # Emails of the earlier demo cast (Rahim, Farhana, Sabrina): replaced by the current demo email; any other is kept.
 RETIRED_EMAILS = {"rahim@example.com", "farhana@example.com", "sabrina@example.com"}
@@ -46,7 +43,6 @@ LINKS = {
     "doctor": {"hospitalId": HOSPITAL_ID, "departmentId": DEPARTMENT_ID},
     "receptionist": {"hospitalId": HOSPITAL_ID, "organization": HOSPITAL_NAME},
     "hospitalAdmin": {"hospitalId": HOSPITAL_ID, "organization": HOSPITAL_NAME},
-    "pharmacist": {"pharmacyId": PHARMACY_ID, "organization": PHARMACY_NAME},
 }
 
 
@@ -61,8 +57,7 @@ def target_profile(demo: dict) -> dict:
 def _record_changes(db) -> list[tuple[str, str, dict, dict]]:
     """(collection, _id, filter-free description, update) for the linked records. update {} = insert the doc."""
     out = []
-    for name, _id, source in (("hospitals", HOSPITAL_ID, HOSPITALS), ("departments", DEPARTMENT_ID, DEPARTMENTS),
-                              ("pharmacies", PHARMACY_ID, PHARMACIES)):
+    for name, _id, source in (("hospitals", HOSPITAL_ID, HOSPITALS), ("departments", DEPARTMENT_ID, DEPARTMENTS)):
         if db[name].find_one({"_id": _id}, {"_id": 1}) is None:
             out.append((name, _id, {"insert": _by_id(source, _id)}, {}))
     doctor = db.doctors.find_one({"_id": DOCTOR_ID})
@@ -183,12 +178,12 @@ def describe(actions: list[dict], db) -> list[str]:
             lines.append(f"{a['collection']}/{a['id']}: UPDATE " + ", ".join(f"{k}" for k in a["set"]))
     doctor = db.doctors.find_one({"_id": DOCTOR_ID})
     linked = [f"{DOCTOR_ID}: " + ("bookable" if doctor and bookable_doctor(doctor) else "missing or not bookable (fixed by this run)")]
-    lines.append("Links: " + "; ".join(linked) + f"; hospital {HOSPITAL_ID}; pharmacy {PHARMACY_ID}")
+    lines.append("Links: " + "; ".join(linked) + f"; hospital {HOSPITAL_ID}")
     return lines
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Create or fix the six demo accounts in MongoDB.")
+    parser = argparse.ArgumentParser(description="Create or fix the five demo accounts in MongoDB.")
     parser.add_argument("--dry-run", action="store_true", help="show what would change and write nothing")
     parser.add_argument("--keep-passwords", action="store_true", help="do not reset changed demo passwords")
     args = parser.parse_args(argv)
@@ -204,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     actions = plan(db, keep_passwords=args.keep_passwords)
     print(("DRY RUN: nothing is written.\n" if args.dry_run else "") + "\n".join(describe(actions, db)))
     if not actions:
-        print("Nothing to do: all six demo accounts are approved, linked and use the demo password.")
+        print("Nothing to do: all five demo accounts are approved, linked and use the demo password.")
         return 0
     if args.dry_run:
         print(f"{len(actions)} change(s) would be made. Run again without --dry-run to apply.")

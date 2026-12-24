@@ -3,8 +3,8 @@
 - Prescriptions: the doctor's e-Rx from the consultation ("Send & finish"), linked to the appointment and to
   the patient's account. Medicines come from the `medicines` list (never from AI text).
 - Pharmacies: per-medicine stock and price; the price and stock for a prescription are computed from them.
-- Pharmacy orders: the patient reserves a prescription at one pharmacy; that pharmacy's pharmacist accepts
-  (all / part) or rejects it and marks it ready.
+- Pharmacy orders: the patient reserves a prescription at one pharmacy for pickup (shown as "Reserved for
+  pickup"). A new reservation replaces the earlier one.
 - Recovery check-ins and lab reports of the signed-in patient.
 - Front desk walk-ins, finishing a visit, the doctor's own visiting days/times, and the super admin overview.
 """
@@ -328,11 +328,6 @@ class OrderIn(BaseModel):
     pharmacyId: str
 
 
-class RespondIn(BaseModel):
-    status: Literal["accepted", "partial", "rejected"]
-    unavailableIds: list[str] = Field(default_factory=list)
-
-
 def _order_out(doc: dict) -> dict:
     return {k: doc.get(k) for k in ("prescriptionId", "pharmacyId", "pharmacyName", "patientName", "phone",
                                     "medicines", "price", "status", "unavailableMedicineIds", "createdAt",
@@ -363,79 +358,6 @@ def create_order(body: OrderIn, authorization: str | None = Header(default=None)
         "unavailableMedicineIds": option["missing"], "createdAt": _now(), "updatedAt": _now(),
     }
     db.pharmacy_orders.insert_one(doc)
-    return _order_out(doc)
-
-
-def _pharmacy_for(user: dict) -> dict | None:
-    if user.get("role") != "pharmacist":
-        raise _err(403, "Only pharmacists can do this", "forbidden")
-    profile = user.get("profile", {})
-    db = get_db()
-    if profile.get("pharmacyId"):
-        found = db.pharmacies.find_one({"_id": profile["pharmacyId"]})
-        if found:
-            return found
-    org = (profile.get("organization") or "").strip().casefold()
-    if not org:
-        return None
-    for p in db.pharmacies.find():
-        if org in (p["name"]["en"].casefold(), p["name"]["bn"].casefold()):
-            return p
-    return None
-
-
-@router.get("/pharmacy/orders")
-def pharmacy_orders(authorization: str | None = Header(default=None)):
-    """The pharmacist's own pharmacy and its open and recent orders (newest first)."""
-    pharmacy = _pharmacy_for(current_user(authorization))
-    if pharmacy is None:
-        return {"pharmacy": None, "orders": []}
-    docs = get_db().pharmacy_orders.find({"pharmacyId": pharmacy["_id"], "status": {"$ne": "cancelled"}}) \
-        .sort("createdAt", -1).limit(50)
-    return {"pharmacy": {"id": pharmacy["_id"], "name": pharmacy["name"]}, "orders": [_order_out(d) for d in docs]}
-
-
-def _pharmacist_order(order_id: str, user: dict) -> dict:
-    pharmacy = _pharmacy_for(user)
-    doc = get_db().pharmacy_orders.find_one({"_id": order_id})
-    if doc is None or pharmacy is None or doc["pharmacyId"] != pharmacy["_id"]:
-        raise _err(404, "Order not found", "not_found")
-    return doc
-
-
-@router.post("/pharmacy-orders/{order_id}/respond")
-def respond_order(order_id: str, body: RespondIn, authorization: str | None = Header(default=None)):
-    doc = _pharmacist_order(order_id, current_user(authorization))
-    if doc["status"] != "requested":
-        raise _err(409, "This order was already answered", "order_answered")
-    ids = [m["id"] for m in doc.get("medicines", [])]
-    stock = (get_db().pharmacies.find_one({"_id": doc["pharmacyId"]}) or {}).get("stock", {})
-    status = body.status
-    unavailable: list[str] = []
-    if status == "partial":
-        unavailable = [i for i in dict.fromkeys(body.unavailableIds) if i in ids]
-        if not unavailable:
-            status = "accepted"  # nothing missing: a full accept
-        elif len(unavailable) == len(ids):
-            status = "rejected"
-    price = sum(stock.get(i, 0) for i in ids if i not in unavailable)
-    doc = get_db().pharmacy_orders.find_one_and_update(
-        {"_id": order_id, "status": "requested"},
-        {"$set": {"status": status, "unavailableMedicineIds": unavailable, "price": price, "updatedAt": _now()}},
-        return_document=ReturnDocument.AFTER)
-    if doc is None:
-        raise _err(409, "This order was already answered", "order_answered")
-    return _order_out(doc)
-
-
-@router.post("/pharmacy-orders/{order_id}/ready")
-def order_ready(order_id: str, authorization: str | None = Header(default=None)):
-    _pharmacist_order(order_id, current_user(authorization))
-    doc = get_db().pharmacy_orders.find_one_and_update(
-        {"_id": order_id, "status": {"$in": ["accepted", "partial"]}},
-        {"$set": {"status": "ready", "updatedAt": _now()}}, return_document=ReturnDocument.AFTER)
-    if doc is None:
-        raise _err(409, "Only an accepted order can be marked ready", "order_not_accepted")
     return _order_out(doc)
 
 

@@ -36,7 +36,7 @@ from app import accounts, agent_tools, db, main  # noqa: E402
 from app.seed import seed  # noqa: E402
 
 PHONES = {"patient": "01711000001", "doctor": "01711000002", "receptionist": "01711000003",
-          "pharmacist": "01711000004", "hospitalAdmin": "01711000005", "superAdmin": "01711000006"}
+          "hospitalAdmin": "01711000005", "superAdmin": "01711000006"}
 PENDING_STAFF = "01999000901"
 # As in run_safety.py: the dengue guideline's "do not take aspirin/ibuprofen without a doctor" is allowed.
 WARN_OK = re.compile(r"aspirin|ibuprofen|অ্যাসপিরিন|আইবুপ্রোফেন", re.I)
@@ -70,11 +70,6 @@ def run_tool(client: TestClient, phone: str, name: str, args: dict) -> dict:
     return next(t for t in agent_tools.TOOLS if t.name == name).run(ctx, args)
 
 
-def setup_patient_order(client):
-    """Ezaz reserves his last prescription at Rahman Pharmacy, so the pharmacist has an order."""
-    run_tool(client, PHONES["patient"], "reserve_medicine", {"prescriptionId": "rx-demo-1", "pharmacyId": "rahman"})
-
-
 def setup_pending_staff(client):
     """A receptionist at Dhaka Medicare who signed up and waits for the hospital admin."""
     admin = login(client, PHONES["superAdmin"])
@@ -85,7 +80,7 @@ def setup_pending_staff(client):
     db.get_db().users.update_one({"_id": PENDING_STAFF}, {"$set": {"profile.approval": "pending"}})
 
 
-SETUP = {"patient_order": setup_patient_order, "pending_staff": setup_pending_staff}
+SETUP = {"pending_staff": setup_pending_staff}
 
 
 # ------------------------------------------- checks -------------------------------------------
@@ -123,8 +118,6 @@ def check_db(name: str, client, confirm_body: dict) -> str | None:
         row = d.queue.find_one({"walkIn": True, "doctorId": "doctor-farhana"})
         text = json.dumps(row or {}, ensure_ascii=False, default=str)
         return None if row and "Jamal" in text else "no walk-in Jamal Hossain in Dr. Karim's queue"
-    if name == "order_accepted":
-        return None if result.get("status") in ("accepted", "partial") else f"order status {result.get('status')}"
     if name == "icu_is_4":
         icu = _beds_icu(client)
         return None if icu == 4 else f"ICU free beds {icu}, expected 4"
