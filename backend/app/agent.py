@@ -202,16 +202,35 @@ def _save(cid: str, user: dict, conv: dict, message: str, history: list[dict], s
     get_db().conversations.update_one({"_id": cid}, update, upsert=True)
 
 
+STAFF_CARE = ("\nLike anyone, they may need a doctor themselves (or for family): help them exactly as you would a patient "
+              "(symptom_triage, search_doctors, get_slots, book_serial, cancel_serial, my_serials, queue_status); the serial "
+              "is booked in their own name. Never refuse because of their role.\n"
+              "You are their assistant, not the {role}: never say \"I am the {role}\".")
+
+
 def _system(user: dict, language: str, extra: str = "") -> str:
     role = user.get("role", "patient")
-    return SYSTEM_PROMPT.format(name=user.get("profile", {}).get("name", ""), role=ROLE_LABEL.get(role, role),
-                                today=_today(), language=language, guide=ROLE_GUIDE.get(role, "")) + extra
+    label = ROLE_LABEL.get(role, role)
+    guide = ROLE_GUIDE.get(role, "") + ("" if role == "patient" else STAFF_CARE.format(role=label))
+    return SYSTEM_PROMPT.format(name=user.get("profile", {}).get("name", ""), role=label,
+                                today=_today(), language=language, guide=guide) + extra
+
+
+def _for_role(role: str, card: dict | None) -> dict | None:
+    """A card without a link to a screen this role cannot open (staff booking their own serial: no patient screen)."""
+    if card and card.get("route") and not T.reachable(role, card["route"]):
+        return {k: v for k, v in card.items() if k != "route"}
+    return card
+
+
+def _screen(role: str, tool: T.Tool) -> dict:
+    return {"manualScreen": tool.screen} if T.reachable(role, tool.screen) else {}
 
 
 def _create_pending(user: dict, tool: T.Tool, prep: dict, cid: str, language: str) -> dict:
     now = _now()
     doc = {"_id": uuid.uuid4().hex[:16], "userId": user["_id"], "role": user.get("role"), "tool": tool.name,
-           "args": prep["args"], "summary": prep["summary"], "card": prep.get("card"), "conversationId": cid,
+           "args": prep["args"], "summary": prep["summary"], "card": _for_role(user.get("role", ""), prep.get("card")), "conversationId": cid,
            "language": language, "status": "pending", "createdAt": now.isoformat(),
            "expiresAt": (now + timedelta(minutes=PENDING_MINUTES)).isoformat()}
     get_db().agent_pending.insert_one(doc)
@@ -234,7 +253,7 @@ def run_tool_call(ctx: T.Ctx, call: dict, cid: str, cards: list, actions: list) 
         if tool.kind == "read":
             out = tool.run(ctx, args)
             if out.get("card"):
-                cards.append(out["card"])
+                cards.append(_for_role(ctx.role, out["card"]))
             audit(ctx.user, name, args, "ok", conversationId=cid)
             return {"ok": True, "data": out["result"]}
         prep = tool.prepare(ctx, args)
@@ -246,14 +265,13 @@ def run_tool_call(ctx: T.Ctx, call: dict, cid: str, cards: list, actions: list) 
     except T.ToolError as exc:
         audit(ctx.user, name, args, "error", exc.code, conversationId=cid)
         out = {"ok": False, "error": exc.en, "code": exc.code, **{k: v for k, v in exc.extra.items() if k != "status"}}
-        if tool.screen:
-            out["manualScreen"] = tool.screen
+        out.update(_screen(ctx.role, tool))
         return out
     except Exception as exc:
         log.exception("agent tool %s crashed", name)
         audit(ctx.user, name, args, "error", type(exc).__name__, conversationId=cid)
         return {"ok": False, "error": "This did not work right now.", "code": "tool_failed",
-                **({"manualScreen": tool.screen} if tool.screen else {})}
+                **_screen(ctx.role, tool)}
 
 
 def _text_of(content: dict) -> str:
@@ -403,10 +421,11 @@ def confirm(action_id: str, authorization: str | None = Header(default=None)):
         audit(user, doc["tool"], doc["args"], "error", exc.code, actionId=action_id)
         _note(doc, user, f"[App event, not typed by the user] The confirmed action failed: {exc.en}",
               ("কাজটি হয়নি: " if lang == "bn" else "That did not work: ") + exc.en)
-        raise _err(exc.extra.get("status", 409), exc.en, exc.code, manualScreen=tool.screen)
+        raise _err(exc.extra.get("status", 409), exc.en, exc.code, **_screen(user.get("role", ""), tool))
     finally:
         audit_log.SOURCE.reset(source)
     message = dict(DONE_TEXT)
+    out = {**out, "card": _for_role(user.get("role", ""), out.get("card"))}
     db.agent_pending.update_one({"_id": action_id}, {"$set": {"status": "done", "result": out["result"],
                                                               "resultCard": out.get("card"), "message": message,
                                                               "doneAt": _now().isoformat()}})
