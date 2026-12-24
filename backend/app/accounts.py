@@ -217,7 +217,14 @@ def account_user(authorization: str | None = Header(default=None)) -> dict:
     user = db.users.find_one({"_id": session["userId"]}) if session else None
     if user is None:
         raise _err(401, "Your session has expired. Please log in again.", "unauthorized")
+    if user.get("active") is False:
+        raise _err(403, "This account has been deactivated by the hospital admin.", "account_inactive")
     return user
+
+
+def must_change_password(user: dict) -> bool:
+    """A login created by an admin has a one-time temporary password: it must be changed before anything else."""
+    return bool(user.get("profile", {}).get("mustChangePassword"))
 
 
 def current_user(authorization: str | None = Header(default=None)) -> dict:
@@ -226,6 +233,8 @@ def current_user(authorization: str | None = Header(default=None)) -> dict:
     user = account_user(authorization)
     if not is_approved(user):
         raise _err(403, "Your account is waiting for approval by an admin.", "account_pending")
+    if must_change_password(user):
+        raise _err(403, "Please set your own password first.", "password_change_required")
     return user
 
 
@@ -377,8 +386,15 @@ def create_staff(body: RegisterIn, authorization: str | None = Header(default=No
     return {"profile": _create_account(body, "approved")["profile"]}
 
 
-def _create_account(body: RegisterIn, approval: str) -> dict:
-    profile = {**body.profile.model_dump(), "approval": approval}
+def temporary_password() -> str:
+    """A one-time password for a login an admin creates: 10 characters, no look-alikes (0/O, 1/l/I)."""
+    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(10))
+
+
+def _create_account(body: RegisterIn, approval: str, extra: dict | None = None) -> dict:
+    """Validate and insert a new account. `extra` adds server-set profile fields (e.g. mustChangePassword)."""
+    profile = {**body.profile.model_dump(), "approval": approval, **(extra or {})}
     phone = normalize_phone(profile["phone"])
     if phone is None:
         raise _err(400, "Enter a valid mobile number", "phone_invalid")
@@ -414,7 +430,10 @@ def login(body: LoginIn):
     user = _find_user(body.identifier)
     if user is None or not verify_password(body.password, user["passwordHash"]):
         raise _err(401, "Wrong phone number, email or password", "invalid_credentials")
-    return {"token": _new_session(user["_id"]), "profile": user["profile"]}
+    if user.get("active") is False:
+        raise _err(403, "This account has been deactivated by the hospital admin.", "account_inactive")
+    return {"token": _new_session(user["_id"]), "profile": user["profile"],
+            "mustChangePassword": must_change_password(user)}
 
 
 @router.post("/reset-password")
@@ -479,7 +498,11 @@ def change_password(body: ChangePasswordIn, authorization: str | None = Header(d
     if not verify_password(body.currentPassword, user["passwordHash"]):
         raise _err(400, "The current password is wrong", "wrong_password")
     _check_password(body.newPassword)
-    get_db().users.update_one({"_id": user["_id"]}, {"$set": {"passwordHash": hash_password(body.newPassword)}})
+    if body.newPassword == body.currentPassword:
+        raise _err(400, "Choose a password different from the current one", "password_same")
+    # Setting their own password ends the one-time temporary password.
+    get_db().users.update_one({"_id": user["_id"]}, {"$set": {"passwordHash": hash_password(body.newPassword),
+                                                             "profile.mustChangePassword": False}})
     return {"ok": True}
 
 

@@ -1,4 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { router, type Href } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import colors from '../constants/colors';
@@ -19,8 +20,9 @@ const SOURCE_LABEL: Record<ApiPickupSource, TranslationKey> = {
   home: 'ambulanceSourceHome', current: 'ambulanceSourceCurrent', area: 'ambulanceSourceArea',
 };
 const STATUS_LABEL: Record<AmbulanceBooking['status'], TranslationKey> = {
-  booked: 'ambulanceStatusBooked', cancelled: 'ambulanceStatusCancelled', completed: 'ambulanceStatusCompleted',
+  booked: 'mgReqWaiting', assigned: 'mgReqAssigned', cancelled: 'ambulanceStatusCancelled', completed: 'ambulanceStatusCompleted',
 };
+const isOpen = (x: AmbulanceBooking) => x.status === 'booked' || x.status === 'assigned';
 
 function timeOf(iso: string) {
   const date = new Date(iso);
@@ -53,24 +55,35 @@ function useDispatchList(): AmbulanceBooking[] {
  * Ambulance requests for the front desk and the hospital admin: who asked, which vehicle, and where to send it
  * (pickup address, plus a Google Maps pin when the patient shared a map point).
  */
-export function AmbulanceRequests() {
+export function AmbulanceRequests({ manageHref }: {
+  /** Hospital admin: where to accept / assign a vehicle / mark done (Manage → Ambulances). */
+  manageHref?: Href;
+} = {}) {
   const { language, t, L, nf } = useLanguage();
   const list = useDispatchList();
-  // Vehicles on their way first; a few finished / cancelled ones after them, dimmed.
-  const active = list.filter((x) => x.status === 'booked');
-  const shown = [...active, ...list.filter((x) => x.status !== 'booked').slice(0, 3)];
+  // Open requests first; a few finished / cancelled ones after them, dimmed.
+  const active = list.filter(isOpen);
+  const shown = [...active, ...list.filter((x) => !isOpen(x)).slice(0, 3)];
   const open = (url: string | null) => {
     if (url) Linking.openURL(url).catch(() => undefined);
   };
 
   return (
     <View style={styles.wrap}>
-      <BiText text={L('ambulanceDispatchTitle')} style={styles.heading} />
+      <View style={styles.headRow}>
+        <BiText text={L('ambulanceDispatchTitle')} style={styles.heading} />
+        {manageHref ? (
+          <Pressable accessibilityRole="link" onPress={() => router.push(manageHref)} style={[styles.button, styles.buttonPrimary]}>
+            <Ionicons name="car-outline" size={14} color={colors.surface} />
+            <AppText style={[styles.buttonText, styles.buttonTextPrimary]}>{t('mgDispatch')}</AppText>
+          </Pressable>
+        ) : null}
+      </View>
       {active.length === 0 ? <AppText style={styles.meta}>{t('ambulanceDispatchNone')}</AppText> : null}
       {shown.map((item) => {
         const point = item.pickupLat != null && item.pickupLng != null ? { lat: item.pickupLat, lng: item.pickupLng } : null;
         const link = mapsUrl(point, item.pickup);
-        const booked = item.status === 'booked';
+        const booked = isOpen(item);
         const phone = item.phone?.replace(/[^\d+]/g, '') ?? '';
         return (
           <Card key={item.id} style={[styles.card, booked && styles.cardActive, !booked && styles.dim]}>
@@ -96,6 +109,9 @@ export function AmbulanceRequests() {
                 </AppText>
                 <AppText style={styles.placeText}>{item.pickup || t('ambulanceDispatchNoPlace')}</AppText>
                 {point ? <AppText style={styles.meta}>{coordsText(point)}</AppText> : null}
+                {item.status === 'assigned' && item.plate ? (
+                  <AppText style={styles.meta}>{t('mgVehicle')}: {item.plate} · {item.driverName}</AppText>
+                ) : null}
               </View>
             </View>
 
@@ -125,6 +141,7 @@ export function AmbulanceRequests() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   wrap: { gap: 10 },
+  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   heading: { color: colors.danger, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   card: { gap: 10 },
   cardActive: { borderColor: '#F6C9CF' },

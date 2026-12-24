@@ -545,7 +545,10 @@ export type ApiAmbulance = {
 export type ApiAmbulanceRequest = {
   id: string; reference: string; ambulanceId: string; ambulanceName: Localized; type: ApiAmbulanceType;
   driverPhone: string; pickup: string; etaMinutes: number;
-  status: 'booked' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
+  /** booked = waiting for a vehicle (or, at a hospital without a vehicle list, on its way); assigned = the hospital
+   *  sent a vehicle (plate and driver below). */
+  status: 'booked' | 'assigned' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
+  vehicleId?: string | null; plate?: string; driverName?: string;
   /** Where to send the vehicle: a map point when known (home pin or the phone's location), else text only. */
   pickupLat?: number | null; pickupLng?: number | null;
   /** home = the patient's saved home address, current = the phone's location, area = typed / picked by hand. */
@@ -576,6 +579,12 @@ export function postAmbulanceRequest(body: {
 /** GET /v1/ambulances/requests: hospital staff's dispatch list (their fleet's bookings with pickup location). */
 export function fetchAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
   return request('/v1/ambulances/requests', { method: 'GET' },
+    isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
+}
+
+/** GET /v1/ambulances/requests/mine: the signed-in user's open bookings (to see the vehicle the hospital sent). */
+export function fetchMyAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
+  return request('/v1/ambulances/requests/mine', { method: 'GET' },
     isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
 }
 
@@ -771,7 +780,8 @@ export async function apiVerifyOtp(purpose: OtpPurpose, identifier: string, code
   return body.verificationToken;
 }
 
-export function apiLogin(identifier: string, password: string): Promise<ApiSession> {
+/** mustChangePassword: a login made by the hospital admin still has its one-time password (see profile too). */
+export function apiLogin(identifier: string, password: string): Promise<ApiSession & { mustChangePassword?: boolean }> {
   return request('/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) }, isSession, { auth: false });
 }
 

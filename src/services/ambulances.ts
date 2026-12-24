@@ -4,6 +4,8 @@ import {
   ApiError,
   cancelAmbulanceRequest,
   fetchAmbulances,
+  fetchMyAmbulanceRequests,
+  hasAuthToken,
   isBackendConfigured,
   isDemoMode,
   postAmbulanceRequest,
@@ -100,7 +102,26 @@ function saveBooking(booking: AmbulanceBooking | null) {
   (booking ? AsyncStorage.setItem(BOOKING_KEY, JSON.stringify(booking)) : AsyncStorage.removeItem(BOOKING_KEY)).catch(() => undefined);
 }
 
-const isActive = (b: AmbulanceBooking | null) => !!b && b.status === 'booked' && new Date(b.endsAt).getTime() > Date.now();
+const isActive = (b: AmbulanceBooking | null) =>
+  !!b && (b.status === 'booked' || b.status === 'assigned') && new Date(b.endsAt).getTime() > Date.now();
+
+/**
+ * Signed in: re-read the booking from the server, so the patient sees the vehicle the hospital assigned (plate and
+ * driver), or that the hospital finished / cancelled it. Signed-out bookings cannot be looked up and stay as they are.
+ */
+export function refreshBooking(): void {
+  const booking = state.booking;
+  if (!booking || booking.id.startsWith('local-') || !isBackendConfigured() || !hasAuthToken()) return;
+  fetchMyAmbulanceRequests()
+    .then((mine) => {
+      if (state.booking?.id !== booking.id) return;
+      const fresh = mine.find((x) => x.id === booking.id) ?? null;
+      set({ booking: fresh });
+      saveBooking(fresh);
+      if (!fresh) loadAmbulances();
+    })
+    .catch(() => undefined);
+}
 
 let restored = false;
 function restoreBooking() {
@@ -109,8 +130,10 @@ function restoreBooking() {
   AsyncStorage.getItem(BOOKING_KEY)
     .then((raw) => {
       const booking = raw ? (JSON.parse(raw) as AmbulanceBooking) : null;
-      if (isActive(booking)) set({ booking });
-      else if (raw) saveBooking(null);
+      if (isActive(booking)) {
+        set({ booking });
+        refreshBooking(); // the server may already know more (the hospital sent a vehicle, or the trip ended)
+      } else if (raw) saveBooking(null);
     })
     .catch(() => undefined);
 }
@@ -218,6 +241,8 @@ export function useAmbulances(): AmbulanceState & { activeBooking: AmbulanceBook
   const value = useSyncExternalStore(subscribe, () => state, () => state);
   useEffect(() => {
     loadAmbulances();
+    refreshBooking();
+    const fast = setInterval(refreshBooking, 15_000);
     const timer = setInterval(() => {
       loadAmbulances();
       if (state.booking && !isActive(state.booking)) {
@@ -226,7 +251,10 @@ export function useAmbulances(): AmbulanceState & { activeBooking: AmbulanceBook
         saveBooking(null);
       }
     }, 60_000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      clearInterval(fast);
+    };
   }, []);
   return { ...value, activeBooking: isActive(value.booking) ? value.booking : null };
 }

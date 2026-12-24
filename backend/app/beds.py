@@ -14,6 +14,7 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from . import audit
 from .accounts import current_user, optional_user
 from .catalog import HOSPITALS
 from .clinic import _hospital_for
@@ -214,8 +215,10 @@ def my_hospital_beds(authorization: str | None = Header(default=None)):
 
 @router.put("/mine")
 def update_my_beds(body: BedUpdateIn, authorization: str | None = Header(default=None)):
-    """Hospital admin: set how many beds of one type are free (and optionally the total) at their own hospital."""
-    doc = _admin_beds(current_user(authorization))
+    """Hospital admin: set how many beds of one type are free (and optionally the total) at their own hospital.
+    The patient bed finder (GET /v1/beds) reads these same figures."""
+    user = current_user(authorization)
+    doc = _admin_beds(user)
     current = doc.get("beds", {}).get(body.bedType, {"total": 0, "available": 0})
     total = body.total if body.total is not None else current.get("total", 0)
     if body.available > total:
@@ -223,4 +226,33 @@ def update_my_beds(body: BedUpdateIn, authorization: str | None = Header(default
     updated = get_db().bed_hospitals.find_one_and_update(
         {"_id": doc["_id"]},
         {"$set": {f"beds.{body.bedType}": {"total": total, "available": body.available}}}, return_document=True)
+    audit.change(user, "update_beds", doc["_id"], body.bedType,
+                 {"bedType": body.bedType, "total": total, "available": body.available,
+                  "before": {"total": current.get("total", 0), "available": current.get("available", 0)}})
     return _hospital_out(updated)
+
+
+# ------------------------- hospital admin: holds at their hospital -------------------------
+
+def _hold_out(doc: dict) -> dict:
+    keys = ("reference", "bedType", "patientName", "phone", "status", "createdAt", "expiresAt")
+    return {"id": doc["_id"], **{k: doc.get(k) for k in keys}}
+
+
+def hospital_holds(hospital_id: str) -> list[dict]:
+    """Active 30-minute holds at one hospital (soonest to expire first). Expired ones are released first."""
+    db = get_db()
+    _release_expired(db)
+    return [_hold_out(d) for d in db.bed_requests.find({"hospitalId": hospital_id, "status": "held"}).sort("expiresAt", 1)]
+
+
+def release_hold(hospital_id: str, hold_id: str) -> dict:
+    """Give a held bed back (the admin's own hospital only): the hold ends and the bed is free again."""
+    db = get_db()
+    hold = db.bed_requests.find_one_and_update(
+        {"_id": hold_id, "hospitalId": hospital_id, "status": "held"},
+        {"$set": {"status": "released", "releasedAt": _now().isoformat()}})
+    if hold is None:
+        raise _err(404, "This bed hold is no longer active.", "hold_not_active")
+    db.bed_hospitals.update_one({"_id": hospital_id}, {"$inc": {f"beds.{hold['bedType']}.available": 1}})
+    return _hold_out({**hold, "status": "released"})

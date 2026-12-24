@@ -20,8 +20,9 @@ from datetime import date as Date, timedelta
 from typing import Any, Callable, Literal
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 
-from . import accounts, ambulances, beds, care, catalog, clinic, emergency, staff
+from . import accounts, ambulances, beds, care, catalog, clinic, emergency, manage, staff
 from .clinic import _today
 from .db import get_db
 from .departments import detect
@@ -614,7 +615,9 @@ SCREENS: dict[str, dict[str, dict]] = {
                      "/(receptionist)/walk-in": _both("Add walk-in", "ওয়াক-ইন যোগ")},
     "doctor": {"/(doctor)": _both("Today's patients", "আজকের রোগী"), "/(doctor)/consult": _both("Consultation", "পরামর্শ"),
                "/(doctor)/schedule": _both("Visiting hours", "ভিজিটিং সময়")},
-    "hospitalAdmin": {"/(hospital-admin)": _both("Hospital dashboard", "হাসপাতাল ড্যাশবোর্ড")},
+    "hospitalAdmin": {"/(hospital-admin)": _both("Hospital dashboard", "হাসপাতাল ড্যাশবোর্ড"),
+                      "/(hospital-admin)/manage": _both("Manage doctors, staff, beds, ambulances",
+                                                        "ম্যানেজ: ডাক্তার, স্টাফ, বেড, অ্যাম্বুলেন্স")},
     "superAdmin": {"/(super-admin)": _both("Platform dashboard", "প্ল্যাটফর্ম ড্যাশবোর্ড")},
 }
 COMMON_SCREENS = {"/my-profile": _both("My profile", "আমার প্রোফাইল"), "/edit-profile": _both("Edit profile", "প্রোফাইল এডিট"),
@@ -1048,9 +1051,395 @@ def r_approve_hospital(ctx: Ctx, a: dict) -> dict:
     return _result({"hospitalId": a["hospitalId"], "approved": True})
 
 
+# ------------------------------- hospital admin: manage -------------------------------
+# Same routes as the Manage screen (manage.py), with the admin's own token. A temporary password a route returns is
+# dropped here: it never reaches the model, the chat history or the confirm log. The admin gets one in the Manage
+# screen ("New temporary password").
+
+MANAGE_SCREEN = "/(hospital-admin)/manage"
+PASSWORD_NOTE = _both("The temporary password is not shown in the chat: open Manage and tap \"New temporary password\".",
+                      "চ্যাটে অস্থায়ী পাসওয়ার্ড দেখানো হয় না: ম্যানেজ স্ক্রিনে \"নতুন অস্থায়ী পাসওয়ার্ড\" চাপুন।")
+DAY_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+AMB_TYPES = ["basic", "ac", "icu"]
+
+
+def _manage_card(en: str, bn: str, lines: list[str]) -> dict:
+    return {"type": "manage", "title": _both(en, bn), "lines": lines[:15], "route": MANAGE_SCREEN}
+
+
+def _model(cls, data: dict):
+    """Build the route's own input model; its validation error becomes a ToolError the model can fix."""
+    try:
+        return cls(**data)
+    except ValidationError as exc:
+        first = exc.errors()[0]
+        field_name = ".".join(str(x) for x in first.get("loc", ())) or "input"
+        raise ToolError(f"Invalid {field_name}: {first.get('msg')}", f"{field_name} ঠিক নেই", "invalid_input")
+
+
+def _bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    if text in ("true", "yes", "1", "on", "active", "activate", "reactivate"):
+        return True
+    if text in ("false", "no", "0", "off", "inactive", "deactivate"):
+        return False
+    raise ToolError("Say whether to activate (true) or deactivate (false)", "চালু না বন্ধ, বলুন", "active_invalid")
+
+
+def _weekdays(value: Any) -> list[int]:
+    if not isinstance(value, list) or not value:
+        raise ToolError("Give the visiting days as weekday numbers 0=Sun ... 6=Sat", "কোন কোন দিন বসবেন বলুন",
+                        "weekdays_invalid")
+    days = sorted({_int(v, "weekday") for v in value})
+    if any(d < 0 or d > 6 for d in days):
+        raise ToolError("Weekdays are 0=Sun ... 6=Sat", "দিনগুলো ঠিক নেই", "weekdays_invalid")
+    return days
+
+
+def _phone_free(value: Any) -> str:
+    phone = accounts.normalize_phone(str(value or ""))
+    if phone is None:
+        raise ToolError("Ask for an 11-digit mobile number", "১১ অঙ্কের মোবাইল নম্বর বলুন", "phone_invalid")
+    if get_db().users.find_one({"_id": phone}):
+        raise ToolError("An account with this phone number already exists", "এই নম্বরে আগেই অ্যাকাউন্ট আছে", "phone_taken")
+    return phone
+
+
+def _missing(a: dict, keys: list[str]) -> None:
+    gone = [k for k in keys if a.get(k) in (None, "", [])]
+    if gone:
+        raise ToolError(f"Ask the admin for: {', '.join(gone)}", f"এগুলো জানতে হবে: {', '.join(gone)}", "missing_details")
+
+
+def _dr_line(d: dict) -> str:
+    login = d["account"]["phone"] if d.get("account") else "no login"
+    state = "active" if d.get("active") else "deactivated"
+    return f"{_loc(d['name'])} · {_loc(d.get('specialty'))} · ৳{d.get('fee')} · {state} · {login}"
+
+
+def _doctor_rows(ctx: Ctx) -> list[dict]:
+    return _call(manage.list_doctors, authorization=ctx.authorization)
+
+
+def _pick_listed_doctor(ctx: Ctx, a: dict) -> dict:
+    rows = _doctor_rows(ctx)
+    who = str(a.get("doctorId") or a.get("doctor") or "").strip()
+    if not who:
+        raise ToolError("Ask which doctor", "কোন ডাক্তার?", "doctor_missing")
+    exact = next((d for d in rows if d["id"] == who), None)
+    if exact:
+        return exact
+    found = [d for d in rows if _fuzzy_in(who, _loc(d["name"])) or _fuzzy_in(who, _loc(d["name"], "bn"))]
+    if len(found) != 1:
+        raise ToolError("Doctor not found or several match: call manage_doctors and use the doctorId",
+                        "ডাক্তার পাওয়া যায়নি বা একাধিক মিলেছে", "doctor_not_found",
+                        matches=[{"doctorId": d["id"], "name": d["name"]} for d in found[:5]])
+    return found[0]
+
+
+def t_manage_doctors(ctx: Ctx, a: dict) -> dict:
+    rows = _doctor_rows(ctx)
+    items = [{"doctorId": d["id"], "name": d["name"], "departmentId": d["departmentId"], "fee": d["fee"],
+              "room": d["room"], "weekdays": d["weekdays"], "slotTimes": d["slotTimes"], "active": d["active"],
+              "login": d["account"]["phone"] if d["account"] else None} for d in rows]
+    return _result({"doctors": items}, _manage_card("Doctors", "চিকিৎসক", [_dr_line(d) for d in rows]))
+
+
+DOCTOR_FIELDS = ("name", "nameBn", "departmentId", "bmdc", "degrees", "fee", "room", "weekdays", "startTime",
+                 "slotsPerDay", "slotMinutes")
+
+
+def _doctor_changes(a: dict) -> dict:
+    out: dict = {}
+    for key in DOCTOR_FIELDS:
+        if a.get(key) in (None, "", []):
+            continue
+        value = a[key]
+        if key in ("fee", "slotsPerDay", "slotMinutes"):
+            value = _int(value, key)
+        elif key == "weekdays":
+            value = _weekdays(value)
+        elif key == "startTime":
+            value = _time(value)
+        elif key == "departmentId" and value not in DEPT_IDS:
+            raise ToolError(f"departmentId must be one of {DEPT_IDS}", "বিভাগ ঠিক নেই", "department_invalid")
+        elif isinstance(value, str):
+            value = value.strip()
+        out[key] = value
+    return out
+
+
+def _schedule_text(args: dict) -> tuple[str, str]:
+    times = _call(manage.slot_times, args["startTime"], args["slotsPerDay"], args.get("slotMinutes", 15))
+    days = ", ".join(DAY_EN[d] for d in args["weekdays"])
+    days_bn = care._days_label(args["weekdays"])["bn"]
+    return (f"{days}, {len(times)} serials {times[0]}–{times[-1]}",
+            f"{days_bn}, {_bn(len(times))}টি সিরিয়াল {_bn(times[0])}–{_bn(times[-1])}")
+
+
+def p_add_doctor(ctx: Ctx, a: dict) -> dict:
+    _missing(a, ["name", "departmentId", "fee", "weekdays", "startTime", "slotsPerDay", "phone"])
+    args = {**_doctor_changes(a), "phone": _phone_free(a["phone"]), "email": str(a.get("email") or "").strip()}
+    args.setdefault("slotMinutes", 15)
+    _model(manage.DoctorIn, args)
+    when_en, when_bn = _schedule_text(args)
+    room = f", room {args['room']}" if args.get("room") else ""
+    room_bn = f", রুম {args['room']}" if args.get("room") else ""
+    en = (f"Add {args['name']} ({args['departmentId']}) to your hospital: fee ৳{args['fee']}{room}, {when_en}. "
+          f"Create their login {args['phone']}.")
+    bn = (f"{args['name']} ({args['departmentId']})-কে আপনার হাসপাতালে যোগ করবেন: ফি ৳{_bn(args['fee'])}{room_bn}, "
+          f"{when_bn}। লগইন {_bn(args['phone'])}।")
+    return _pending(args, en, bn, _manage_card("New doctor", "নতুন ডাক্তার", [args["name"], when_en, args["phone"]]))
+
+
+def r_add_doctor(ctx: Ctx, a: dict) -> dict:
+    out = _call(manage.add_doctor, manage.DoctorIn(**a), authorization=ctx.authorization)
+    d = out["doctor"]  # out["tempPassword"] is deliberately dropped (see the note above)
+    return _result({"doctorId": d["id"], "name": d["name"], "login": d["account"]["phone"], "note": PASSWORD_NOTE["en"]},
+                   _manage_card("Doctor added", "ডাক্তার যোগ হয়েছে", [_dr_line(d), PASSWORD_NOTE[ctx.language]]))
+
+
+def p_update_doctor(ctx: Ctx, a: dict) -> dict:
+    d = _pick_listed_doctor(ctx, a)
+    changes = _doctor_changes(a)
+    if not changes:
+        raise ToolError("Ask what to change", "কী বদলাবেন?", "nothing_to_change")
+    _model(manage.DoctorPatch, changes)
+    text = ", ".join(f"{k} → {v}" for k, v in changes.items())
+    return _pending({"doctorId": d["id"], "changes": changes}, f"Change {_loc(d['name'])}: {text}.",
+                    f"{_loc(d['name'], 'bn')}: {text} বদলাবেন।",
+                    _manage_card("Edit doctor", "ডাক্তার এডিট", [_dr_line(d), text]))
+
+
+def r_update_doctor(ctx: Ctx, a: dict) -> dict:
+    d = _call(manage.edit_doctor, a["doctorId"], manage.DoctorPatch(**a["changes"]), authorization=ctx.authorization)
+    return _result({"doctorId": d["id"], "updated": list(a["changes"])},
+                   _manage_card("Doctor updated", "ডাক্তার আপডেট", [_dr_line(d)]))
+
+
+def p_set_doctor_active(ctx: Ctx, a: dict) -> dict:
+    d = _pick_listed_doctor(ctx, a)
+    active = _bool(a.get("active"))
+    if active:
+        en, bn = f"Reactivate {_loc(d['name'])}.", f"{_loc(d['name'], 'bn')}-কে আবার চালু করবেন।"
+    else:
+        en = (f"Deactivate {_loc(d['name'])}: patients can no longer find or book them and their login stops working. "
+              "Existing serials stay.")
+        bn = f"{_loc(d['name'], 'bn')}-কে বন্ধ করবেন: রোগীরা আর খুঁজে বা বুক করতে পারবে না, লগইন কাজ করবে না।"
+    return _pending({"doctorId": d["id"], "active": active}, en, bn, _manage_card("Doctor", "ডাক্তার", [_dr_line(d)]))
+
+
+def r_set_doctor_active(ctx: Ctx, a: dict) -> dict:
+    d = _call(manage.set_doctor_active, a["doctorId"], manage.ActiveIn(active=a["active"]),
+              authorization=ctx.authorization)
+    return _result({"doctorId": d["id"], "active": d["active"]}, _manage_card("Doctor", "ডাক্তার", [_dr_line(d)]))
+
+
+def _staff_line(s_: dict) -> str:
+    state = "active" if s_["active"] else "deactivated"
+    return f"{s_['name']} · {s_['phone']} · {state}{' · ' + s_['staffId'] if s_.get('staffId') else ''}"
+
+
+def t_manage_staff(ctx: Ctx, a: dict) -> dict:
+    rows = _call(manage.list_staff, authorization=ctx.authorization)
+    items = [{k: r[k] for k in ("phone", "name", "staffId", "designation", "active", "approval")} for r in rows]
+    return _result({"frontDesk": items}, _manage_card("Front desk", "ফ্রন্ট ডেস্ক", [_staff_line(r) for r in rows]))
+
+
+def p_add_receptionist(ctx: Ctx, a: dict) -> dict:
+    _missing(a, ["name", "phone"])
+    args = {"name": str(a["name"]).strip(), "phone": _phone_free(a["phone"]), "email": str(a.get("email") or "").strip(),
+            "staffId": str(a.get("staffId") or "").strip(), "designation": str(a.get("designation") or "").strip()}
+    _model(manage.StaffIn, args)
+    return _pending(args, f"Create a front desk login for {args['name']} ({args['phone']}).",
+                    f"{args['name']} ({_bn(args['phone'])})-এর জন্য ফ্রন্ট ডেস্ক লগইন তৈরি করবেন।",
+                    _manage_card("New front desk", "নতুন ফ্রন্ট ডেস্ক", [args["name"], args["phone"]]))
+
+
+def r_add_receptionist(ctx: Ctx, a: dict) -> dict:
+    out = _call(manage.add_staff, manage.StaffIn(**a), authorization=ctx.authorization)
+    s_ = out["staff"]  # out["tempPassword"] is deliberately dropped
+    return _result({"phone": s_["phone"], "name": s_["name"], "note": PASSWORD_NOTE["en"]},
+                   _manage_card("Front desk added", "ফ্রন্ট ডেস্ক যোগ হয়েছে", [_staff_line(s_), PASSWORD_NOTE[ctx.language]]))
+
+
+def p_set_staff_active(ctx: Ctx, a: dict) -> dict:
+    rows = _call(manage.list_staff, authorization=ctx.authorization)
+    who = str(a.get("phone") or a.get("name") or "").strip()
+    phone = accounts.normalize_phone(who) if who else None
+    found = [r for r in rows if r["phone"] == phone] or [r for r in rows if who and _fuzzy_in(who, r["name"])]
+    if len(found) != 1:
+        raise ToolError("Front desk account not found or several match: call manage_staff", "অ্যাকাউন্ট পাওয়া যায়নি",
+                        "account_not_found")
+    s_ = found[0]
+    active = _bool(a.get("active"))
+    return _pending({"phone": s_["phone"], "active": active},
+                    f"{'Reactivate' if active else 'Deactivate'} the front desk login of {s_['name']}.",
+                    f"{s_['name']}-এর ফ্রন্ট ডেস্ক লগইন {'আবার চালু' if active else 'বন্ধ'} করবেন।",
+                    _manage_card("Front desk", "ফ্রন্ট ডেস্ক", [_staff_line(s_)]))
+
+
+def r_set_staff_active(ctx: Ctx, a: dict) -> dict:
+    s_ = _call(manage.set_staff_active, a["phone"], manage.ActiveIn(active=a["active"]), authorization=ctx.authorization)
+    return _result({"phone": s_["phone"], "active": s_["active"]}, _manage_card("Front desk", "ফ্রন্ট ডেস্ক", [_staff_line(s_)]))
+
+
+def t_bed_holds(ctx: Ctx, a: dict) -> dict:
+    out = _call(manage.bed_overview, authorization=ctx.authorization)
+    holds = [{k: h[k] for k in ("id", "reference", "bedType", "patientName", "expiresAt")} for h in out["holds"]]
+    lines = [f"{h['reference']} · {h['bedType'].upper()} · {h['patientName'] or '—'} · until {h['expiresAt'][11:16]} UTC"
+             for h in holds]
+    return _result({"holds": holds, "beds": out["hospital"]["beds"]},
+                   _manage_card("Bed holds (30 min)", "বেড হোল্ড (৩০ মিনিট)", lines or ["No active holds"]))
+
+
+def p_release_bed_hold(ctx: Ctx, a: dict) -> dict:
+    holds = _call(manage.bed_overview, authorization=ctx.authorization)["holds"]
+    key = str(a.get("holdId") or a.get("reference") or "").strip().upper()
+    hold = next((h for h in holds if key and (h["id"].upper() == key or h["reference"].upper() == key)), None)
+    if hold is None:
+        raise ToolError("Hold not found: call bed_holds", "হোল্ড পাওয়া যায়নি", "hold_not_active")
+    who = hold["patientName"] or "no name"
+    return _pending({"holdId": hold["id"]},
+                    f"Release hold {hold['reference']} ({hold['bedType'].upper()}, {who}): the bed becomes free again.",
+                    f"হোল্ড {hold['reference']} ({hold['bedType'].upper()}) ছেড়ে দেবেন: বেডটি আবার খালি হবে।",
+                    _manage_card("Release bed hold", "বেড হোল্ড ছাড়ুন", [hold["reference"]]))
+
+
+def r_release_bed_hold(ctx: Ctx, a: dict) -> dict:
+    out = _call(manage.release_bed_hold, a["holdId"], authorization=ctx.authorization)
+    return _result({"released": out["hold"]["reference"], "beds": out["hospital"]["beds"]},
+                   {"type": "beds_mine", "hospital": out["hospital"]["name"], "beds": out["hospital"]["beds"]})
+
+
+def _veh_line(v: dict) -> str:
+    return f"{v['type'].upper()} · {v['plate']} · {v['driverName']} · {v['status']}"
+
+
+def _req_line(r: dict) -> str:
+    extra = f" · {r.get('plate')}" if r.get("plate") else ""
+    return f"{r['reference']} · {r['type'].upper()} · {r.get('patientName') or '—'} · {r['status']}{extra}"
+
+
+def t_ambulance_fleet(ctx: Ctx, a: dict) -> dict:
+    out = _call(manage.list_fleet, authorization=ctx.authorization)
+    open_ = [r for r in out["requests"] if r["status"] in ambulances.ACTIVE]
+    data = {"vehicles": [{k: v[k] for k in ("id", "type", "plate", "driverName", "status")} for v in out["vehicles"]],
+            "openRequests": [{k: r.get(k) for k in ("id", "reference", "type", "patientName", "pickup", "status", "plate")}
+                             for r in open_]}
+    return _result(data, _manage_card("Ambulances", "অ্যাম্বুলেন্স",
+                                      [_veh_line(v) for v in out["vehicles"]] + [_req_line(r) for r in open_]))
+
+
+def _plate_key(text: str) -> str:
+    return re.sub(r"[\s\-./]", "", text).upper()
+
+
+def _pick_vehicle(vehicles: list[dict], a: dict) -> dict | None:
+    key = str(a.get("vehicleId") or a.get("plate") or "").strip()
+    if not key:
+        return None
+    return next((v for v in vehicles if v["id"] == key or _plate_key(v["plate"]) == _plate_key(key)), None)
+
+
+def p_add_ambulance(ctx: Ctx, a: dict) -> dict:
+    _missing(a, ["type", "plate", "driverName", "driverPhone"])
+    args = {"type": str(a["type"]).lower(), "plate": str(a["plate"]).strip(), "driverName": str(a["driverName"]).strip(),
+            "driverPhone": str(a["driverPhone"]).strip(), "status": str(a.get("status") or "available")}
+    _model(manage.VehicleIn, args)
+    return _pending(args, f"Add {args['type'].upper()} ambulance {args['plate']} (driver {args['driverName']}, "
+                          f"{args['driverPhone']}).",
+                    f"{args['type'].upper()} অ্যাম্বুলেন্স {args['plate']} যোগ করবেন (চালক {args['driverName']})।",
+                    _manage_card("New ambulance", "নতুন অ্যাম্বুলেন্স", [args["plate"], args["driverName"]]))
+
+
+def r_add_ambulance(ctx: Ctx, a: dict) -> dict:
+    v = _call(manage.add_vehicle, manage.VehicleIn(**a), authorization=ctx.authorization)
+    return _result({"vehicleId": v["id"], "plate": v["plate"]},
+                   _manage_card("Ambulance added", "অ্যাম্বুলেন্স যোগ হয়েছে", [_veh_line(v)]))
+
+
+def p_update_ambulance(ctx: Ctx, a: dict) -> dict:
+    vehicles = _call(manage.list_fleet, authorization=ctx.authorization)["vehicles"]
+    v = _pick_vehicle(vehicles, a)
+    if v is None:
+        raise ToolError("Vehicle not found: call ambulance_fleet", "গাড়ি পাওয়া যায়নি", "vehicle_not_found")
+    changes = {k: str(a[k]).strip() for k in ("type", "driverName", "driverPhone", "status") if a.get(k) not in (None, "")}
+    if a.get("newPlate"):
+        changes["plate"] = str(a["newPlate"]).strip()
+    if not changes:
+        raise ToolError("Ask what to change", "কী বদলাবেন?", "nothing_to_change")
+    _model(manage.VehiclePatch, changes)
+    text = ", ".join(f"{k} → {val}" for k, val in changes.items())
+    return _pending({"vehicleId": v["id"], "changes": changes}, f"Change ambulance {v['plate']}: {text}.",
+                    f"অ্যাম্বুলেন্স {v['plate']}: {text} বদলাবেন।",
+                    _manage_card("Edit ambulance", "অ্যাম্বুলেন্স এডিট", [_veh_line(v), text]))
+
+
+def r_update_ambulance(ctx: Ctx, a: dict) -> dict:
+    v = _call(manage.edit_vehicle, a["vehicleId"], manage.VehiclePatch(**a["changes"]), authorization=ctx.authorization)
+    return _result({"vehicleId": v["id"], "status": v["status"]},
+                   _manage_card("Ambulance updated", "অ্যাম্বুলেন্স আপডেট", [_veh_line(v)]))
+
+
+def _pick_request(requests: list[dict], a: dict, statuses: tuple) -> dict:
+    key = str(a.get("requestId") or a.get("reference") or "").strip().upper()
+    req = next((r for r in requests if key and (r["id"].upper() == key or r["reference"].upper() == key)), None)
+    if req is None or req["status"] not in statuses:
+        raise ToolError("No such open request: call ambulance_fleet", "এমন কোনো চালু রিকোয়েস্ট নেই", "request_not_found")
+    return req
+
+
+def p_assign_ambulance(ctx: Ctx, a: dict) -> dict:
+    out = _call(manage.list_fleet, authorization=ctx.authorization)
+    req = _pick_request(out["requests"], a, ("booked",))
+    v = _pick_vehicle(out["vehicles"], a) or next(
+        (x for x in out["vehicles"] if x["type"] == req["type"] and x["status"] == "available"), None)
+    if v is None or v["type"] != req["type"] or v["status"] != "available":
+        raise ToolError(f"No free {req['type'].upper()} vehicle: call ambulance_fleet", "এই ধরনের খালি গাড়ি নেই",
+                        "vehicle_not_available")
+    who = req.get("patientName") or "patient"
+    where = req.get("pickup") or "pickup not given"
+    return _pending({"requestId": req["id"], "vehicleId": v["id"]},
+                    f"Send {v['plate']} (driver {v['driverName']}) for request {req['reference']}: {who}, {where}.",
+                    f"রিকোয়েস্ট {req['reference']}-এর জন্য {v['plate']} (চালক {v['driverName']}) পাঠাবেন।",
+                    _manage_card("Assign ambulance", "অ্যাম্বুলেন্স পাঠান", [_req_line(req), _veh_line(v)]))
+
+
+def r_assign_ambulance(ctx: Ctx, a: dict) -> dict:
+    r = _call(manage.accept_request, a["requestId"], manage.AssignIn(vehicleId=a["vehicleId"]),
+              authorization=ctx.authorization)
+    return _result({"reference": r["reference"], "status": r["status"], "plate": r.get("plate")},
+                   _manage_card("Ambulance on the way", "অ্যাম্বুলেন্স রওনা দিয়েছে", [_req_line(r)]))
+
+
+def p_close_ambulance_request(ctx: Ctx, a: dict) -> dict:
+    outcome = str(a.get("outcome") or "").lower()
+    if outcome not in ("done", "cancel"):
+        raise ToolError("Ask whether the trip is done or should be cancelled", "ট্রিপ শেষ, না বাতিল?", "outcome_invalid")
+    requests = _call(manage.list_fleet, authorization=ctx.authorization)["requests"]
+    req = _pick_request(requests, a, ("assigned",) if outcome == "done" else ambulances.ACTIVE)
+    verb = "Mark request {} done" if outcome == "done" else "Cancel request {}"
+    en = verb.format(req["reference"]) + "; any vehicle on it becomes free."
+    bn = f"রিকোয়েস্ট {req['reference']} {'শেষ' if outcome == 'done' else 'বাতিল'} করবেন; গাড়িটি আবার খালি হবে।"
+    return _pending({"requestId": req["id"], "outcome": outcome}, en, bn,
+                    _manage_card("Ambulance request", "অ্যাম্বুলেন্স রিকোয়েস্ট", [_req_line(req)]))
+
+
+def r_close_ambulance_request(ctx: Ctx, a: dict) -> dict:
+    fn = manage.finish_request if a["outcome"] == "done" else manage.cancel_request
+    r = _call(fn, a["requestId"], authorization=ctx.authorization)
+    return _result({"reference": r["reference"], "status": r["status"]},
+                   _manage_card("Ambulance request", "অ্যাম্বুলেন্স রিকোয়েস্ট", [_req_line(r)]))
+
+
 # ------------------------------------ registry ------------------------------------
 
 DEPT_IDS = [d["_id"] for d in catalog.DEPARTMENTS]
+WEEKDAYS = {"type": "array", "items": {"type": "integer"}, "description": "Visiting days, 0=Sun ... 6=Sat"}
+ACTIVE_FLAG = {"type": "boolean", "description": "true = reactivate, false = deactivate"}
 APPT = {"appointmentId": s("Appointment id from a queue or serial list"), "serial": i("Serial number, e.g. 17"),
         "doctorId": s("Doctor id (only when the user has several doctors)")}
 
@@ -1186,6 +1575,71 @@ TOOLS: list[Tool] = [
                                      ["bedType", "available"]), H_ADMIN, "write", r_update_beds, p_update_beds),
     Tool("daily_report", "One day at a glance: per doctor booked, waiting, seen, no-show, urgent, walk-ins; open alerts; free beds.",
          "দৈনিক রিপোর্ট", obj({"date": s("YYYY-MM-DD or today")}), ADMINS, "read", t_daily_report),
+    # hospital admin: manage their own hospital (manage.py routes; the hospital always comes from the session)
+    Tool("manage_doctors", "Every doctor of the admin's hospital (deactivated too): doctorId, fee, room, days, times, login.",
+         "হাসপাতালের ডাক্তার তালিকা", obj(), H_ADMIN, "read", t_manage_doctors, screen=MANAGE_SCREEN),
+    Tool("add_doctor", "Add a doctor to the admin's hospital and create their login (after confirmation). weekdays: "
+         "0=Sun ... 6=Sat. Never say a password: the temporary password is only shown in the Manage screen.",
+         "নতুন ডাক্তার যোগ",
+         obj({"name": s("Doctor's name in English, e.g. Dr. Rina Akter"), "nameBn": s("Name in Bangla (optional)"),
+              "departmentId": s("Department", DEPT_IDS), "fee": i("Consultation fee in taka"),
+              "room": s("Room, e.g. Room 210"), "weekdays": WEEKDAYS, "startTime": s("First visiting time HH:MM"),
+              "slotsPerDay": i("Serials per day"), "slotMinutes": i("Minutes per serial (default 15)"),
+              "phone": s("Doctor's mobile number (their login)"), "email": s("Email (optional)"),
+              "bmdc": s("BMDC registration number (optional)"), "degrees": s("Degrees (optional)")},
+             ["name", "departmentId", "fee", "weekdays", "startTime", "slotsPerDay", "phone"]),
+         H_ADMIN, "write", r_add_doctor, p_add_doctor, MANAGE_SCREEN),
+    Tool("update_doctor", "Change a doctor's details, fee, room or visiting days / times (after confirmation). Send only "
+         "the fields to change.", "ডাক্তারের তথ্য বদল",
+         obj({"doctorId": s("doctorId from manage_doctors"), "doctor": s("Doctor's name if no id"), "name": s("New name"),
+              "nameBn": s("New Bangla name"), "departmentId": s("Department", DEPT_IDS), "fee": i("Fee in taka"),
+              "room": s("Room"), "bmdc": s("BMDC number"), "degrees": s("Degrees"), "weekdays": WEEKDAYS,
+              "startTime": s("First visiting time HH:MM"), "slotsPerDay": i("Serials per day"),
+              "slotMinutes": i("Minutes per serial")}),
+         H_ADMIN, "write", r_update_doctor, p_update_doctor, MANAGE_SCREEN),
+    Tool("set_doctor_active", "Deactivate (hidden, cannot be booked, login stops) or reactivate a doctor (after "
+         "confirmation). There is no delete.", "ডাক্তার বন্ধ / চালু",
+         obj({"doctorId": s("doctorId"), "doctor": s("Doctor's name if no id"), "active": ACTIVE_FLAG}, ["active"]),
+         H_ADMIN, "write", r_set_doctor_active, p_set_doctor_active, MANAGE_SCREEN),
+    Tool("manage_staff", "Front desk (receptionist) logins of the admin's hospital.", "ফ্রন্ট ডেস্ক অ্যাকাউন্ট", obj(),
+         H_ADMIN, "read", t_manage_staff, screen=MANAGE_SCREEN),
+    Tool("add_receptionist", "Create a front desk (receptionist) login for the admin's hospital (after confirmation). "
+         "Never say a password: it is only shown in the Manage screen.", "ফ্রন্ট ডেস্ক অ্যাকাউন্ট তৈরি",
+         obj({"name": s("Full name"), "phone": s("Mobile number (their login)"), "email": s("Email (optional)"),
+              "staffId": s("Staff id (optional)"), "designation": s("Designation (optional)")}, ["name", "phone"]),
+         H_ADMIN, "write", r_add_receptionist, p_add_receptionist, MANAGE_SCREEN),
+    Tool("set_staff_active", "Deactivate or reactivate a front desk login (after confirmation). There is no delete.",
+         "ফ্রন্ট ডেস্ক বন্ধ / চালু",
+         obj({"phone": s("Phone from manage_staff"), "name": s("Name if no phone"), "active": ACTIVE_FLAG}, ["active"]),
+         H_ADMIN, "write", r_set_staff_active, p_set_staff_active, MANAGE_SCREEN),
+    Tool("bed_holds", "Active 30-minute bed holds at the admin's hospital, and its bed figures.", "বেড হোল্ডের তালিকা",
+         obj(), H_ADMIN, "read", t_bed_holds, screen=MANAGE_SCREEN),
+    Tool("release_bed_hold", "Release a bed hold so the bed is free again (after confirmation).", "বেড হোল্ড ছেড়ে দেওয়া",
+         obj({"holdId": s("Hold id"), "reference": s("Reference, e.g. BED-1234")}), H_ADMIN, "write",
+         r_release_bed_hold, p_release_bed_hold, MANAGE_SCREEN),
+    Tool("ambulance_fleet", "The admin's ambulance vehicles (type, plate, driver, status) and open ambulance requests.",
+         "অ্যাম্বুলেন্স ও রিকোয়েস্ট", obj(), H_ADMIN, "read", t_ambulance_fleet, screen=MANAGE_SCREEN),
+    Tool("add_ambulance", "Add an ambulance vehicle to the admin's hospital (after confirmation). type: basic = non-AC, "
+         "ac, icu.", "অ্যাম্বুলেন্স যোগ",
+         obj({"type": s("Vehicle type", AMB_TYPES), "plate": s("Plate number"), "driverName": s("Driver's name"),
+              "driverPhone": s("Driver's mobile"), "status": s("Status", ["available", "busy", "off"])},
+             ["type", "plate", "driverName", "driverPhone"]),
+         H_ADMIN, "write", r_add_ambulance, p_add_ambulance, MANAGE_SCREEN),
+    Tool("update_ambulance", "Change a vehicle's driver, type, plate or status available / busy / off (after "
+         "confirmation).", "অ্যাম্বুলেন্স আপডেট",
+         obj({"vehicleId": s("Vehicle id"), "plate": s("Current plate if no id"), "newPlate": s("New plate"),
+              "type": s("Type", AMB_TYPES), "driverName": s("Driver's name"), "driverPhone": s("Driver's mobile"),
+              "status": s("Status", ["available", "busy", "off"])}),
+         H_ADMIN, "write", r_update_ambulance, p_update_ambulance, MANAGE_SCREEN),
+    Tool("assign_ambulance", "Accept a waiting ambulance request by assigning a free vehicle of the same type (after "
+         "confirmation). Without a vehicle, the first free one of that type is proposed.", "অ্যাম্বুলেন্স পাঠানো",
+         obj({"requestId": s("Request id"), "reference": s("Reference, e.g. AMB-1234"), "vehicleId": s("Vehicle id"),
+              "plate": s("Plate number")}), H_ADMIN, "write", r_assign_ambulance, p_assign_ambulance, MANAGE_SCREEN),
+    Tool("close_ambulance_request", "Mark an ambulance request done (trip over) or cancel it; the vehicle is freed (after "
+         "confirmation).", "অ্যাম্বুলেন্স রিকোয়েস্ট শেষ / বাতিল",
+         obj({"requestId": s("Request id"), "reference": s("Reference"), "outcome": s("done or cancel", ["done", "cancel"])},
+             ["outcome"]),
+         H_ADMIN, "write", r_close_ambulance_request, p_close_ambulance_request, MANAGE_SCREEN),
     # super admin
     Tool("system_summary", "Platform totals: hospitals, doctors, patients, AI chats today, patients per hospital.",
          "প্ল্যাটফর্মের সারাংশ", obj(), SUPER, "read", t_system_summary, screen="/(super-admin)"),

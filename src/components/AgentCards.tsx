@@ -226,6 +226,9 @@ function describe(card: AgentCard, x: Tools): View_ | null {
           arr(card.hospitals).length + arr(card.staff).length ? [] : [t('agNothing')]) };
     case 'screen':
       return { icon: 'open-outline', title: loc(card.label), lines: [], route };
+    case 'manage':
+      return { icon: 'construct-outline', title: loc(card.title), route,
+        lines: arr(card.lines).length ? arr(card.lines).map((line) => nf(String(line))) : [t('agNothing')] };
     default:
       return null;
   }

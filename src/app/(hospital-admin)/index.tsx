@@ -49,9 +49,10 @@ export default function HospitalAdminScreen() {
     >
       <RoleWelcome workplace={workplace} />
       <EmergencyAlerts />
-      <AmbulanceRequests />
+      <AmbulanceRequests manageHref="/manage?tab=ambulances" />
       <QuickActions
         actions={[
+          { key: 'manage', icon: 'construct-outline', label: t('mgQuick'), onPress: () => router.push('/manage') },
           { key: 'approvals', icon: 'shield-checkmark-outline', label: t('stTitle'), onPress: () => scrollTo('approvals'), count: pending.items?.length ?? 0, alert: true },
           { key: 'doctors', icon: 'medkit-outline', label: t('qaSeeDoctors'), onPress: () => scrollTo('doctors'), count: doctors.length },
           { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
