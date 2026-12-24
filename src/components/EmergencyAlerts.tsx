@@ -26,7 +26,7 @@ function timeOf(iso: string) {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-/** Emergency alerts from the backend, polled every 3 s. Shown on the doctor and hospital-admin screens. */
+/** Emergency alerts from the backend, polled every 3 s. Shown on the front desk screen (not to the hospital admin). */
 export function EmergencyAlerts() {
   const { t, tf, L, nf } = useLanguage();
   const { alerts, refresh } = useEmergencyAlerts();

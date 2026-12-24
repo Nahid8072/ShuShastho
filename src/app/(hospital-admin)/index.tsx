@@ -9,7 +9,7 @@ import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { AmbulanceRequests } from '../../components/AmbulanceRequests';
-import { EmergencyAlerts } from '../../components/EmergencyAlerts';
+import { EmergencyBedBookings } from '../../components/EmergencyBedBookings';
 import { useDoctors, useQueuePoll } from '../../hooks/usePolling';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 import { useQueue } from '../../context/QueueContext';
@@ -48,7 +48,7 @@ export default function HospitalAdminScreen() {
       footer={<StaffFooter />}
     >
       <RoleWelcome workplace={workplace} />
-      <EmergencyAlerts />
+      <EmergencyBedBookings />
       <AmbulanceRequests manageHref="/manage?tab=ambulances" />
       <QuickActions
         actions={[
