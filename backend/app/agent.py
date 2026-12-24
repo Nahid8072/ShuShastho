@@ -25,6 +25,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from . import agent_tools as T
+from . import audit as audit_log
 from . import mental_health as mh_mode
 from .accounts import current_user
 from .clinic import _today
@@ -44,7 +45,6 @@ CONFIRM_PER_MINUTE = 30
 MODEL_TIMEOUT = 12.0
 TURN_BUDGET = 40.0  # all model calls of one message; the app waits 45 s
 HISTORY_ENTRIES = 30
-SECRET_KEYS = ("password", "token", "secret", "otp", "code", "authorization")
 
 ROLE_LABEL = {"patient": "patient", "receptionist": "front desk (receptionist)", "doctor": "doctor",
               "hospitalAdmin": "hospital admin", "superAdmin": "platform super admin"}
@@ -60,7 +60,11 @@ ROLE_GUIDE = {
     "doctor": "Typical tasks: my queue, call next, a patient's pre-visit summary, prescription from your dictation "
               "(draft_prescription, then at once send_prescription with its draftId, so the doctor sees the draft on a confirm "
               "card; it is sent only when they tap it), finish a visit, visiting hours.",
-    "hospitalAdmin": "Typical tasks: staff waiting for approval (approve / reject), bed figures, emergency alerts, daily report.",
+    "hospitalAdmin": "Typical tasks: staff waiting for approval (approve / reject), bed figures and bed holds, emergency alerts, "
+                     "daily report; managing their own hospital: add / edit / deactivate doctors (with their login), add front "
+                     "desk accounts, ambulance vehicles, and ambulance requests (assign a vehicle, mark done, cancel).\n"
+                     "Never say or invent a password: a new login's temporary password is only shown in the Manage screen "
+                     "(\"New temporary password\"); tell the admin to open it there.",
     "superAdmin": "Typical tasks: platform summary, approvals (hospitals and staff), daily report.",
 }
 
@@ -108,26 +112,8 @@ def _now() -> datetime:
 
 # ------------------------------------- audit -------------------------------------
 
-def _scrub(value: Any, depth: int = 0) -> Any:
-    if depth > 4:
-        return "…"
-    if isinstance(value, dict):
-        return {k: ("[hidden]" if any(s in k.lower() for s in SECRET_KEYS) else _scrub(v, depth + 1))
-                for k, v in list(value.items())[:30]}
-    if isinstance(value, list):
-        return [_scrub(v, depth + 1) for v in value[:20]]
-    if isinstance(value, str):
-        return value[:200]
-    return value
-
-
 def audit(user: dict, tool: str, args: dict | None, status: str, code: str | None = None, **extra) -> None:
-    try:
-        get_db().agent_actions.insert_one({
-            "_id": uuid.uuid4().hex, "userId": user["_id"], "role": user.get("role"), "tool": tool,
-            "args": _scrub(args or {}), "status": status, "code": code, "at": _now().isoformat(), **extra})
-    except Exception as exc:  # the audit log must never break the user's request
-        log.warning("audit failed: %s", type(exc).__name__)
+    audit_log.write(user, tool, args, status, code, **extra)
 
 
 # ------------------------------------- model -------------------------------------
@@ -409,6 +395,7 @@ def confirm(action_id: str, authorization: str | None = Header(default=None)):
         raise _err(403, "You cannot do this action.", "not_allowed")
     lang = doc.get("language", "bn")
     ctx = T.Ctx(user=user, authorization=authorization or "", language=lang, idempotency_key=action_id)
+    source = audit_log.SOURCE.set("agent")  # the routes the tool calls log their changes as agent changes
     try:
         out = tool.run(ctx, doc["args"])
     except T.ToolError as exc:
@@ -417,6 +404,8 @@ def confirm(action_id: str, authorization: str | None = Header(default=None)):
         _note(doc, user, f"[App event, not typed by the user] The confirmed action failed: {exc.en}",
               ("কাজটি হয়নি: " if lang == "bn" else "That did not work: ") + exc.en)
         raise _err(exc.extra.get("status", 409), exc.en, exc.code, manualScreen=tool.screen)
+    finally:
+        audit_log.SOURCE.reset(source)
     message = dict(DONE_TEXT)
     db.agent_pending.update_one({"_id": action_id}, {"$set": {"status": "done", "result": out["result"],
                                                               "resultCard": out.get("card"), "message": message,

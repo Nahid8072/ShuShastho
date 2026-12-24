@@ -149,6 +149,8 @@ export type Profile = {
   organization: string;
   staffId: string;
   designation: string;
+  /** Set by the server: a login the hospital admin created still has its one-time password (must be changed). */
+  mustChangePassword?: boolean;
 };
 
 export const EMPTY_PROFILE: Profile = {

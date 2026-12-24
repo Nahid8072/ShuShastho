@@ -35,7 +35,7 @@ export default function LoginScreen() {
     const result = await login(identifier, password);
     // On success the session changes and the root layout opens the home of the account's own role.
     if (!result.ok) {
-      setError(result.reason === 'unavailable' ? t('connectionError') : t('loginInvalid'));
+      setError(result.reason === 'unavailable' ? t('connectionError') : result.reason === 'inactive' ? t('loginInactive') : t('loginInvalid'));
       setBusy(false);
     }
   };

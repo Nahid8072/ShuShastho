@@ -165,7 +165,7 @@ export default function AmbulanceScreen() {
         <KanthaCard style={styles.bookedCard}>
           <View style={styles.row}>
             <MaterialCommunityIcons name="ambulance" size={24} color={colors.success} />
-            <BiText text={L('ambulanceBookedTitle')} style={styles.bookedTitle} />
+            <BiText text={L(booking.status === 'assigned' ? 'ambulanceBookedTitle' : 'ambulanceRequestedTitle')} style={styles.bookedTitle} />
           </View>
           <AppText style={styles.bookedLine}>{booking.ambulanceName[language]} · {t(TYPE_LABEL[booking.type])}</AppText>
           <View style={styles.refBox}>
@@ -176,6 +176,9 @@ export default function AmbulanceScreen() {
             {tf('ambulanceBookedEta', { time: timeLabel(hhmm(arrival))[language], min: booking.etaMinutes })}
           </AppText>
           {booking.pickup ? <AppText style={styles.meta}>{tf('ambulanceBookedPickup', { place: booking.pickup })}</AppText> : null}
+          {booking.status === 'assigned' && booking.plate ? (
+            <AppText style={styles.bookedLine}>{t('ambulanceAssignedVehicle').replace('{plate}', booking.plate).replace('{driver}', booking.driverName ?? '')}</AppText>
+          ) : null}
           <View style={styles.actions}>
             <Pressable accessibilityRole="button" onPress={() => dial(booking.driverPhone, unavailable)} style={[styles.smallButton, styles.smallPrimary]}>
               <Ionicons name="call" size={15} color={colors.surface} />

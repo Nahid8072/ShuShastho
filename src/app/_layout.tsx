@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { OfflineBadge } from '../components/OfflineBadge';
 import { RoleSwitcher } from '../components/RoleSwitcher';
-import { AuthProvider, awaitingApproval, useAuth } from '../context/AuthContext';
+import { AuthProvider, awaitingApproval, mustSetPassword, useAuth } from '../context/AuthContext';
 import { DeskProvider } from '../context/DeskContext';
 import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 import { JourneyProvider } from '../context/JourneyContext';
@@ -26,7 +26,9 @@ function AppStack() {
   const signedOut = !session;
   // Self-registered staff waiting for an admin only get the pending screen (no queue, patients or orders).
   const pending = !signedOut && awaitingApproval(profile);
-  const role = pending ? undefined : session?.role;
+  // A login the hospital admin created must replace its one-time password before anything else opens.
+  const firstLogin = !signedOut && !pending && mustSetPassword(profile);
+  const role = pending || firstLogin ? undefined : session?.role;
   const patient = role === 'patient';
 
   return (
@@ -46,6 +48,9 @@ function AppStack() {
         </Stack.Protected>
         <Stack.Protected guard={pending} redirectTo="/splash">
           <Stack.Screen name="(pending)" />
+        </Stack.Protected>
+        <Stack.Protected guard={firstLogin} redirectTo="/splash">
+          <Stack.Screen name="(first-login)" />
         </Stack.Protected>
         {/* The AI agent works for every approved role (it only offers that role's own tasks). Fades in: the Home AI
             banner grows to full screen and dissolves into the chat. */}
@@ -111,8 +116,10 @@ function SessionProviders({ children }: React.PropsWithChildren) {
   const { session, profile } = useAuth();
   // A pending staff account gets no role here (nothing is fetched); approval re-creates the providers.
   const pending = awaitingApproval(profile);
-  const role = pending ? undefined : session?.role;
-  const key = session ? `${session.role}:${session.phone}:${pending ? 'pending' : 'ok'}` : 'signed-out';
+  const firstLogin = mustSetPassword(profile);
+  const role = pending || firstLogin ? undefined : session?.role;
+  const state = pending ? 'pending' : firstLogin ? 'first-login' : 'ok';
+  const key = session ? `${session.role}:${session.phone}:${state}` : 'signed-out';
   return (
     <QueueProvider key={key} role={role}>
       <DeskProvider>

@@ -11,6 +11,13 @@ Each booking keeps where to send the vehicle: `pickup` (address text), `pickupLa
 known) and `pickupSource` ("home" = the patient's saved home address, "current" = the phone's location right now,
 "area" = an area / address typed or picked by hand). Hospital staff see their fleet's bookings with that location
 (GET /v1/ambulances/requests).
+
+Hospital fleets managed vehicle by vehicle (collection `ambulance_vehicles`, added by the hospital admin in
+manage.py): each vehicle has a type, plate, driver and status (available / busy / off). For such a hospital the
+service counts are worked out from its vehicles (`sync_fleet`): units = vehicles not off, available = vehicles
+available minus requests still waiting for one. A patient's request starts "booked" (waiting); the admin accepts it
+by assigning a vehicle ("assigned": plate and driver are shown to the patient), then marks it done or cancels it.
+Hospitals without a vehicle list keep the simple count (a booking takes one vehicle at once).
 """
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -26,6 +33,10 @@ from .db import get_db
 router = APIRouter(prefix="/v1/ambulances", tags=["ambulances"])
 
 AmbulanceType = Literal["basic", "ac", "icu"]
+AMBULANCE_TYPES = ("basic", "ac", "icu")
+VehicleStatus = Literal["available", "busy", "off"]
+# Requests that still hold a vehicle or a place in the line.
+ACTIVE = ("booked", "assigned")
 PickupSource = Literal["home", "current", "area"]
 # Staff who dispatch: front desk and hospital admin see their own hospital's fleet; the super admin sees all.
 DISPATCH_ROLES = ("receptionist", "hospitalAdmin", "doctor")
@@ -103,13 +114,69 @@ def _err(status: int, message: str, code: str):
     return HTTPException(status, detail={"error": {"message": message, "code": code}})
 
 
+# ------------------------------ hospital fleets (vehicles) ------------------------------
+
+TYPE_NAME = {"basic": ("Non-AC", "নন-এসি"), "ac": ("AC", "এসি"), "icu": ("ICU", "আইসিইউ")}
+# Fares for a service the admin's first vehicle of a type creates (taka: base fare + per km).
+TYPE_FARE = {"basic": (900, 40), "ac": (1800, 60), "icu": (4500, 120)}
+
+
+def managed(db, hospital_id: str | None) -> bool:
+    """True when this hospital keeps a vehicle-by-vehicle list."""
+    return bool(hospital_id) and db.ambulance_vehicles.count_documents({"hospitalId": hospital_id}, limit=1) > 0
+
+
+def _new_service(db, hospital_id: str, kind: str, vehicle: dict) -> dict:
+    """The bookable service for a vehicle type the hospital did not have yet (same shape as AMBULANCES)."""
+    place = db.bed_hospitals.find_one({"_id": hospital_id}) or db.hospitals.find_one({"_id": hospital_id}) or {}
+    name = place.get("name") or {"en": hospital_id, "bn": hospital_id}
+    short = {lang: str(name.get(lang, "")).split(",")[0].strip() for lang in ("en", "bn")}
+    en, bn = TYPE_NAME[kind]
+    base, per_km = TYPE_FARE[kind]
+    doc = _a(f"amb-{hospital_id}-{kind}", f"{short['en']} {en} Ambulance", f"{short['bn']} {bn} অ্যাম্বুলেন্স",
+             place.get("area", {}).get("en", ""), place.get("area", {}).get("bn", ""), place.get("lat", 0),
+             place.get("lng", 0), vehicle["driverPhone"], kind, 0, 0, base, per_km, hospital_id,
+             paramedic=kind == "icu")
+    db.ambulances.update_one({"_id": doc["_id"]}, {"$setOnInsert": doc}, upsert=True)
+    return db.ambulances.find_one({"_id": doc["_id"]})
+
+
+def sync_fleet(db, hospital_id: str | None) -> None:
+    """Managed hospital: set each of its services' units / available from its vehicles and waiting requests."""
+    if not managed(db, hospital_id):
+        return
+    vehicles = list(db.ambulance_vehicles.find({"hospitalId": hospital_id}))
+    for kind in AMBULANCE_TYPES:
+        mine = [v for v in vehicles if v["type"] == kind]
+        service = db.ambulances.find_one({"hospitalId": hospital_id, "type": kind})
+        if service is None:
+            if not mine:
+                continue
+            service = _new_service(db, hospital_id, kind, mine[0])
+        units = sum(1 for v in mine if v["status"] != "off")
+        free = sum(1 for v in mine if v["status"] == "available")
+        waiting = db.ambulance_requests.count_documents({"ambulanceId": service["_id"], "status": "booked"})
+        db.ambulances.update_one({"_id": service["_id"]}, {"$set": {"units": units, "available": max(0, free - waiting)}})
+
+
+def give_back(db, booking: dict) -> None:
+    """A request ended (done, cancelled, trip over): free its vehicle and put the service's count right."""
+    if booking.get("vehicleId"):
+        db.ambulance_vehicles.update_one({"_id": booking["vehicleId"], "currentRequestId": booking["_id"]},
+                                         {"$set": {"status": "available", "currentRequestId": None}})
+    if managed(db, booking.get("hospitalId")):
+        sync_fleet(db, booking["hospitalId"])
+    else:
+        db.ambulances.update_one({"_id": booking["ambulanceId"]}, {"$inc": {"available": 1}})
+
+
 def _release_finished(db) -> None:
     now = _now().isoformat()
-    for booking in db.ambulance_requests.find({"status": "booked", "endsAt": {"$lt": now}}):
-        claimed = db.ambulance_requests.update_one({"_id": booking["_id"], "status": "booked"},
+    for booking in db.ambulance_requests.find({"status": {"$in": list(ACTIVE)}, "endsAt": {"$lt": now}}):
+        claimed = db.ambulance_requests.update_one({"_id": booking["_id"], "status": booking["status"]},
                                                    {"$set": {"status": "completed"}})
         if claimed.modified_count:
-            db.ambulances.update_one({"_id": booking["ambulanceId"]}, {"$inc": {"available": 1}})
+            give_back(db, booking)
 
 
 def _ambulance_out(doc: dict) -> dict:
@@ -166,10 +233,11 @@ def request_ambulance(body: AmbulanceRequestIn, authorization: str | None = Head
         "hospitalId": taken.get("hospitalId"), "driverPhone": taken["phone"], "pickup": body.pickup.strip(),
         "pickupLat": body.pickupLat, "pickupLng": body.pickupLng, "pickupSource": body.pickupSource,
         "patientName": body.patientName.strip() or profile.get("name") or "", "phone": body.phone or profile.get("phone"),
-        "userId": user.get("_id"), "status": "booked", "etaMinutes": eta_minutes(body.distanceKm),
+        "userId": user.get("_id"), "status": "booked", "vehicleId": None, "etaMinutes": eta_minutes(body.distanceKm),
         "createdAt": now.isoformat(), "endsAt": (now + timedelta(minutes=TRIP_MINUTES)).isoformat(),
     }
     db.ambulance_requests.insert_one(doc)
+    sync_fleet(db, taken.get("hospitalId"))
     return {"request": _request_out(doc), "ambulance": _ambulance_out(taken)}
 
 
@@ -198,13 +266,13 @@ def cancel_ambulance(request_id: str, authorization: str | None = Header(default
     signed out is cancelled with its (random, never listed) id, as the ambulance screen does."""
     db = get_db()
     booking = db.ambulance_requests.find_one({"_id": request_id})
-    if booking is None or booking.get("status") != "booked" or not _may_change(booking, authorization):
+    if booking is None or booking.get("status") not in ACTIVE or not _may_change(booking, authorization):
         raise _err(404, "This ambulance booking is no longer active.", "booking_not_active")
     booking = db.ambulance_requests.find_one_and_update(
-        {"_id": request_id, "status": "booked"}, {"$set": {"status": "cancelled"}})
+        {"_id": request_id, "status": {"$in": list(ACTIVE)}}, {"$set": {"status": "cancelled"}})
     if booking is None:
         raise _err(404, "This ambulance booking is no longer active.", "booking_not_active")
-    db.ambulances.update_one({"_id": booking["ambulanceId"]}, {"$inc": {"available": 1}})
+    give_back(db, booking)
     return {"ok": True}
 
 
@@ -221,5 +289,5 @@ def my_ambulance_bookings(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
     db = get_db()
     _release_finished(db)
-    return [_request_out(d) for d in db.ambulance_requests.find({"userId": user["_id"], "status": "booked"})
+    return [_request_out(d) for d in db.ambulance_requests.find({"userId": user["_id"], "status": {"$in": list(ACTIVE)}})
             .sort("createdAt", -1)]

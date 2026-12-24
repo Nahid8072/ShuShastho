@@ -44,6 +44,11 @@ export function awaitingApproval(profile: Profile | null): boolean {
   return profile !== null && profile.role !== 'patient' && (profile.approval ?? 'approved') !== 'approved';
 }
 
+/** True when this login was created by the hospital admin and still has its one-time temporary password. */
+export function mustSetPassword(profile: Profile | null): boolean {
+  return profile !== null && profile.mustChangePassword === true;
+}
+
 /** Admin dashboards are laid out for wide screens, so the demo switcher only offers them on web. */
 export const WEB_ONLY_ROLES: readonly Role[] = ['hospitalAdmin', 'superAdmin'];
 export const VISIBLE_ROLES: readonly Role[] = ROLES.filter((role) => Platform.OS === 'web' || !WEB_ONLY_ROLES.includes(role));
@@ -54,6 +59,8 @@ export { EMPTY_PROFILE } from '../services/data';
 export type LoginResult =
   | { ok: true }
   | { ok: false; reason: 'invalid' }
+  /** The hospital admin deactivated this account. */
+  | { ok: false; reason: 'inactive' }
   /** The server could not be reached or failed (network, timeout, 5xx): nothing was signed in. */
   | { ok: false; reason: 'unavailable' };
 
@@ -160,6 +167,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
       try {
         me = await serviceLogin(identifier, password);
       } catch (error) {
+        if (error instanceof ApiError && error.code === 'account_inactive') return { ok: false, reason: 'inactive' };
         if (error instanceof ApiError) return { ok: false, reason: 'unavailable' };
         throw error;
       }
