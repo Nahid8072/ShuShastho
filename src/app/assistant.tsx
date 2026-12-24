@@ -78,7 +78,6 @@ export default function AssistantScreen() {
   const [showHistory, setShowHistory] = useState(false);
   const [pastChats, setPastChats] = useState<PastChat[]>([]);
   const [input, setInput] = useState('');
-  const [consentGiven, setConsentGiven] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -90,8 +89,6 @@ export default function AssistantScreen() {
   const [agentOff, setAgentOff] = useState(false);
   const useAgent = connected && Boolean(session) && !agentOff;
   const [actionViews, setActionViews] = useState<Record<string, ActionView>>({});
-  // In demo mode nothing leaves the device, so consent is only needed with a real backend.
-  const consentOk = !connected || consentGiven;
   const onVoiceText = useCallback((text: string) => setInput((current) => (current ? `${current} ${text}` : text)), []);
   const voice = useVoiceInput(language, onVoiceText);
 
@@ -193,7 +190,7 @@ export default function AssistantScreen() {
 
   async function sendMessage(override?: string) {
     const message = (override ?? input).trim();
-    if (!message || sending || !consentOk) return;
+    if (!message || sending) return;
     const userMessageCount = messages.filter((item) => item.role === 'user').length + 1;
     setInput('');
     setError('');
@@ -380,9 +377,9 @@ export default function AssistantScreen() {
                 <Pressable
                   key={key}
                   accessibilityRole="button"
-                  disabled={sending || !consentOk}
+                  disabled={sending}
                   onPress={() => { void sendMessage(t(key)); }}
-                  style={[styles.suggestion, !consentOk && styles.suggestionOff]}
+                  style={[styles.suggestion, sending && styles.suggestionOff]}
                 >
                   <AppText style={styles.suggestionText}>{t(key)}</AppText>
                 </Pressable>
@@ -433,20 +430,9 @@ export default function AssistantScreen() {
               </Pressable>
             )}
           </View>
-          {connected && (
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: consentGiven }}
-              onPress={() => setConsentGiven((current) => !current)}
-              style={styles.consentRow}
-            >
-              <View style={[styles.checkbox, consentGiven && styles.checkboxChecked]}>
-                {consentGiven ? <Ionicons name="checkmark" size={13} color={colors.surface} /> : null}
-              </View>
-              <AppText style={styles.consentText}>{t('aiConsent')}</AppText>
-            </Pressable>
-          )}
-          <ActionButton label={sending ? '…' : t('send')} onPress={() => { void sendMessage(); }} disabled={sending || !input.trim() || !consentOk} />
+          {/* Patients are told where their message goes (no box to tick); staff use it for their own work tasks. */}
+          {connected && role === 'patient' ? <AppText style={styles.shareNote}>{t('aiShareNotice')}</AppText> : null}
+          <ActionButton label={sending ? '…' : t('send')} onPress={() => { void sendMessage(); }} disabled={sending || !input.trim()} />
         </View>
         </View>
         </View>
@@ -681,8 +667,5 @@ const styles = StyleSheet.create({
   suggestion: { borderRadius: 20, borderWidth: 1, borderColor: colors.brand, backgroundColor: colors.mint, paddingVertical: 8, paddingHorizontal: 13 },
   suggestionOff: { opacity: 0.5 },
   suggestionText: { color: colors.brand, fontSize: 13 },
-  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
-  checkboxChecked: { backgroundColor: colors.brand, borderColor: colors.brand },
-  consentText: { color: colors.muted, fontSize: 11, lineHeight: 16, flex: 1 },
+  shareNote: { color: colors.muted, fontSize: 11, lineHeight: 16 },
 });
