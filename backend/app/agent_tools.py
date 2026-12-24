@@ -35,6 +35,9 @@ PATIENT = ("patient",)
 DESK = ("receptionist",)
 DOCTOR = ("doctor",)
 H_ADMIN = ("hospitalAdmin",)
+# Everyone may need a doctor (staff too, for themselves or family): symptom check, find a doctor, free times,
+# book / cancel their own serial, their serials and queue position.
+CARE = ALL
 SUPER = ("superAdmin",)
 QUEUE_ROLES = ("receptionist", "doctor", "hospitalAdmin")
 DESK_ROLES = ("receptionist", "hospitalAdmin")
@@ -622,6 +625,14 @@ SCREENS: dict[str, dict[str, dict]] = {
 }
 COMMON_SCREENS = {"/my-profile": _both("My profile", "আমার প্রোফাইল"), "/edit-profile": _both("Edit profile", "প্রোফাইল এডিট"),
                   "/change-password": _both("Change password", "পাসওয়ার্ড বদল")}
+
+
+# Patient app screens: staff cannot open them, so their cards and "manual screen" links are dropped for staff.
+PATIENT_ONLY_SCREENS = frozenset(SCREENS["patient"]) - frozenset(COMMON_SCREENS)
+
+
+def reachable(role: str, route: str | None) -> bool:
+    return bool(route) and (role == "patient" or route not in PATIENT_ONLY_SCREENS)
 
 
 def screens_for(role: str) -> dict[str, dict]:
@@ -1448,28 +1459,28 @@ TOOLS: list[Tool] = [
     Tool("symptom_triage", "Check the user's described symptoms with ShuShastho's red-flag rules and department model. "
          "Use the department to suggest which specialist to see. Never diagnose or name a medicine.",
          "উপসর্গ থেকে কোন বিভাগের ডাক্তার দেখাবেন তা বের করে", obj({"symptoms": s("The symptoms in the user's words")}, ["symptoms"]),
-         PATIENT, "read", t_symptom_triage),
+         CARE, "read", t_symptom_triage),
     Tool("search_doctors", "Find bookable doctors by name, department or hospital. Returns doctorId, fee and usual visiting times "
          "(not whether they are free: call get_slots for that).",
          "নাম, বিভাগ বা হাসপাতাল দিয়ে ডাক্তার খোঁজে",
          obj({"query": s("Doctor name or words, e.g. 'Karim'"), "departmentId": s("Department", DEPT_IDS),
-              "hospitalId": s("Hospital id")}), PATIENT, "read", t_search_doctors, screen="/(tabs)/doctors"),
+              "hospitalId": s("Hospital id")}), CARE, "read", t_search_doctors, screen="/(tabs)/doctors"),
     Tool("get_slots", "Visiting times of a doctor on a date and which are free.", "ডাক্তারের খালি সময়",
          obj({"doctorId": s("Doctor id"), "date": s("YYYY-MM-DD, 'today' or 'tomorrow'")}, ["doctorId"]),
-         PATIENT, "read", t_get_slots, screen="/new-serial"),
+         CARE, "read", t_get_slots, screen="/new-serial"),
     Tool("book_serial", "Book a serial (appointment). Needs the user's confirmation in the app before it happens.",
          "সিরিয়াল বুক করে (ব্যবহারকারী নিশ্চিত করলে)",
          obj({"doctorId": s("Doctor id"), "date": s("YYYY-MM-DD, 'today' or 'tomorrow'"), "time": s("HH:MM, a free time"),
               "reason": s("Short reason in the user's words"), "patientName": s("Only when booking for someone else"),
               "patientAge": s("Age of that person"), "relation": s("Relation to the user")}, ["doctorId", "date", "time"]),
-         PATIENT, "write", r_book_serial, p_book_serial, "/new-serial"),
+         CARE, "write", r_book_serial, p_book_serial, "/new-serial"),
     Tool("cancel_serial", "Cancel one of the user's upcoming serials.", "সিরিয়াল বাতিল করে",
-         obj({"appointmentId": s("Appointment id"), "serial": i("Serial number")}), PATIENT, "write", r_cancel_serial,
+         obj({"appointmentId": s("Appointment id"), "serial": i("Serial number")}), CARE, "write", r_cancel_serial,
          p_cancel_serial, "/(tabs)/serials"),
-    Tool("my_serials", "The user's serials (upcoming first).", "আমার সিরিয়ালগুলো", obj(), PATIENT, "read", t_my_serials,
+    Tool("my_serials", "The user's serials (upcoming first).", "আমার সিরিয়ালগুলো", obj(), CARE, "read", t_my_serials,
          screen="/(tabs)/serials"),
     Tool("queue_status", "Live position in the doctor's queue: now serving, patients ahead, minutes left.",
-         "লাইনে আমার অবস্থান", obj({"appointmentId": s("Appointment id"), "serial": i("Serial number")}), PATIENT, "read",
+         "লাইনে আমার অবস্থান", obj({"appointmentId": s("Appointment id"), "serial": i("Serial number")}), CARE, "read",
          t_queue_status, screen="/(tabs)/serials"),
     Tool("find_beds", "Hospitals with free emergency beds (general, cabin, icu, ccu, nicu).", "খালি জরুরি বেড খোঁজে",
          obj({"bedType": s("Bed type", BED_TYPES), "area": s("Area, e.g. Dhanmondi")}), PATIENT, "read", t_find_beds,
