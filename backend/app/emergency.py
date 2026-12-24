@@ -47,13 +47,14 @@ def post_alert(body: AlertIn, authorization: str | None = Header(default=None)):
     return create_alert(body, optional_user(authorization))
 
 
-ALERT_STAFF = ("receptionist", "hospitalAdmin", "superAdmin")
+# Not the hospital admin: alerts go to the front desk (the admin sees emergency bed bookings and ambulance requests).
+ALERT_STAFF = ("receptionist", "superAdmin")
 
 
 def require_alert_staff(user: dict) -> dict:
-    """Alerts hold patients' names, phones and locations: front desk and admins only."""
+    """Alerts hold patients' names, phones and locations: the front desk and the super admin only."""
     if user.get("role") not in ALERT_STAFF:
-        raise HTTPException(403, detail={"error": {"message": "Only the front desk and admins can see alerts",
+        raise HTTPException(403, detail={"error": {"message": "Only the front desk can see alerts",
                                                    "code": "forbidden"}})
     return user
 

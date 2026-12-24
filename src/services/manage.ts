@@ -115,6 +115,19 @@ export const saveBedFigures = (bedType: ApiBedType, total: number, available: nu
 export const releaseBedHold = (holdId: string) =>
   apiRequest(`${BASE}/beds/holds/${enc(holdId)}/release`, { method: 'POST' }, isBedOverview);
 
+/*
+ * Emergency bed bookings for the front desk and the hospital admin (backend /v1/beds/holds): active 30-minute holds
+ * at the caller's own hospital. "Arrived" ends a hold and keeps the bed taken; "release" frees it.
+ */
+const isHold = (v: unknown): v is BedHold => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string';
+
+export const loadHospitalHolds = () =>
+  apiRequest('/v1/beds/holds', { method: 'GET' }, (v): v is BedHold[] => Array.isArray(v) && v.every(isHold));
+export const markHoldArrived = (holdId: string) =>
+  apiRequest(`/v1/beds/holds/${enc(holdId)}/arrived`, { method: 'POST' }, isHold);
+export const releaseHospitalHold = (holdId: string) =>
+  apiRequest(`/v1/beds/holds/${enc(holdId)}/release`, { method: 'POST' }, isHold);
+
 /* -------------------------------- ambulances -------------------------------- */
 
 export const loadFleet = () => apiRequest(`${BASE}/ambulances`, { method: 'GET' }, isFleet);

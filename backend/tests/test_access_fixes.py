@@ -1,6 +1,6 @@
 """Step 1a: gaps closed before the AI agent reuses these routes (each agent call is re-checked here).
 
-- Emergency alerts (names, phones, places) are front desk / admin only.
+- Emergency alerts (names, phones, places) are for the front desk (and the super admin) only.
 - A bed hold or ambulance booking made while signed in can only be cancelled by that account.
 - Staff can cancel another person's appointment only for a doctor of their own workplace.
 - Hospital admin sets their own hospital's free beds; the daily report is scoped to the viewer's hospital.
@@ -26,16 +26,16 @@ def client(monkeypatch):
     return TestClient(main.app)
 
 
-def test_alerts_are_for_front_desk_and_admins_only(client):
+def test_alerts_are_for_the_front_desk_only(client):
     created = client.post("/v1/emergency/alerts", json={"message": "chest pain", "source": "sos"})
     assert created.status_code == 201  # SOS never needs a sign-in
     alert_id = created.json()["id"]
     assert client.get("/v1/emergency/alerts").status_code == 401
-    for phone in (PATIENT, DOCTOR):
+    for phone in (PATIENT, DOCTOR, ADMIN):  # the hospital admin sees bed bookings and ambulance requests instead
         assert client.get("/v1/emergency/alerts", headers=_login(client, phone)).status_code == 403
         r = client.patch(f"/v1/emergency/alerts/{alert_id}", json={"status": "resolved"}, headers=_login(client, phone))
         assert r.status_code == 403
-    for phone in (DESK, ADMIN, SUPER):
+    for phone in (DESK, SUPER):
         assert [a["id"] for a in client.get("/v1/emergency/alerts", headers=_login(client, phone)).json()] == [alert_id]
     r = client.patch(f"/v1/emergency/alerts/{alert_id}", json={"status": "acknowledged"}, headers=_login(client, DESK))
     assert r.status_code == 200 and r.json()["status"] == "acknowledged"

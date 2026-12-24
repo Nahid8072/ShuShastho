@@ -60,7 +60,7 @@ ROLE_GUIDE = {
     "doctor": "Typical tasks: my queue, call next, a patient's pre-visit summary, prescription from your dictation "
               "(draft_prescription, then at once send_prescription with its draftId, so the doctor sees the draft on a confirm "
               "card; it is sent only when they tap it), finish a visit, visiting hours.",
-    "hospitalAdmin": "Typical tasks: staff waiting for approval (approve / reject), bed figures and bed holds, emergency alerts, "
+    "hospitalAdmin": "Typical tasks: staff waiting for approval (approve / reject), bed figures and emergency bed bookings (holds), "
                      "daily report; managing their own hospital: add / edit / deactivate doctors (with their login), add front "
                      "desk accounts, ambulance vehicles, and ambulance requests (assign a vehicle, mark done, cancel).\n"
                      "Never say or invent a password: a new login's temporary password is only shown in the Manage screen "
