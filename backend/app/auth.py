@@ -8,7 +8,7 @@ from .accounts import demo_session
 
 router = APIRouter(prefix="/v1/auth", tags=["auth"])
 
-Role = Literal["patient", "receptionist", "doctor", "pharmacist", "hospitalAdmin", "superAdmin"]
+Role = Literal["patient", "receptionist", "doctor", "hospitalAdmin", "superAdmin"]
 
 
 class DemoLogin(BaseModel):

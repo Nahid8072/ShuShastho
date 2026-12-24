@@ -184,8 +184,9 @@ def test_staff_sign_up_waits_for_approval(client):
     client.put("/v1/users/me", headers=doctor, json={"approval": "approved", "name": "Dr. New Signup"})
     assert client.get("/v1/users/me", headers=doctor).json()["approval"] == "pending"
 
-    # A pharmacist signs up too; patients are approved straight away.
-    _register(client, "pharmacist", "01999000051", "New Pharmacist", organization="Somewhere", staffId="P-1")
+    # A hospital admin of another hospital signs up too; patients are approved straight away.
+    _register(client, "hospitalAdmin", "01999000051", "New Admin", hospitalId="city-care", organization="City Care",
+              designation="Manager")
     patient = _register(client, "patient", "01999000052", "Real Patient")
     assert client.get("/v1/users/me", headers=patient).json()["approval"] == "approved"
     assert client.get("/v1/admin/staff/pending", headers=patient).status_code == 403
@@ -197,7 +198,7 @@ def test_staff_sign_up_waits_for_approval(client):
     phones = {s["phone"] for s in client.get("/v1/admin/staff/pending", headers=super_admin).json()}
     assert phones == {"01999000050", "01999000051"}
     r = client.post("/v1/admin/staff/01999000051/decision", headers=hospital_admin, json={"approve": True})
-    assert r.status_code == 404  # pharmacists are not the hospital admin's to approve
+    assert r.status_code == 404  # hospital admins are only the super admin's to approve
 
     # Approve the doctor: staff routes open and the doctor is bookable.
     r = client.post("/v1/admin/staff/01999000050/decision", headers=hospital_admin, json={"approve": True})
@@ -207,11 +208,14 @@ def test_staff_sign_up_waits_for_approval(client):
     assert client.post("/v1/admin/staff/01999000050/decision", headers=hospital_admin,
                        json={"approve": False}).status_code == 409
 
-    # Reject the pharmacist: still locked out.
+    # Reject the new admin: still locked out.
     r = client.post("/v1/admin/staff/01999000051/decision", headers=super_admin, json={"approve": False})
     assert r.json()["approval"] == "rejected"
-    pharmacist = _login(client, "01999000051", "secret1")
-    assert client.get("/v1/pharmacy/orders", headers=pharmacist).status_code == 403
+    rejected = _login(client, "01999000051", "secret1")
+    assert client.get("/v1/admin/staff/pending", headers=rejected).status_code == 403
+
+    # The pharmacist role no longer exists: such a sign-up is refused.
+    assert signup(client, {"role": "pharmacist", "name": "Pharm", "phone": "01999000053"}).status_code == 422
 
 
 def test_super_admin_creates_approved_staff(client):

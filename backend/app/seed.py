@@ -74,6 +74,19 @@ def _mark_called(db) -> bool:
     return True
 
 
+def _drop_pharmacists(db) -> bool:
+    """One-time migration: the pharmacist role was removed from the app. Delete pharmacist accounts (the seeded
+    demo one and any that signed up) and their sessions. Patients' pharmacy reservations are kept."""
+    if db.migrations.find_one({"_id": "no-pharmacist-2026-12"}):
+        return False
+    ids = [u["_id"] for u in db.users.find({"role": "pharmacist"}, {"_id": 1})]
+    if ids:
+        db.sessions.delete_many({"userId": {"$in": ids}})
+        db.users.delete_many({"_id": {"$in": ids}})
+    db.migrations.insert_one({"_id": "no-pharmacist-2026-12"})
+    return True
+
+
 def seed() -> bool:
     """Add missing starting data. Returns True if anything was added."""
     db = get_db()
@@ -113,4 +126,5 @@ def seed() -> bool:
         ensure_doctor_for_user(user)
     added += 1 if _open_every_day(db) else 0
     added += 1 if _mark_called(db) else 0
+    added += 1 if _drop_pharmacists(db) else 0
     return added > 0

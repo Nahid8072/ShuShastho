@@ -51,14 +51,13 @@ type ActionView = { state: ActionState; error?: string };
 
 /** Where "back" goes for each role, and the agent's suggestion chips for that role. */
 const ROLE_HOME: Record<Role, Href> = {
-  patient: '/(tabs)', doctor: '/(doctor)', receptionist: '/(receptionist)', pharmacist: '/(pharmacist)',
+  patient: '/(tabs)', doctor: '/(doctor)', receptionist: '/(receptionist)',
   hospitalAdmin: '/(hospital-admin)', superAdmin: '/(super-admin)',
 };
 const SUGGESTIONS: Record<Role, TranslationKey[]> = {
   patient: ['agSugPatient1', 'agSugPatient2', 'agSugPatient3', 'agSugPatient4'],
   receptionist: ['agSugDesk1', 'agSugDesk2', 'agSugDesk3', 'agSugDesk4'],
   doctor: ['agSugDoctor1', 'agSugDoctor2', 'agSugDoctor3'],
-  pharmacist: ['agSugPharma1', 'agSugPharma2'],
   hospitalAdmin: ['agSugAdmin1', 'agSugAdmin2', 'agSugAdmin3'],
   superAdmin: ['agSugSuper1', 'agSugSuper2', 'agSugAdmin2'],
 };

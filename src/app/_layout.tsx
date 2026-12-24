@@ -69,9 +69,6 @@ function AppStack() {
         <Stack.Protected guard={role === 'receptionist'} redirectTo="/splash">
           <Stack.Screen name="(receptionist)" />
         </Stack.Protected>
-        <Stack.Protected guard={role === 'pharmacist'} redirectTo="/splash">
-          <Stack.Screen name="(pharmacist)" />
-        </Stack.Protected>
         <Stack.Protected guard={role === 'hospitalAdmin'} redirectTo="/splash">
           <Stack.Screen name="(hospital-admin)" />
         </Stack.Protected>

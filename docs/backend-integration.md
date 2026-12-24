@@ -85,7 +85,7 @@ Code: `backend/app/accounts.py`.
 | --- | --- | --- | --- |
 | POST | `/v1/auth/otp/send` | `{ purpose, identifier, name?, dob?, age? }` (purpose: `signup` or `reset`; signup: the new phone; reset: the account's phone or email; name + dob/age needed for reset while SMS is paused) | `{ sent, to (masked), expiresIn, resendIn, delivery, code? }`; `400` `identity_mismatch`, `429` `identity_locked` (reset, on-screen mode); `409` `phone_taken`; `404` `not_found`; `429` `otp_cooldown` (`retryAfter`) / `otp_limit`; `502` `sms_failed`; `503` `otp_unavailable` |
 | POST | `/v1/auth/otp/verify` | `{ purpose, identifier, code }` | `{ verificationToken, expiresIn }`; `400` `otp_wrong` (`attemptsLeft`) / `otp_expired` / `otp_too_many` |
-| POST | `/v1/auth/register` | `{ password, profile, verificationToken }` (`profile.role` = patient / doctor / receptionist / pharmacist / hospitalAdmin) | `201 { token, profile }`; `409` `phone_taken` / `email_taken`; `400` `otp_token_invalid` |
+| POST | `/v1/auth/register` | `{ password, profile, verificationToken }` (`profile.role` = patient / doctor / receptionist / hospitalAdmin) | `201 { token, profile }`; `409` `phone_taken` / `email_taken`; `400` `otp_token_invalid` |
 | POST | `/v1/auth/login` | `{ identifier, password }` | `{ token, profile }`; `401` `invalid_credentials` |
 | POST | `/v1/auth/reset-password` | `{ verificationToken, newPassword }` | `{ ok: true }` (logs out every session); `400` `otp_token_invalid` / `password_short` |
 | GET | `/v1/users/me` | – | the profile |
@@ -95,10 +95,10 @@ Code: `backend/app/accounts.py`.
 | GET | `/v1/geo/ip` | – (no sign-in) | `{ city, district, region, country, countryCode, lat, lng, approximate: true }` from the caller's IP via ip-api.com (cached a day per IP hash; pauses when ip-api's 45/min limit runs out); `503` `geo_unavailable`, `404` `geo_not_found` |
 | POST | `/v1/admin/staff/{phone}/decision` | `{ approve: true \| false }` | the updated entry; `404` not in scope; `409` `already_decided` |
 
-**Staff approval.** A self-registered doctor / front desk / pharmacist / hospital admin gets `profile.approval =
+**Staff approval.** A self-registered doctor / front desk / hospital admin gets `profile.approval =
 "pending"`. They can log in and use the three `/v1/users/me` routes above, but every other signed-in route answers
 `403 account_pending` until an admin approves (a pending doctor is not bookable either). Patients, seeded accounts
-and staff created by the super admin (`POST /v1/admin/staff`) are approved. Moving to another hospital or pharmacy
+and staff created by the super admin (`POST /v1/admin/staff`) are approved. Moving to another hospital
 (`hospitalId` / `organization` in `PUT /v1/users/me`) sets the account back to pending.
 
 Errors use `{ "error": { "message", "code" } }`. Passwords need at least 6 characters. Log in is phone/email +
@@ -127,7 +127,7 @@ bound to the phone and purpose) that `register` / `reset-password` spend once. E
 Pure demo mode (app without `EXPO_PUBLIC_API_URL`) has no SMS: the code there is `123456`.
 
 **Demo accounts** (seeded on server start if missing, password `demo123`): patient `01711000001`, doctor `01711000002`,
-receptionist `01711000003`, pharmacist `01711000004`, hospital admin `01711000005`, super admin `01711000006`.
+receptionist `01711000003`, hospital admin `01711000005`, super admin `01711000006`.
 
 **Frontend:** `src/services/data.ts` calls these endpoints first when `EXPO_PUBLIC_API_URL` is set. A definite answer
 (wrong password, phone already used) is final; if the server cannot be reached the same call falls back to the accounts

@@ -28,16 +28,16 @@ import { DEMO_STAFF, Localized } from '../services/mock';
  *   app start (no login, no OTP) until Log out.
  * - Demo accounts (password demo123) and the hidden role switcher keep the pitch quick.
  */
-export type Role = 'patient' | 'doctor' | 'receptionist' | 'pharmacist' | 'hospitalAdmin' | 'superAdmin';
+export type Role = 'patient' | 'doctor' | 'receptionist' | 'hospitalAdmin' | 'superAdmin';
 
-export const ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
+export const ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'hospitalAdmin', 'superAdmin'];
 
 /**
  * Roles a person can sign up as. Staff accounts see other people's health data, so a self-registered doctor,
- * front desk, pharmacist or hospital admin starts "pending": they only see a "waiting for approval" screen until
+ * front desk or hospital admin starts "pending": they only see a "waiting for approval" screen until
  * the super admin (or their hospital's admin) approves them. The super admin is never self-registered.
  */
-export const SIGNUP_ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+export const SIGNUP_ROLES: readonly Role[] = ['patient', 'doctor', 'receptionist', 'hospitalAdmin'];
 
 /** True when this staff account still waits for an admin, or was rejected (it gets the pending screen only). */
 export function awaitingApproval(profile: Profile | null): boolean {

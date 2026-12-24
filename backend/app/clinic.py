@@ -466,7 +466,7 @@ def my_workplace(authorization: str | None = Header(default=None)):
 
 
 def _workplace(user: dict) -> dict:
-    role: Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"] = user["role"]
+    role: Literal["patient", "doctor", "receptionist", "hospitalAdmin", "superAdmin"] = user["role"]
     db = get_db()
     if role == "doctor":
         doc = db.doctors.find_one({"userId": user["_id"]})

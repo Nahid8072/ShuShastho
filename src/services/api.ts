@@ -400,8 +400,8 @@ export function cancelAppointmentApi(id: string): Promise<ApiAppointment> {
 
 /* ------------------------- Demo auth (backend demo-login) ------------------------ */
 
-type BackendRole = 'patient' | 'receptionist' | 'doctor' | 'pharmacist' | 'hospitalAdmin' | 'superAdmin';
-const BACKEND_ROLES: readonly BackendRole[] = ['patient', 'receptionist', 'doctor', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
+type BackendRole = 'patient' | 'receptionist' | 'doctor' | 'hospitalAdmin' | 'superAdmin';
+const BACKEND_ROLES: readonly BackendRole[] = ['patient', 'receptionist', 'doctor', 'hospitalAdmin', 'superAdmin'];
 let backendRole: BackendRole = 'patient';
 let cachedToken: { role: BackendRole; token: string } | null = null;
 
@@ -791,7 +791,7 @@ export function apiUpdateMe(patch: Partial<ApiProfile>): Promise<ApiProfile> {
 /** A staff account that signed up itself and waits for an admin (GET /v1/admin/staff/pending). */
 export type PendingStaff = {
   phone: string;
-  role: 'doctor' | 'receptionist' | 'pharmacist' | 'hospitalAdmin';
+  role: 'doctor' | 'receptionist' | 'hospitalAdmin';
   name: string;
   approval: 'approved' | 'pending' | 'rejected';
   bmdc: string;

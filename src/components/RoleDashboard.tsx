@@ -42,7 +42,7 @@ export function RoleWelcome({ workplace }: { workplace?: string }) {
   if (role === 'doctor') {
     if (profile?.bmdc) facts.push(`${t('pfBmdc')} ${nf(profile.bmdc)}`);
     if (department) facts.push(department);
-  } else if (role === 'receptionist' || role === 'pharmacist') {
+  } else if (role === 'receptionist') {
     if (profile?.staffId) facts.push(`${t('suStaffId')} ${nf(profile.staffId)}`);
   } else if (profile?.designation) {
     facts.push(profile.designation);

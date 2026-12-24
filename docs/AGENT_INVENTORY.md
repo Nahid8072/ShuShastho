@@ -98,6 +98,9 @@ Not agent tasks: OTP, register, login, reset-password, demo-login, change-passwo
 
 ## Final tool list per role (Steps 1-3)
 
+The pharmacist role was removed later (December 2026): its 4 tools, its screen and its endpoints are gone,
+so the agent has 47 tools. The Pharmacist section above is kept only as the original Step 0 inventory.
+
 Read tools run at once; write tools (**bold**) only make a confirm card and run after the same user taps
 "হ্যাঁ, করো" (`POST /v1/agent/confirm/{id}`, 5-minute expiry, role checked again, idempotent). Every role also has
 `update_profile` (write) and `open_screen` (read). Feature flag: `AI_ACTIONS_ENABLED` (default on).
@@ -105,7 +108,6 @@ Read tools run at once; write tools (**bold**) only make a confirm card and run 
 - **Patient** (21): symptom_triage, search_doctors, get_slots, **book_serial**, **cancel_serial**, my_serials, queue_status, find_beds, **hold_bed**, **cancel_bed_hold**, find_ambulances, **request_ambulance**, **cancel_ambulance**, my_prescriptions, my_records, pharmacies_for_prescription, **reserve_medicine**, **recovery_checkin**, **share_report**
 - **Receptionist** (13): today_queue, **check_in**, **add_walk_in**, **call_next**, **mark_no_show**, **restore_patient**, **mark_urgent**, **clear_urgent**, queue_summary, alerts, **update_alert**
 - **Doctor** (11): **call_next**, **mark_urgent**, **clear_urgent**, my_queue, patient_summary, draft_prescription, **send_prescription**, **finish_visit**, **update_schedule**
-- **Pharmacist** (6): incoming_prescriptions, **reserve_stock**, **reject_order**, **mark_ready**
 - **Hospital admin** (11): today_queue, alerts, **update_alert**, pending_staff, **approve_staff**, **reject_staff**, my_beds, **update_beds**, daily_report
 - **Super admin** (11): alerts, **update_alert**, pending_staff, **approve_staff**, **reject_staff**, daily_report, system_summary, approvals, **approve_hospital**
 

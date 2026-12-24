@@ -62,13 +62,11 @@ def test_t05_staff_sign_up_stays_pending_on_the_server(client):
                      json={"appointmentId": r.json()["appointmentId"], "medicineIds": ["ors"]})
     assert rx.status_code == 403
     assert not any(d["name"]["en"] == "Dr. Pending" for d in client.get("/v1/doctors").json())
-    # A receptionist and a pharmacist are pending too; their routes are closed.
+    # A receptionist is pending too; their routes are closed.
     desk = _register(client, "receptionist", "01999000203", "Desk Pending", hospitalId="dhaka-medicare",
                      organization="Dhaka Medicare Hospital, Dhanmondi")
     assert client.get("/v1/users/me", headers=desk).json()["approval"] == "pending"
     assert client.post(f"/v1/queue/{FARHANA}/call-next", headers=desk).status_code == 403
-    pharmacist = _register(client, "pharmacist", "01999000204", "Pharm Pending", organization="Rahman Pharmacy, Dhanmondi")
-    assert client.get("/v1/pharmacy/orders", headers=pharmacist).status_code == 403
 
 
 # ---------------------------------------------------------------- T07 ----------------------------------------------

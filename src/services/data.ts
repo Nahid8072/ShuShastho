@@ -145,7 +145,7 @@ export type Profile = {
   hospitalId: string;
   degrees: string;
   fee: string;
-  /** Receptionist / pharmacist / hospital admin: hospital or pharmacy name */
+  /** Receptionist / hospital admin: hospital name */
   organization: string;
   staffId: string;
   designation: string;
@@ -195,10 +195,6 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
     ...EMPTY_PROFILE, role: 'receptionist', name: DEMO_STAFF.receptionist.en, phone: '01711000003',
     age: '29', gender: 'female', district: 'Dhaka', area: 'Dhanmondi',
     organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', staffId: 'DMH-R-014' } },
-  { name: DEMO_STAFF.pharmacist, profile: {
-    ...EMPTY_PROFILE, role: 'pharmacist', name: DEMO_STAFF.pharmacist.en, phone: '01711000004',
-    age: '36', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
-    organization: 'Rahman Pharmacy, Dhanmondi', staffId: 'RP-007' } },
   { name: DEMO_STAFF.hospitalAdmin, profile: {
     ...EMPTY_PROFILE, role: 'hospitalAdmin', name: DEMO_STAFF.hospitalAdmin.en, phone: '01711000005',
     age: '45', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
@@ -538,7 +534,7 @@ export async function refreshMe(phone: string): Promise<Profile | null> {
 
 export type { PendingStaff };
 
-const STAFF_SIGNUP: readonly Role[] = ['doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+const STAFF_SIGNUP: readonly Role[] = ['doctor', 'receptionist', 'hospitalAdmin'];
 
 function toPending(profile: Profile): PendingStaff {
   return {

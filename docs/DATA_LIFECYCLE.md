@@ -127,7 +127,6 @@ Who can read what (enforced by the server, tested in `backend/tests/`):
 | Patients | Only their own bookings, queue position, records, notices and chats |
 | Doctors | Only their own queue, and they prescribe only for their own appointments |
 | Front desk and hospital admin | Only the queues of their hospital's doctors |
-| Pharmacists | Only orders sent to their pharmacy |
 | Super admin | Everything |
 | Self-registered staff | Nothing, until an admin approves them |
 
@@ -137,7 +136,7 @@ Who can read what (enforced by the server, tested in `backend/tests/`):
 |---|---|
 | Training and test sentences (BUBT), disease–symptom lists (KUET) | **Real research data**, published and anonymous. They contain no information about our users |
 | Guideline rules | **Real guidelines**, summarised by hand |
-| Demo people: Ezaz (patient), Dr. Karim (doctor), Mokhles (receptionist), Shafiqul Islam (pharmacist), Habibur Rahman (hospital admin), Nusrat Jahan (super admin), and the waiting room #12–#16 | **Synthetic.** Fictional names, phone numbers 01711000001–06 / 01711000012–16, password `demo123` |
+| Demo people: Ezaz (patient), Dr. Karim (doctor), Mokhles (receptionist), Habibur Rahman (hospital admin), Nusrat Jahan (super admin), and the waiting room #12–#16 | **Synthetic.** Fictional names, phone numbers 01711000001–06 / 01711000012–16, password `demo123` |
 | Hospitals, doctors, BMDC numbers, fees, pharmacy stock and prices, bed and ambulance availability | **Synthetic** demo data |
 | Medicine names (for example paracetamol, ORS) | Real generic names. Doses and schedules are illustrative and are chosen by the doctor, never by the AI |
 | Demo lab reports | **Synthetic** |

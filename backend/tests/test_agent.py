@@ -16,8 +16,7 @@ from app.seed import seed
 
 from test_real_data import _book, _login, _register, _staff
 
-PATIENT, DOCTOR, DESK, PHARMACIST, ADMIN, SUPER = ("01711000001", "01711000002", "01711000003", "01711000004",
-                                                   "01711000005", "01711000006")
+PATIENT, DOCTOR, DESK, ADMIN, SUPER = ("01711000001", "01711000002", "01711000003", "01711000005", "01711000006")
 
 
 @pytest.fixture
@@ -74,8 +73,8 @@ def test_tools_are_filtered_by_role():
     assert "approve_staff" not in names["patient"] and "book_serial" in names["patient"]
     assert "draft_prescription" in names["doctor"] and "draft_prescription" not in names["receptionist"]
     assert "approve_staff" in names["hospitalAdmin"] and "update_beds" not in names["superAdmin"]
-    assert names["pharmacist"] == {"update_profile", "open_screen", "incoming_prescriptions", "reserve_stock",
-                                   "reject_order", "mark_ready"}
+    assert "pharmacist" not in agent_tools.ROLES
+    assert not {"incoming_prescriptions", "reserve_stock", "reject_order", "mark_ready"} & {t.name for t in agent_tools.TOOLS}
     for tool in agent_tools.TOOLS:
         assert tool.kind in ("read", "write") and tool.en and tool.bn and tool.roles
         assert (tool.prepare is not None) == (tool.kind == "write")
@@ -330,12 +329,7 @@ def test_front_desk_calls_next_after_confirm(client, monkeypatch):
     assert done["result"]["nowServing"] != before
 
 
-def test_pharmacist_and_admin_tools_reach_their_own_data(client, monkeypatch):
-    script = Script(call("incoming_prescriptions"), say("ok"))
-    monkeypatch.setattr(agent, "call_model", script)
-    r = send(client, _login(client, PHARMACIST), "notun order ache?")
-    assert r.status_code == 200 and r.json()["cards"][0]["type"] == "orders"
-
+def test_admin_tools_reach_their_own_data(client, monkeypatch):
     script = Script(call("daily_report"), say("ok"))
     monkeypatch.setattr(agent, "call_model", script)
     r = send(client, _login(client, ADMIN), "ajker report dao")
