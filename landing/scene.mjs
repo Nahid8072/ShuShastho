@@ -14,7 +14,6 @@ const PETAL_RINGS = [
 const DOT_RINGS = [
   { count: 8, radius: 3.02, size: 0.09, offset: 0.5 },
   { count: 32, radius: 4.16, size: 0.055, offset: 0 },
-  { count: 48, radius: 4.48, size: 0.04, offset: 0.5 },
 ];
 
 function petalGeometry(length, width) {
@@ -37,6 +36,7 @@ export function mount(canvas) {
   scene.add(key);
 
   const alpana = new Group();
+  alpana.rotation.x = -0.12;
   scene.add(alpana);
   const paste = new MeshStandardMaterial({ color: new Color('#DDF1E7'), roughness: 0.75 });
   const leaf = new MeshStandardMaterial({ color: new Color('#2E9A74'), roughness: 0.7 });
@@ -80,12 +80,6 @@ export function mount(canvas) {
     });
   });
 
-  const target = { x: 0, y: 0 };
-  addEventListener('pointermove', (e) => {
-    target.x = (e.clientX / innerWidth - 0.5) * 0.5;
-    target.y = (e.clientY / innerHeight - 0.5) * 0.35;
-  }, { passive: true });
-
   new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
@@ -103,8 +97,6 @@ export function mount(canvas) {
     time += Math.min((now - last) / 1000, 0.05);
     last = now;
     alpana.rotation.z = -time * 0.05;
-    alpana.rotation.y += (target.x - alpana.rotation.y) * 0.05;
-    alpana.rotation.x += (target.y - 0.12 - alpana.rotation.x) * 0.05;
     waves.forEach((wave) => wave(time));
     renderer.render(scene, camera);
   };
