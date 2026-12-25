@@ -166,17 +166,17 @@ export default function CheckInScreen() {
           </View>
           <BiText text={L('ciAlertBody')} style={styles.alertBody} />
           <View style={styles.alertButtons}>
-            <View style={styles.flex}><ActionButton label={L('bookToday')[language] + (language === 'bn' ? ' · Book today' : '')} onPress={() => router.push('/booking')} /></View>
             {/* Dials immediately: nothing may delay a 999 call. */}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('call999')}
+              accessibilityLabel={`${t('emergencyButton')}: ${t('call999')}`}
               onPress={() => call999(() => setCallError(true), { message: 'Recovery check-in: red-flag symptoms', source: 'checkin' })}
               style={styles.sosButton}
             >
               <Ionicons name="call" size={18} color={colors.surface} />
-              <AppText style={styles.sosText}>{nf(999)}</AppText>
+              <AppText style={styles.sosText}>{t('emergencyButton')}</AppText>
             </Pressable>
+            <ActionButton label={L('bookToday')[language] + (language === 'bn' ? ' · Book today' : '')} onPress={() => router.push('/booking')} />
           </View>
           {callError ? <AppText style={styles.alertBody}>{t('callUnavailable')}</AppText> : null}
         </View>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   alertTitle: { color: colors.danger, fontSize: 14, lineHeight: 21, fontWeight: '700' },
   alertTitleSub: { color: colors.danger },
   alertBody: { color: colors.text, fontSize: 13, lineHeight: 20 },
-  alertButtons: { flexDirection: 'row', gap: 10 },
+  alertButtons: { gap: 10 },
   sosButton: { minHeight: 48, minWidth: 84, borderRadius: 12, backgroundColor: colors.danger, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 14 },
   saveError: { color: colors.danger, fontSize: 13, lineHeight: 20, textAlign: 'center' },
   sosText: { color: colors.surface, fontSize: 16, fontWeight: '700' },

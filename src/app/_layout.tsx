@@ -56,11 +56,16 @@ function AppStack() {
         <Stack.Protected guard={Boolean(role)} redirectTo="/splash">
           <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
         </Stack.Protected>
+        {/* The chat about a finished visit: only that patient and that doctor. */}
+        <Stack.Protected guard={patient || role === 'doctor'} redirectTo="/splash">
+          <Stack.Screen name="care-chat" />
+        </Stack.Protected>
         <Stack.Protected guard={patient} redirectTo="/splash">
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="booking" />
           <Stack.Screen name="new-serial" />
           <Stack.Screen name="emergency" />
+          <Stack.Screen name="mass-emergency" />
           <Stack.Screen name="beds" />
           <Stack.Screen name="ambulance" />
           <Stack.Screen name="prescription" />

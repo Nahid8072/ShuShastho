@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AmbulanceRequests } from '../../components/AmbulanceRequests';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
+import { MassEmergencyDesk } from '../../components/MassEmergencyDesk';
 import { EmergencyBedBookings } from '../../components/EmergencyBedBookings';
 import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
@@ -58,6 +59,7 @@ export default function FrontDeskScreen() {
       footer={<StaffFooter />}
     >
       <RoleWelcome workplace={workplace} />
+      <MassEmergencyDesk />
       <EmergencyAlerts />
       <EmergencyBedBookings />
       <AmbulanceRequests />

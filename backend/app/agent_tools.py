@@ -22,7 +22,7 @@ from typing import Any, Callable, Literal
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from . import accounts, ambulances, beds, care, catalog, clinic, emergency, manage, staff
+from . import accounts, ambulances, beds, care, catalog, clinic, emergency, followup, manage, staff
 from .clinic import _today
 from .db import get_db
 from .departments import detect
@@ -854,8 +854,10 @@ def t_patient_summary(ctx: Ctx, a: dict) -> dict:
     if raw.get("patientUserId"):
         db = get_db()
         for rx in db.prescriptions.find({"patientUserId": raw["patientUserId"], "doctorId": doctor_id}).sort("createdAt", -1).limit(3):
-            previous.append({"date": rx["date"], "diagnosis": rx.get("diagnosis"),
-                             "medicines": [m["name"] for m in rx.get("medicines", [])]})
+            # The patient's privacy: the medicines only while they share that prescription (followup.py).
+            shared_rx = followup.is_shared(rx["appointmentId"])
+            previous.append({"date": rx["date"], "diagnosis": rx.get("diagnosis"), "sharedByPatient": shared_rx,
+                             "medicines": [m["name"] for m in rx.get("medicines", [])] if shared_rx else []})
         for rep in db.reports.find({"patientUserId": raw["patientUserId"], "sharedWithDoctorId": doctor_id}).limit(3):
             shared.append({"title": rep["title"], "date": rep["date"],
                            "notNormal": [{"test": x["test"], "status": x["status"]} for x in rep.get("rows", [])
@@ -1551,7 +1553,8 @@ TOOLS: list[Tool] = [
     Tool("my_queue", "The doctor's own patients today.", "আমার আজকের রোগী", obj({"date": s("YYYY-MM-DD or today")}),
          DOCTOR, "read", t_my_queue, screen="/(doctor)"),
     Tool("patient_summary", "Pre-visit summary of a patient in the doctor's queue: reason, urgent flag, this doctor's "
-         "earlier prescriptions for them, and reports they shared.", "রোগীর সংক্ষিপ্ত তথ্য", obj(APPT), DOCTOR, "read",
+         "earlier visits with them (medicines only when the patient shares that prescription), and reports they "
+         "shared.", "রোগীর সংক্ষিপ্ত তথ্য", obj(APPT), DOCTOR, "read",
          t_patient_summary, screen="/(doctor)"),
     Tool("draft_prescription", "Draft a prescription ONLY from what the doctor said in their own messages: every "
          "medicine, dose, day count and test must be the doctor's words. Never add, choose or change a drug. "

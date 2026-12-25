@@ -839,3 +839,49 @@ const isIpLocation = (value: unknown): value is IpLocation =>
 export function fetchIpLocation(): Promise<IpLocation> {
   return request('/v1/geo/ip', { method: 'GET' }, isIpLocation, { auth: false });
 }
+
+/* -------------------------- Mass emergency (many victims) -------------------------- */
+
+export type MassType = 'collapse' | 'fire' | 'road' | 'other';
+export type MassVictims = 'unknown' | 'under10' | '10to50' | 'over50';
+export type MassReply = { beds: number; ambulances: number; at: string };
+
+type MassBase = {
+  id: string; type: MassType; victims: MassVictims; place: string; lat: number | null; lng: number | null;
+  reporterName: string; phone: string | null; status: 'active' | 'cancelled'; createdAt: string; updatedAt: string | null;
+};
+/** The reporter's view: every alerted hospital with its answer. */
+export type MassIncident = MassBase & { hospitals: { hospitalId: string; name: Localized; reply: MassReply | null }[] };
+/** One front desk's view: only its own answer. */
+export type DeskMassIncident = MassBase & { hospitalCount: number; reply: MassReply | null };
+
+export type MassReport = {
+  type: MassType; victims: MassVictims; place?: string; lat?: number; lng?: number; hospitalIds: string[];
+};
+
+const MASS = '/v1/emergency/mass';
+const isMassIncident = (value: unknown): value is MassIncident => isRecord(value) && typeof value.id === 'string' && Array.isArray(value.hospitals);
+const isDeskMassIncident = (value: unknown): value is DeskMassIncident => isRecord(value) && typeof value.id === 'string';
+
+/** Sends the report to the hospitals' front desks. While one is still open (1 hour) this updates it instead. */
+export function postMassIncident(report: MassReport): Promise<MassIncident> {
+  return request(MASS, { method: 'POST', body: JSON.stringify(report) }, isMassIncident);
+}
+
+export function fetchMassIncident(id: string): Promise<MassIncident> {
+  return request(`${MASS}/${enc(id)}`, { method: 'GET' }, isMassIncident);
+}
+
+/** The reporter: it was a false alarm. */
+export function cancelMassIncident(id: string): Promise<MassIncident> {
+  return request(`${MASS}/${enc(id)}/cancel`, { method: 'POST' }, isMassIncident);
+}
+
+/** Front desk: reports sent to this hospital in the last 12 hours. */
+export function fetchDeskMassIncidents(): Promise<DeskMassIncident[]> {
+  return request(MASS, { method: 'GET' }, (value): value is DeskMassIncident[] => Array.isArray(value));
+}
+
+export function replyMassIncident(id: string, reply: { beds: number; ambulances: number }): Promise<DeskMassIncident> {
+  return request(`${MASS}/${enc(id)}/reply`, { method: 'POST', body: JSON.stringify(reply) }, isDeskMassIncident);
+}

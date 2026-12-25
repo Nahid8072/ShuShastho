@@ -11,6 +11,7 @@ import { apiErrorText } from '../../utils/apiError';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useUnreadChats } from '../../hooks/useConsultationChat';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
 import { UrgentBadge } from '../../components/UrgentPicker';
@@ -26,6 +27,7 @@ export default function DoctorQueueScreen() {
   const { scrollRef, mark, scrollTo } = useSectionScroll();
   const workplace = useWorkplaceName();
   useQueuePoll(STAFF_QUEUE_POLL_MS);
+  const unread = useUnreadChats('doctor');
   const [calling, setCalling] = useState(false);
   const [callError, setCallError] = useState('');
 
@@ -74,6 +76,7 @@ export default function DoctorQueueScreen() {
           ...(isBackendConfigured()
             ? [{ key: 'schedule', icon: 'calendar-outline' as const, label: t('schLink'), onPress: () => router.push('/schedule') }]
             : []),
+          { key: 'history', icon: 'chatbubbles-outline', label: t('chTitle'), onPress: () => router.push('/history'), count: unread.count || undefined, alert: true },
           { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
         ]}
       />

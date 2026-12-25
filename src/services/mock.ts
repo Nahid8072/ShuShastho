@@ -97,6 +97,9 @@ export type Hospital = {
   /** Bed / ICU / NICU availability for the emergency bed finder (fictional demo figures). */
   beds?: HospitalBeds;
   emergency24h?: boolean;
+  /** Emergency desk number. Only dialled when phoneVerified is true (see hospitalContacts.ts). */
+  phone?: string;
+  phoneVerified?: boolean;
 };
 
 export const CATALOG_HOSPITALS: Hospital[] = [
@@ -372,13 +375,18 @@ const RED_FLAGS = [
   'বুকে ব্যথা', 'শ্বাসকষ্ট', 'শ্বাস নিতে', 'অজ্ঞান', 'খিঁচুনি', 'প্রচুর রক্ত',
 ];
 
+/** Demo mode: the message has a warning sign (the backend uses its own rules, backend/app/redflags.py). */
+export function hasDemoRedFlag(message: string): boolean {
+  const lower = message.toLowerCase();
+  return RED_FLAGS.some((flag) => lower.includes(flag));
+}
+
 /**
  * Scripted replies for the demo:
  * red flag → emergency (999) · 1st message → ask temperature · afterwards → Medium risk.
  */
 export function mockAssistantReply(message: string, userMessageCount: number): MockAssistantReply {
-  const lower = message.toLowerCase();
-  if (RED_FLAGS.some((flag) => lower.includes(flag))) {
+  if (hasDemoRedFlag(message)) {
     return { textKey: 'aiRedFlagReply', risk: 'emergency', requiresUrgentCare: true };
   }
   if (userMessageCount <= 1) {

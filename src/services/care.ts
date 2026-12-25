@@ -57,6 +57,9 @@ export type Prescription = {
   courseDays: number;
   patientName: Localized;
   createdAt: string;
+  /** Raised each time the doctor updates a prescription the patient shared (services/consultations.ts). */
+  version?: number;
+  updatedAt?: string | null;
 };
 
 export type PharmacyOption = {
@@ -153,16 +156,23 @@ const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2,
 
 const asLocalized = (text: string | Localized): Localized => (typeof text === 'string' ? { en: text, bn: text } : text);
 
+/** The doctor types one language: unchanged words keep both (same as `keep_translation()` in backend/app/care.py). */
+function keepTranslation(text: string | Localized, before?: Localized | null): Localized {
+  if (typeof text === 'string' && before && (text === before.en || text === before.bn)) return before;
+  return asLocalized(text);
+}
+
 /** The doctor's lines → prescription medicines (same rules as `_rx_medicines()` in backend/app/care.py). */
-function demoMedicines(items: RxItemInput[]): Medicine[] {
+function demoMedicines(items: RxItemInput[], before: Medicine[] = []): Medicine[] {
   return items.flatMap((item, index) => {
     const known = MEDICINES.find((m) => m.id === item.id);
     const name = item.name.trim();
     if (!known && !name) return [];
-    const note = asLocalized(item.note);
+    const id = known ? known.id : `custom-${index + 1}`;
+    const note = keepTranslation(item.note, before.find((m) => m.id === id)?.note);
     const hasNote = note.en.trim().length > 0;
     return [{
-      id: known ? known.id : `custom-${index + 1}`,
+      id,
       name: known ? known.name : { en: name, bn: name },
       dose: item.dose,
       days: item.days,
@@ -187,7 +197,32 @@ function buildDemoRx(input: { diagnosis: Localized; items: RxItemInput[]; tests:
     courseDays: Math.max(0, ...medicines.map((m) => m.days)),
     patientName: DEMO.patient,
     createdAt: now(),
+    version: 1,
   };
+}
+
+/** Pure demo: the prescriptions on this device (the demo patient's). */
+export function demoPrescriptions(): Prescription[] {
+  return local.prescriptions;
+}
+
+/** Pure demo: the doctor updates a shared prescription (same rules as `update_prescription()` in backend/app/followup.py). */
+export function reviseDemoPrescription(
+  rx: Prescription,
+  input: { diagnosis: string; items: RxItemInput[]; tests: string[]; followUpDays: number | null },
+): Prescription {
+  const today = toIsoDate(new Date());
+  const medicines = demoMedicines(input.items, rx.medicines);
+  const longest = Math.max(0, ...medicines.map((m) => m.days));
+  const next: Prescription = {
+    ...rx, medicines, tests: input.tests, diagnosis: keepTranslation(input.diagnosis, rx.diagnosis),
+    courseDays: longest > 0 ? daysBetween(rx.date, today) + longest : 0,
+    followUpDate: input.followUpDays ? toIsoDate(addDays(new Date(), input.followUpDays)) : null,
+    version: (rx.version ?? 1) + 1, updatedAt: now(),
+  };
+  local.prescriptions = local.prescriptions.map((p) => (p.id === rx.id ? next : p));
+  local.orders = local.orders.filter((o) => !(o.prescriptionId === rx.id && o.status === 'requested'));
+  return changed(next);
 }
 
 const local: Records & { consulted: boolean } = {

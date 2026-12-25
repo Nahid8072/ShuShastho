@@ -560,7 +560,7 @@ function ChatBubble({ message, onSend, actionViews, onConfirm, onCancel }: {
         ) : null}
         {isEmergency ? (
           // Shown straight away on a red flag; the press dials with no confirmation step.
-          <ActionButton label={t('call999')} onPress={() => call999()} variant="danger" />
+          <ActionButton label={t('emergencyButton')} onPress={() => call999()} variant="danger" />
         ) : null}
         {specialty ? <AppText style={styles.specialty}>{t('specialistRecommendation')}: {specialty}</AppText> : null}
         {message.sources?.length ? (

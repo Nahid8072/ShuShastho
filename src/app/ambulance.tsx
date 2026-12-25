@@ -153,12 +153,12 @@ export default function AmbulanceScreen() {
       {/* 999 always first: nothing on this screen may delay an emergency call. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('call999')}
+        accessibilityLabel={`${t('emergencyButton')}: ${t('call999')}`}
         onPress={() => call999(unavailable, { patientName: session?.name.en, phone: session?.phone, source: 'sos' })}
         style={({ pressed }) => [styles.call999, pressed && styles.pressed]}
       >
         <Ionicons name="call" size={20} color={colors.surface} />
-        <AppText style={styles.call999Text}>{t('call999')}</AppText>
+        <AppText style={styles.call999Text}>{t('emergencyButton')}</AppText>
       </Pressable>
 
       {booking && arrival ? (
