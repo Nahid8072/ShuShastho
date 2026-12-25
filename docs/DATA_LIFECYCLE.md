@@ -104,7 +104,7 @@ Database `shushastho` (connection from `MONGODB_URI` in `backend/.env`, which is
 | `queue` | One row per booking or walk-in: patient (from the account), doctor, date, time, server serial, payment, status, urgent flag | Seeded waiting room (#12–#16) + user | yes |
 | `queue_state` | "Now serving" per doctor and day | Seeded + user | yes |
 | `counters` | Atomic serial counter per doctor per day | User | yes |
-| `notifications` | "Your wait got longer" notices for patients | User | yes |
+| `notifications` | Booking, serial and cancellation updates behind the bell, one row per recipient (`userId`); auto-deleted by TTL index after 30 days | User | yes |
 | `medicines` | What a doctor can prescribe | Seeded | yes |
 | `pharmacies` | Stock and price per medicine | Seeded | yes |
 | `prescriptions` | The doctor's e-Rx, linked to the appointment and the patient | User | yes |

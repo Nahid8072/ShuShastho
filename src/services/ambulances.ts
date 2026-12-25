@@ -15,6 +15,8 @@ import {
   type ApiPickupSource,
 } from './api';
 import { subscribeRetry } from './connection';
+import { demoProfiles } from './data';
+import { localUser, tellDemo, type DemoUpdate } from './notifications';
 
 /**
  * Ambulance booking data: AC, non-AC and ICU ambulances around Dhaka.
@@ -75,6 +77,16 @@ export function etaMinutes(km: number | null): number {
 export function estimateFare(ambulance: Ambulance, km: number | null): number {
   const extra = km === null ? 0 : Math.max(0, km - 5) * ambulance.farePerKm;
   return Math.ceil((ambulance.baseFare + extra) / 50) * 50;
+}
+
+/** Demo mode: the bell of the patient who booked and of the hospital's staff (the server does this otherwise). */
+function tellBooking(booking: AmbulanceBooking, patient: DemoUpdate['patient'], staff: DemoUpdate['staff'], by?: 'patient' | 'hospital') {
+  const name = booking.patientName ?? '';
+  demoProfiles().then((profiles) => tellDemo(profiles, {
+    patient, staff, patientPhone: booking.bookedBy, hospitalId: booking.hospitalId ?? undefined,
+    patientName: name ? { en: name, bn: name } : undefined,
+    note: { by, reference: booking.reference, ambulanceType: booking.type, placeName: booking.ambulanceName, plate: booking.plate ?? undefined },
+  })).catch(() => undefined);
 }
 
 let state: AmbulanceState = {
@@ -201,12 +213,13 @@ export async function bookAmbulance(
       ambulanceId: ambulance.id, ambulanceName: ambulance.name, type: ambulance.type, driverPhone: ambulance.phone,
       pickup: details.pickup.trim(), etaMinutes: etaMinutes(details.distanceKm), status: 'booked',
       pickupLat: details.point?.lat ?? null, pickupLng: details.point?.lng ?? null, pickupSource: details.source,
-      hospitalId: ambulance.hospitalId, patientName: details.name ?? '', phone: details.phone ?? null,
+      hospitalId: ambulance.hospitalId, patientName: details.name ?? '', phone: details.phone ?? null, bookedBy: localUser(),
       createdAt: now.toISOString(), endsAt: new Date(now.getTime() + TRIP_MINUTES * 60_000).toISOString(),
     };
     changeFree(ambulance.id, -1);
     set({ booking });
     saveBooking(booking);
+    tellBooking(booking, 'ambulance_booked', 'staff_ambulance_new');
     return { ok: true, booking };
   }
   try {
@@ -245,7 +258,10 @@ export async function cancelAmbulance(): Promise<boolean> {
     loadAmbulances();
     return true;
   }
-  if (isActive(booking)) changeFree(booking.ambulanceId, 1);
+  if (isActive(booking)) {
+    changeFree(booking.ambulanceId, 1);
+    if (!isBackendConfigured()) tellBooking(booking, 'ambulance_cancelled', 'staff_ambulance_cancelled', 'patient');
+  }
   set({ booking: null });
   saveBooking(null);
   return true;
@@ -262,6 +278,7 @@ export function dispatchLocalBooking(): void {
   };
   set({ booking });
   saveBooking(booking);
+  tellBooking(booking, 'ambulance_sent', undefined);
 }
 
 /** Demo mode (no backend): the front desk cancels, so the patient's screen shows the notice. */
@@ -271,6 +288,7 @@ export function cancelLocalBookingByHospital(): void {
   changeFree(booking.ambulanceId, 1);
   set({ booking });
   saveBooking(booking);
+  tellBooking(booking, 'ambulance_cancelled', 'staff_ambulance_cancelled', 'hospital');
 }
 
 function subscribe(listener: () => void) {

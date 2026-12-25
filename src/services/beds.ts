@@ -10,6 +10,8 @@ import {
   type ApiBedRequest,
 } from './api';
 import { subscribeRetry } from './connection';
+import { demoProfiles } from './data';
+import { tellDemo } from './notifications';
 import { CATALOG_HOSPITALS, type BedType, type Hospital, type HospitalBeds } from './mock';
 
 /**
@@ -183,6 +185,14 @@ function changeFree(hospitalId: string, type: BedType, delta: number) {
   });
 }
 
+/** Demo mode: the bell of the patient and of the hospital's staff (the server does this otherwise). */
+function tellHold(hold: BedHold, ended: boolean) {
+  demoProfiles().then((profiles) => tellDemo(profiles, {
+    patient: ended ? 'bed_cancelled' : 'bed_held', staff: ended ? 'staff_bed_cancelled' : 'staff_bed_new', hospitalId: hold.hospitalId,
+    note: { by: ended ? 'patient' : undefined, reference: hold.reference, bedType: hold.bedType, placeName: hold.hospitalName },
+  })).catch(() => undefined);
+}
+
 function saveHold(hold: BedHold | null) {
   (hold ? AsyncStorage.setItem(HOLD_KEY, JSON.stringify(hold)) : AsyncStorage.removeItem(HOLD_KEY)).catch(() => undefined);
 }
@@ -240,6 +250,7 @@ export async function holdBed(hospital: BedHospital, bedType: BedType, patient: 
     changeFree(hospital.id, bedType, -1);
     set({ hold });
     saveHold(hold);
+    tellHold(hold, false);
     return { ok: true, hold };
   }
   try {
@@ -275,7 +286,10 @@ export async function releaseHold(): Promise<boolean> {
     loadBeds();
     return true;
   }
-  if (isActive(hold)) changeFree(hold.hospitalId, hold.bedType, 1);
+  if (isActive(hold)) {
+    changeFree(hold.hospitalId, hold.bedType, 1);
+    if (!isBackendConfigured()) tellHold(hold, true);
+  }
   set({ hold: null });
   saveHold(null);
   return true;

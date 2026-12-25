@@ -20,7 +20,7 @@ Legend: ✅ role + ownership enforced · ⚠️ partial · ❌ not enforced (fix
 | My serials | `GET /v1/appointments/mine` | R | serials | ✅ own |
 | Cancel serial | `POST /v1/appointments/{id}/cancel` | W | serials | ✅ own; ❌ staff could cancel any hospital's appointment |
 | Queue status | `GET /v1/queue/{doctorId}` | R | serials, home | ✅ patient sees own rows only |
-| Notifications | `GET /v1/notifications/mine`, `POST /v1/notifications/{id}/read` | R/W | serials | ✅ own |
+| Notifications | `GET /v1/notifications`, `POST /v1/notifications/read-all` (bell, every role), `GET /v1/notifications/mine`, `POST /v1/notifications/{id}/read` (delay cards) | R/W | every main screen | ✅ own |
 | Records | `GET /v1/records/mine` | R | records tab | ✅ own |
 | Pharmacies for an Rx | `GET /v1/prescriptions/{id}/pharmacies` | R | prescription | ✅ own Rx |
 | Reserve medicine | `POST /v1/pharmacy-orders` | W | prescription | ✅ own Rx |
