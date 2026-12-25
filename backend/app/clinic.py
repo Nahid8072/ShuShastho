@@ -290,6 +290,16 @@ def get_queue(doctor_id: str, date: str | None = Query(default=None),
     return _queue(doctor_id, _valid_date(date) if date else _today(), user)
 
 
+@router.get("/queue/{doctor_id}/upcoming")
+def upcoming_bookings(doctor_id: str, authorization: str | None = Header(default=None)):
+    """Staff of this doctor: the bookings after today (the live queue only holds one day), soonest first."""
+    user = current_user(authorization)
+    _require_doctor_access(user, doctor_id)
+    docs = (get_db().queue.find({"doctorId": doctor_id, "date": {"$gt": _today()}, "status": {"$ne": "cancelled"}})
+            .sort([("date", 1), ("serialNumber", 1)]).limit(200))
+    return [{**_item(d, 0), "date": d["date"]} for d in docs]
+
+
 def _tell_next(doctor_id: str) -> None:
     """Today's queue moved: the patient who is now first in line hears "you are next" (once per booking)."""
     db = get_db()

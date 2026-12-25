@@ -190,3 +190,32 @@ def test_a_notification_failure_never_breaks_the_booking(client, monkeypatch):
     booked, _ = _book(client, _login(client, PATIENT), FARHANA)
     assert booked.status_code == 201
     assert clinic.get_db().queue.find_one({"_id": booked.json()["appointmentId"]}) is not None
+
+
+def test_a_booking_for_a_later_day_is_on_the_doctors_list(client):
+    patient = _register(client, "patient", "01999444001", "Rumana Islam")
+    tomorrow = (clinic.Date.fromisoformat(clinic._today()) + clinic.timedelta(days=1)).isoformat()
+    doctor_row = next(d for d in client.get("/v1/doctors").json() if d["id"] == FARHANA)
+    slot = next(s for s in client.get(f"/v1/doctors/{FARHANA}/slots", params={"date": tomorrow}).json() if s["available"])
+    r = client.post("/v1/appointments", headers=patient, json={
+        "doctorId": FARHANA, "chamberId": doctor_row["chambers"][0]["chamberId"], "date": tomorrow, "time": slot["time"],
+        "patient": {"forSelf": True, "name": "Rumana Islam", "age": "30", "gender": "", "relation": "", "phone": "01999444001"},
+        "reason": "Fever", "paymentMethod": "cash_at_chamber", "paymentStatus": "pay_at_chamber"})
+    assert r.status_code == 201, r.text
+    appt = r.json()["appointmentId"]
+    doctor = _login(client, DOCTOR)
+    [note] = _notes(client, doctor)["items"]
+    assert note["appointmentId"] == appt and note["date"] == tomorrow
+    # Not in today's live queue, but on the upcoming list.
+    assert appt not in [i["appointmentId"] for i in client.get(f"/v1/queue/{FARHANA}", headers=doctor).json()["items"]]
+    url = f"/v1/queue/{FARHANA}/upcoming"
+    [item] = client.get(url, headers=doctor).json()
+    assert (item["appointmentId"], item["date"], item["time"]) == (appt, tomorrow, slot["time"])
+
+    outsider = _staff("01999444004", "doctor", hospitalId="dhaka-medicare", approval="approved")
+    assert client.get(url, headers=patient).status_code == 403
+    assert client.get(url, headers=outsider).status_code == 403
+
+    assert client.post(f"/v1/appointments/{appt}/cancel", headers=doctor).status_code == 200
+    assert client.get(url, headers=doctor).json() == []
+    assert _notes(client, patient)["items"][0]["by"] == "hospital"

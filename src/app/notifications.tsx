@@ -6,6 +6,7 @@ import { AppScreen, AppText, BiText, Card, ErrorRetry, ScreenHeader } from '../c
 import { urgentReasonKey } from '../components/UrgentPicker';
 import colors from '../constants/colors';
 import type { TranslationKey } from '../constants/i18n';
+import { useAuth, type Role } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { timeLabel } from '../services/mock';
@@ -64,9 +65,17 @@ function lookOf(n: AppNotification): Look | null {
   }
 }
 
-/** Where a patient's notification leads; the staff's own dashboard is one step back already. */
-function linkOf(type: AppNotification['type']): Href | null {
-  if (type.startsWith('staff_')) return null;
+/** Patient: the screen it is about. Doctor: that booking on their dashboard. Other staff: no link. */
+function hasLink(note: AppNotification, role?: Role): boolean {
+  if (!note.type.startsWith('staff_')) return true;
+  return role === 'doctor' && Boolean(note.appointmentId) && note.type !== 'staff_booking_cancelled';
+}
+
+function linkOf(note: AppNotification): Href {
+  const { type } = note;
+  if (type.startsWith('staff_')) {
+    return { pathname: '/(doctor)', params: { booking: note.appointmentId ?? '', at: String(Date.now()) } };
+  }
   if (type.startsWith('ambulance_')) return '/ambulance';
   if (type.startsWith('bed_')) return '/beds';
   return '/(tabs)/serials';
@@ -114,10 +123,18 @@ export default function NotificationsScreen() {
 
 function NotificationRow({ note, isNew }: { note: AppNotification; isNew: boolean }) {
   const { t, tf, nf, L, language } = useLanguage();
+  const { session } = useAuth();
+  const role = session?.role;
   const look = lookOf(note);
   if (!look) return null;
   const tone = TONES[look.tone];
-  const link = linkOf(note.type);
+  const open = () => {
+    const link = linkOf(note);
+    // The doctor's dashboard is already underneath: go back to it instead of stacking a second one.
+    if (role === 'doctor') router.dismissTo(link);
+    else router.navigate(link);
+  };
+  const linked = hasLink(note, role);
 
   const dayMonth = (iso: string) => {
     const [, month, day] = iso.split('-').map(Number);
@@ -165,12 +182,12 @@ function NotificationRow({ note, isNew }: { note: AppNotification; isNew: boolea
         <AppText style={styles.meta}>{when()}</AppText>
       </View>
       {isNew ? <View style={styles.chip}><AppText style={styles.chipText}>{t('ntNew')}</AppText></View> : null}
-      {link ? <Ionicons name="chevron-forward" size={18} color={colors.muted} style={styles.chevron} /> : null}
+      {linked ? <Ionicons name="chevron-forward" size={18} color={colors.muted} style={styles.chevron} /> : null}
     </Card>
   );
-  if (!link) return body;
+  if (!linked) return body;
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.navigate(link)} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => pressed && styles.pressed}>
       {body}
     </Pressable>
   );
