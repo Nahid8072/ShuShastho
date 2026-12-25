@@ -135,8 +135,15 @@ html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 .partner a:hover span{text-decoration-thickness:2px}
 
 footer{background:var(--green);color:#fff;font-size:17px}
-footer>div{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer a{padding-block:8px}
-footer p{margin-top:24px;max-width:50em}
+footer.band{padding-bottom:36px}
+.foot{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr)) minmax(0,1.1fr);gap:40px 48px}
+footer .brand{font-size:30px;margin:0;width:max-content}footer .brand svg{width:46px;height:46px}
+.foot p{margin-top:18px;max-width:21em}
+.foot h3{font-size:19px;margin-bottom:8px}
+.foot li a{display:inline-block;padding-block:7px;text-decoration:none}.foot li a:hover{text-decoration:underline;text-underline-offset:5px}
+.foot .call{display:inline-flex;align-items:center;gap:12px;font:800 58px/1 Anek,Hind,sans-serif;text-decoration:none}.foot .call .i{width:34px;height:34px}
+.foot .call+p{margin-top:10px}
+.fine{border-top:1px solid #4F9A84;margin-top:48px;padding-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 48px;font-size:16px}
 
 @media(min-width:700px) and (max-width:1290px){.band,.nav>div{padding-inline:44px}}
 @media(max-width:1060px){.nav nav{display:none}}
@@ -161,6 +168,8 @@ footer p{margin-top:24px;max-width:50em}
  .hub li{left:var(--mx);top:var(--my);max-width:128px;font-size:16px;line-height:1.35;gap:6px}
  .hub .n{width:54px;height:54px}.spokes.w{display:none}.spokes.m{display:block}
 }
+@media(max-width:1000px){.foot{grid-template-columns:repeat(3,minmax(0,1fr))}.foot>:first-child{grid-column:1/-1}.foot p{max-width:none}}
+@media(max-width:700px){.fine{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.foot>:last-child{grid-column:1/-1}}
 @media(max-width:560px){.features{grid-template-columns:minmax(0,1fr)}.features div{padding:16px 0 18px}}
 @media(max-width:560px){
  .nav>div{gap:10px;height:64px}.brand{font-size:20px;gap:8px}.brand svg{width:32px;height:32px}.nav .btn{padding-inline:13px;font-size:16px}.lang span{padding-inline:9px;font-size:14px}
@@ -193,6 +202,7 @@ footer p{margin-top:24px;max-width:50em}
 <symbol id="i-time-outline" viewBox="0 0 512 512"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64z" fill="none" stroke="currentColor" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M256 128v144h96"/></symbol>
 <symbol id="i-checkmark-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M416 128L192 384l-96-96"/></symbol>
 <symbol id="i-storefront-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M448 448V240M64 240v208M382.47 48H129.53c-21.79 0-41.47 12-49.93 30.46L36.3 173c-14.58 31.81 9.63 67.85 47.19 69h2c31.4 0 56.85-25.18 56.85-52.23 0 27 25.46 52.23 56.86 52.23s56.8-23.38 56.8-52.23c0 27 25.45 52.23 56.85 52.23s56.86-23.38 56.86-52.23c0 28.85 25.45 52.23 56.85 52.23h1.95c37.56-1.17 61.77-37.21 47.19-69l-43.3-94.54C423.94 60 404.26 48 382.47 48zM32 464h448M136 288h80a24 24 0 0124 24v88h0-128 0v-88a24 24 0 0124-24zM288 464V312a24 24 0 0124-24h64a24 24 0 0124 24v152"/></symbol>
+<symbol id="i-call" viewBox="0 0 512 512"><path d="M391 480c-19.52 0-46.94-7.06-88-30-49.93-28-88.55-53.85-138.21-103.38C116.91 298.77 93.61 267.79 61 208.45c-36.84-67-30.56-102.12-23.54-117.13C45.82 73.38 58.16 62.65 74.11 52a176.3 176.3 0 0128.64-15.2c1-.43 1.93-.84 2.76-1.21 4.95-2.23 12.45-5.6 21.95-2 6.34 2.38 12 7.25 20.86 16 18.17 17.92 43 57.83 52.16 77.43 6.15 13.21 10.22 21.93 10.23 31.71 0 11.45-5.76 20.28-12.75 29.81-1.31 1.79-2.61 3.5-3.87 5.16-7.61 10-9.28 12.89-8.18 18.05 2.23 10.37 18.86 41.24 46.19 68.51s57.31 42.85 67.72 45.07c5.38 1.15 8.33-.59 18.65-8.47 1.48-1.13 3-2.3 4.59-3.47 10.66-7.93 19.08-13.54 30.26-13.54h.06c9.73 0 18.06 4.22 31.86 11.18 18 9.08 59.11 33.59 77.14 51.78 8.77 8.84 13.66 14.48 16.05 20.81 3.6 9.53.21 17-2 22-.37.83-.78 1.74-1.21 2.75a176.49 176.49 0 01-15.29 28.58c-10.63 15.9-21.4 28.21-39.38 36.58A67.42 67.42 0 01391 480z"/></symbol>
 </defs></svg>
 
 <header class="nav on-dark"><div>
@@ -320,9 +330,33 @@ footer p{margin-top:24px;max-width:50em}
 </main>
 
 <footer class="band on-dark">
-  <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
-  <a href="https://shu-shastho.vercel.app/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a><a href="https://shu-shastho.vercel.app/login" data-en="Log in">লগইন</a><a href="tel:999" data-en="Emergency 999">জরুরি ৯৯৯</a></div>
-  <p data-en="This is a demo project. The doctors, patients, beds, pharmacies and ambulances in the app are sample data.">এটি একটি ডেমো প্রকল্প। অ্যাপের ডাক্তার, রোগী, বেড, ফার্মেসি ও অ্যাম্বুলেন্সের তথ্য নমুনা।</p>
+  <div class="foot">
+    <div>
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
+      <p data-en="Doctor, serial, medicine and reports in one app, in Bangla and English.">ডাক্তার, সিরিয়াল, ওষুধ আর রিপোর্ট এক অ্যাপে, বাংলা ও ইংরেজিতে।</p>
+    </div>
+    <nav aria-labelledby="f-page"><h3 id="f-page" data-en="On this page">এই পাতায়</h3><ul>
+      <li><a href="#features" data-en="Features">ফিচার</a></li>
+      <li><a href="#why" data-en="Why ShuShastho">কেন সুস্বাস্থ্য</a></li>
+      <li><a href="#ai" data-en="Our AI">এআই</a></li>
+      <li><a href="#emergency" data-en="Emergency">জরুরি</a></li>
+      <li><a href="#partners" data-en="Partners">অংশীদার</a></li>
+    </ul></nav>
+    <nav aria-labelledby="f-app"><h3 id="f-app" data-en="The app">অ্যাপ</h3><ul>
+      <li><a href="https://shu-shastho.vercel.app/" data-en="Open the app">অ্যাপ খুলুন</a></li>
+      <li><a href="https://shu-shastho.vercel.app/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a></li>
+      <li><a href="https://shu-shastho.vercel.app/login" data-en="Log in">লগইন</a></li>
+    </ul></nav>
+    <div>
+      <h3 data-en="In an emergency">জরুরি হলে</h3>
+      <a class="call" href="tel:999"><svg class="i" aria-hidden="true"><use href="#i-call"/></svg><span data-en="999">৯৯৯</span></a>
+      <p data-en="Police, fire service and ambulance">পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স</p>
+    </div>
+  </div>
+  <div class="fine">
+    <p data-en="This is a demo project. The doctors, patients, beds, pharmacies and ambulances in the app are sample data.">এটি একটি ডেমো প্রকল্প। অ্যাপের ডাক্তার, রোগী, বেড, ফার্মেসি ও অ্যাম্বুলেন্সের তথ্য নমুনা।</p>
+    <p data-en="ShuShastho is not a substitute for a doctor.">সুস্বাস্থ্য ডাক্তারের পরামর্শের বিকল্প নয়।</p>
+  </div>
 </footer>
 
 <script>
