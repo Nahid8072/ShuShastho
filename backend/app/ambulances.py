@@ -28,7 +28,7 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import audit
+from . import audit, notify
 from .accounts import _err as _account_err, current_user, optional_user
 from .clinic import _hospital_for
 from .db import get_db
@@ -242,6 +242,7 @@ def request_ambulance(body: AmbulanceRequestIn, authorization: str | None = Head
     }
     db.ambulance_requests.insert_one(doc)
     sync_fleet(db, taken.get("hospitalId"))
+    notify.ambulance_booked(doc, user or None)
     return {"request": _request_out(doc), "ambulance": _ambulance_out(taken)}
 
 
@@ -277,6 +278,7 @@ def cancel_ambulance(request_id: str, authorization: str | None = Header(default
     if booking is None:
         raise _err(404, "This ambulance booking is no longer active.", "booking_not_active")
     give_back(db, booking)
+    notify.ambulance_cancelled(booking, optional_user(authorization), "patient")
     return {"ok": True}
 
 
@@ -357,6 +359,7 @@ def assign_vehicle(user: dict, hospital_id: str, request_id: str, vehicle_id: st
                                              {"$set": {"status": "available", "currentRequestId": None}})
         raise _err(409, "This request is not waiting for a vehicle.", "request_not_waiting")
     sync_fleet(db, hospital_id)
+    notify.ambulance_sent(updated)
     audit.change(user, "assign_ambulance", hospital_id, request_id,
                  {"reference": req.get("reference"), "vehicleId": fields.get("vehicleId"), "plate": fields.get("plate")})
     return _request_out(updated)
@@ -379,6 +382,8 @@ def close_request(user: dict, hospital_id: str, request_id: str, outcome: Litera
     if closed is None:
         raise _err(409, "This request cannot be changed any more.", "request_not_active")
     give_back(db, closed)
+    if outcome == "cancelled":
+        notify.ambulance_cancelled(closed, user, "hospital")
     audit.change(user, "finish_ambulance" if outcome == "completed" else "cancel_ambulance_request", hospital_id,
                  request_id, {"reference": req.get("reference"), "vehicleId": closed.get("vehicleId")})
     return _request_out(closed)

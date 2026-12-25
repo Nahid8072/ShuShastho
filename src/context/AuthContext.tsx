@@ -16,6 +16,7 @@ import {
   type Profile,
 } from '../services/data';
 import type { Localized } from '../services/mock';
+import { setLocalUser } from '../services/notifications';
 
 /**
  * Accounts (frontend demo, local storage; the same calls can go to the backend later):
@@ -105,6 +106,7 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   const [ready, setReady] = useState(false);
   // Keep the API's demo-login role in step with the session (set during render so child effects see it).
   setBackendRole(session?.role);
+  setLocalUser(session?.phone);
 
   useEffect(() => {
     let active = true;

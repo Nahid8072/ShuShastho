@@ -26,6 +26,7 @@ import {
   setAuthToken,
 } from './api';
 import { catalogDoctor, loadCatalog } from './catalog';
+import { tellDemo } from './notifications';
 import type { Role } from '../context/AuthContext';
 import { normalizePhone, toIsoDate } from '../utils/format';
 import {
@@ -635,6 +636,28 @@ function notifyAppointments() {
   appointmentListeners.forEach((listener) => listener());
 }
 
+/** Demo mode: the approved accounts on this device, to work out whose bell a local booking belongs to. */
+export async function demoProfiles(): Promise<Profile[]> {
+  return (await readUsers()).map((u) => u.profile).filter((p) => (p.approval ?? 'approved') === 'approved');
+}
+
+/** Demo mode: the bell of the patient, the doctor and the hospital's staff (the server does this otherwise). */
+async function tellAppointment(appointment: Appointment, type: 'booked' | 'cancelled') {
+  const doctor = findDoctor(appointment.doctorId);
+  tellDemo(await demoProfiles(), {
+    patient: type === 'booked' ? 'booking_confirmed' : 'booking_cancelled',
+    staff: type === 'booked' ? 'staff_booking_new' : 'staff_booking_cancelled',
+    hospitalId: appointment.hospitalId,
+    // Only the demo doctor's listing has an account.
+    doctorPhone: doctor.id === DEMO.doctorId ? DEMO_ACCOUNTS.find((a) => a.profile.role === 'doctor')?.profile.phone : undefined,
+    patientName: { en: appointment.patient.name, bn: appointment.patient.name === DEMO.patient.en ? DEMO.patient.bn : appointment.patient.name },
+    note: {
+      ...(type === 'cancelled' ? { by: 'patient' as const } : {}),
+      doctorId: doctor.id, doctorName: doctor.name, date: appointment.date, time: appointment.time, serial: appointment.serial,
+    },
+  });
+}
+
 /* Device storage: only used without a backend (pure demo mode). */
 async function readAppointments(): Promise<Appointment[]> {
   try {
@@ -707,6 +730,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
     && !existing.some((a) => a.id === DEMO_APPOINTMENT_ID);
   const stubs = supersedes ? [{ ...demoAppointment(), status: 'cancelled' as const, hidden: true }] : [];
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify([appointment, ...stubs, ...existing]));
+  await tellAppointment(appointment, 'booked');
   notifyAppointments();
   return appointment;
 }
@@ -773,6 +797,8 @@ export async function cancelAppointment(id: string): Promise<void> {
       ? [{ ...demoAppointment(), status: 'cancelled' as const }, ...stored]
       : stored;
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(next));
+  const cancelled = next.find((a) => a.id === id);
+  if (cancelled && found?.status !== 'cancelled') await tellAppointment(cancelled, 'cancelled');
   notifyAppointments();
 }
 

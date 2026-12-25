@@ -434,7 +434,7 @@ def bed_overview(authorization: str | None = Header(default=None)):
 @router.post("/beds/holds/{hold_id}/release")
 def release_bed_hold(hold_id: str, authorization: str | None = Header(default=None)):
     user, hospital_id = _admin(authorization)
-    hold = beds.release_hold(hospital_id, hold_id)
+    hold = beds.release_hold(user, hospital_id, hold_id)
     audit.change(user, "release_bed_hold", hospital_id, hold_id,
                  {"reference": hold["reference"], "bedType": hold["bedType"]})
     return {"hold": hold, **bed_overview(authorization)}

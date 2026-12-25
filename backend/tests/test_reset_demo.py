@@ -45,6 +45,10 @@ def test_reset_gives_the_starting_state(client):
 
     reset_demo.reset(database)
 
+    # No leftover records, orders, alerts or notices.
+    for name in ("pharmacy_orders", "checkins", "emergency_alerts", "notifications", "bed_requests"):
+        assert database[name].count_documents({}) == 0, name
+
     # Queue back to the start: now serving #12, next booking #17.
     desk = _login(client, "01711000003")
     queue = client.get(f"/v1/queue/{FARHANA}", headers=desk).json()
@@ -52,9 +56,6 @@ def test_reset_gives_the_starting_state(client):
     r, _ = _book(client, rahim, FARHANA)
     assert r.json()["appointment"]["serial"] == 17
 
-    # No leftover records, orders, alerts or notices.
-    for name in ("pharmacy_orders", "checkins", "emergency_alerts", "notifications", "bed_requests"):
-        assert database[name].count_documents({}) == 0, name
     # Only the demo patient's seeded prescription and lab reports are back; the catalog is back.
     assert [d["_id"] for d in database.prescriptions.find()] == ["rx-demo-1"]
     assert client.get("/v1/records/mine", headers=rahim).json()["reports"] != []
