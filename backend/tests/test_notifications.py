@@ -215,6 +215,11 @@ def test_a_booking_for_a_later_day_is_on_the_doctors_list(client):
     outsider = _staff("01999444004", "doctor", hospitalId="dhaka-medicare", approval="approved")
     assert client.get(url, headers=patient).status_code == 403
     assert client.get(url, headers=outsider).status_code == 403
+    # The front desk and the admin of the doctor's own hospital see it too, another hospital's desk does not.
+    for phone in (DESK, ADMIN):
+        assert [i["appointmentId"] for i in client.get(url, headers=_login(client, phone)).json()] == [appt]
+    other_desk = _staff("01999444003", "receptionist", hospitalId="city-care", approval="approved")
+    assert client.get(url, headers=other_desk).status_code == 403
 
     assert client.post(f"/v1/appointments/{appt}/cancel", headers=doctor).status_code == 200
     assert client.get(url, headers=doctor).json() == []

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AmbulanceRequests } from '../../components/AmbulanceRequests';
 import { EmergencyAlerts } from '../../components/EmergencyAlerts';
 import { EmergencyBedBookings } from '../../components/EmergencyBedBookings';
-import { QuickActions, RoleWelcome } from '../../components/RoleDashboard';
+import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
 import { AppScreen, AppText, BiText, Card, ErrorRetry, ScreenHeader } from '../../components/ui';
 import { STAFF_QUEUE_POLL_MS } from '../../constants/clinical';
@@ -17,6 +17,7 @@ import { useQueuePoll } from '../../hooks/usePolling';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 import { UrgentBadge, UrgentPicker } from '../../components/UrgentPicker';
 import { isBackendConfigured, type UrgentReason } from '../../services/api';
+import { UpcomingSection, useUpcomingBookings } from '../../components/UpcomingBookings';
 import { apiErrorText } from '../../utils/apiError';
 
 const STATUS_STYLE: Record<VisitStatus, { label: TranslationKey; bg: string; fg: string }> = {
@@ -44,6 +45,8 @@ export default function FrontDeskScreen() {
   const { t, L } = useLanguage();
   const desk = useDesk();
   const workplace = useWorkplaceName();
+  const { scrollRef, mark, scrollTo } = useSectionScroll();
+  const upcoming = useUpcomingBookings();
   const [filter, setFilter] = useState<Filter>('all');
   useQueuePoll(STAFF_QUEUE_POLL_MS);
   const queueError = desk.loadError ? `${t('queueLoadFailed')} ${apiErrorText(desk.loadError, t)}` : '';
@@ -55,6 +58,7 @@ export default function FrontDeskScreen() {
     <AppScreen
       header={<ScreenHeader title={L('destReceptionist')} extra={workplace} />}
       contentStyle={styles.content}
+      scrollRef={scrollRef}
       footer={<StaffFooter />}
     >
       <RoleWelcome workplace={workplace} />
@@ -68,6 +72,7 @@ export default function FrontDeskScreen() {
           { key: 'waiting', icon: 'time-outline', label: t('areaWaiting'), onPress: () => pick('waiting'), count: desk.counts.waiting, active: filter === 'waiting' },
           { key: 'urgent', icon: 'alert-circle-outline', label: t('urgentTag'), onPress: () => pick('urgent'), count: desk.counts.urgent, active: filter === 'urgent', alert: true },
           { key: 'noShow', icon: 'person-remove-outline', label: t('fdNoShow'), onPress: () => pick('noShow'), count: desk.counts.noShow, active: filter === 'noShow' },
+          { key: 'upcoming', icon: 'calendar-number-outline', label: t('drUpcoming'), onPress: () => scrollTo('upcoming'), count: upcoming.list?.length ?? 0 },
         ]}
       />
 
@@ -92,6 +97,8 @@ export default function FrontDeskScreen() {
           <PatientRow key={patient.serial} patient={patient} first={index === 0} />
         ))}
       </Card>
+
+      <View onLayout={mark('upcoming')}><UpcomingSection state={upcoming} /></View>
     </AppScreen>
   );
 }
@@ -197,7 +204,8 @@ function SmallButton({ label, onPress, primary = false, danger = false }: { labe
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingTop: 16, gap: 14 },
+  // Room under the last row for the floating "Ask AI" button.
+  content: { paddingTop: 16, gap: 14, paddingBottom: 90 },
   roleCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.mint },
   roleText: { flex: 1, color: colors.text, fontSize: 13, lineHeight: 20 },
   actions: { flexDirection: 'row', gap: 10 },
