@@ -67,7 +67,8 @@ html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 .stage{position:relative;align-self:stretch;min-height:640px;display:grid;place-items:center}
 .stage canvas,.stage .flat{position:absolute;left:50%;top:50%;width:min(840px,66vw);aspect-ratio:1;transform:translate(-50%,-50%)}
 .stage canvas{opacity:0;transition:opacity .8s}.live canvas{opacity:1}.stage .flat{transition:opacity .8s}.live .flat{opacity:0}
-.stage img{position:relative;width:clamp(220px,20vw,276px);border-radius:30px;border:7px solid #10231C}
+.sun{position:relative;text-align:center;font-size:21px!important;margin:0!important;line-height:1.3}
+.sun b{display:block;font:800 clamp(88px,9.5vw,132px)/1 Anek,Hind,sans-serif}
 
 /* Live queue */
 .queue{background:var(--mint)}
@@ -84,14 +85,20 @@ html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 .turn{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:26px}
 .turn .btn{min-width:210px}
 
-/* How it works: numbered steps joined by a line */
-.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin-top:44px;counter-reset:step}
-.flow li{counter-increment:step;position:relative;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;font-size:16px;line-height:1.5}
-.flow li::before{content:counter(step);width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font:700 20px/1 Anek,Hind,sans-serif;margin-bottom:18px}
-html[lang=bn] .flow li::before{content:counter(step,bengali)}
-.flow li:not(:last-child)::after{content:"";position:absolute;left:50px;right:-12px;top:19px;height:2px;background:var(--green)}
-.flow h3{font-size:20px;line-height:1.3}.flow p{margin:6px 0 20px}
-.danger{margin-top:36px;color:#A81F2C;font-weight:600;max-width:none}
+/* How it works: one lane each for the patient, the app and the hospital; arrows are drawn by script between the boxes */
+.chart{position:relative;margin-top:40px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:10px 30px}
+.chart ol{display:contents}
+.lane{grid-column:1/-1;border-radius:10px;margin-inline:-18px;padding:10px 18px;font:700 19px/1.4 Anek,Hind,sans-serif;background:#F0F9F4}
+.chart .patient{grid-row:1}.chart .app{grid-row:2}.chart .hospital{grid-row:3}
+#edges{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2}
+#edges path.red{stroke:var(--red)}#edges text{fill:var(--ink);stroke:none;font:600 16px Hind,sans-serif}#edges text.red{fill:#A81F2C}
+.chart li{grid-column:var(--c);align-self:center;margin-block:58px 34px;min-height:92px;display:grid;place-content:center;text-align:center;padding:10px;border-radius:8px;font-size:16px;font-weight:600;line-height:1.4;position:relative;background:#fff;border:2px solid var(--green)}
+.chart li small{display:none}
+.chart li.app{background:var(--green);color:#fff}
+.chart li.hospital{background:#C3E6D4;border-color:#C3E6D4}
+.chart li.ask{background:#FFF3D1;border-color:#C98A12;color:var(--ink);border-radius:46px}
+.chart li.red{background:var(--red);border-color:var(--red);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Features */
 .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:32px}
@@ -99,12 +106,10 @@ html[lang=bn] .flow li::before{content:counter(step,bengali)}
 .features dt{font:700 21px/1.35 Anek,Hind,sans-serif}.features dd{margin-top:4px}
 
 /* Emergency */
-.sos{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);padding-bottom:0;overflow:hidden}
+.sos{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
 .sos .btn{margin-top:26px;color:var(--red)}.sos .btn:hover{background:#FDE7EA}
-.sos .text{padding-bottom:clamp(48px,7vw,104px)}
-.sos h3{margin-top:34px}.sos .demo{margin-top:34px;font-weight:600}
-.pair{display:flex;gap:20px;height:470px;align-self:end}
-.pair img{width:calc(50% - 10px);border-radius:26px;border:6px solid #10231C;align-self:flex-start}
+
+.sos h3{margin-top:30px}.sos h3:first-child{margin-top:4px}.sos .demo{margin-top:30px;font-weight:600}
 
 /* Staff screens */
 .staff{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:36px 32px;margin-top:40px}
@@ -125,20 +130,20 @@ footer p{margin-top:24px;max-width:50em}
 @media(max-width:1060px){.nav nav{display:none}}
 @media(max-width:860px){
  .hero{grid-template-columns:minmax(0,1fr);gap:0}.copy{padding-block:44px 8px}
- .stage{min-height:0;height:450px;align-items:start;padding-top:56px}
- .stage canvas,.stage .flat{width:600px;top:290px}.stage img{width:236px}
- .sos,.aside{grid-template-columns:minmax(0,1fr)}.sos{gap:0}.pair{height:min(410px,82vw);max-width:440px}
+ .stage{min-height:0;height:min(440px,104vw)}
+ .stage canvas,.stage .flat{width:min(430px,100vw)}
+ .sos,.aside{grid-template-columns:minmax(0,1fr)}
  .staff{grid-template-columns:minmax(0,1fr)}
 }
 /* Narrow screens: the visit reads as a list, picture beside its caption */
-/* Below desktop the flow runs down the page: number and line at the left, picture at the right */
-@media(max-width:1000px){
- .flow{grid-template-columns:minmax(0,1fr);gap:0;max-width:640px}
- .flow li{grid-template:auto 1fr/40px minmax(0,1fr) minmax(0,38%);grid-row:auto;column-gap:16px;padding-bottom:36px;font-size:17px}
- .flow li::before{grid-row:1/3}.flow h3{padding-top:6px}.flow p{grid-column:2;margin-bottom:0}
- .flow img{grid-column:3;grid-row:1/3;aspect-ratio:600/900;object-fit:cover;object-position:top}
- .flow li:not(:last-child)::after{left:19px;right:auto;top:48px;bottom:8px;width:2px;height:auto}
- .danger{margin-top:0}
+/* Below desktop the lanes fold into one column, each box naming who acts; the danger branches sit at the right */
+@media(max-width:1040px){
+ .lane{display:none}
+ .chart{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:none;gap:34px 44px;max-width:560px}
+ .chart li{grid-column:1;grid-row:auto!important;margin:0;min-height:76px;font-size:17px;align-self:stretch}
+ .chart li.red{grid-column:2}
+ .chart li small{display:block;font-size:14px;font-weight:400}
+ .chart li.ask small{display:none}
  .features{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){.features{grid-template-columns:minmax(0,1fr)}.features div{padding:16px 0 18px}}
@@ -179,21 +184,34 @@ footer p{margin-top:24px;max-width:50em}
   <div class="stage" id="stage">
     <svg class="flat" aria-hidden="true"><use href="#alpana"/></svg>
     <canvas id="scene" aria-hidden="true"></canvas>
-    <img src="landing/img/home-bn.webp" width="600" height="1298" fetchpriority="high" alt="অ্যাপের হোম স্ক্রিন: ডা. করিম, সিরিয়াল ১৭" data-alt="The app’s home screen: Dr. Karim, serial 17">
+    <p class="sun"><span data-en="Now serving">এখন চলছে</span><b id="sun-now"></b></p>
   </div>
 </section>
 
 <section class="band" id="how">
   <h2 data-en="How it works">যেভাবে কাজ করে</h2>
-  <ol class="flow">
-    <li><h3 data-en="Enter symptoms">লক্ষণ লিখুন</h3><p data-en="Type or speak. The app suggests which department to visit.">লিখে বা মুখে বলুন। অ্যাপ বলে দেবে কোন বিভাগে যাবেন।</p><img class="shot" loading="lazy" src="landing/img/ai-bn.webp" width="600" height="1298" alt=""></li>
-    <li><h3 data-en="Choose a doctor">ডাক্তার বেছে নিন</h3><p data-en="Compare hospital, rating and fee, then book a time.">হাসপাতাল, রেটিং ও ফি দেখে সময় বেছে সিরিয়াল নিন।</p><img class="shot" loading="lazy" src="landing/img/book-bn.webp" width="600" height="1298" alt=""></li>
-    <li><h3 data-en="Follow the queue">সিরিয়াল দেখুন</h3><p data-en="See the number being served and the estimated wait.">এখন কত নম্বর চলছে আর কতক্ষণ লাগবে, ফোনেই দেখুন।</p><img class="shot" loading="lazy" src="landing/img/queue-bn.webp" width="600" height="1298" alt=""></li>
-    <li><h3 data-en="See the doctor">ডাক্তার দেখান</h3><p data-en="The doctor’s prescription arrives on your phone.">ডাক্তারের লেখা প্রেসক্রিপশন আপনার ফোনে চলে আসে।</p><img class="shot" loading="lazy" src="landing/img/rx-bn.webp" width="600" height="1298" alt=""></li>
-    <li><h3 data-en="Read your report">রিপোর্ট দেখুন</h3><p data-en="It says in plain words what is low, normal or high.">কোনটা কম, কোনটা বেশি, সহজ ভাষায় লেখা থাকে।</p><img class="shot" loading="lazy" src="landing/img/report-bn.webp" width="600" height="1298" alt=""></li>
-    <li><h3 data-en="Check in daily">খোঁজ জানান</h3><p data-en="Log temperature and symptoms. The doctor is alerted to danger signs.">জ্বর ও লক্ষণ লিখে রাখুন। বিপদের লক্ষণ থাকলে ডাক্তার জানতে পারেন।</p><img class="shot" loading="lazy" src="landing/img/checkin-bn.webp" width="600" height="1298" alt=""></li>
-  </ol>
-  <p class="danger"><span data-en="If your symptoms include a danger sign, the app skips these steps and shows the 999 button.">লক্ষণে বিপদের কিছু থাকলে অ্যাপ এসব ধাপ বাদ দিয়ে সরাসরি ৯৯৯ বোতাম দেখায়।</span></p>
+  <div class="chart" id="chart">
+    <div class="lane patient" aria-hidden="true" data-en="Patient">রোগী</div><div class="lane app" aria-hidden="true" data-en="App">অ্যাপ</div><div class="lane hospital" aria-hidden="true" data-en="Hospital">হাসপাতাল</div>
+    <svg id="edges" aria-hidden="true"></svg>
+    <ol>
+    <li id="n-symptoms" class="patient" style="--c:1"><small data-en="Patient">রোগী</small><span data-en="Writes or says the symptoms">লক্ষণ লেখেন বা বলেন</span></li>
+    <li id="n-danger" class="app ask" style="--c:2"><small data-en="App">অ্যাপ</small><span data-en="Any danger sign?">বিপদের লক্ষণ আছে?</span></li>
+    <li id="n-sos" class="patient red" style="--c:2"><small data-en="Patient">রোগী</small><span class="sr" data-en="Yes:">হ্যাঁ:</span> <span data-en="Calls 999">৯৯৯ নম্বরে কল করেন</span></li>
+    <li id="n-dept" class="app" style="--c:3"><small data-en="App">অ্যাপ</small><span class="sr" data-en="No:">না:</span> <span data-en="Suggests a department">কোন বিভাগে যাবেন, বলে দেয়</span></li>
+    <li id="n-pick" class="patient" style="--c:3"><small data-en="Patient">রোগী</small><span data-en="Picks a doctor and time">ডাক্তার ও সময় বেছে নেন</span></li>
+    <li id="n-serial" class="app" style="--c:4"><small data-en="App">অ্যাপ</small><span data-en="Gives a serial number">সিরিয়াল নম্বর দেয়</span></li>
+    <li id="n-list" class="hospital" style="--c:4"><small data-en="Hospital">হাসপাতাল</small><span data-en="Sees the booking on its list">বুকিং তালিকায় দেখা যায়</span></li>
+    <li id="n-call" class="hospital" style="--c:5"><small data-en="Hospital">হাসপাতাল</small><span data-en="Doctor calls the next patient">ডাক্তার পরের রোগী ডাকেন</span></li>
+    <li id="n-number" class="app" style="--c:5"><small data-en="App">অ্যাপ</small><span data-en="Updates the number being served">চলতি নম্বর বদলায়</span></li>
+    <li id="n-watch" class="patient" style="--c:5"><small data-en="Patient">রোগী</small><span data-en="Sees when the turn is near">ফোনে দেখেন কখন পালা</span></li>
+    <li id="n-visit" class="hospital" style="--c:6"><small data-en="Hospital">হাসপাতাল</small><span data-en="Doctor sees the patient and prescribes">ডাক্তার দেখে প্রেসক্রিপশন লেখেন</span></li>
+    <li id="n-rx" class="app" style="--c:6"><small data-en="App">অ্যাপ</small><span data-en="Shows the prescription and reports">প্রেসক্রিপশন ও রিপোর্ট দেখায়</span></li>
+    <li id="n-checkin" class="patient" style="--c:6"><small data-en="Patient">রোগী</small><span data-en="Gets medicine, checks in daily">ওষুধ নেন, রোজ অবস্থা জানান</span></li>
+    <li id="n-danger2" class="app ask" style="--c:7"><small data-en="App">অ্যাপ</small><span data-en="Any danger sign?">বিপদের লক্ষণ আছে?</span></li>
+    <li id="n-alert" class="hospital red" style="--c:7"><small data-en="Hospital">হাসপাতাল</small><span class="sr" data-en="Yes:">হ্যাঁ:</span> <span data-en="Doctor gets an alert">ডাক্তার সতর্কবার্তা পান</span></li>
+    <li id="n-follow" class="patient" style="--c:7"><small data-en="Patient">রোগী</small><span class="sr" data-en="No:">না:</span> <span data-en="Goes for the follow-up">ফলো-আপে যান</span></li>
+    </ol>
+  </div>
 </section>
 
 <section class="queue band" id="queue">
@@ -219,18 +237,16 @@ footer p{margin-top:24px;max-width:50em}
 </section>
 
 <section class="sos band on-dark" id="emergency">
-  <div class="text">
+  <div>
     <h2 data-en="If someone’s life is in danger, call 999 first">কারও জীবন ঝুঁকিতে থাকলে আগে ৯৯৯ নম্বরে কল করুন</h2>
     <a class="btn white" href="tel:999" data-en="Call 999">৯৯৯ নম্বরে কল</a>
+  </div>
+  <div>
     <h3 data-en="Hospital beds">হাসপাতালের বেড</h3>
     <p data-en="See which hospitals have a general bed, cabin, ICU, CCU or NICU free, and hold one for 30 minutes.">কোন হাসপাতালে সাধারণ বেড, কেবিন, আইসিইউ, সিসিইউ বা এনআইসিইউ খালি আছে দেখুন। একটি বেড ৩০ মিনিট ধরে রাখা যায়।</p>
     <h3 data-en="Ambulances">অ্যাম্বুলেন্স</h3>
     <p data-en="See how far away each ambulance is, when it can arrive and what it costs.">কোন অ্যাম্বুলেন্স কত দূরে, কতক্ষণে আসবে, ভাড়া কত, দেখে বুক করুন।</p>
     <p class="demo" data-en="The beds and ambulances in the app are sample data for now. Don’t rely on them in a real emergency.">অ্যাপের বেড ও অ্যাম্বুলেন্সের তথ্য এখনো নমুনা। সত্যিকারের বিপদে এর ওপর ভরসা করবেন না।</p>
-  </div>
-  <div class="pair">
-    <img loading="lazy" src="landing/img/beds-bn.webp" width="600" height="1298" alt="বেড খোঁজার স্ক্রিন" data-alt="Hospital bed screen">
-    <img loading="lazy" src="landing/img/ambulance-bn.webp" width="600" height="1298" alt="অ্যাম্বুলেন্স বুকিং স্ক্রিন" data-alt="Ambulance booking screen">
   </div>
 </section>
 
@@ -303,9 +319,47 @@ const drawQueue = () => {
   $('#status').textContent = now === MINE ? say('ভেতরে যান।', 'Please go in.')
     : ahead === 0 ? say(`এর পরেই আপনি, আর প্রায় ${minutes} মিনিট।`, `You are next, in about ${minutes} minutes.`)
       : say(`আপনার আগে ${ahead} জন, আর প্রায় ${minutes} মিনিট।`, `${ahead} ahead of you, about ${minutes} minutes.`);
+  $('#sun-now').textContent = num(now);
   $('#next').textContent = now === MINE ? say('আবার শুরু করুন', 'Start again') : say('পরের রোগী ডাকুন', 'Call next patient');
 };
 $('#next').addEventListener('click', () => { now = now === MINE ? FIRST : now + 1; drawQueue(); });
+
+// Flow diagram: arrows between the boxes, redrawn whenever their size or place changes.
+// [from, to, label]; "up"/"down"/"right" is worked out from where the two boxes are.
+const YES = ['হ্যাঁ', 'Yes'], NO = ['না', 'No'];
+const WIDE = [['symptoms', 'danger'], ['danger', 'sos', YES], ['danger', 'dept', NO], ['dept', 'pick'], ['pick', 'serial'], ['serial', 'list'], ['list', 'call'],
+  ['call', 'number'], ['number', 'watch'], ['call', 'visit'], ['visit', 'rx'], ['rx', 'checkin'], ['checkin', 'danger2'], ['danger2', 'alert', YES], ['danger2', 'follow', NO]];
+const NARROW = [['symptoms', 'danger'], ['danger', 'sos', YES], ['danger', 'dept', NO], ['dept', 'pick'], ['pick', 'serial'], ['serial', 'list'], ['list', 'call'],
+  ['call', 'number'], ['number', 'watch'], ['watch', 'visit'], ['visit', 'rx'], ['rx', 'checkin'], ['checkin', 'danger2'], ['danger2', 'alert', YES], ['danger2', 'follow', NO]];
+const wide = matchMedia('(min-width:1041px)');
+const drawEdges = () => {
+  const origin = $('#chart').getBoundingClientRect();
+  const box = (id) => {
+    const r = $(`#n-${id}`).getBoundingClientRect();
+    const x = r.left - origin.left, y = r.top - origin.top;
+    return { l: x, r: x + r.width, t: y, b: y + r.height, cx: x + r.width / 2, cy: y + r.height / 2 };
+  };
+  $('#edges').innerHTML = (wide.matches ? WIDE : NARROW).map(([from, to, label]) => {
+    const a = box(from), b = box(to), red = label === YES ? ' class="red"' : '';
+    let path, head, at;
+    if (Math.abs(a.cx - b.cx) < 4) { // straight up or down
+      const down = b.t > a.b, y1 = down ? a.b : a.t, y2 = down ? b.t - 3 : b.b + 3, k = down ? -8 : 8;
+      path = `M${a.cx} ${y1}V${y2}`;
+      head = `M${a.cx - 6} ${y2 + k}L${a.cx} ${y2}L${a.cx + 6} ${y2 + k}`;
+      at = [a.cx + 10, (y1 + y2) / 2 + 5];
+    } else { // to the right, turning half way when the boxes are on different lanes
+      const mid = (a.r + b.l) / 2, x2 = b.l - 3;
+      path = Math.abs(a.cy - b.cy) < 4 ? `M${a.r} ${a.cy}H${x2}` : `M${a.r} ${a.cy}H${mid}V${b.cy}H${x2}`;
+      head = `M${x2 - 8} ${b.cy - 6}L${x2} ${b.cy}L${x2 - 8} ${b.cy + 6}`;
+      at = [mid - 12, a.cy - 10];
+    }
+    return `<path${red} d="${path}${head}"/>${label ? `<text${red} x="${at[0]}" y="${at[1]}">${say(...label)}</text>` : ''}`;
+  }).join('');
+};
+const resized = new ResizeObserver(drawEdges);
+resized.observe($('#chart'));
+$$('.chart li').forEach((li) => resized.observe(li));
+document.fonts.ready.then(drawEdges);
 
 // Language: Bangla is in the HTML, English in data-en / data-alt; screenshots exist in both.
 const texts = $$('[data-en]').map((el) => [el, el.textContent, el.dataset.en]);
@@ -322,6 +376,7 @@ const setLanguage = (next) => {
   });
   $('#lang').setAttribute('aria-label', lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন');
   drawQueue();
+  drawEdges();
 };
 let saved;
 try { saved = localStorage.getItem(LANGUAGE_KEY); } catch {}
