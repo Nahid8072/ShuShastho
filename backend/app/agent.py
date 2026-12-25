@@ -3,8 +3,10 @@ English, through the tools in agent_tools.py. Gemini function calling over REST 
 
 Order for each message:
 1. Signed-in user only; feature flag AI_ACTIONS_ENABLED; per-user rate limit.
-2. Patients: red-flag rules (redflags.classify, which also normalises Banglish). Emergency -> fixed 999 reply and an
-   alert to the front desk, and NO model and NO tools. Urgent -> the agent is told to offer a doctor today.
+2. Red-flag rules (redflags.classify, which also normalises Banglish). Staff: never blocking (they also type about
+   patients): the 999 button shows and the agent says "call 999" first if it is about themselves. Patients:
+   emergency -> fixed 999 reply and an alert to the front desk, and NO model and NO tools. Urgent -> the agent is
+   told to offer a doctor today.
 3. Agent loop: at most MAX_TOOL_CALLS tool calls per message. Only the role's tools are offered and run.
    READ tools run at once. WRITE tools never run here: they become a pending action (5 minutes) that the app shows
    as a confirm card; POST /v1/agent/confirm/{id} runs it only for the same user, once (a second confirm returns
@@ -317,6 +319,18 @@ def agent_message(body: AgentMessageIn, authorization: str | None = Header(defau
             out.update(riskLevel="high", requiresUrgentCare=True, emergencyNumber="999")
         if mh_mode.is_mental_health(body.message):
             extra += mh_mode.PROMPT
+    else:
+        # Staff may describe their own symptoms too (they can book a doctor), but they also type about patients
+        # ("mark the chest pain patient urgent"), so a red flag never blocks their task: the 999 button shows at once
+        # and the agent says "call 999" first when it is about themselves or family.
+        level, rules = classify(body.message)
+        if level in ("emergency", "urgent"):
+            audit(user, "red_flag", {"rules": rules}, level, conversationId=cid)
+            out.update(requiresUrgentCare=True, emergencyNumber="999")
+            extra += ("\nRED-FLAG WORDS in this message (" + level + "). If the user describes THEMSELF or family, say "
+                      "first, in one sentence, " + ("to call 999 now" if level == "emergency" else
+                                                     "to see a doctor today and call 999 if it gets worse") +
+                      ", then help (offer a doctor today). If it is about a patient they work with, just do the task.")
 
     state = dict(conv.get("agentState") or {})
     ctx = T.Ctx(user=user, authorization=authorization or "", language=lang,
