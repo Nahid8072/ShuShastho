@@ -49,3 +49,22 @@ def test_staff_prompt_says_help_with_a_doctor_and_not_to_claim_the_role(client, 
     assert "book_serial" in system and "Never refuse because of their role" in system
     assert 'never say "I am the hospital admin"' in system
     assert "book_serial" in script.calls[0]["tools"]
+
+
+@pytest.mark.parametrize("phone", [ADMIN, DESK, DOCTOR])
+def test_staff_red_flag_shows_999_at_once_but_never_blocks_their_work(client, monkeypatch, phone):
+    script = Script(say("এখনই ৯৯৯-এ কল করুন।"))
+    monkeypatch.setattr(agent, "call_model", script)
+    r = send(client, _login(client, phone), "amar buke onek betha, shash nite parchi na")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["requiresUrgentCare"] is True and body["emergencyNumber"] == "999"  # the app shows the 999 button
+    assert script.calls, "staff still get the agent (they may be typing about a patient)"
+    assert "RED-FLAG WORDS" in script.calls[0]["system"] and "to call 999 now" in script.calls[0]["system"]
+    assert db.get_db().emergency_alerts.count_documents({}) == 0  # no alert to the front desk for staff messages
+
+
+def test_staff_task_without_red_flags_has_no_999(client, monkeypatch):
+    monkeypatch.setattr(agent, "call_model", Script(say("ok")))
+    body = send(client, _login(client, DESK), "ajker queue dekhao").json()
+    assert not body.get("requiresUrgentCare") and "emergencyNumber" not in body
