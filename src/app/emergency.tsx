@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Location from 'expo-location';
-import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { DemoCallSheet, LocationRow } from '../components/EmergencyKit';
 import { AppScreen, AppText, BiText, Card, ScreenHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import colors from '../constants/colors';
-import { useCatalog } from '../services/catalog';
+import { useEmergencyLocation, useNearbyHospitals } from '../hooks/useEmergencyLocation';
+import { hospitalContact } from '../services/hospitalContacts';
+import type { Hospital } from '../services/mock';
 import { call999 } from '../utils/emergency';
-import { distanceKm, type Coords } from '../utils/geo';
 import { goBack } from '../utils/navigation';
 
 const SOS_BACKGROUND = '#FFF6F7';
@@ -17,28 +19,18 @@ export default function EmergencyScreen() {
   const { language, t, tf, L, nf } = useLanguage();
   const { session } = useAuth();
   const [error, setError] = useState('');
-  const [demoNote, setDemoNote] = useState(false);
-  const { hospitals } = useCatalog();
-  const [origin, setOrigin] = useState<Coords | null>(null);
+  const [demoCall, setDemoCall] = useState<Hospital | null>(null);
+  // Uses GPS by itself only when it is already allowed: a permission prompt must never cover the Emergency button.
+  // Otherwise "One patient" or "Use my location" asks.
+  const location = useEmergencyLocation(false);
+  const nearby = useNearbyHospitals(location.coords, 5);
 
-  // Nearest first, but only when location is already allowed: a permission prompt must never cover the 999 button.
-  useEffect(() => {
-    let active = true;
-    Location.getForegroundPermissionsAsync()
-      .then((permission) => (permission.granted ? Location.getLastKnownPositionAsync() : null))
-      .then((position) => {
-        if (active && position) setOrigin({ lat: position.coords.latitude, lng: position.coords.longitude });
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const nearby = hospitals
-    .map((hospital) => ({ hospital, km: origin ? distanceKm(origin, { lat: hospital.lat, lng: hospital.lng }) : null }))
-    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0))
-    .slice(0, 3);
+  const callHospital = (hospital: Hospital) => {
+    const contact = hospitalContact(hospital);
+    if (contact.kind === 'verified') Linking.openURL(`tel:${contact.number}`).catch(() => setError(t('callUnavailable')));
+    else setDemoCall(hospital);
+  };
+  const demoContact = demoCall ? hospitalContact(demoCall) : null;
 
   return (
     <AppScreen
@@ -46,21 +38,74 @@ export default function EmergencyScreen() {
       header={<ScreenHeader tone="red" title={L('sos')} onBack={() => goBack('/(tabs)')} />}
       contentStyle={styles.content}
     >
-      {/* Big 999 button first. Dials immediately: no confirmation step may delay a 999 call. */}
+      {/* Big Emergency button first. Dials 999 immediately: no confirmation step may delay a 999 call. */}
       <View style={styles.hero}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('call999')}
+          accessibilityLabel={`${t('emergencyButton')}: ${t('call999')}`}
           onPress={() => call999(() => setError(t('callUnavailable')), { patientName: session?.name.en, phone: session?.phone, source: 'sos' })}
           style={({ pressed }) => [styles.bigButton, pressed && { opacity: 0.88 }]}
         >
           <Ionicons name="call-outline" size={34} color={colors.surface} />
-          <AppText style={styles.bigNumber}>{nf(999)}</AppText>
-          <AppText style={styles.bigLabel}>{language === 'bn' ? 'কল করুন · Call' : 'Call'}</AppText>
+          <BiText text={L('emergencyButton')} style={styles.bigTitle} subStyle={styles.bigSub} />
         </Pressable>
         <BiText text={L('nationalService')} style={styles.national} subStyle={styles.nationalSub} />
       </View>
       {error ? <Card style={styles.error}><AppText style={styles.errorText}>{error}</AppText></Card> : null}
+
+      <View style={styles.options}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={location.locate}
+          style={({ pressed }) => [styles.option, styles.optionOne, pressed && styles.pressed]}
+        >
+          <Ionicons name="person" size={24} color={colors.brand} />
+          <BiText text={L('emOneTitle')} style={[styles.optionTitle, { color: colors.brand }]} subStyle={styles.optionSub} />
+          <AppText style={styles.optionMeta}>{t('emOneMeta')}</AppText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/mass-emergency')}
+          style={({ pressed }) => [styles.option, styles.optionMany, pressed && styles.pressed]}
+        >
+          <Ionicons name="people" size={24} color={colors.danger} />
+          <BiText text={L('emManyTitle')} style={[styles.optionTitle, { color: colors.danger }]} subStyle={styles.optionSub} />
+          <AppText style={styles.optionMeta}>{t('emManyMeta')}</AppText>
+        </Pressable>
+      </View>
+
+      <Card style={styles.card}>
+        <BiText text={L('nearestEmergency')} style={styles.nearTitle} />
+        <LocationRow location={location} />
+        <AppText style={styles.demoText}>{t('emDemoCallsNote')}</AppText>
+        {nearby.length === 0 ? <AppText style={styles.hospitalMeta}>{t('emNoHospitals')}</AppText> : null}
+        {nearby.map(({ hospital, km }) => {
+          const contact = hospitalContact(hospital);
+          return (
+            <View key={hospital.id} style={[styles.hospital, styles.hospitalDivider]}>
+              <View style={styles.flex}>
+                <BiText text={hospital.name} style={styles.hospitalName} subStyle={styles.hospitalSub} />
+                <AppText style={styles.hospitalMeta}>
+                  {[hospital.address[language], km !== null ? tf('distanceKm', { km: km.toFixed(1) }) : ''].filter(Boolean).join(' · ')}
+                </AppText>
+                <AppText style={styles.hospitalMeta}>
+                  {contact.kind === 'none' ? t('emNoNumber')
+                    : contact.kind === 'demo' ? tf('emDemoNumber', { n: contact.number }) : nf(contact.number)}
+                </AppText>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t('callLabel')}: ${hospital.name[language]}`}
+                onPress={() => callHospital(hospital)}
+                style={({ pressed }) => [styles.callButton, pressed && styles.pressed]}
+              >
+                <Ionicons name="call" size={16} color={colors.surface} />
+                <AppText style={styles.callText}>{t('callLabel')}</AppText>
+              </Pressable>
+            </View>
+          );
+        })}
+      </Card>
 
       <Card style={styles.card}>
         <View style={styles.locRow}>
@@ -80,31 +125,6 @@ export default function EmergencyScreen() {
         <AppText style={styles.demoText}>{t('locationDemo')}</AppText>
       </Card>
 
-      <Card style={styles.card}>
-        <BiText text={L('nearestEmergency')} style={styles.nearTitle} />
-        {nearby.map(({ hospital, km }, index) => (
-          <View key={hospital.id} style={[styles.hospital, index > 0 && styles.hospitalDivider]}>
-            <View style={styles.hospitalIcon}><Ionicons name="medkit-outline" size={18} color={colors.danger} /></View>
-            <View style={styles.flex}>
-              <BiText text={hospital.name} style={styles.hospitalName} subStyle={styles.hospitalSub} />
-              <AppText style={styles.hospitalMeta}>
-                {[hospital.area[language], km !== null ? tf('distanceKm', { km: nf(km.toFixed(1)) }) : ''].filter(Boolean).join(' · ')}
-              </AppText>
-            </View>
-            {/* Hospital numbers are not verified yet, so this does not dial: 999 is the emergency line. */}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${t('callLabel')} ${hospital.name[language]}`}
-              onPress={() => setDemoNote(true)}
-              style={styles.callButton}
-            >
-              <Ionicons name="call" size={18} color={colors.surface} />
-            </Pressable>
-          </View>
-        ))}
-        {demoNote ? <AppText style={styles.demoText}>{t('hospitalCallDemo')}</AppText> : null}
-      </Card>
-
       <Card style={styles.medicalId}>
         <Ionicons name="heart-outline" size={22} color={colors.danger} />
         <View style={styles.flex}>
@@ -117,6 +137,13 @@ export default function EmergencyScreen() {
         <BiText text={L('imSafe')} style={styles.safeText} subStyle={styles.safeSub} />
       </Pressable>
       <AppText style={styles.footer}>{t('noAutomaticAction')}</AppText>
+      {demoCall ? (
+        <DemoCallSheet
+          name={demoCall.name}
+          number={demoContact?.kind === 'demo' ? demoContact.number : null}
+          onClose={() => setDemoCall(null)}
+        />
+      ) : null}
     </AppScreen>
   );
 }
@@ -129,8 +156,8 @@ const styles = StyleSheet.create({
     width: 160, height: 160, borderRadius: 80, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center',
     shadowColor: colors.danger, shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8,
   },
-  bigNumber: { color: colors.surface, fontSize: 44, lineHeight: 56, fontWeight: '700' },
-  bigLabel: { color: colors.surface, fontSize: 13, fontWeight: '600' },
+  bigTitle: { color: colors.surface, fontSize: 26, lineHeight: 36, fontWeight: '700', textAlign: 'center' },
+  bigSub: { color: colors.surface, textAlign: 'center' },
   national: { color: colors.danger, fontSize: 14, lineHeight: 21, fontWeight: '600', textAlign: 'center' },
   nationalSub: { textAlign: 'center' },
   card: { gap: 10 },
@@ -143,11 +170,19 @@ const styles = StyleSheet.create({
   nearTitle: { color: colors.muted, fontSize: 13, lineHeight: 20, fontWeight: '600' },
   hospital: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
   hospitalDivider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
-  hospitalIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.redSoft, alignItems: 'center', justifyContent: 'center' },
   hospitalName: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '700' },
   hospitalSub: { fontSize: 11 },
   hospitalMeta: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-  callButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
+  callButton: { minHeight: 44, borderRadius: 12, backgroundColor: colors.brand, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 14 },
+  callText: { color: colors.surface, fontSize: 14, fontWeight: '700' },
+  pressed: { opacity: 0.85 },
+  options: { flexDirection: 'row', gap: 12 },
+  option: { flex: 1, borderRadius: 16, borderWidth: 2, padding: 14, gap: 4, backgroundColor: colors.surface },
+  optionOne: { borderColor: colors.brand },
+  optionMany: { borderColor: colors.danger, backgroundColor: colors.redSoft },
+  optionTitle: { fontSize: 17, lineHeight: 25, fontWeight: '700' },
+  optionSub: { fontSize: 11 },
+  optionMeta: { color: colors.text, fontSize: 12, lineHeight: 18 },
   medicalId: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   medicalLine: { color: colors.text, fontSize: 13, lineHeight: 20, fontWeight: '600' },
   safe: { minHeight: 52, borderRadius: 12, borderWidth: 1.5, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },

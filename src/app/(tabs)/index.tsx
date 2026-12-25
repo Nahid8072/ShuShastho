@@ -4,6 +4,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AmbulanceCancelledNotice } from '../../components/AmbulanceCancelledNotice';
 import { AssistantLauncher, LAUNCHER_HEIGHT } from '../../components/AssistantLauncher';
+import { ChatNotice } from '../../components/ChatNotice';
 import { QueueNotices } from '../../components/QueueNotices';
 import { AppScreen, AppText, BiText, Card, KanthaCard, ScreenHeader, SectionTitle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
@@ -59,6 +60,20 @@ export default function HomeScreen() {
       <QueueNotices />
 
       {/* Booking entry points: a doctor's serial, an emergency bed / ICU / NICU right now, or an ambulance. */}
+      {/* First on the page: nobody should have to scroll in an emergency. */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/emergency')}
+        style={({ pressed }) => [styles.sosCard, pressed && styles.pressed]}
+      >
+        <View style={styles.sosIcon}><Ionicons name="warning" size={22} color={colors.surface} /></View>
+        <View style={styles.flex}>
+          <BiText text={L('emergencyButton')} style={styles.sosTitle} subStyle={styles.sosSubtitle} />
+          <AppText style={styles.sosSubtitle}>{t('sosMeta')}</AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={22} color={colors.surface} />
+      </Pressable>
+      <ChatNotice />
       <View style={styles.bookRow}>
         <BookButton
           icon="calendar-outline"
@@ -176,19 +191,6 @@ export default function HomeScreen() {
           </Card>
         </Pressable>
       ) : null}
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push('/emergency')}
-        style={({ pressed }) => [styles.sosCard, pressed && styles.pressed]}
-      >
-        <View style={styles.sosIcon}><Ionicons name="warning" size={22} color={colors.surface} /></View>
-        <View style={styles.flex}>
-          <BiText text={L('sos')} style={styles.sosTitle} />
-          <BiText text={L('sosMeta')} style={styles.sosSubtitle} />
-        </View>
-        <Ionicons name="chevron-forward" size={22} color={colors.danger} />
-      </Pressable>
     </AppScreen>
     {/* AI chat: floating just above the tab bar; grows into the chat on tap. */}
     <AssistantLauncher />
@@ -286,8 +288,8 @@ const styles = StyleSheet.create({
   reminderCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   reminderIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' },
   reminderTitle: { color: colors.text, fontSize: 14, lineHeight: 22, fontWeight: '700' },
-  sosCard: { borderRadius: 16, padding: 15, backgroundColor: colors.redSoft, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  sosIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
-  sosTitle: { color: '#A73D47', fontSize: 14, lineHeight: 22, fontWeight: '700' },
-  sosSubtitle: { color: '#98656B', fontSize: 12, lineHeight: 18 },
+  sosCard: { borderRadius: 16, padding: 15, backgroundColor: colors.danger, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  sosIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  sosTitle: { color: colors.surface, fontSize: 18, lineHeight: 26, fontWeight: '700' },
+  sosSubtitle: { color: colors.surface, fontSize: 12, lineHeight: 18 },
 });

@@ -31,6 +31,7 @@ def _rehearsal(client):
         "appointmentId": r.json()["appointmentId"], "medicineIds": ["paracetamol"], "diagnosis": "Viral fever"}).json()
     client.post("/v1/pharmacy-orders", headers=rahim, json={"prescriptionId": rx["id"], "pharmacyId": "rahman"})
     client.post("/v1/emergency/alerts", headers=rahim, json={"message": "chest pain", "source": "sos"})
+    client.post(f"/v1/consultations/{rx['appointmentId']}/messages", headers=rahim, json={"id": "rehearsal-1", "text": "hi"})
     database = db.get_db()
     database.conversations.insert_one({"_id": "c-rahim", "userId": "01711000001", "messages": [{"role": "user", "text": "hi"}]})
     database.conversations.insert_one({"_id": "c-new", "userId": "01999000300", "messages": [{"role": "user", "text": "hi"}]})
@@ -46,7 +47,7 @@ def test_reset_gives_the_starting_state(client):
     reset_demo.reset(database)
 
     # No leftover records, orders, alerts or notices.
-    for name in ("pharmacy_orders", "checkins", "emergency_alerts", "notifications", "bed_requests"):
+    for name in ("pharmacy_orders", "checkins", "care_chats", "emergency_alerts", "notifications", "bed_requests"):
         assert database[name].count_documents({}) == 0, name
 
     # Queue back to the start: now serving #12, next booking #17.

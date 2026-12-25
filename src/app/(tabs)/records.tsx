@@ -6,6 +6,7 @@ import { AppScreen, AppText, BiText, ErrorRetry, KanthaCard, ScreenHeader } from
 import { useJourney } from '../../context/JourneyContext';
 import { useLanguage } from '../../context/LanguageContext';
 import colors from '../../constants/colors';
+import { useUnreadChats } from '../../hooks/useConsultationChat';
 import type { TranslationKey } from '../../constants/i18n';
 import { daysBetween, type OrderStatus } from '../../services/care';
 import { catalogDoctor, useCatalog } from '../../services/catalog';
@@ -33,6 +34,8 @@ type Item = {
   tag?: { label: Localized; bg: string; fg: string };
   action?: { label: Localized; icon: IconName };
   onPress?: () => void;
+  /** The action button's own target; without it the button does what the card does. */
+  onAction?: () => void;
 };
 
 const FILTERS: { id: Filter; key: TranslationKey }[] = [
@@ -82,9 +85,17 @@ export default function RecordsScreen() {
 
   const today = toIsoDate(new Date());
   const { records, rx: latestRx, checkInToday } = journey;
+  const { ids: unreadChats } = useUnreadChats('patient');
 
   const items = useMemo<Item[]>(() => {
     const list: Item[] = [];
+    // The chat with the doctor about a finished visit: on its prescription, or on the visit when there is none.
+    const chatAbout = (appointmentId: string): Partial<Item> => ({
+      action: { label: L('ccMessageDoctor'), icon: 'chat-processing-outline' },
+      onAction: () => router.push({ pathname: '/care-chat', params: { id: appointmentId } }),
+      tag: unreadChats.includes(appointmentId) ? { label: L('ccNewTag'), bg: colors.redSoft, fg: colors.danger } : undefined,
+    });
+    const withRx = new Set(records.prescriptions.map((rx) => rx.appointmentId));
     for (const a of appointments) {
       if (a.status === 'cancelled') continue;
       const done = a.status === 'completed' || a.date < today;
@@ -94,6 +105,7 @@ export default function RecordsScreen() {
         title: L('tlVisit', { doctor: catalogDoctor(a.doctorId)?.name ?? NO_NAME }),
         tone: done ? 'plain' : 'upcoming', done,
         onPress: done ? undefined : () => router.navigate('/(tabs)/serials'),
+        ...(a.status === 'completed' && !withRx.has(a.id) ? chatAbout(a.id) : {}),
       });
     }
     for (const rx of records.prescriptions) {
@@ -101,6 +113,7 @@ export default function RecordsScreen() {
       list.push({
         id: `rx-${rx.id}`, kind: 'medicines', icon: 'file-document-outline', date: rx.date, rank: 1,
         title: L('tlRx', { n: rx.medicines.length }), tone: 'plain', done: true, onPress: open,
+        ...chatAbout(rx.appointmentId),
       });
       if (rx.medicines.length === 0) continue;
       const order = records.orders.find((o) => o.prescriptionId === rx.id);
@@ -158,7 +171,7 @@ export default function RecordsScreen() {
       });
     }
     return list.sort((a, b) => a.date.localeCompare(b.date) || a.rank - b.rank);
-  }, [appointments, records, latestRx, checkInToday, today, L]);
+  }, [appointments, records, latestRx, checkInToday, unreadChats, today, L]);
 
   const visible = items.filter((item) => filter === 'all' || item.kind === filter);
   const doneCount = items.filter((item) => item.done).length;
@@ -259,6 +272,13 @@ function TimelineRow({ item, date, isToday, last }: { item: Item; date: string; 
     item.tone === 'due' && { borderColor: colors.yellowText, borderWidth: 1.5 },
     muted && { backgroundColor: colors.mint },
   ];
+  const accent = item.tone === 'report' ? colors.blueText : item.tone === 'due' ? colors.yellowText : colors.brand;
+  const actionLabel = item.action ? (
+    <>
+      <MaterialCommunityIcons name={item.action.icon} size={14} color={accent} />
+      <AppText style={[styles.actionText, { color: accent }]}>{item.action.label[language]}</AppText>
+    </>
+  ) : null;
   const content = (
     <>
       <View style={styles.cardHead}>
@@ -270,15 +290,12 @@ function TimelineRow({ item, date, isToday, last }: { item: Item; date: string; 
             <AppText style={[styles.tagText, { color: item.tag.fg }]}>{item.tag.label[language]}</AppText>
           </View>
         ) : null}
-        {item.onPress && !item.action ? <Ionicons name="chevron-forward" size={16} color={colors.muted} /> : null}
+        {item.onPress && (!item.action || item.onAction) ? <Ionicons name="chevron-forward" size={16} color={colors.muted} /> : null}
       </View>
       {item.action ? (
-        <View style={[styles.action, { borderColor: item.tone === 'report' ? colors.blueText : colors.yellowText }]}>
-          <MaterialCommunityIcons name={item.action.icon} size={14} color={item.tone === 'report' ? colors.blueText : colors.yellowText} />
-          <AppText style={[styles.actionText, { color: item.tone === 'report' ? colors.blueText : colors.yellowText }]}>
-            {item.action.label[language]}
-          </AppText>
-        </View>
+        item.onAction
+          ? <Pressable accessibilityRole="button" onPress={item.onAction} hitSlop={6} style={[styles.action, { borderColor: accent }]}>{actionLabel}</Pressable>
+          : <View style={[styles.action, { borderColor: accent }]}>{actionLabel}</View>
       ) : null}
     </>
   );

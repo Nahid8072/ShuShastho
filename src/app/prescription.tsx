@@ -13,7 +13,7 @@ import { catalogDoctor, useCatalog } from '../services/catalog';
 import type { Localized } from '../services/mock';
 import { apiErrorText } from '../utils/apiError';
 import { doseCode, MEAL_LABEL } from '../utils/dose';
-import { formatTaka, MONTHS_SHORT, toBanglaDigits } from '../utils/format';
+import { formatTaka, MONTHS_SHORT, toBanglaDigits, toIsoDate } from '../utils/format';
 import { goBack } from '../utils/navigation';
 
 const ORDER_STYLE: Record<OrderStatus, { key: TranslationKey; bg: string; fg: string }> = {
@@ -139,6 +139,12 @@ export default function PrescriptionScreen() {
             : <BiText text={rx.diagnosis} style={styles.diagnosis} />
         ) : null}
 
+        {rx.updatedAt ? (
+          <View style={styles.updated}>
+            <AppText style={styles.updatedText}>{L('ccUpdatedOn', { date: dayLabel(toIsoDate(new Date(rx.updatedAt))) })[language]}</AppText>
+            {order ? null : <AppText style={styles.updatedText}>{t('ccReserveAgain')}</AppText>}
+          </View>
+        ) : null}
         {total === 0 ? <AppText style={styles.note}>{t('rxNoMedicines')}</AppText> : null}
         {total > 0 ? <AppText style={styles.sectionSub}>{t('rxHowToTake')}</AppText> : null}
         {rx.medicines.map((medicine) => {
@@ -199,6 +205,16 @@ export default function PrescriptionScreen() {
           ) : null}
         </View>
       </KanthaCard>
+
+      <Card style={styles.chatCard}>
+        <AppText style={styles.pharmacyName}>{t('ccNotWorking')}</AppText>
+        <AppText style={styles.pharmacyDetail}>{tf('ccNotWorkingHint', { doctor: doctor?.name[language] ?? t('ccTheDoctor') })}</AppText>
+        <ActionButton
+          label={t('ccMessageDoctor')}
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/care-chat', params: { id: rx.appointmentId } })}
+        />
+      </Card>
 
       {order && orderStyle ? (
         <Card style={styles.orderCard}>
@@ -295,6 +311,9 @@ const styles = StyleSheet.create({
   stockText: { fontSize: 12, fontWeight: '600' },
   price: { color: colors.brand, fontSize: 20, fontWeight: '700' },
   note: { color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center' },
+  chatCard: { gap: 8 },
+  updated: { backgroundColor: colors.mint2, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  updatedText: { color: colors.brand, fontSize: 12, lineHeight: 18, fontWeight: '600' },
   orderCard: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   empty: { alignItems: 'center', gap: 8, paddingVertical: 28 },
   emptyTitle: { color: colors.text, fontSize: 15, fontWeight: '700', textAlign: 'center' },

@@ -107,12 +107,14 @@ Database `shushastho` (connection from `MONGODB_URI` in `backend/.env`, which is
 | `notifications` | Booking, serial and cancellation updates behind the bell, one row per recipient (`userId`); auto-deleted by TTL index after 30 days | User | yes |
 | `medicines` | What a doctor can prescribe | Seeded | yes |
 | `pharmacies` | Stock and price per medicine | Seeded | yes |
-| `prescriptions` | The doctor's e-Rx, linked to the appointment and the patient | User | yes |
+| `prescriptions` | The doctor's e-Rx, linked to the appointment and the patient; earlier versions stay in `revisions` | User | yes |
+| `care_chats` | One chat per finished visit between the patient and the doctor: messages, what each has seen, and whether the patient shares the prescription | User | yes |
 | `pharmacy_orders` | A reserved prescription at one pharmacy and its status | User | yes |
 | `checkins` | Recovery check-ins (mood, temperature, warning signs, red flag) | User | yes |
 | `reports` | Lab reports; the demo patient's 2 reports are seeded | Seeded + user | yes |
 | `conversations` | AI chats: the user's messages, replies and risk; linked to the account when signed in | User | kept (`--chats` clears the demo accounts' chats) |
 | `emergency_alerts` | SOS and red-flag alerts shown to staff | User | yes |
+| `mass_incidents` | "Many victims" reports and each hospital's answer (beds, ambulances) | User | yes |
 | `bed_hospitals`, `bed_requests` | Bed availability; 30-minute holds | Seeded + user | yes |
 | `ambulances`, `ambulance_requests` | Ambulance services and bookings | Seeded + user | yes |
 | `geo_cache` | Approximate area for a **hashed** IP; expires after a day | User | kept (expires) |
@@ -125,7 +127,8 @@ Who can read what (enforced by the server, tested in `backend/tests/`):
 | Who | Can read |
 |---|---|
 | Patients | Only their own bookings, queue position, records, notices and chats |
-| Doctors | Only their own queue, and they prescribe only for their own appointments |
+| Doctors | Only their own queue, and they prescribe only for their own appointments. After the visit they keep the visit and their diagnosis; the medicines, tests and follow-up open (and can be changed) only while the patient shares that prescription |
+| Patient-doctor chat | Only that patient and that doctor: not the front desk, not the admins |
 | Front desk and hospital admin | Only the queues of their hospital's doctors |
 | Super admin | Everything |
 | Self-registered staff | Nothing, until an admin approves them |
@@ -177,8 +180,10 @@ python -X utf8 reset_demo.py --chats    # also clear the demo accounts' saved AI
 - **Drops and reseeds**:
   - catalog: `hospitals`, `departments`, `doctors`
   - queues: `queue`, `queue_state`, `counters`, `notifications`
-  - clinical records: `medicines`, `pharmacies`, `prescriptions`, `pharmacy_orders`, `checkins`, `reports`
-  - emergency: `bed_hospitals`, `bed_requests`, `ambulances`, `ambulance_requests`, `emergency_alerts`
+  - clinical records: `medicines`, `pharmacies`, `prescriptions`, `pharmacy_orders`, `checkins`, `reports`,
+    `care_chats`
+  - emergency: `bed_hospitals`, `bed_requests`, `ambulances`, `ambulance_requests`, `emergency_alerts`,
+    `mass_incidents`
 - **Result**: Dr. Karim is serving **#12**, the waiting room is #12–#16 and the next booking gets **#17**. The demo patient's two lab reports are back, and there are no leftover prescriptions, alerts, holds or notices.
 - **Keeps**: user accounts and sessions (people stay logged in) and other users' chats. Doctors who signed up get their bookable doctor back.
 - **Database**: the script works on the database in `backend/.env`. It drops collections, so run it only against the demo database.

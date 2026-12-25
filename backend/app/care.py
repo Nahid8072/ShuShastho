@@ -175,9 +175,17 @@ def _medicines(ids: list[str]) -> list[dict]:
     return [_medicine_out(docs[i]) for i in dict.fromkeys(ids)]
 
 
-def _rx_medicines(items: list["RxItemIn"]) -> list[dict]:
+def keep_translation(text: str, before: dict | None) -> dict | None:
+    """The doctor types one language. When the words did not change, the earlier text keeps both languages."""
+    if not text:
+        return None
+    return before if before and text in (before.get("en"), before.get("bn")) else _loc(text, text)
+
+
+def _rx_medicines(items: list["RxItemIn"], before: dict[str, dict] | None = None) -> list[dict]:
     """The doctor's lines: a catalog id (name from the catalog) or a typed name (a medicine not in the list).
-    Dose, days and note are the doctor's. Same rules as demoMedicines() in src/services/care.ts."""
+    Dose, days and note are the doctor's. Same rules as demoMedicines() in src/services/care.ts.
+    `before`: the medicines of the prescription being updated, by id (their notes keep both languages)."""
     ids = [i.id for i in items if i.id and not i.id.startswith("custom-")]
     docs = {m["_id"]: m for m in get_db().medicines.find({"_id": {"$in": ids}})}
     out: list[dict] = []
@@ -193,7 +201,7 @@ def _rx_medicines(items: list["RxItemIn"]) -> list[dict]:
         seen.add(mid)
         dose = item.dose.model_dump() if item.dose else None
         note = " ".join(item.note.split())
-        note_loc = _loc(note, note) if note else None
+        note_loc = keep_translation(note, ((before or {}).get(mid) or {}).get("note"))
         out.append({"id": mid, "name": known["name"] if known else _loc(name, name), "dose": dose,
                     "days": item.days, "note": note_loc, "schedule": _schedule(dose, item.days, note_loc)})
     return out
@@ -243,6 +251,8 @@ def _rx_out(doc: dict) -> dict:
         "medicines": doc.get("medicines", []), "tests": doc.get("tests", []),
         "followUpDate": doc.get("followUpDate"), "courseDays": doc.get("courseDays", 0),
         "patientName": doc.get("patientName", _loc("", "")), "createdAt": doc.get("createdAt", ""),
+        # Raised each time the doctor updates a prescription the patient shared (followup.py).
+        "version": doc.get("version", 1), "updatedAt": doc.get("updatedAt"),
     }
 
 
@@ -273,9 +283,14 @@ def create_prescription(body: PrescriptionIn, authorization: str | None = Header
         "patientName": appt.get("patientName", _loc("", "")), "date": day,
         "diagnosis": _loc(diagnosis, diagnosis), "medicines": medicines, "tests": tests, "courseDays": course,
         "followUpDate": (Date.fromisoformat(day) + timedelta(days=follow)).isoformat() if follow else None,
-        "createdAt": _now(),
+        "createdAt": _now(), "version": 1,
     }
-    # One prescription per visit: sending again replaces it.
+    # One prescription per visit: sending again on the same day replaces it (a retry or a correction). After that,
+    # or once the patient has written about it, it is the patient's: it changes only when they share it.
+    earlier = db.prescriptions.find_one({"_id": doc["_id"]})
+    if earlier and (earlier["date"] != day or db.care_chats.find_one({"_id": appt["_id"]}, {"_id": 1})):
+        raise _err(409, "This visit is finished. The patient can share the prescription with you to update it.",
+                   "visit_closed")
     db.prescriptions.replace_one({"_id": doc["_id"]}, doc, upsert=True)
     _finish(appt)
     return _rx_out(doc)

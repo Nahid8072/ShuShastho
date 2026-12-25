@@ -108,14 +108,14 @@ export default function LoginScreen() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('call999')}
+        accessibilityLabel={`${t('emergencyButton')}: ${t('call999')}`}
         onPress={() => call999(() => setCallError(true))}
         style={({ pressed }) => [styles.sosCard, pressed && styles.pressed]}
       >
         <Ionicons name="call-outline" size={22} color={colors.danger} />
         <View style={styles.flex}>
-          <AppText style={styles.sosTitle}>{t('emergencyNoLogin')}</AppText>
-          {language === 'bn' ? <AppText style={styles.sosSub}>{L('emergencyNoLogin').en}</AppText> : null}
+          <BiText text={L('emergencyButton')} style={styles.sosTitle} />
+          <AppText style={styles.sosSub}>{t('emergencyNoLogin')}</AppText>
           {callError ? <AppText style={styles.sosSub}>{t('callUnavailable')}</AppText> : null}
         </View>
       </Pressable>

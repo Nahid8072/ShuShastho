@@ -182,7 +182,10 @@ function describe(card: AgentCard, x: Tools): View_ | null {
       return { icon: 'person-outline', title: `#${nf(num(card.serial))} ${loc(card.patientName)}`,
         route: { pathname: '/(doctor)/consult', params: { serial: String(card.serial) } } as Href,
         lines: [loc(card.reason), card.urgent ? t('agStatUrgent') : '',
-          ...arr(card.previousPrescriptions).map((p) => `${t('agPrevRx')}: ${nf(String(rec(p).date))} · ${loc(rec(p).diagnosis)} · ${arr(rec(p).medicines).map(loc).join(', ')}`),
+          ...arr(card.previousPrescriptions).map((p) => [
+            `${t('agPrevRx')}: ${nf(String(rec(p).date))}`, loc(rec(p).diagnosis),
+            rec(p).sharedByPatient ? arr(rec(p).medicines).map(loc).join(', ') : t('ccNotShared'),
+          ].filter(Boolean).join(' · ')),
           ...arr(card.sharedReports).map((rep) => `${loc(rec(rep).title)}: ${arr(rec(rep).notNormal).map((n) => `${loc(rec(n).test)} ${String(rec(n).status)}`).join(', ')}`),
         ].filter(Boolean) };
     case 'rx_draft': {
