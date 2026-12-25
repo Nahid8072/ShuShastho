@@ -109,8 +109,9 @@ def test_prescription_reaches_records_and_the_pharmacy(client):
     assert orders[0]["patientName"]["en"] == "Jamal Ali"
 
 
-def test_role_switcher_session_reads_only_that_account(client):
-    """POST /v1/auth/demo-login (the app's hidden switcher) is a real session of the seeded account."""
+def test_demo_login_session_reads_only_that_account(client, monkeypatch):
+    """POST /v1/auth/demo-login (off unless DEMO_LOGIN_ENABLED=true) is a real session of the seeded account."""
+    monkeypatch.setenv("DEMO_LOGIN_ENABLED", "true")
     session = client.post("/v1/auth/demo-login", json={"role": "patient"}).json()
     rahim = {"Authorization": f"Bearer {session['token']}"}
     assert session["profile"]["phone"] == "01711000001"

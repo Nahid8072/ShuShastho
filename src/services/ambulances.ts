@@ -261,7 +261,7 @@ export function useAmbulances(): AmbulanceState & { activeBooking: AmbulanceBook
 
 /**
  * Demo mode (no backend): the booking made on this device (also a cancelled / finished one is dropped), so the
- * hospital screens of the role switcher can show where to send the ambulance.
+ * hospital screens (another demo account) can show where to send the ambulance.
  */
 export function useLocalBooking(): AmbulanceBooking | null {
   useEffect(() => {

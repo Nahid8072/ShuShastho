@@ -648,7 +648,6 @@ export const messages = {
     wiIssued: 'Serial #{n} issued',
     wiIssuedHint: 'The patient is checked in and added to the queue.',
     wiBack: 'Back to front desk',
-    switchRoleAction: 'Switch role',
     // --- Batch 3: doctor ---
     drCallNext: 'Call next',
     drNoWaiting: 'No checked-in patients are waiting',
@@ -1677,7 +1676,6 @@ export const messages = {
     wiIssued: 'সিরিয়াল #{n} দেওয়া হয়েছে',
     wiIssuedHint: 'রোগী চেক-ইন হয়েছেন এবং সারিতে যোগ হয়েছে।',
     wiBack: 'ফ্রন্ট ডেস্কে ফিরুন',
-    switchRoleAction: 'ভূমিকা বদলান',
     // --- Batch 3: doctor ---
     drCallNext: 'পরের রোগী ডাকুন',
     drNoWaiting: 'চেক-ইন করা কোনো রোগী অপেক্ষায় নেই',

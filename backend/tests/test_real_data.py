@@ -160,7 +160,16 @@ def test_red_flag_alert_uses_the_signed_in_patient(client, monkeypatch):
     assert alerts[0]["patientName"] == "Jamal Uddin"
 
 
-def test_demo_login_is_a_real_session(client):
+def test_demo_login_is_off_by_default(client, monkeypatch):
+    """Without a password nobody becomes an admin on the public server."""
+    monkeypatch.delenv("DEMO_LOGIN_ENABLED", raising=False)
+    for role in ("patient", "receptionist", "doctor", "hospitalAdmin", "superAdmin"):
+        r = client.post("/v1/auth/demo-login", json={"role": role})
+        assert r.status_code == 404 and "token" not in r.json(), role
+
+
+def test_demo_login_is_a_real_session(client, monkeypatch):
+    monkeypatch.setenv("DEMO_LOGIN_ENABLED", "true")
     r = client.post("/v1/auth/demo-login", json={"role": "doctor"})
     assert r.status_code == 200
     headers = {"Authorization": f"Bearer {r.json()['token']}"}
