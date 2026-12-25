@@ -71,10 +71,6 @@ export function validateDetails(draft: Draft, t: (key: TranslationKey) => string
       if (!draft.hospitalId && !draft.organization.trim()) errors.hospitalId = required;
       if (!draft.staffId.trim()) errors.staffId = required;
       break;
-    case 'pharmacist':
-      if (!draft.organization.trim()) errors.organization = required;
-      if (!draft.staffId.trim()) errors.staffId = required;
-      break;
     case 'hospitalAdmin':
       if (!draft.hospitalId && !draft.organization.trim()) errors.hospitalId = required;
       if (!draft.designation.trim()) errors.designation = required;
@@ -346,15 +342,6 @@ export function DetailFields({ draft, patch, errors }: { draft: Draft; patch: Pa
     return (
       <View style={{ gap: 16 }}>
         {hospitalPicker}
-        <FormInput label={L('suStaffId')} value={draft.staffId} onChangeText={(staffId) => patch({ staffId })} autoCapitalize="characters" error={errors.staffId} />
-      </View>
-    );
-  }
-
-  if (draft.role === 'pharmacist') {
-    return (
-      <View style={{ gap: 16 }}>
-        <FormInput label={L('suOrganization')} value={draft.organization} onChangeText={(organization) => patch({ organization })} error={errors.organization} />
         <FormInput label={L('suStaffId')} value={draft.staffId} onChangeText={(staffId) => patch({ staffId })} autoCapitalize="characters" error={errors.staffId} />
       </View>
     );

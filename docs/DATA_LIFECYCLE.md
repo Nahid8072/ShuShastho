@@ -104,15 +104,17 @@ Database `shushastho` (connection from `MONGODB_URI` in `backend/.env`, which is
 | `queue` | One row per booking or walk-in: patient (from the account), doctor, date, time, server serial, payment, status, urgent flag | Seeded waiting room (#12–#16) + user | yes |
 | `queue_state` | "Now serving" per doctor and day | Seeded + user | yes |
 | `counters` | Atomic serial counter per doctor per day | User | yes |
-| `notifications` | "Your wait got longer" notices for patients | User | yes |
+| `notifications` | Booking, serial and cancellation updates behind the bell, one row per recipient (`userId`); auto-deleted by TTL index after 30 days | User | yes |
 | `medicines` | What a doctor can prescribe | Seeded | yes |
 | `pharmacies` | Stock and price per medicine | Seeded | yes |
-| `prescriptions` | The doctor's e-Rx, linked to the appointment and the patient | User | yes |
+| `prescriptions` | The doctor's e-Rx, linked to the appointment and the patient; earlier versions stay in `revisions` | User | yes |
+| `care_chats` | One chat per finished visit between the patient and the doctor: messages, what each has seen, and whether the patient shares the prescription | User | yes |
 | `pharmacy_orders` | A reserved prescription at one pharmacy and its status | User | yes |
 | `checkins` | Recovery check-ins (mood, temperature, warning signs, red flag) | User | yes |
 | `reports` | Lab reports; the demo patient's 2 reports are seeded | Seeded + user | yes |
 | `conversations` | AI chats: the user's messages, replies and risk; linked to the account when signed in | User | kept (`--chats` clears the demo accounts' chats) |
 | `emergency_alerts` | SOS and red-flag alerts shown to staff | User | yes |
+| `mass_incidents` | "Many victims" reports and each hospital's answer (beds, ambulances) | User | yes |
 | `bed_hospitals`, `bed_requests` | Bed availability; 30-minute holds | Seeded + user | yes |
 | `ambulances`, `ambulance_requests` | Ambulance services and bookings | Seeded + user | yes |
 | `geo_cache` | Approximate area for a **hashed** IP; expires after a day | User | kept (expires) |
@@ -125,9 +127,9 @@ Who can read what (enforced by the server, tested in `backend/tests/`):
 | Who | Can read |
 |---|---|
 | Patients | Only their own bookings, queue position, records, notices and chats |
-| Doctors | Only their own queue, and they prescribe only for their own appointments |
+| Doctors | Only their own queue, and they prescribe only for their own appointments. After the visit they keep the visit and their diagnosis; the medicines, tests and follow-up open (and can be changed) only while the patient shares that prescription |
+| Patient-doctor chat | Only that patient and that doctor: not the front desk, not the admins |
 | Front desk and hospital admin | Only the queues of their hospital's doctors |
-| Pharmacists | Only orders sent to their pharmacy |
 | Super admin | Everything |
 | Self-registered staff | Nothing, until an admin approves them |
 
@@ -137,7 +139,7 @@ Who can read what (enforced by the server, tested in `backend/tests/`):
 |---|---|
 | Training and test sentences (BUBT), disease–symptom lists (KUET) | **Real research data**, published and anonymous. They contain no information about our users |
 | Guideline rules | **Real guidelines**, summarised by hand |
-| Demo people: Ezaz (patient), Dr. Karim (doctor), Mokhles (receptionist), Shafiqul Islam (pharmacist), Habibur Rahman (hospital admin), Nusrat Jahan (super admin), and the waiting room #12–#16 | **Synthetic.** Fictional names, phone numbers 01711000001–06 / 01711000012–16, password `demo123` |
+| Demo people: Ezaz (patient), Dr. Karim (doctor), Mokhles (receptionist), Habibur Rahman (hospital admin), Nusrat Jahan (super admin), and the waiting room #12–#16 | **Synthetic.** Fictional names, phone numbers 01711000001–06 / 01711000012–16, password `demo123` |
 | Hospitals, doctors, BMDC numbers, fees, pharmacy stock and prices, bed and ambulance availability | **Synthetic** demo data |
 | Medicine names (for example paracetamol, ORS) | Real generic names. Doses and schedules are illustrative and are chosen by the doctor, never by the AI |
 | Demo lab reports | **Synthetic** |
@@ -178,8 +180,10 @@ python -X utf8 reset_demo.py --chats    # also clear the demo accounts' saved AI
 - **Drops and reseeds**:
   - catalog: `hospitals`, `departments`, `doctors`
   - queues: `queue`, `queue_state`, `counters`, `notifications`
-  - clinical records: `medicines`, `pharmacies`, `prescriptions`, `pharmacy_orders`, `checkins`, `reports`
-  - emergency: `bed_hospitals`, `bed_requests`, `ambulances`, `ambulance_requests`, `emergency_alerts`
+  - clinical records: `medicines`, `pharmacies`, `prescriptions`, `pharmacy_orders`, `checkins`, `reports`,
+    `care_chats`
+  - emergency: `bed_hospitals`, `bed_requests`, `ambulances`, `ambulance_requests`, `emergency_alerts`,
+    `mass_incidents`
 - **Result**: Dr. Karim is serving **#12**, the waiting room is #12–#16 and the next booking gets **#17**. The demo patient's two lab reports are back, and there are no leftover prescriptions, alerts, holds or notices.
 - **Keeps**: user accounts and sessions (people stay logged in) and other users' chats. Doctors who signed up get their bookable doctor back.
 - **Database**: the script works on the database in `backend/.env`. It drops collections, so run it only against the demo database.

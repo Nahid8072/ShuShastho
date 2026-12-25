@@ -35,7 +35,7 @@ export default function LoginScreen() {
     const result = await login(identifier, password);
     // On success the session changes and the root layout opens the home of the account's own role.
     if (!result.ok) {
-      setError(result.reason === 'unavailable' ? t('connectionError') : t('loginInvalid'));
+      setError(result.reason === 'unavailable' ? t('connectionError') : result.reason === 'inactive' ? t('loginInactive') : t('loginInvalid'));
       setBusy(false);
     }
   };
@@ -108,14 +108,14 @@ export default function LoginScreen() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('call999')}
+        accessibilityLabel={`${t('emergencyButton')}: ${t('call999')}`}
         onPress={() => call999(() => setCallError(true))}
         style={({ pressed }) => [styles.sosCard, pressed && styles.pressed]}
       >
         <Ionicons name="call-outline" size={22} color={colors.danger} />
         <View style={styles.flex}>
-          <AppText style={styles.sosTitle}>{t('emergencyNoLogin')}</AppText>
-          {language === 'bn' ? <AppText style={styles.sosSub}>{L('emergencyNoLogin').en}</AppText> : null}
+          <BiText text={L('emergencyButton')} style={styles.sosTitle} />
+          <AppText style={styles.sosSub}>{t('emergencyNoLogin')}</AppText>
           {callError ? <AppText style={styles.sosSub}>{t('callUnavailable')}</AppText> : null}
         </View>
       </Pressable>

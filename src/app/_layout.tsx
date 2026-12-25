@@ -3,11 +3,11 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { OfflineBadge } from '../components/OfflineBadge';
-import { RoleSwitcher } from '../components/RoleSwitcher';
-import { AuthProvider, awaitingApproval, useAuth } from '../context/AuthContext';
+import { AuthProvider, awaitingApproval, mustSetPassword, useAuth } from '../context/AuthContext';
 import { DeskProvider } from '../context/DeskContext';
 import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 import { JourneyProvider } from '../context/JourneyContext';
+import { NotificationProvider } from '../context/NotificationContext';
 import { QueueProvider } from '../context/QueueContext';
 import colors from '../constants/colors';
 import { initDemoAuth, warmUpBackend } from '../services/api';
@@ -26,7 +26,9 @@ function AppStack() {
   const signedOut = !session;
   // Self-registered staff waiting for an admin only get the pending screen (no queue, patients or orders).
   const pending = !signedOut && awaitingApproval(profile);
-  const role = pending ? undefined : session?.role;
+  // A login the hospital admin created must replace its one-time password before anything else opens.
+  const firstLogin = !signedOut && !pending && mustSetPassword(profile);
+  const role = pending || firstLogin ? undefined : session?.role;
   const patient = role === 'patient';
 
   return (
@@ -47,13 +49,25 @@ function AppStack() {
         <Stack.Protected guard={pending} redirectTo="/splash">
           <Stack.Screen name="(pending)" />
         </Stack.Protected>
+        <Stack.Protected guard={firstLogin} redirectTo="/splash">
+          <Stack.Screen name="(first-login)" />
+        </Stack.Protected>
+        {/* The AI agent works for every approved role (it only offers that role's own tasks). Fades in: the Home AI
+            banner grows to full screen and dissolves into the chat. */}
+        <Stack.Protected guard={Boolean(role)} redirectTo="/splash">
+          <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
+          <Stack.Screen name="notifications" />
+        </Stack.Protected>
+        {/* The chat about a finished visit: only that patient and that doctor. */}
+        <Stack.Protected guard={patient || role === 'doctor'} redirectTo="/splash">
+          <Stack.Screen name="care-chat" />
+        </Stack.Protected>
         <Stack.Protected guard={patient} redirectTo="/splash">
           <Stack.Screen name="(tabs)" />
-          {/* Fades in: the Home AI banner grows to full screen and dissolves into the chat. */}
-          <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
           <Stack.Screen name="booking" />
           <Stack.Screen name="new-serial" />
           <Stack.Screen name="emergency" />
+          <Stack.Screen name="mass-emergency" />
           <Stack.Screen name="beds" />
           <Stack.Screen name="ambulance" />
           <Stack.Screen name="prescription" />
@@ -66,9 +80,6 @@ function AppStack() {
         <Stack.Protected guard={role === 'receptionist'} redirectTo="/splash">
           <Stack.Screen name="(receptionist)" />
         </Stack.Protected>
-        <Stack.Protected guard={role === 'pharmacist'} redirectTo="/splash">
-          <Stack.Screen name="(pharmacist)" />
-        </Stack.Protected>
         <Stack.Protected guard={role === 'hospitalAdmin'} redirectTo="/splash">
           <Stack.Screen name="(hospital-admin)" />
         </Stack.Protected>
@@ -76,7 +87,6 @@ function AppStack() {
           <Stack.Screen name="(super-admin)" />
         </Stack.Protected>
       </Stack>
-      <RoleSwitcher />
       <OfflineBadge />
     </>
   );
@@ -104,19 +114,23 @@ export default function RootLayout() {
 }
 
 /**
- * Queue, front desk and journey state belong to one signed-in user: the key re-creates them on every login,
+ * Queue, front desk, journey and notification state belong to one signed-in user: the key re-creates them on every login,
  * logout and role switch, so nobody sees the previous user's serial, queue or prescription.
  */
 function SessionProviders({ children }: React.PropsWithChildren) {
   const { session, profile } = useAuth();
   // A pending staff account gets no role here (nothing is fetched); approval re-creates the providers.
   const pending = awaitingApproval(profile);
-  const role = pending ? undefined : session?.role;
-  const key = session ? `${session.role}:${session.phone}:${pending ? 'pending' : 'ok'}` : 'signed-out';
+  const firstLogin = mustSetPassword(profile);
+  const role = pending || firstLogin ? undefined : session?.role;
+  const state = pending ? 'pending' : firstLogin ? 'first-login' : 'ok';
+  const key = session ? `${session.role}:${session.phone}:${state}` : 'signed-out';
   return (
     <QueueProvider key={key} role={role}>
       <DeskProvider>
-        <JourneyProvider role={role}>{children}</JourneyProvider>
+        <JourneyProvider role={role}>
+          <NotificationProvider role={role} phone={session?.phone}>{children}</NotificationProvider>
+        </JourneyProvider>
       </DeskProvider>
     </QueueProvider>
   );

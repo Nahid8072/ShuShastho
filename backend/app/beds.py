@@ -12,10 +12,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from .accounts import optional_user
+from . import audit, notify
+from .accounts import current_user, optional_user
 from .catalog import HOSPITALS
+from .clinic import _hospital_for
 from .db import get_db
 
 router = APIRouter(prefix="/v1/beds", tags=["beds"])
@@ -147,15 +149,163 @@ def request_bed(body: BedRequestIn, authorization: str | None = Header(default=N
         "createdAt": now.isoformat(), "expiresAt": (now + timedelta(minutes=HOLD_MINUTES)).isoformat(),
     }
     db.bed_requests.insert_one(doc)
+    notify.bed_held(doc, user or None)
     return {"request": _request_out(doc), "hospital": _hospital_out(taken)}
 
 
 @router.post("/requests/{request_id}/cancel")
-def cancel_bed(request_id: str):
+def cancel_bed(request_id: str, authorization: str | None = Header(default=None)):
+    """Give a held bed back. A hold made while signed in can only be cancelled by that same account; a hold made
+    signed out is cancelled with its (random, never listed) id, as the bed finder does."""
     db = get_db()
+    hold = db.bed_requests.find_one({"_id": request_id})
+    if hold is None or hold.get("status") != "held" or not _may_change(hold, authorization):
+        raise _err(404, "This bed hold is no longer active.", "hold_not_active")
     hold = db.bed_requests.find_one_and_update(
         {"_id": request_id, "status": "held"}, {"$set": {"status": "cancelled"}})
     if hold is None:
         raise _err(404, "This bed hold is no longer active.", "hold_not_active")
     db.bed_hospitals.update_one({"_id": hold["hospitalId"]}, {"$inc": {f"beds.{hold['bedType']}.available": 1}})
+    notify.bed_cancelled(hold, optional_user(authorization), "patient")
     return {"ok": True}
+
+
+def _may_change(doc: dict, authorization: str | None) -> bool:
+    if not doc.get("userId"):
+        return True
+    user = optional_user(authorization)
+    return user is not None and user["_id"] == doc["userId"]
+
+
+@router.get("/requests/mine")
+def my_bed_holds(authorization: str | None = Header(default=None)):
+    """The signed-in user's active bed holds (newest first)."""
+    user = current_user(authorization)
+    db = get_db()
+    _release_expired(db)
+    return [_request_out(d) for d in db.bed_requests.find({"userId": user["_id"], "status": "held"})
+            .sort("createdAt", -1)]
+
+
+# --------------------------- hospital admin: own beds ---------------------------
+
+class BedUpdateIn(BaseModel):
+    bedType: BedType
+    available: int = Field(ge=0, le=5000)
+    total: int | None = Field(default=None, ge=0, le=5000)
+
+
+def _admin_beds(user: dict) -> dict:
+    if user.get("role") != "hospitalAdmin":
+        raise _err(403, "Only a hospital admin can change bed figures.", "forbidden")
+    hospital_id = _hospital_for(user.get("profile", {}))
+    if hospital_id is None:
+        raise _err(409, "Your profile is not linked to a hospital yet.", "not_linked")
+    doc = get_db().bed_hospitals.find_one({"_id": hospital_id})
+    if doc is None:
+        raise _err(404, "Your hospital is not in the bed finder.", "hospital_not_found")
+    return doc
+
+
+@router.get("/mine")
+def my_hospital_beds(authorization: str | None = Header(default=None)):
+    """Hospital admin: their own hospital's bed figures."""
+    db = get_db()
+    _release_expired(db)
+    return _hospital_out(_admin_beds(current_user(authorization)))
+
+
+@router.put("/mine")
+def update_my_beds(body: BedUpdateIn, authorization: str | None = Header(default=None)):
+    """Hospital admin: set how many beds of one type are free (and optionally the total) at their own hospital.
+    The patient bed finder (GET /v1/beds) reads these same figures."""
+    user = current_user(authorization)
+    doc = _admin_beds(user)
+    current = doc.get("beds", {}).get(body.bedType, {"total": 0, "available": 0})
+    total = body.total if body.total is not None else current.get("total", 0)
+    if body.available > total:
+        raise _err(400, "Free beds cannot be more than the total.", "beds_over_total")
+    updated = get_db().bed_hospitals.find_one_and_update(
+        {"_id": doc["_id"]},
+        {"$set": {f"beds.{body.bedType}": {"total": total, "available": body.available}}}, return_document=True)
+    audit.change(user, "update_beds", doc["_id"], body.bedType,
+                 {"bedType": body.bedType, "total": total, "available": body.available,
+                  "before": {"total": current.get("total", 0), "available": current.get("available", 0)}})
+    return _hospital_out(updated)
+
+
+# ------------------------- hospital admin: holds at their hospital -------------------------
+
+def _hold_out(doc: dict) -> dict:
+    keys = ("reference", "bedType", "patientName", "phone", "status", "createdAt", "expiresAt")
+    return {"id": doc["_id"], **{k: doc.get(k) for k in keys}}
+
+
+def hospital_holds(hospital_id: str) -> list[dict]:
+    """Active 30-minute holds at one hospital (soonest to expire first). Expired ones are released first."""
+    db = get_db()
+    _release_expired(db)
+    return [_hold_out(d) for d in db.bed_requests.find({"hospitalId": hospital_id, "status": "held"}).sort("expiresAt", 1)]
+
+
+def release_hold(user: dict, hospital_id: str, hold_id: str) -> dict:
+    """Give a held bed back (the admin's own hospital only): the hold ends and the bed is free again."""
+    db = get_db()
+    hold = db.bed_requests.find_one_and_update(
+        {"_id": hold_id, "hospitalId": hospital_id, "status": "held"},
+        {"$set": {"status": "released", "releasedAt": _now().isoformat()}})
+    if hold is None:
+        raise _err(404, "This bed hold is no longer active.", "hold_not_active")
+    db.bed_hospitals.update_one({"_id": hospital_id}, {"$inc": {f"beds.{hold['bedType']}.available": 1}})
+    notify.bed_cancelled(hold, user, "hospital")
+    return _hold_out({**hold, "status": "released"})
+
+
+def arrive_hold(hospital_id: str, hold_id: str) -> dict:
+    """The patient of a hold came in (own hospital only): the hold ends and the bed stays taken (never freed again)."""
+    hold = get_db().bed_requests.find_one_and_update(
+        {"_id": hold_id, "hospitalId": hospital_id, "status": "held"},
+        {"$set": {"status": "arrived", "arrivedAt": _now().isoformat()}})
+    if hold is None:
+        raise _err(404, "This bed hold is no longer active.", "hold_not_active")
+    return _hold_out({**hold, "status": "arrived"})
+
+
+# ------------------- front desk + hospital admin: emergency bed bookings -------------------
+
+HOLD_STAFF = ("receptionist", "hospitalAdmin")
+
+
+def _hold_staff(authorization: str | None) -> tuple[dict, str]:
+    """The signed-in front desk / hospital admin and their hospital (from their own profile, never the request)."""
+    user = current_user(authorization)
+    if user.get("role") not in HOLD_STAFF:
+        raise _err(403, "Only the front desk and the hospital admin see emergency bed bookings.", "forbidden")
+    hospital_id = _hospital_for(user.get("profile", {}))
+    if hospital_id is None:
+        raise _err(409, "Your profile is not linked to a hospital yet.", "not_linked")
+    return user, hospital_id
+
+
+@router.get("/holds")
+def hospital_bed_holds(authorization: str | None = Header(default=None)):
+    """Emergency bed bookings (active 30-minute holds) at the caller's own hospital, soonest to expire first."""
+    _, hospital_id = _hold_staff(authorization)
+    return hospital_holds(hospital_id)
+
+
+@router.post("/holds/{hold_id}/arrived")
+def mark_hold_arrived(hold_id: str, authorization: str | None = Header(default=None)):
+    user, hospital_id = _hold_staff(authorization)
+    hold = arrive_hold(hospital_id, hold_id)
+    audit.change(user, "bed_hold_arrived", hospital_id, hold_id, {"reference": hold["reference"], "bedType": hold["bedType"]})
+    return hold
+
+
+@router.post("/holds/{hold_id}/release")
+def release_hospital_hold(hold_id: str, authorization: str | None = Header(default=None)):
+    """The patient did not come: the hold ends and the bed is free again."""
+    user, hospital_id = _hold_staff(authorization)
+    hold = release_hold(user, hospital_id, hold_id)
+    audit.change(user, "release_bed_hold", hospital_id, hold_id, {"reference": hold["reference"], "bedType": hold["bedType"]})
+    return hold

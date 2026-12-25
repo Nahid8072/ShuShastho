@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { BookingRow } from '../../components/BookingRow';
 import { AiSummary } from '../../components/AiSummary';
 import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
@@ -11,14 +12,18 @@ import { apiErrorText } from '../../utils/apiError';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useUnreadChats } from '../../hooks/useConsultationChat';
 import { useQueuePoll } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
+import { toIsoDate } from '../../utils/format';
+import { CancelNote, UpcomingBookings, useUpcomingBookings } from '../../components/UpcomingBookings';
 import { UrgentBadge } from '../../components/UrgentPicker';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 
 /**
  * Doctor's "today" screen: the booked-serial queue — who is with the doctor, who is next (with AI pre-visit
- * summary), Call next. Emergency alerts go to the receptionist (and hospital admin), not here.
+ * summary), Call next — and the bookings of the later days. A booking opens to its details (call, cancel); the
+ * bell's notifications lead here with ?booking=. Emergency alerts go to the receptionist (and hospital admin), not here.
  */
 export default function DoctorQueueScreen() {
   const { t, tf, L, nf, language } = useLanguage();
@@ -26,8 +31,18 @@ export default function DoctorQueueScreen() {
   const { scrollRef, mark, scrollTo } = useSectionScroll();
   const workplace = useWorkplaceName();
   useQueuePoll(STAFF_QUEUE_POLL_MS);
+  const unread = useUnreadChats('doctor');
   const [calling, setCalling] = useState(false);
   const [callError, setCallError] = useState('');
+
+  const upcoming = useUpcomingBookings();
+  const later = upcoming.list;
+
+  // The open booking: the one a notification points to, until the doctor opens or closes one here.
+  const { booking = '', at = '' } = useLocalSearchParams<{ booking?: string; at?: string }>();
+  const [picked, setPicked] = useState<{ at: string; id: string } | null>(null);
+  const openId = picked?.at === at ? picked.id : booking;
+  const toggle = (id: string) => setPicked({ at, id: openId === id ? '' : id });
 
   // In calling order: urgent patients first, then by serial (serial numbers never change).
   const waiting = desk.patients
@@ -36,6 +51,21 @@ export default function DoctorQueueScreen() {
   const seen = desk.patients.filter((p) => p.status === 'done').length;
   const serving = desk.serving;
   const focus = serving ?? desk.nextCallable;
+
+  const inUpcoming = later?.some((b) => b.appointmentId === booking) ?? false;
+  const section = inUpcoming ? 'upcoming' : waiting.some((p) => p.appointmentId === booking) ? 'waiting' : '';
+  const scrolledFor = useRef('');
+  useEffect(() => {
+    if (!booking || !section || scrolledFor.current === at) return;
+    // After the lists above have been laid out.
+    const timer = setTimeout(() => {
+      scrolledFor.current = at;
+      scrollTo(section);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [booking, at, section, scrollTo]);
+
+  const today = toIsoDate(new Date());
 
   const open = (serial: number) => router.push({ pathname: '/consult', params: { serial: String(serial) } });
   // Opens the consultation only after the server has called the patient; otherwise the reason shows with Retry.
@@ -70,10 +100,12 @@ export default function DoctorQueueScreen() {
             ? { key: 'consult', icon: 'document-text-outline', label: t('drOpenConsult'), onPress: () => open(serving.serial) }
             : { key: 'next', icon: 'megaphone-outline', label: t('drCallNext'), onPress: () => { void callNext(); }, count: waiting.length, disabled: !desk.nextCallable || calling },
           { key: 'list', icon: 'people-outline', label: L('drWaitingList')[language], onPress: () => scrollTo('waiting'), count: waiting.length },
+          { key: 'upcoming', icon: 'calendar-number-outline', label: L('drUpcoming')[language], onPress: () => scrollTo('upcoming'), count: later?.length ?? 0 },
           // Visiting days, times and fee: saved on the server, so needs a backend.
           ...(isBackendConfigured()
             ? [{ key: 'schedule', icon: 'calendar-outline' as const, label: t('schLink'), onPress: () => router.push('/schedule') }]
             : []),
+          { key: 'history', icon: 'chatbubbles-outline', label: t('chTitle'), onPress: () => router.push('/history'), count: unread.count || undefined, alert: true },
           { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
         ]}
       />
@@ -110,20 +142,25 @@ export default function DoctorQueueScreen() {
       )}
 
       <View onLayout={mark('waiting')}><BiText text={L('drWaitingList')} style={styles.heading} /></View>
+      <CancelNote result={upcoming.result} />
       <Card style={styles.list}>
         {waiting.length === 0 && !queueError ? <AppText style={[styles.meta, styles.pad]}>{t('drNoWaiting')}</AppText> : null}
         {waiting.map((patient, index) => (
-          <View key={patient.serial} style={[styles.row, index > 0 && styles.divider]}>
-            <View style={styles.serial}><AppText style={styles.serialText}>#{nf(patient.serial)}</AppText></View>
-            <View style={styles.flex}>
-              <AppText style={styles.name}>{patient.name[language]}</AppText>
-              <AppText style={styles.meta} numberOfLines={1}>{patient.summary[language]}</AppText>
-            </View>
-            {patient.priority ? <UrgentBadge reason={patient.priorityReason} /> : null}
-          </View>
+          <BookingRow
+            key={patient.serial}
+            booking={{ ...patient, date: today }}
+            divider={index > 0}
+            badge={patient.priority ? <UrgentBadge reason={patient.priorityReason} /> : null}
+            open={openId === (patient.appointmentId ?? `serial-${patient.serial}`)}
+            onToggle={() => toggle(patient.appointmentId ?? `serial-${patient.serial}`)}
+            onCancel={upcoming.cancel}
+          />
         ))}
       </Card>
 
+      <View onLayout={mark('upcoming')} style={styles.section}>
+        <UpcomingBookings state={upcoming} openId={openId} onToggle={toggle} />
+      </View>
     </AppScreen>
   );
 }
@@ -139,7 +176,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingTop: 16, gap: 14 },
+  // Room under the last row for the floating "Ask AI" button.
+  content: { paddingTop: 16, gap: 14, paddingBottom: 90 },
   stats: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, backgroundColor: colors.mint2, borderRadius: 16, padding: 14, alignItems: 'center' },
   statValue: { color: colors.brand, fontSize: 26, lineHeight: 36, fontWeight: '700' },
@@ -154,7 +192,6 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: 6, paddingVertical: 22 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   list: { paddingVertical: 4 },
+  section: { gap: 14 },
   pad: { paddingVertical: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border },
 });

@@ -3,8 +3,8 @@
 - Prescriptions: the doctor's e-Rx from the consultation ("Send & finish"), linked to the appointment and to
   the patient's account. Medicines come from the `medicines` list (never from AI text).
 - Pharmacies: per-medicine stock and price; the price and stock for a prescription are computed from them.
-- Pharmacy orders: the patient reserves a prescription at one pharmacy; that pharmacy's pharmacist accepts
-  (all / part) or rejects it and marks it ready.
+- Pharmacy orders: the patient reserves a prescription at one pharmacy for pickup (shown as "Reserved for
+  pickup"). A new reservation replaces the earlier one.
 - Recovery check-ins and lab reports of the signed-in patient.
 - Front desk walk-ins, finishing a visit, the doctor's own visiting days/times, and the super admin overview.
 """
@@ -16,10 +16,11 @@ from fastapi import APIRouter, Header
 from pydantic import BaseModel, Field
 from pymongo import ReturnDocument
 
+from . import notify
 from .accounts import current_user
 from .catalog import bookable_doctor
 from .clinic import (DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_doctor_access, _require_staff,
-                     _today, apply_priority)
+                     _today, _valid_date, _workplace, apply_priority)
 from .db import get_db
 
 router = APIRouter(prefix="/v1", tags=["care"])
@@ -174,9 +175,17 @@ def _medicines(ids: list[str]) -> list[dict]:
     return [_medicine_out(docs[i]) for i in dict.fromkeys(ids)]
 
 
-def _rx_medicines(items: list["RxItemIn"]) -> list[dict]:
+def keep_translation(text: str, before: dict | None) -> dict | None:
+    """The doctor types one language. When the words did not change, the earlier text keeps both languages."""
+    if not text:
+        return None
+    return before if before and text in (before.get("en"), before.get("bn")) else _loc(text, text)
+
+
+def _rx_medicines(items: list["RxItemIn"], before: dict[str, dict] | None = None) -> list[dict]:
     """The doctor's lines: a catalog id (name from the catalog) or a typed name (a medicine not in the list).
-    Dose, days and note are the doctor's. Same rules as demoMedicines() in src/services/care.ts."""
+    Dose, days and note are the doctor's. Same rules as demoMedicines() in src/services/care.ts.
+    `before`: the medicines of the prescription being updated, by id (their notes keep both languages)."""
     ids = [i.id for i in items if i.id and not i.id.startswith("custom-")]
     docs = {m["_id"]: m for m in get_db().medicines.find({"_id": {"$in": ids}})}
     out: list[dict] = []
@@ -192,7 +201,7 @@ def _rx_medicines(items: list["RxItemIn"]) -> list[dict]:
         seen.add(mid)
         dose = item.dose.model_dump() if item.dose else None
         note = " ".join(item.note.split())
-        note_loc = _loc(note, note) if note else None
+        note_loc = keep_translation(note, ((before or {}).get(mid) or {}).get("note"))
         out.append({"id": mid, "name": known["name"] if known else _loc(name, name), "dose": dose,
                     "days": item.days, "note": note_loc, "schedule": _schedule(dose, item.days, note_loc)})
     return out
@@ -242,6 +251,8 @@ def _rx_out(doc: dict) -> dict:
         "medicines": doc.get("medicines", []), "tests": doc.get("tests", []),
         "followUpDate": doc.get("followUpDate"), "courseDays": doc.get("courseDays", 0),
         "patientName": doc.get("patientName", _loc("", "")), "createdAt": doc.get("createdAt", ""),
+        # Raised each time the doctor updates a prescription the patient shared (followup.py).
+        "version": doc.get("version", 1), "updatedAt": doc.get("updatedAt"),
     }
 
 
@@ -272,9 +283,14 @@ def create_prescription(body: PrescriptionIn, authorization: str | None = Header
         "patientName": appt.get("patientName", _loc("", "")), "date": day,
         "diagnosis": _loc(diagnosis, diagnosis), "medicines": medicines, "tests": tests, "courseDays": course,
         "followUpDate": (Date.fromisoformat(day) + timedelta(days=follow)).isoformat() if follow else None,
-        "createdAt": _now(),
+        "createdAt": _now(), "version": 1,
     }
-    # One prescription per visit: sending again replaces it.
+    # One prescription per visit: sending again on the same day replaces it (a retry or a correction). After that,
+    # or once the patient has written about it, it is the patient's: it changes only when they share it.
+    earlier = db.prescriptions.find_one({"_id": doc["_id"]})
+    if earlier and (earlier["date"] != day or db.care_chats.find_one({"_id": appt["_id"]}, {"_id": 1})):
+        raise _err(409, "This visit is finished. The patient can share the prescription with you to update it.",
+                   "visit_closed")
     db.prescriptions.replace_one({"_id": doc["_id"]}, doc, upsert=True)
     _finish(appt)
     return _rx_out(doc)
@@ -328,11 +344,6 @@ class OrderIn(BaseModel):
     pharmacyId: str
 
 
-class RespondIn(BaseModel):
-    status: Literal["accepted", "partial", "rejected"]
-    unavailableIds: list[str] = Field(default_factory=list)
-
-
 def _order_out(doc: dict) -> dict:
     return {k: doc.get(k) for k in ("prescriptionId", "pharmacyId", "pharmacyName", "patientName", "phone",
                                     "medicines", "price", "status", "unavailableMedicineIds", "createdAt",
@@ -363,79 +374,6 @@ def create_order(body: OrderIn, authorization: str | None = Header(default=None)
         "unavailableMedicineIds": option["missing"], "createdAt": _now(), "updatedAt": _now(),
     }
     db.pharmacy_orders.insert_one(doc)
-    return _order_out(doc)
-
-
-def _pharmacy_for(user: dict) -> dict | None:
-    if user.get("role") != "pharmacist":
-        raise _err(403, "Only pharmacists can do this", "forbidden")
-    profile = user.get("profile", {})
-    db = get_db()
-    if profile.get("pharmacyId"):
-        found = db.pharmacies.find_one({"_id": profile["pharmacyId"]})
-        if found:
-            return found
-    org = (profile.get("organization") or "").strip().casefold()
-    if not org:
-        return None
-    for p in db.pharmacies.find():
-        if org in (p["name"]["en"].casefold(), p["name"]["bn"].casefold()):
-            return p
-    return None
-
-
-@router.get("/pharmacy/orders")
-def pharmacy_orders(authorization: str | None = Header(default=None)):
-    """The pharmacist's own pharmacy and its open and recent orders (newest first)."""
-    pharmacy = _pharmacy_for(current_user(authorization))
-    if pharmacy is None:
-        return {"pharmacy": None, "orders": []}
-    docs = get_db().pharmacy_orders.find({"pharmacyId": pharmacy["_id"], "status": {"$ne": "cancelled"}}) \
-        .sort("createdAt", -1).limit(50)
-    return {"pharmacy": {"id": pharmacy["_id"], "name": pharmacy["name"]}, "orders": [_order_out(d) for d in docs]}
-
-
-def _pharmacist_order(order_id: str, user: dict) -> dict:
-    pharmacy = _pharmacy_for(user)
-    doc = get_db().pharmacy_orders.find_one({"_id": order_id})
-    if doc is None or pharmacy is None or doc["pharmacyId"] != pharmacy["_id"]:
-        raise _err(404, "Order not found", "not_found")
-    return doc
-
-
-@router.post("/pharmacy-orders/{order_id}/respond")
-def respond_order(order_id: str, body: RespondIn, authorization: str | None = Header(default=None)):
-    doc = _pharmacist_order(order_id, current_user(authorization))
-    if doc["status"] != "requested":
-        raise _err(409, "This order was already answered", "order_answered")
-    ids = [m["id"] for m in doc.get("medicines", [])]
-    stock = (get_db().pharmacies.find_one({"_id": doc["pharmacyId"]}) or {}).get("stock", {})
-    status = body.status
-    unavailable: list[str] = []
-    if status == "partial":
-        unavailable = [i for i in dict.fromkeys(body.unavailableIds) if i in ids]
-        if not unavailable:
-            status = "accepted"  # nothing missing: a full accept
-        elif len(unavailable) == len(ids):
-            status = "rejected"
-    price = sum(stock.get(i, 0) for i in ids if i not in unavailable)
-    doc = get_db().pharmacy_orders.find_one_and_update(
-        {"_id": order_id, "status": "requested"},
-        {"$set": {"status": status, "unavailableMedicineIds": unavailable, "price": price, "updatedAt": _now()}},
-        return_document=ReturnDocument.AFTER)
-    if doc is None:
-        raise _err(409, "This order was already answered", "order_answered")
-    return _order_out(doc)
-
-
-@router.post("/pharmacy-orders/{order_id}/ready")
-def order_ready(order_id: str, authorization: str | None = Header(default=None)):
-    _pharmacist_order(order_id, current_user(authorization))
-    doc = get_db().pharmacy_orders.find_one_and_update(
-        {"_id": order_id, "status": {"$in": ["accepted", "partial"]}},
-        {"$set": {"status": "ready", "updatedAt": _now()}}, return_document=ReturnDocument.AFTER)
-    if doc is None:
-        raise _err(409, "Only an accepted order can be marked ready", "order_not_accepted")
     return _order_out(doc)
 
 
@@ -575,6 +513,7 @@ def walk_in(doctor_id: str, body: WalkInIn, authorization: str | None = Header(d
         "amount": doctor.get("fee", DEFAULT_FEE), "createdAt": _now(),
     }
     db.queue.insert_one(doc)
+    notify.booked(doc, user)
     queue = apply_priority(doc["_id"], body.urgentReason, "", user) if body.urgentReason else _queue(doctor_id, day, user)
     return {"serialNumber": serial, "appointmentId": doc["_id"], "queue": queue}
 
@@ -660,6 +599,47 @@ def approve_hospital(hospital_id: str, authorization: str | None = Header(defaul
     if result.matched_count == 0:
         raise _err(404, "Hospital not found", "not_found")
     return admin_overview(authorization)
+
+
+# ------------------------------- daily report -------------------------------
+
+REPORT_ROLES = ("receptionist", "hospitalAdmin", "superAdmin")
+
+
+@router.get("/admin/daily-report")
+def daily_report(date: str | None = None, authorization: str | None = Header(default=None)):
+    """One day at a glance for the front desk / hospital admin (their hospital) or the super admin (everyone):
+    per doctor booked, waiting, seen, no-show, urgent and walk-ins, plus open emergency alerts and free beds."""
+    user = current_user(authorization)
+    if user.get("role") not in REPORT_ROLES:
+        raise _err(403, "Only the front desk and admins can see the daily report", "forbidden")
+    db = get_db()
+    day = _valid_date(date) if date else _today()
+    if user["role"] == "superAdmin":
+        hospital_id = None
+        doctor_ids = [d["_id"] for d in db.doctors.find().sort("_id", 1) if bookable_doctor(d)]
+    else:
+        place = _workplace(user)
+        hospital_id, doctor_ids = place["hospitalId"], place["doctorIds"]
+    rows = []
+    for doctor_id in doctor_ids:
+        queue = _queue(doctor_id, day, user)
+        items = queue["items"]
+        doctor = db.doctors.find_one({"_id": doctor_id}, {"name": 1}) or {}
+        count = lambda status: sum(1 for i in items if i["status"] == status)  # noqa: E731
+        rows.append({
+            "doctorId": doctor_id, "doctorName": doctor.get("name", _loc(doctor_id, doctor_id)),
+            "booked": len(items), "waiting": count("waiting"), "seen": count("done"), "serving": count("serving"),
+            "noShow": count("no_show"), "urgent": sum(1 for i in items if i["priority"]),
+            "walkIns": sum(1 for i in items if i["walkIn"]), "nowServing": queue["nowServing"],
+        })
+    totals = {k: sum(r[k] for r in rows) for k in ("booked", "waiting", "seen", "serving", "noShow", "urgent", "walkIns")}
+    beds = None
+    if hospital_id:
+        bed_doc = db.bed_hospitals.find_one({"_id": hospital_id}, {"beds": 1})
+        beds = bed_doc.get("beds") if bed_doc else None
+    return {"date": day, "hospitalId": hospital_id, "doctors": rows, "totals": totals,
+            "openAlerts": db.emergency_alerts.count_documents({"status": "open"}), "beds": beds}
 
 
 # ------------------------------------ seed ------------------------------------

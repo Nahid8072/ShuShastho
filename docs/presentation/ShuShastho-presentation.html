@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShuShastho — project presentation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400..800&family=Hind+Siliguri:wght@400;600;700&display=block">
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; padding: 0; background: #DCE8E2; }
+body { counter-reset: page; }
+section {
+  position: relative; overflow: hidden;
+  width: 1920px; height: 1080px;
+  box-sizing: border-box;
+  padding: 128px 128px 160px;
+  background: #F7FCF9; color: #1E2B27;
+  font-family: 'Hind Siliguri', Arial, sans-serif;
+  display: flex; flex-direction: column;
+  counter-increment: page;
+  break-after: page; page-break-after: always;
+}
+section:last-of-type { break-after: auto; page-break-after: auto; }
+@media screen { section { margin: 0 auto 24px; } }
+section.mint { background: #EAF6EF; }
+section.green { background: #006A4E; color: #F0F9F4; padding: 128px; }
+section.close { background: #DDF1E7; padding: 128px; justify-content: center; }
+section.cover { padding: 128px; justify-content: center; }
+
+.eyebrow { font-size: 24px; font-weight: 700; color: #006A4E; margin: 0 0 12px; line-height: 1.2; }
+.title { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.15; margin: 0; color: #1E2B27; }
+.lead { font-size: 32px; line-height: 1.35; color: #61706B; margin: 16px 0 0; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; align-items: center; }
+.foot .brand { font-size: 24px; color: #61706B; margin: 0; }
+.foot .pg { font-size: 24px; color: #61706B; }
+.foot .pg::after { content: counter(page); }
+
+.logo { position: relative; width: 120px; height: 120px; background: #006A4E; border-radius: 28px; flex-shrink: 0; align-self: flex-start; }
+.logo .dot { position: absolute; left: 26px; top: 28px; width: 64px; height: 64px; background: #E63946; border-radius: 50%; }
+.logo .pv { position: absolute; left: 52px; top: 40px; width: 12px; height: 40px; background: #F7FCF9; border-radius: 2px; }
+.logo .ph { position: absolute; left: 38px; top: 54px; width: 40px; height: 12px; background: #F7FCF9; border-radius: 2px; }
+
+.alpana { position: absolute; left: 1100px; top: 140px; width: 800px; height: 800px; }
+.cover-text { width: 1040px; display: flex; flex-direction: column; position: relative; }
+.brand-bn { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.25; color: #006A4E; margin: 40px 0 0; }
+.brand-en { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 64px; font-weight: 600; line-height: 1.1; color: #1E2B27; margin: 0; }
+.tagline { font-size: 44px; font-weight: 600; line-height: 1.25; color: #1E2B27; margin: 40px 0 0; }
+.meta { font-size: 24px; line-height: 1.4; color: #61706B; margin: 32px 0 0; }
+
+.ic { width: 48px; height: 48px; color: #006A4E; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.cards { display: flex; gap: 32px; margin-top: 56px; }
+.card { flex: 1; box-sizing: border-box; background: #FDFEFD; border: 2px solid #DCE8E2; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+.card h3 { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.15; margin: 0; color: #1E2B27; }
+.card .txt { font-size: 24px; line-height: 1.4; color: #61706B; margin: 0; }
+.card .pts { margin: 0; padding-left: 28px; font-size: 24px; line-height: 1.4; color: #61706B; }
+.card .pts li { margin: 0 0 10px; }
+.statement { font-size: 32px; font-weight: 700; line-height: 1.35; color: #006A4E; margin: 48px 0 0; }
+
+.wires { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.wires .w { fill: none; stroke: #2E9A74; stroke-width: 3; }
+.wires .r { fill: none; stroke: #E63946; stroke-width: 3; }
+.node { position: absolute; box-sizing: border-box; background: #FDFEFD; border: 2px solid #C3E6D4; border-radius: 16px; padding: 24px 28px; display: flex; flex-direction: column; gap: 8px; }
+.node h3 { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.15; margin: 0; color: #1E2B27; }
+.node .cap { font-size: 24px; line-height: 1.35; color: #61706B; margin: 0; }
+.node .step { font-size: 24px; font-weight: 700; color: #006A4E; margin: 0; line-height: 1.2; }
+.node.red { background: #FDE7EA; border-color: #E63946; }
+.node.red h3 { color: #A4161F; }
+.node.red .cap { color: #6B3A40; }
+.node.solid { background: #006A4E; border-color: #006A4E; }
+.node.solid h3 { color: #F0F9F4; }
+.node.solid .cap { color: #CDEBDD; }
+.node.note { background: #F0F9F4; }
+.kantha { border-style: dashed !important; border-color: #2E9A74 !important; }
+.lbl { position: absolute; margin: 0; font-size: 24px; line-height: 1.2; color: #61706B; white-space: nowrap; }
+.warn { color: #C1121F; font-weight: 700; }
+
+.q-wrap { display: flex; gap: 64px; margin-top: 56px; align-items: flex-start; }
+.q-card { width: 820px; box-sizing: border-box; background: #FDFEFD; border: 2px dashed #2E9A74; border-radius: 16px; padding: 48px; display: flex; flex-direction: column; gap: 24px; }
+.q-nums { display: flex; gap: 96px; }
+.q-col { display: flex; flex-direction: column; }
+.q-lbl { font-size: 24px; line-height: 1.3; color: #61706B; margin: 0; }
+.q-big { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.05; color: #1E2B27; margin: 0; }
+.q-big.you { color: #006A4E; }
+.q-ahead { font-size: 32px; font-weight: 600; line-height: 1.35; color: #1E2B27; margin: 0; }
+.q-meta { font-size: 24px; line-height: 1.35; color: #61706B; margin: 0; }
+.q-steps { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.q-step { display: flex; align-items: center; gap: 20px; padding: 16px 24px; border-radius: 12px; background: #FDFEFD; border: 2px solid #DCE8E2; }
+.q-step.now { background: #DDF1E7; border-color: #2E9A74; }
+.q-step .ic { width: 36px; height: 36px; }
+.q-ring { width: 30px; height: 30px; border: 3px solid #9AA8A3; border-radius: 50%; background: #FDFEFD; flex-shrink: 0; }
+.q-name { flex: 1; font-size: 32px; font-weight: 600; line-height: 1.2; color: #1E2B27; margin: 0; }
+.q-state { font-size: 24px; line-height: 1.2; color: #61706B; margin: 0; }
+.q-state.now { color: #006A4E; font-weight: 700; }
+.note-line { font-size: 24px; line-height: 1.4; color: #61706B; margin: 32px 0 0; }
+
+.fill { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
+.fill > .cards, .fill > .grid3, .fill > .q-wrap, .fill > .split { margin-top: 0; }
+.grid5 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; }
+.grid5 > .card { grid-column: span 2; }
+.grid5 > .card:nth-child(n+4) { grid-column: span 3; }
+.fill > .grid5 { margin-top: 0; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 56px; }
+
+.stats { position: absolute; left: 128px; top: 750px; width: 1664px; display: flex; gap: 32px; }
+.stat { flex: 1; display: flex; flex-direction: column; border-top: 2px solid #C3E6D4; padding-top: 16px; }
+.stat-num { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; color: #006A4E; margin: 0; }
+.stat-lbl { font-size: 24px; line-height: 1.35; color: #61706B; margin: 4px 0 0; }
+.card .big { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.05; color: #006A4E; margin: 0; }
+
+.bars { display: flex; flex-direction: column; gap: 16px; margin-top: 48px; }
+.bars-title { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 32px; font-weight: 700; line-height: 1.15; margin: 0; color: #1E2B27; }
+.bar-row { display: flex; align-items: center; gap: 24px; }
+.bar-lbl { width: 480px; font-size: 24px; line-height: 1.3; color: #1E2B27; margin: 0; }
+.bar-track { width: 1000px; height: 40px; background: #E3ECE8; border-radius: 8px; overflow: hidden; }
+.bar-fill { height: 40px; background: #006A4E; border-radius: 8px; }
+.bar-fill.base { background: #9AA8A3; }
+.bar-val { width: 120px; font-size: 32px; font-weight: 700; line-height: 1.2; color: #1E2B27; margin: 0; }
+.src { font-size: 24px; line-height: 1.35; color: #61706B; margin: 0; }
+
+.green .eyebrow { color: #CDEBDD; }
+.big-statement { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.1; color: #F0F9F4; margin: 48px 0 0; width: 1664px; position: relative; }
+.rules { display: flex; gap: 32px; margin-top: auto; position: relative; }
+.rule { flex: 1; font-size: 24px; line-height: 1.4; color: #CDEBDD; margin: 0; padding-top: 20px; border-top: 2px solid #4F9C80; }
+.green .alpana { left: 1180px; top: 40px; }
+
+.split { display: flex; gap: 80px; margin-top: 56px; align-items: flex-start; }
+.feat { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.feat-row { display: flex; gap: 20px; align-items: flex-start; }
+.feat-row .ic { width: 40px; height: 40px; margin-top: 2px; }
+.feat-txt { font-size: 28px; line-height: 1.35; color: #1E2B27; margin: 0; }
+.bn-card { position: relative; width: 640px; box-sizing: border-box; background: #FDFEFD; border: 2px dashed #2E9A74; border-radius: 16px; padding: 40px 48px; display: flex; flex-direction: column; gap: 20px; flex-shrink: 0; }
+.bn-row { display: flex; gap: 64px; }
+.bn-col { display: flex; flex-direction: column; }
+.bn-lbl { font-size: 28px; font-weight: 600; line-height: 1.3; color: #1E2B27; margin: 0; }
+.bn-en { font-size: 24px; line-height: 1.25; color: #61706B; margin: 0; }
+.bn-big { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.1; color: #006A4E; margin: 0; }
+.bn-big.ink { color: #1E2B27; }
+.bn-info { font-size: 28px; line-height: 1.4; color: #1E2B27; margin: 0; }
+
+.thanks-bn { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 120px; font-weight: 700; line-height: 1.25; color: #006A4E; margin: 40px 0 0; }
+.thanks-en { font-family: 'Baloo Da 2', 'Hind Siliguri', Arial, sans-serif; font-size: 64px; font-weight: 600; line-height: 1.1; color: #1E2B27; margin: 0; }
+.close-line { font-size: 32px; line-height: 1.4; color: #1E2B27; margin: 40px 0 0; width: 1000px; }
+.close-meta { font-size: 24px; line-height: 1.4; color: #4F5E59; margin: 24px 0 0; }
+</style>
+</head>
+<body>
+
+<!-- Shared drawing parts: arrow heads and the alpana motif -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E9A74"/></marker>
+<marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E63946"/></marker>
+<marker id="arrS" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M10 0L0 5L10 10z" fill="#2E9A74"/></marker>
+<g id="alp">
+<g fill="none" stroke="currentColor" stroke-width="4"><circle cx="400" cy="400" r="60"/><circle cx="400" cy="400" r="110"/><circle cx="400" cy="400" r="350"/><circle cx="400" cy="400" r="380"/><ellipse cx="400" cy="230" rx="46" ry="100"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(45 400 400)"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(90 400 400)"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(135 400 400)"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(180 400 400)"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(225 400 400)"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(270 400 400)"/><ellipse cx="400" cy="230" rx="46" ry="100" transform="rotate(315 400 400)"/></g>
+<g fill="currentColor"><circle cx="400" cy="100" r="9"/><circle cx="400" cy="100" r="9" transform="rotate(22.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(45 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(67.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(90 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(112.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(135 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(157.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(180 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(202.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(225 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(247.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(270 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(292.5 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(315 400 400)"/><circle cx="400" cy="100" r="9" transform="rotate(337.5 400 400)"/></g>
+</g>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5"/><path d="M5 9v11h14V9"/><path d="M12 12v6M9 15h6"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"/><path d="M7 7l7 7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+</defs>
+</svg>
+
+<!-- 1 Cover -->
+<section class="cover">
+<svg class="alpana" viewBox="0 0 800 800" style="color:#006A4E; opacity:0.14"><use href="#alp"/></svg>
+<div class="cover-text">
+<div class="logo"><div class="dot"></div><div class="pv"></div><div class="ph"></div></div>
+<h1 class="brand-bn">সুস্বাস্থ্য</h1>
+<p class="brand-en">ShuShastho</p>
+<p class="tagline">From first symptom to recovery: one connected care journey.</p>
+<p class="meta">Bangla-first, AI-assisted healthcare coordination · [Team name] · [Competition name] 2026</p>
+</div>
+</section>
+
+<!-- 2 Problem -->
+<section>
+<p class="eyebrow">THE PROBLEM · সমস্যা</p>
+<h2 class="title">Getting care today means four disconnected stops</h2>
+<div class="fill">
+<div class="cards">
+<div class="card"><svg class="ic"><use href="#i-search"/></svg><h3>Which doctor?</h3><p class="txt">Patients don’t know which specialist fits their symptoms, or how urgent they are.</p></div>
+<div class="card"><svg class="ic"><use href="#i-clock"/></svg><h3>Waiting blind</h3><p class="txt">Hours in a crowded waiting room with no idea when their serial will be called.</p></div>
+<div class="card"><svg class="ic"><use href="#i-paper"/></svg><h3>Lost on paper</h3><p class="txt">Prescriptions and lab reports on paper get lost between visits.</p></div>
+<div class="card"><svg class="ic"><use href="#i-shop"/></svg><h3>Pharmacy hopping</h3><p class="txt">Going shop to shop to find medicine in stock, at a price nobody tells them.</p></div>
+</div>
+<p class="statement">Every step lives in a different place, and none of them talk to each other.</p>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 3 Journey -->
+<section class="mint">
+<p class="eyebrow">THE SOLUTION · সমাধান</p>
+<h2 class="title">One app joins every step of the journey</h2>
+<p class="lead">Followed here by our demo patient, Ezaz, from first symptom to follow-up.</p>
+<svg class="wires" viewBox="0 0 1920 1080">
+<path class="w" d="M408 435H470" marker-end="url(#arr)"/>
+<path class="w" d="M754 435H816" marker-end="url(#arr)"/>
+<path class="w" d="M1100 435H1162" marker-end="url(#arr)"/>
+<path class="w" d="M1446 435H1508" marker-end="url(#arr)"/>
+<path class="w" d="M1652 540V626" marker-end="url(#arr)"/>
+<path class="w" d="M1512 735H1450" marker-end="url(#arr)"/>
+<path class="w" d="M1166 735H1104" marker-end="url(#arr)"/>
+<path class="w" d="M820 735H758" marker-end="url(#arr)"/>
+<path class="w" d="M474 735H412" marker-end="url(#arr)"/>
+</svg>
+<div class="node" style="left:128px; top:330px; width:280px; height:210px"><p class="step">01</p><h3>Symptoms</h3><p class="cap">Fever 3 days and a rash</p></div>
+<div class="node kantha" style="left:474px; top:330px; width:280px; height:210px"><p class="step">02</p><h3>AI check</h3><p class="cap">Medium risk: consider dengue</p></div>
+<div class="node" style="left:820px; top:330px; width:280px; height:210px"><p class="step">03</p><h3>Find doctor</h3><p class="cap">Dr. Karim, Medicine, Dhanmondi</p></div>
+<div class="node" style="left:1166px; top:330px; width:280px; height:210px"><p class="step">04</p><h3>Book serial</h3><p class="cap">Serial #17, fee ৳800</p></div>
+<div class="node kantha" style="left:1512px; top:330px; width:280px; height:210px"><p class="step">05</p><h3>Live queue</h3><p class="cap">Now serving #12, updating live</p></div>
+<div class="node" style="left:1512px; top:630px; width:280px; height:210px"><p class="step">06</p><h3>Visit</h3><p class="cap">Doctor reads the AI summary</p></div>
+<div class="node" style="left:1166px; top:630px; width:280px; height:210px"><p class="step">07</p><h3>e-Rx</h3><p class="cap">Sent straight to the phone</p></div>
+<div class="node" style="left:820px; top:630px; width:280px; height:210px"><p class="step">08</p><h3>Medicine</h3><p class="cap">Stock and price at 3 pharmacies</p></div>
+<div class="node" style="left:474px; top:630px; width:280px; height:210px"><p class="step">09</p><h3>Report</h3><p class="cap">CBC explained in simple Bangla</p></div>
+<div class="node" style="left:128px; top:630px; width:280px; height:210px"><p class="step">10</p><h3>Recovery</h3><p class="cap">Daily check-in, red flags alert</p></div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 4 AI triage -->
+<section>
+<p class="eyebrow">AI TRIAGE · এআই যাচাই</p>
+<h2 class="title">Safety rules run before the AI says a word</h2>
+<p class="lead">Rules catch danger signs first; the model only suggests where to go next.</p>
+<svg class="wires" viewBox="0 0 1920 1080">
+<path class="w" d="M428 450H504" marker-end="url(#arr)"/>
+<path class="w" d="M848 450H924" marker-end="url(#arr)"/>
+<path class="w" d="M1268 450H1344" marker-end="url(#arr)"/>
+<path class="r" d="M678 560V636" marker-end="url(#arrR)"/>
+<path class="w" d="M1550 560V636" marker-end="url(#arr)"/>
+</svg>
+<p class="lbl" style="left:854px; top:402px">clear</p>
+<p class="lbl warn" style="left:696px; top:584px">danger sign</p>
+<div class="node" style="left:128px; top:340px; width:300px; height:220px"><h3>Patient message</h3><p class="cap">Bangla, Banglish or English, sent with consent</p></div>
+<div class="node" style="left:508px; top:340px; width:340px; height:220px"><h3>Red-flag rules</h3><p class="cap">From DGHS, WHO and IMCI guidelines; always checked first</p></div>
+<div class="node" style="left:928px; top:340px; width:340px; height:220px"><h3>Department model</h3><p class="cap">Naive Bayes trained on 636 Bangla patient sentences</p></div>
+<div class="node kantha" style="left:1348px; top:340px; width:444px; height:220px"><h3>Gemini reply</h3><p class="cap">Risk level, possible conditions to consider, and the guideline source</p></div>
+<div class="node red" style="left:508px; top:640px; width:340px; height:210px"><h3>999 at once</h3><p class="cap">Call button and hospital alert; no waiting for the AI</p></div>
+<div class="node note" style="left:928px; top:640px; width:340px; height:210px"><p class="cap">Every answer ends with “Not a substitute for a doctor.”</p><p class="cap">এটি ডাক্তারের পরামর্শের বিকল্প নয়</p></div>
+<div class="node solid" style="left:1348px; top:640px; width:444px; height:210px"><h3>Book a specialist</h3><p class="cap">Department already selected. A safe fallback reply if the AI takes over 8 s</p></div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 5 Live queue -->
+<section class="mint">
+<p class="eyebrow">LIVE QUEUE · লাইভ সিরিয়াল</p>
+<h2 class="title">Patients watch the queue move from anywhere</h2>
+<div class="fill">
+<div class="q-wrap">
+<div class="q-card">
+<div class="q-nums">
+<div class="q-col"><p class="q-lbl">Now serving</p><p class="q-big">#12</p></div>
+<div class="q-col"><p class="q-lbl">Your serial</p><p class="q-big you">#17</p></div>
+</div>
+<p class="q-ahead">5 patients ahead · about 40 minutes</p>
+<p class="q-meta">Dr. Karim · Medicine · Dhaka Medicare Hospital, Dhanmondi</p>
+</div>
+<div class="q-steps">
+<div class="q-step"><svg class="ic"><use href="#i-check"/></svg><p class="q-name">Booked</p><p class="q-state">done</p></div>
+<div class="q-step"><svg class="ic"><use href="#i-check"/></svg><p class="q-name">Checked in</p><p class="q-state">done</p></div>
+<div class="q-step now"><svg class="ic"><use href="#i-clock"/></svg><p class="q-name">Waiting</p><p class="q-state now">now</p></div>
+<div class="q-step"><div class="q-ring"></div><p class="q-name">With doctor</p><p class="q-state">next</p></div>
+<div class="q-step"><div class="q-ring"></div><p class="q-name">Done</p><p class="q-state">later</p></div>
+</div>
+</div>
+<p class="note-line">When the front desk checks a patient in on a laptop, the patient’s phone updates within 3 seconds. No-shows can be marked and restored, and the doctor calls the next checked-in patient.</p>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 6 After the visit -->
+<section>
+<p class="eyebrow">PRESCRIPTION, REPORT, RECOVERY · প্রেসক্রিপশন, রিপোর্ট, সুস্থতা</p>
+<h2 class="title">After the visit, care keeps going</h2>
+<div class="fill">
+<div class="cards">
+<div class="card"><svg class="ic"><use href="#i-pill"/></svg><h3>e-Prescription and medicine</h3><ul class="pts"><li>Doctor writes dose (1+1+1), days and tests in the app</li><li>Allergy and drug-interaction check before sending</li><li>Patient sees stock and price at nearby pharmacies, then reserves for pickup</li></ul></div>
+<div class="card kantha"><svg class="ic"><use href="#i-chart"/></svg><h3>Report and AI summary</h3><ul class="pts"><li>Lab results explained in simple Bangla</li><li>Each result marked Low, Normal or High in words</li><li>Compared with the last report, then shared with the doctor</li></ul></div>
+<div class="card"><svg class="ic"><use href="#i-heart"/></svg><h3>Recovery check-in</h3><ul class="pts"><li>Better, Same or Worse, plus temperature and symptoms</li><li>Ticking a danger sign alerts the doctor</li><li>“Book today” and the 999 button appear right away</li></ul></div>
+</div>
+<p class="statement">One record links the visit, the prescription, the report and the recovery.</p>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 7 Roles -->
+<section class="mint">
+<p class="eyebrow">FIVE ROLES · পাঁচ ধরনের ব্যবহারকারী</p>
+<h2 class="title">Five roles share one record</h2>
+<div class="fill">
+<div class="grid5">
+<div class="card"><h3>Patient</h3><p class="txt">AI check, booking, live queue, e-prescription, reports, check-ins, SOS</p></div>
+<div class="card"><h3>Doctor</h3><p class="txt">Today’s queue, AI pre-visit summary, call next, write e-prescriptions</p></div>
+<div class="card"><h3>Receptionist</h3><p class="txt">QR check-in, queue control, no-show and restore, walk-in patients</p></div>
+<div class="card"><h3>Hospital admin (web)</h3><p class="txt">Patients today, live doctor queues, bed status, emergency alerts</p></div>
+<div class="card"><h3>Super admin (web)</h3><p class="txt">Licence checks for hospitals, doctors and pharmacies; AI monitor</p></div>
+</div>
+<p class="statement">Each role sees only its own data, and the server enforces it.</p>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 8 AI agent -->
+<section>
+<p class="eyebrow">AI AGENT · এআই এজেন্ট</p>
+<h2 class="title">An agent that acts for every role, but asks first</h2>
+<svg class="wires" viewBox="0 0 1920 1080">
+<path class="w" d="M468 460H544" marker-end="url(#arr)"/>
+<path class="w" d="M888 460H964" marker-end="url(#arr)"/>
+<path class="w" d="M1308 430H1348V390H1384" marker-end="url(#arr)"/>
+<path class="w" d="M1308 490H1348V605H1384" marker-end="url(#arr)"/>
+</svg>
+<div class="node" style="left:128px; top:330px; width:340px; height:260px"><h3>Ask in any language</h3><p class="cap">“Book Dr. Karim for tomorrow”</p></div>
+<div class="node" style="left:548px; top:330px; width:340px; height:260px"><h3>Gemini function calling</h3><p class="cap">Picks tools; never invents doctors, slots or prices</p></div>
+<div class="node kantha" style="left:968px; top:330px; width:340px; height:260px"><h3>47 tools, filtered by role</h3><p class="cap">A patient can’t reach admin tools, even with a trick prompt</p></div>
+<div class="node" style="left:1388px; top:300px; width:404px; height:180px"><h3>Read: answers now</h3><p class="cap">Queue, beds, pharmacies, records</p></div>
+<div class="node solid" style="left:1388px; top:510px; width:404px; height:190px"><h3>Write: confirm card</h3><p class="cap">Nothing is saved until the user taps Confirm</p></div>
+<div class="stats">
+<div class="stat"><p class="stat-num">18/18</p><p class="stat-lbl">end-to-end test chats passed on live Gemini</p></div>
+<div class="stat"><p class="stat-num">5</p><p class="stat-lbl">roles, each with its own set of tools</p></div>
+<div class="stat"><p class="stat-num">3</p><p class="stat-lbl">languages: Bangla, Banglish and English</p></div>
+<div class="stat"><p class="stat-num">999</p><p class="stat-lbl">emergency messages skip the model and every tool</p></div>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 9 Architecture -->
+<section class="mint">
+<p class="eyebrow">ARCHITECTURE · গঠন</p>
+<h2 class="title">Built to keep running, online or off</h2>
+<svg class="wires" viewBox="0 0 1920 1080">
+<path class="w" d="M652 490H824" marker-start="url(#arrS)" marker-end="url(#arr)"/>
+<path class="w" d="M1268 395H1424" marker-end="url(#arr)"/>
+<path class="w" d="M1268 585H1424" marker-end="url(#arr)"/>
+</svg>
+<p class="lbl" style="left:660px; top:444px">HTTP / JSON</p>
+<div class="node" style="left:128px; top:310px; width:520px; height:360px"><h3>Mobile and web app</h3><p class="cap">Expo · React Native · TypeScript</p><p class="cap">Android and iOS through Expo Go, web on Vercel</p><p class="cap">Bangla and English · 5 roles · 26+ screens</p><p class="cap">Live queue and emergency alerts refresh every 3 s</p></div>
+<div class="node kantha" style="left:828px; top:310px; width:440px; height:360px"><h3>FastAPI backend</h3><p class="cap">Accounts, doctors, queue, prescriptions, emergency alerts</p><p class="cap">Red-flag rules and the department model</p><p class="cap">The agent and its role-filtered tools</p><p class="cap">Role checks on every route; scrypt-hashed passwords</p></div>
+<div class="node" style="left:1428px; top:310px; width:364px; height:170px"><h3>MongoDB Atlas</h3><p class="cap">Users, serials, prescriptions, alerts</p></div>
+<div class="node" style="left:1428px; top:500px; width:364px; height:170px"><h3>Google Gemini</h3><p class="cap">Writes replies after the safety rules</p></div>
+<p class="lbl" style="left:128px; top:730px; width:1664px; white-space:normal; box-sizing:border-box; background:#FFF3D1; color:#8A5A00; padding:16px 24px; border-radius:12px; line-height:1.35">No backend or no internet? The app switches to offline demo mode and shows a yellow badge, so a live demo never stalls.</p>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 10 Evidence -->
+<section>
+<p class="eyebrow">EVIDENCE · প্রমাণ</p>
+<h2 class="title">Measured, not assumed</h2>
+<div class="fill">
+<div class="cards">
+<div class="card"><p class="big">636</p><p class="txt">real Bangla patient sentences train the department model (BUBT dataset, CC BY 4.0)</p></div>
+<div class="card"><p class="big">18/18</p><p class="txt">agent test chats passed on live Gemini, in Bangla, Banglish and English</p></div>
+<div class="card"><p class="big">300+</p><p class="txt">automated backend tests, including guideline and red-flag cases</p></div>
+</div>
+<div class="bars">
+<h3 class="bars-title">Choosing the right specialist: our model against keyword rules</h3>
+<div class="bar-row"><p class="bar-lbl">Rules, then model, then keywords (ours)</p><div class="bar-track"><div class="bar-fill" style="width:790px"></div></div><p class="bar-val">79%</p></div>
+<div class="bar-row"><p class="bar-lbl">Keyword rules alone</p><div class="bar-track"><div class="bar-fill base" style="width:560px"></div></div><p class="bar-val">56%</p></div>
+<p class="src">Accuracy on 127 held-out Bangla sentences from the dataset authors’ own test split, scored once.</p>
+</div>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 11 Safety -->
+<section class="green">
+<svg class="alpana" viewBox="0 0 800 800" style="color:#F0F9F4; opacity:0.10"><use href="#alp"/></svg>
+<p class="eyebrow" style="position:relative">OUR SAFETY RULES · নিরাপত্তা</p>
+<h2 class="big-statement">AI guides. Doctors decide.<br>Nothing delays 999.</h2>
+<div class="rules">
+<p class="rule">The AI never prescribes or confirms a diagnosis; it lists possible conditions to consider.</p>
+<p class="rule">Every answer says “Not a substitute for a doctor.”</p>
+<p class="rule">Danger signs bring up the 999 button at once, with no confirm step.</p>
+<p class="rule">Doctors, stock and prices come from real data, never from AI text.</p>
+</div>
+</section>
+
+<!-- 12 Design -->
+<section class="mint">
+<p class="eyebrow">DESIGN · নকশা</p>
+<h2 class="title">Made for Bangladesh, and easy for older patients</h2>
+<div class="fill">
+<div class="split">
+<div class="feat">
+<div class="feat-row"><svg class="ic"><use href="#i-check"/></svg><p class="feat-txt">Bangla first, with Bangla digits (০-৯) and a small English line under key labels</p></div>
+<div class="feat-row"><svg class="ic"><use href="#i-check"/></svg><p class="feat-txt">A Bangla / English switch on every screen that remembers the choice</p></div>
+<div class="feat-row"><svg class="ic"><use href="#i-check"/></svg><p class="feat-txt">Flag green and red on soft pastels; alpana motif in the header</p></div>
+<div class="feat-row"><svg class="ic"><use href="#i-check"/></svg><p class="feat-txt">Kantha-stitch border marks the one card that matters most</p></div>
+<div class="feat-row"><svg class="ic"><use href="#i-check"/></svg><p class="feat-txt">Large text and buttons; open-licence Hind Siliguri font</p></div>
+</div>
+<div class="bn-card">
+<div class="bn-row">
+<div class="bn-col"><p class="bn-lbl" lang="bn">এখন চলছে</p><p class="bn-en">Now serving</p><p class="bn-big ink" lang="bn">#১২</p></div>
+<div class="bn-col"><p class="bn-lbl" lang="bn">আপনার সিরিয়াল</p><p class="bn-en">Your serial</p><p class="bn-big" lang="bn">#১৭</p></div>
+</div>
+<p class="bn-info" lang="bn">আগে ৫ জন · প্রায় ৪০ মিনিট</p>
+<p class="bn-info" lang="bn">ডা. করিম · মেডিসিন<br>ঢাকা মেডিকেয়ার হাসপাতাল, ধানমন্ডি</p>
+</div>
+</div>
+</div>
+<div class="foot"><p class="brand">সুস্বাস্থ্য · ShuShastho</p><div class="pg"></div></div>
+</section>
+
+<!-- 13 Close -->
+<section class="close">
+<svg class="alpana" viewBox="0 0 800 800" style="color:#006A4E; opacity:0.14"><use href="#alp"/></svg>
+<div class="cover-text">
+<div class="logo"><div class="dot"></div><div class="pv"></div><div class="ph"></div></div>
+<h2 class="thanks-bn">ধন্যবাদ</h2>
+<p class="thanks-en">Thank you</p>
+<p class="close-line">Live demo next: patient, front desk and doctor on one queue, switched with a single long-press on the logo.</p>
+<p class="close-meta">[Team name] · [Contact] · [Demo link]</p>
+</div>
+</section>
+
+</body>
+</html>

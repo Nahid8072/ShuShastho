@@ -176,6 +176,8 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
 type RequestOptions = {
   /** `auth: false` for log in / sign up / forgot password / health, which have no token yet. */
   auth?: boolean;
+  /** With `auth: false`: still send the user's token when signed in, so the booking belongs to their account. */
+  sendToken?: boolean;
   timeoutMs?: number;
 };
 
@@ -221,7 +223,7 @@ async function request<T>(
 
   const url = `${API_BASE_URL}${path}`;
   const attempt = async () => {
-    let accessToken: string | null | undefined;
+    let accessToken: string | null | undefined = options.sendToken ? authToken : undefined;
     if (auth) {
       try {
         accessToken = await accessTokenProvider?.();
@@ -335,6 +337,8 @@ export type ChatMessageRecord = {
   requiresUrgentCare?: boolean;
   specialty?: string;
   department?: string;
+  /** Agent chats: the tool-result cards shown with this reply. */
+  cards?: ({ type: string } & Record<string, unknown>)[];
 };
 export type ChatSummary = { id: string; title: string; updatedAt: string };
 export type ChatRecord = ChatSummary & { messages: ChatMessageRecord[] };
@@ -398,12 +402,12 @@ export function cancelAppointmentApi(id: string): Promise<ApiAppointment> {
 
 /* ------------------------- Demo auth (backend demo-login) ------------------------ */
 
-type BackendRole = 'patient' | 'receptionist' | 'doctor' | 'pharmacist' | 'hospitalAdmin' | 'superAdmin';
-const BACKEND_ROLES: readonly BackendRole[] = ['patient', 'receptionist', 'doctor', 'pharmacist', 'hospitalAdmin', 'superAdmin'];
+type BackendRole = 'patient' | 'receptionist' | 'doctor' | 'hospitalAdmin' | 'superAdmin';
+const BACKEND_ROLES: readonly BackendRole[] = ['patient', 'receptionist', 'doctor', 'hospitalAdmin', 'superAdmin'];
 let backendRole: BackendRole = 'patient';
 let cachedToken: { role: BackendRole; token: string } | null = null;
 
-/** Role switcher: without a user token, requests use the seeded demo account of this role (a real session). */
+/** Demo mode only: without a user token, requests use the seeded demo account of this role. */
 export function setBackendRole(role: string | null | undefined) {
   const next: BackendRole = BACKEND_ROLES.find((r) => r === role) ?? 'patient';
   if (next !== backendRole) cachedToken = null;
@@ -445,21 +449,6 @@ async function getDemoToken(): Promise<string | null> {
   if (!response.ok || !isRecord(body) || typeof body.token !== 'string') return null;
   cachedToken = { role, token: body.token };
   return body.token;
-}
-
-export type DemoSession = { token: string; role: string; profile: Record<string, unknown> };
-
-/**
- * Hidden role switcher with a backend: POST /v1/auth/demo-login returns a real session of the seeded demo
- * account for this role (fictional people stored in MongoDB). The caller keeps the token like a normal login.
- */
-export function apiDemoLogin(role: string): Promise<DemoSession> {
-  return request(
-    '/v1/auth/demo-login',
-    { method: 'POST', body: JSON.stringify({ role }) },
-    (value): value is DemoSession => isRecord(value) && typeof value.token === 'string' && isRecord(value.profile),
-    { auth: false },
-  );
 }
 
 /** Registers the demo-login token as the access token for every API request. */
@@ -523,13 +512,13 @@ export function postBedRequest(body: { hospitalId: string; bedType: ApiBedType; 
   return request('/v1/beds/requests', { method: 'POST', body: JSON.stringify(body) },
     (v): v is { request: ApiBedRequest; hospital: ApiBedHospital } =>
       isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isBedHospital(v.hospital),
-    { auth: false });
+    { auth: false, sendToken: true });
 }
 
 /** POST /v1/beds/requests/{id}/cancel: gives the held bed back. */
 export function cancelBedRequest(id: string) {
   return request(`/v1/beds/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
-    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
+    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false, sendToken: true });
 }
 /* ------------------------------ Ambulances ------------------------------ */
 export type ApiAmbulanceType = 'basic' | 'ac' | 'icu';
@@ -543,7 +532,14 @@ export type ApiAmbulance = {
 export type ApiAmbulanceRequest = {
   id: string; reference: string; ambulanceId: string; ambulanceName: Localized; type: ApiAmbulanceType;
   driverPhone: string; pickup: string; etaMinutes: number;
-  status: 'booked' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
+  /** booked = waiting for a vehicle (or, at a hospital without a vehicle list, on its way); assigned = the hospital
+   *  sent a vehicle (plate and driver below). */
+  status: 'booked' | 'assigned' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
+  vehicleId?: string | null; plate?: string; driverName?: string;
+  /** Set when the hospital (not the patient) cancelled it. */
+  cancelledBy?: 'hospital';
+  /** Demo mode only: the account on this device that booked it. */
+  bookedBy?: string;
   /** Where to send the vehicle: a map point when known (home pin or the phone's location), else text only. */
   pickupLat?: number | null; pickupLng?: number | null;
   /** home = the patient's saved home address, current = the phone's location, area = typed / picked by hand. */
@@ -568,7 +564,7 @@ export function postAmbulanceRequest(body: {
   return request('/v1/ambulances/requests', { method: 'POST', body: JSON.stringify(body) },
     (v): v is { request: ApiAmbulanceRequest; ambulance: ApiAmbulance } =>
       isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isAmbulance(v.ambulance),
-    { auth: false });
+    { auth: false, sendToken: true });
 }
 
 /** GET /v1/ambulances/requests: hospital staff's dispatch list (their fleet's bookings with pickup location). */
@@ -577,10 +573,16 @@ export function fetchAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
     isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
 }
 
+/** GET /v1/ambulances/requests/{id}/status: the patient's own booking, also after it ended (vehicle sent, cancelled). */
+export function fetchAmbulanceBooking(id: string): Promise<ApiAmbulanceRequest> {
+  return request(`/v1/ambulances/requests/${encodeURIComponent(id)}/status`, { method: 'GET' },
+    (v): v is ApiAmbulanceRequest => isRecord(v) && typeof v.id === 'string' && typeof v.status === 'string', { auth: false, sendToken: true });
+}
+
 /** POST /v1/ambulances/requests/{id}/cancel: gives the vehicle back. */
 export function cancelAmbulanceRequest(id: string) {
   return request(`/v1/ambulances/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
-    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
+    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false, sendToken: true });
 }
 export type ApiSlot = { time: string; available: boolean };
 
@@ -664,6 +666,12 @@ const enc = encodeURIComponent;
 export function fetchQueue(doctorId: string, date?: string): Promise<QueueResponse> {
   const query = date ? `?date=${enc(date)}` : '';
   return request(`/v1/queue/${enc(doctorId)}${query}`, { method: 'GET' }, isQueueResponse);
+}
+
+/** GET /v1/queue/{doctorId}/upcoming: staff only, the doctor's bookings after today, soonest first. */
+export function fetchUpcomingQueue(doctorId: string): Promise<(QueueItem & { date: string })[]> {
+  return request(`/v1/queue/${enc(doctorId)}/upcoming`, { method: 'GET' },
+    isArrayOf<QueueItem & { date: string }>((v) => isRecord(v) && typeof v.appointmentId === 'string' && typeof v.date === 'string'));
 }
 
 export function checkInAppointment(appointmentId: string): Promise<QueueResponse> {
@@ -769,7 +777,8 @@ export async function apiVerifyOtp(purpose: OtpPurpose, identifier: string, code
   return body.verificationToken;
 }
 
-export function apiLogin(identifier: string, password: string): Promise<ApiSession> {
+/** mustChangePassword: a login made by the hospital admin still has its one-time password (see profile too). */
+export function apiLogin(identifier: string, password: string): Promise<ApiSession & { mustChangePassword?: boolean }> {
   return request('/v1/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) }, isSession, { auth: false });
 }
 
@@ -789,7 +798,7 @@ export function apiUpdateMe(patch: Partial<ApiProfile>): Promise<ApiProfile> {
 /** A staff account that signed up itself and waits for an admin (GET /v1/admin/staff/pending). */
 export type PendingStaff = {
   phone: string;
-  role: 'doctor' | 'receptionist' | 'pharmacist' | 'hospitalAdmin';
+  role: 'doctor' | 'receptionist' | 'hospitalAdmin';
   name: string;
   approval: 'approved' | 'pending' | 'rejected';
   bmdc: string;
@@ -841,4 +850,50 @@ const isIpLocation = (value: unknown): value is IpLocation =>
 
 export function fetchIpLocation(): Promise<IpLocation> {
   return request('/v1/geo/ip', { method: 'GET' }, isIpLocation, { auth: false });
+}
+
+/* -------------------------- Mass emergency (many victims) -------------------------- */
+
+export type MassType = 'collapse' | 'fire' | 'road' | 'other';
+export type MassVictims = 'unknown' | 'under10' | '10to50' | 'over50';
+export type MassReply = { beds: number; ambulances: number; at: string };
+
+type MassBase = {
+  id: string; type: MassType; victims: MassVictims; place: string; lat: number | null; lng: number | null;
+  reporterName: string; phone: string | null; status: 'active' | 'cancelled'; createdAt: string; updatedAt: string | null;
+};
+/** The reporter's view: every alerted hospital with its answer. */
+export type MassIncident = MassBase & { hospitals: { hospitalId: string; name: Localized; reply: MassReply | null }[] };
+/** One front desk's view: only its own answer. */
+export type DeskMassIncident = MassBase & { hospitalCount: number; reply: MassReply | null };
+
+export type MassReport = {
+  type: MassType; victims: MassVictims; place?: string; lat?: number; lng?: number; hospitalIds: string[];
+};
+
+const MASS = '/v1/emergency/mass';
+const isMassIncident = (value: unknown): value is MassIncident => isRecord(value) && typeof value.id === 'string' && Array.isArray(value.hospitals);
+const isDeskMassIncident = (value: unknown): value is DeskMassIncident => isRecord(value) && typeof value.id === 'string';
+
+/** Sends the report to the hospitals' front desks. While one is still open (1 hour) this updates it instead. */
+export function postMassIncident(report: MassReport): Promise<MassIncident> {
+  return request(MASS, { method: 'POST', body: JSON.stringify(report) }, isMassIncident);
+}
+
+export function fetchMassIncident(id: string): Promise<MassIncident> {
+  return request(`${MASS}/${enc(id)}`, { method: 'GET' }, isMassIncident);
+}
+
+/** The reporter: it was a false alarm. */
+export function cancelMassIncident(id: string): Promise<MassIncident> {
+  return request(`${MASS}/${enc(id)}/cancel`, { method: 'POST' }, isMassIncident);
+}
+
+/** Front desk: reports sent to this hospital in the last 12 hours. */
+export function fetchDeskMassIncidents(): Promise<DeskMassIncident[]> {
+  return request(MASS, { method: 'GET' }, (value): value is DeskMassIncident[] => Array.isArray(value));
+}
+
+export function replyMassIncident(id: string, reply: { beds: number; ambulances: number }): Promise<DeskMassIncident> {
+  return request(`${MASS}/${enc(id)}/reply`, { method: 'POST', body: JSON.stringify(reply) }, isDeskMassIncident);
 }

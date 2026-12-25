@@ -3,7 +3,6 @@ import {
   ApiError,
   apiChangePassword,
   apiDecideStaff,
-  apiDemoLogin,
   apiGetMe,
   apiPendingStaff,
   apiLogin,
@@ -16,6 +15,7 @@ import {
   createAppointment as apiCreateAppointment,
   fetchMyAppointments,
   fetchSlots,
+  fetchUpcomingQueue,
   type ApiAppointment,
   type OtpIdentity,
   type OtpPurpose,
@@ -27,6 +27,7 @@ import {
   setAuthToken,
 } from './api';
 import { catalogDoctor, loadCatalog } from './catalog';
+import { localUser, tellDemo } from './notifications';
 import type { Role } from '../context/AuthContext';
 import { normalizePhone, toIsoDate } from '../utils/format';
 import {
@@ -145,10 +146,12 @@ export type Profile = {
   hospitalId: string;
   degrees: string;
   fee: string;
-  /** Receptionist / pharmacist / hospital admin: hospital or pharmacy name */
+  /** Receptionist / hospital admin: hospital name */
   organization: string;
   staffId: string;
   designation: string;
+  /** Set by the server: a login the hospital admin created still has its one-time password (must be changed). */
+  mustChangePassword?: boolean;
 };
 
 export const EMPTY_PROFILE: Profile = {
@@ -195,10 +198,6 @@ export const DEMO_ACCOUNTS: { name: Localized; profile: Profile }[] = [
     ...EMPTY_PROFILE, role: 'receptionist', name: DEMO_STAFF.receptionist.en, phone: '01711000003',
     age: '29', gender: 'female', district: 'Dhaka', area: 'Dhanmondi',
     organization: DEMO.hospital.en, hospitalId: 'dhaka-medicare', staffId: 'DMH-R-014' } },
-  { name: DEMO_STAFF.pharmacist, profile: {
-    ...EMPTY_PROFILE, role: 'pharmacist', name: DEMO_STAFF.pharmacist.en, phone: '01711000004',
-    age: '36', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
-    organization: 'Rahman Pharmacy, Dhanmondi', staffId: 'RP-007' } },
   { name: DEMO_STAFF.hospitalAdmin, profile: {
     ...EMPTY_PROFILE, role: 'hospitalAdmin', name: DEMO_STAFF.hospitalAdmin.en, phone: '01711000005',
     age: '45', gender: 'male', district: 'Dhaka', area: 'Dhanmondi',
@@ -538,7 +537,7 @@ export async function refreshMe(phone: string): Promise<Profile | null> {
 
 export type { PendingStaff };
 
-const STAFF_SIGNUP: readonly Role[] = ['doctor', 'receptionist', 'pharmacist', 'hospitalAdmin'];
+const STAFF_SIGNUP: readonly Role[] = ['doctor', 'receptionist', 'hospitalAdmin'];
 
 function toPending(profile: Profile): PendingStaff {
   return {
@@ -578,24 +577,6 @@ export async function decideStaff(admin: Profile | null, phone: string, approve:
   await writeUsers(users.map((u) => (u === target ? { ...u, profile: { ...u.profile, approval } } : u)));
 }
 
-/** Demo role switcher without a backend: the device's demo account for a role (undefined for roles without one). */
-export function getDemoProfile(role: Role): Profile | undefined {
-  return DEMO_ACCOUNTS.find((demo) => demo.profile.role === role)?.profile;
-}
-
-/**
- * Demo role switcher with a backend: POST /v1/auth/demo-login signs in as the seeded (fictional) account of this
- * role and returns a real session, so every screen reads that account's own rows from the database. Throws
- * ApiError when the server cannot be reached or has no such account (nothing is signed in then).
- */
-export async function demoLogin(role: Role): Promise<Profile> {
-  const session = await apiDemoLogin(role);
-  const profile: Profile = { ...EMPTY_PROFILE, ...(session.profile as Partial<Profile>) };
-  await saveLocal(profile);
-  await rememberToken(session.token);
-  return profile;
-}
-
 /* ------------------------------- Appointments ------------------------------- */
 
 export type PatientInfo = {
@@ -631,6 +612,8 @@ export type Appointment = {
   checkedIn?: boolean;
   /** Replaced by a newer booking of the same demo slot; never shown. */
   hidden?: boolean;
+  /** Demo mode only: the account on this device that booked it. */
+  bookedBy?: string;
   createdAt: string;
 };
 
@@ -654,6 +637,30 @@ export function subscribeAppointments(listener: () => void) {
 
 function notifyAppointments() {
   appointmentListeners.forEach((listener) => listener());
+}
+
+/** Demo mode: the approved accounts on this device, to work out whose bell a local booking belongs to. */
+export async function demoProfiles(): Promise<Profile[]> {
+  return (await readUsers()).map((u) => u.profile).filter((p) => (p.approval ?? 'approved') === 'approved');
+}
+
+/** Demo mode: the bell of the patient, the doctor and the hospital's staff (the server does this otherwise). */
+async function tellAppointment(appointment: Appointment, type: 'booked' | 'cancelled') {
+  const doctor = findDoctor(appointment.doctorId);
+  const owner = appointment.bookedBy ?? DEMO_ACCOUNTS[0].profile.phone;
+  tellDemo(await demoProfiles(), {
+    patient: type === 'booked' ? 'booking_confirmed' : 'booking_cancelled',
+    staff: type === 'booked' ? 'staff_booking_new' : 'staff_booking_cancelled',
+    patientPhone: owner,
+    hospitalId: appointment.hospitalId,
+    // Only the demo doctor's listing has an account.
+    doctorPhone: doctor.id === DEMO.doctorId ? DEMO_ACCOUNTS.find((a) => a.profile.role === 'doctor')?.profile.phone : undefined,
+    patientName: { en: appointment.patient.name, bn: appointment.patient.name === DEMO.patient.en ? DEMO.patient.bn : appointment.patient.name },
+    note: {
+      ...(type === 'cancelled' ? { by: localUser() === owner ? 'patient' as const : 'hospital' as const } : {}),
+      appointmentId: appointment.id, doctorId: doctor.id, doctorName: doctor.name, date: appointment.date, time: appointment.time, serial: appointment.serial,
+    },
+  });
 }
 
 /* Device storage: only used without a backend (pure demo mode). */
@@ -721,6 +728,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
     reason: input.reason,
     payment: input.payment,
     status: 'upcoming',
+    bookedBy: localUser(),
     createdAt: new Date().toISOString(),
   };
   // A new booking of the demo slot (#17) replaces the demo appointment.
@@ -728,6 +736,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
     && !existing.some((a) => a.id === DEMO_APPOINTMENT_ID);
   const stubs = supersedes ? [{ ...demoAppointment(), status: 'cancelled' as const, hidden: true }] : [];
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify([appointment, ...stubs, ...existing]));
+  await tellAppointment(appointment, 'booked');
   notifyAppointments();
   return appointment;
 }
@@ -779,6 +788,38 @@ export async function getMyAppointments(): Promise<Appointment[]> {
   }
 }
 
+/** A booking on the doctor's dashboard: today's waiting patients and the later days. */
+export type DoctorBooking = {
+  /** Missing only in demo mode's built-in waiting room (then it cannot be cancelled). */
+  appointmentId?: string;
+  serial: number;
+  name: Localized;
+  phone: string;
+  age: number;
+  summary: Localized;
+  /** YYYY-MM-DD */
+  date: string;
+  time?: string | null;
+};
+
+/** The doctor's bookings after today, soonest first. Demo mode: the ones made on this device. */
+export async function getUpcomingBookings(doctorId: string): Promise<DoctorBooking[]> {
+  if (!offlineDemo()) {
+    return (await fetchUpcomingQueue(doctorId)).map((i) => ({
+      appointmentId: i.appointmentId, serial: i.serialNumber, name: i.patientName, phone: i.phone, age: i.age,
+      summary: i.summary, date: i.date, time: i.time,
+    }));
+  }
+  const today = toIsoDate(new Date());
+  return (await readAppointments())
+    .filter((a) => a.doctorId === doctorId && a.status === 'upcoming' && !a.hidden && a.date > today)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.serial - b.serial)
+    .map((a) => ({
+      appointmentId: a.id, serial: a.serial, name: { en: a.patient.name, bn: a.patient.name }, phone: a.patient.phone,
+      age: Number(a.patient.age) || 0, summary: { en: a.reason, bn: a.reason }, date: a.date, time: a.time,
+    }));
+}
+
 /** Cancel a future appointment. Backend: POST /v1/appointments/{id}/cancel (throws on failure). */
 export async function cancelAppointment(id: string): Promise<void> {
   if (!offlineDemo()) {
@@ -794,6 +835,8 @@ export async function cancelAppointment(id: string): Promise<void> {
       ? [{ ...demoAppointment(), status: 'cancelled' as const }, ...stored]
       : stored;
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(next));
+  const cancelled = next.find((a) => a.id === id);
+  if (cancelled && found?.status !== 'cancelled') await tellAppointment(cancelled, 'cancelled');
   notifyAppointments();
 }
 

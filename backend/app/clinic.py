@@ -4,7 +4,6 @@ Every booking is a real row in the "queue" collection with the patient's own det
 user (patientUserId). Serial numbers are per doctor per day and come from an atomic counter. Patients only see
 their own rows of a queue; staff see the whole list for their doctors.
 """
-import uuid
 from datetime import date as Date, datetime, timedelta, timezone
 from typing import Literal
 
@@ -12,6 +11,7 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel
 from pymongo import ReturnDocument
 
+from . import notify
 from .accounts import current_user
 from .catalog import bookable_doctor
 from .db import get_db
@@ -138,6 +138,15 @@ def _require_doctor_access(user: dict, doctor_id: str):
         raise _err(403, "This doctor's queue belongs to another workplace", "not_your_doctor")
 
 
+def _staff_may_access(user: dict, doctor_id: str) -> bool:
+    """Staff may act on another person's appointment only for a doctor of their own workplace."""
+    try:
+        _require_doctor_access(user, doctor_id)
+    except HTTPException:
+        return False
+    return True
+
+
 # ------------------------------- appointments -------------------------------
 
 def _appointment_out(doc: dict) -> dict:
@@ -242,6 +251,7 @@ def create_appointment(body: AppointmentIn, idempotency_key: str | None = Header
         **payment, "idempotencyKey": idempotency_key, "createdAt": datetime.now(timezone.utc).isoformat(),
     }
     db.queue.insert_one(doc)
+    notify.booked(doc, user)
     return _confirmation(doc)
 
 
@@ -257,13 +267,16 @@ def cancel_appointment(appointment_id: str, authorization: str | None = Header(d
     user = current_user(authorization)
     db = get_db()
     doc = db.queue.find_one({"_id": appointment_id})
-    if doc is None or (doc.get("patientUserId") != user["_id"] and user.get("role") not in STAFF_ROLES):
+    if doc is None or (doc.get("patientUserId") != user["_id"] and not _staff_may_access(user, doc["doctorId"])):
         raise _err(404, "Appointment not found", "not_found")
     if doc.get("calledAt") or doc.get("visitDone"):
         raise _err(409, "The doctor has already called you. Please talk to the front desk.", "already_called")
-    doc = db.queue.find_one_and_update({"_id": appointment_id}, {"$set": {"status": "cancelled"}},
-                                       return_document=ReturnDocument.AFTER)
-    return _appointment_out(doc)
+    before = db.queue.find_one_and_update({"_id": appointment_id}, {"$set": {"status": "cancelled"}},
+                                          return_document=ReturnDocument.BEFORE)
+    if before.get("status") != "cancelled":
+        notify.booking_cancelled(before, user)
+        _tell_next(doc["doctorId"])
+    return _appointment_out({**before, "status": "cancelled"})
 
 
 # ---------------------------------- queues ----------------------------------
@@ -277,6 +290,29 @@ def get_queue(doctor_id: str, date: str | None = Query(default=None),
     return _queue(doctor_id, _valid_date(date) if date else _today(), user)
 
 
+@router.get("/queue/{doctor_id}/upcoming")
+def upcoming_bookings(doctor_id: str, authorization: str | None = Header(default=None)):
+    """Staff of this doctor: the bookings after today (the live queue only holds one day), soonest first."""
+    user = current_user(authorization)
+    _require_doctor_access(user, doctor_id)
+    docs = (get_db().queue.find({"doctorId": doctor_id, "date": {"$gt": _today()}, "status": {"$ne": "cancelled"}})
+            .sort([("date", 1), ("serialNumber", 1)]).limit(200))
+    return [{**_item(d, 0), "date": d["date"]} for d in docs]
+
+
+def _tell_next(doctor_id: str) -> None:
+    """Today's queue moved: the patient who is now first in line hears "you are next" (once per booking)."""
+    db = get_db()
+    day = _today()
+    now = _now_serving(doctor_id, day)
+    if not now:
+        return  # the doctor has not started yet
+    docs = db.queue.find({**_day_filter(doctor_id, day), "status": {"$ne": "cancelled"}})
+    first = next(iter(_call_order(list(docs), now)), None)
+    if first:
+        notify.serial_turn(first, "next")
+
+
 def _set_flag(appointment_id: str, fields: dict, authorization: str | None) -> dict:
     user = current_user(authorization)
     _require_staff(user)
@@ -285,7 +321,11 @@ def _set_flag(appointment_id: str, fields: dict, authorization: str | None) -> d
         raise _err(404, "Appointment not found", "not_found")
     _require_doctor_access(user, row["doctorId"])
     doc = get_db().queue.find_one_and_update({"_id": appointment_id}, {"$set": fields},
-                                             return_document=ReturnDocument.AFTER)
+                                             return_document=ReturnDocument.BEFORE)
+    no_show_now = fields.get("noShow")
+    if no_show_now is not None and bool(doc.get("noShow")) != no_show_now:
+        notify.serial_update(doc, "no_show" if no_show_now else "restored", user)
+        _tell_next(doc["doctorId"])
     return _queue(doc["doctorId"], doc.get("date", _today()), user)
 
 
@@ -324,6 +364,8 @@ def call_next(doctor_id: str, authorization: str | None = Header(default=None)):
     db.queue.update_one({"_id": nxt["_id"]}, {"$set": {"calledAt": stamp}})
     db.queue_state.update_one({"_id": doctor_id}, {"$set": {"nowServing": nxt["serialNumber"], "date": day}},
                               upsert=True)
+    notify.serial_turn(nxt, "called")
+    _tell_next(doctor_id)
     return _queue(doctor_id, day, user)
 
 
@@ -364,6 +406,7 @@ def apply_priority(appointment_id: str, reason: str, note: str, user: dict) -> d
         "priority": True, "priorityReason": reason, "priorityNote": note.strip()[:120], "priorityAt": stamp,
         "priorityBy": user["_id"], "checkedIn": True, "noShow": False}})
     after = _queue(doc["doctorId"], day, user)
+    notify.serial_update(doc, "urgent", user, reason)
 
     for item in after["items"]:
         old = before.get(item["appointmentId"])
@@ -372,13 +415,10 @@ def apply_priority(appointment_id: str, reason: str, note: str, user: dict) -> d
         row = db.queue.find_one({"_id": item["appointmentId"]}, {"patientUserId": 1})
         if not row or not row.get("patientUserId"):
             continue  # walk-in without an account: the front desk tells them in person
-        db.notifications.insert_one({
-            "_id": f"note-{uuid.uuid4().hex[:12]}", "userId": row["patientUserId"], "type": "queue_delay",
-            "doctorId": doc["doctorId"], "appointmentId": item["appointmentId"], "date": day,
-            "serial": item["serialNumber"], "reason": reason,
-            "delayMinutes": item["estimatedMinutes"] - old["estimatedMinutes"],
-            "estimatedMinutes": item["estimatedMinutes"], "read": False, "createdAt": stamp,
-        })
+        notify.send([row["patientUserId"]], "queue_delay", doctorId=doc["doctorId"],
+                    appointmentId=item["appointmentId"], date=day, serial=item["serialNumber"], reason=reason,
+                    delayMinutes=item["estimatedMinutes"] - old["estimatedMinutes"],
+                    estimatedMinutes=item["estimatedMinutes"])
     return after
 
 
@@ -405,7 +445,9 @@ def remove_priority(appointment_id: str, authorization: str | None = Header(defa
     return _queue(doc["doctorId"], day, user)
 
 
-# ------------------------------- notifications -------------------------------
+# ------------------------------- delay notices -------------------------------
+# The yellow cards on the patient's Home and Serials. Every other update is in the bell's list (notify.py); these
+# routes keep returning delays only, because app versions without the bell show whatever they get as a delay.
 
 def _note_out(doc: dict) -> dict:
     return {k: doc.get(k) for k in ("type", "doctorId", "appointmentId", "date", "serial", "reason", "delayMinutes",
@@ -415,7 +457,7 @@ def _note_out(doc: dict) -> dict:
 @router.get("/notifications/mine")
 def my_notifications(authorization: str | None = Header(default=None)):
     user = current_user(authorization)
-    docs = get_db().notifications.find({"userId": user["_id"]}).sort("createdAt", -1).limit(20)
+    docs = get_db().notifications.find({"userId": user["_id"], "type": "queue_delay"}).sort("createdAt", -1).limit(20)
     return [_note_out(d) for d in docs]
 
 
@@ -457,7 +499,7 @@ def my_workplace(authorization: str | None = Header(default=None)):
 
 
 def _workplace(user: dict) -> dict:
-    role: Literal["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"] = user["role"]
+    role: Literal["patient", "doctor", "receptionist", "hospitalAdmin", "superAdmin"] = user["role"]
     db = get_db()
     if role == "doctor":
         doc = db.doctors.find_one({"userId": user["_id"]})

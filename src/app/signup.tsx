@@ -31,7 +31,6 @@ const ROLE_DESC: Record<string, TranslationKey> = {
   patient: 'suRoleDescPatient',
   doctor: 'suRoleDescDoctor',
   receptionist: 'suRoleDescReceptionist',
-  pharmacist: 'suRoleDescPharmacist',
   hospitalAdmin: 'suRoleDescHospitalAdmin',
 };
 

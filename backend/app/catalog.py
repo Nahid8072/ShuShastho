@@ -139,7 +139,9 @@ def _out(doc: dict) -> dict:
 
 
 def bookable_doctor(doc: dict) -> bool:
-    return bool(doc.get("hospitalId") and doc.get("departmentId") and doc.get("chambers") and doc.get("slotTimes"))
+    """Listed and bookable: linked to a hospital + department, has a schedule, and not deactivated by the admin."""
+    return bool(doc.get("hospitalId") and doc.get("departmentId") and doc.get("chambers") and doc.get("slotTimes")
+                and doc.get("active", True) is not False)
 
 
 def _err(status: int, message: str, code: str | None = None):
@@ -236,7 +238,9 @@ def ensure_doctor_for_user(user: dict) -> str | None:
     }
     if doctor_id not in DOCTOR_USERS.values():
         # Catalog doctors keep their curated bilingual name, initials and degrees; others use their profile.
-        fields["name"] = {"en": name, "bn": name}
+        # A Bangla name set by the hospital admin is kept while the English name stays the same.
+        saved = current.get("name") or {}
+        fields["name"] = {"en": name, "bn": saved.get("bn") if saved.get("en") == name and saved.get("bn") else name}
         fields["initials"] = {"en": _initials(name), "bn": _initials(name)}
         fields["degrees"] = {"en": degrees, "bn": degrees}
     chamber = (current.get("chambers") or [None])[0]

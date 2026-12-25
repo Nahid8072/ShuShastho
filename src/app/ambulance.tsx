@@ -2,6 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AmbulanceCancelledNotice } from '../components/AmbulanceCancelledNotice';
 import { AppScreen, AppText, BiText, Card, Field, KanthaCard, ScreenHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -153,19 +154,21 @@ export default function AmbulanceScreen() {
       {/* 999 always first: nothing on this screen may delay an emergency call. */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('call999')}
+        accessibilityLabel={`${t('emergencyButton')}: ${t('call999')}`}
         onPress={() => call999(unavailable, { patientName: session?.name.en, phone: session?.phone, source: 'sos' })}
         style={({ pressed }) => [styles.call999, pressed && styles.pressed]}
       >
         <Ionicons name="call" size={20} color={colors.surface} />
-        <AppText style={styles.call999Text}>{t('call999')}</AppText>
+        <AppText style={styles.call999Text}>{t('emergencyButton')}</AppText>
       </Pressable>
+
+      <AmbulanceCancelledNotice onAmbulanceScreen />
 
       {booking && arrival ? (
         <KanthaCard style={styles.bookedCard}>
           <View style={styles.row}>
             <MaterialCommunityIcons name="ambulance" size={24} color={colors.success} />
-            <BiText text={L('ambulanceBookedTitle')} style={styles.bookedTitle} />
+            <BiText text={L(booking.status === 'assigned' ? 'ambulanceBookedTitle' : 'ambulanceRequestedTitle')} style={styles.bookedTitle} />
           </View>
           <AppText style={styles.bookedLine}>{booking.ambulanceName[language]} · {t(TYPE_LABEL[booking.type])}</AppText>
           <View style={styles.refBox}>
@@ -176,6 +179,9 @@ export default function AmbulanceScreen() {
             {tf('ambulanceBookedEta', { time: timeLabel(hhmm(arrival))[language], min: booking.etaMinutes })}
           </AppText>
           {booking.pickup ? <AppText style={styles.meta}>{tf('ambulanceBookedPickup', { place: booking.pickup })}</AppText> : null}
+          {booking.status === 'assigned' && booking.plate ? (
+            <AppText style={styles.bookedLine}>{t('ambulanceAssignedVehicle').replace('{plate}', booking.plate).replace('{driver}', booking.driverName ?? '')}</AppText>
+          ) : null}
           <View style={styles.actions}>
             <Pressable accessibilityRole="button" onPress={() => dial(booking.driverPhone, unavailable)} style={[styles.smallButton, styles.smallPrimary]}>
               <Ionicons name="call" size={15} color={colors.surface} />

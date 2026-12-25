@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React from 'react';
 import {
   Pressable,
@@ -12,8 +13,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOptionalAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useNotifications } from '../context/NotificationContext';
 import { Alpana } from './Alpana';
 import colors from '../constants/colors';
 import type { Localized } from '../services/mock';
@@ -144,23 +145,16 @@ export function ErrorRetry({ message, onRetry, busy = false, style }: {
 
 /** Green rounded square + red circle (flag) + white plus. */
 export function Logo({ size = 42 }: { size?: number }) {
-  const auth = useOptionalAuth();
   const circle = size * 0.62;
   const bar = size * 0.34;
   const thick = Math.max(3, size * 0.09);
-  // Hidden demo role switcher: long-press the logo (no visual hint on purpose).
   return (
-    <Pressable
-      onLongPress={auth?.openSwitcher}
-      delayLongPress={600}
-      accessible={false}
-      style={[styles.logo, { width: size, height: size, borderRadius: size * 0.33 }]}
-    >
+    <View style={[styles.logo, { width: size, height: size, borderRadius: size * 0.33 }]}>
       <View style={{ width: circle, height: circle, borderRadius: circle / 2, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: bar, height: thick, backgroundColor: colors.surface, borderRadius: thick / 2 }} />
         <View style={{ position: 'absolute', width: thick, height: bar, backgroundColor: colors.surface, borderRadius: thick / 2 }} />
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -175,6 +169,8 @@ export function BrandHeader({ showLanguage = true }: { showLanguage?: boolean })
           <AppText style={styles.brandEnglish}>{language === 'bn' ? 'SHUSHASTHO' : 'সুস্বাস্থ্য'}</AppText>
         </View>
       </View>
+      <View style={styles.headerActions}>
+      <NotificationBell />
       {showLanguage && (
         <Pressable
           accessibilityRole="button"
@@ -185,6 +181,7 @@ export function BrandHeader({ showLanguage = true }: { showLanguage?: boolean })
           <AppText style={styles.languageButtonText}>{language === 'en' ? 'বাংলা' : 'EN'}</AppText>
         </Pressable>
       )}
+      </View>
     </View>
   );
 }
@@ -220,11 +217,35 @@ export function LanguagePill() {
   );
 }
 
-/** Mint header with rounded bottom corners: optional back button, title (+English line), language pill. */
+/** Opens the signed-in user's own notifications; the red badge counts the unread ones. Hidden when signed out. */
+export function NotificationBell() {
+  const { t, tf, nf } = useLanguage();
+  const { enabled, unread } = useNotifications();
+  if (!enabled) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={unread > 0 ? tf('ntUnread', { n: nf(unread) }) : t('ntTitle')}
+      onPress={() => router.push('/notifications')}
+      hitSlop={6}
+      style={({ pressed }) => [styles.bell, pressed && styles.buttonPressed]}
+    >
+      <Ionicons name={unread > 0 ? 'notifications' : 'notifications-outline'} size={21} color={colors.brand} />
+      {unread > 0 ? (
+        <View style={styles.bellBadge}>
+          <AppText style={styles.bellBadgeText}>{unread > 9 ? `${nf(9)}+` : nf(unread)}</AppText>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Mint header with rounded bottom corners: optional back button, title (+English line), bell on the main screens
+ * (those without a back button), language pill. */
 export function ScreenHeader({ title, extra, onBack, tone = 'mint', brand = false, children }: {
   /** Omit when `brand` is set. */
   title?: Localized;
-  /** Show the logo + wordmark instead of a title (Home). The logo keeps the hidden role-switcher long-press. */
+  /** Show the logo + wordmark instead of a title (Home). */
   brand?: boolean;
   /** Extra detail appended to the small subtitle line. */
   extra?: string;
@@ -258,6 +279,7 @@ export function ScreenHeader({ title, extra, onBack, tone = 'mint', brand = fals
             {sub ? <AppText style={styles.headerSub} numberOfLines={1}>{sub}</AppText> : null}
           </View>
         )}
+        {onBack ? null : <NotificationBell />}
         <LanguagePill />
       </View>
       {children}
@@ -321,6 +343,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   biSub: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   footerBar: { padding: 16, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', gap: 10 },
+  bell: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  bellBadge: {
+    position: 'absolute', top: -4, right: -4, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10,
+    backgroundColor: colors.danger, borderWidth: 1.5, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center',
+  },
+  bellBadgeText: { color: colors.surface, fontSize: 10, lineHeight: 14, fontWeight: '700' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pill: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 20, padding: 3 },
   pillHalf: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 17 },
   pillHalfActive: { backgroundColor: colors.brand },

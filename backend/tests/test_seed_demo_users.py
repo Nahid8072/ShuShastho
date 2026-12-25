@@ -1,4 +1,4 @@
-"""scripts/seed_demo_users.py: the six demo logins are real, approved, linked accounts (mongomock).
+"""scripts/seed_demo_users.py: the five demo logins are real, approved, linked accounts (mongomock).
 
 Each account logs in (01711…, +880…, 880…), gets a token for its role and its home API returns data; a booking
 by the demo patient reaches the demo front desk's and doctor's queue. The script is idempotent, --dry-run writes
@@ -15,8 +15,8 @@ from scripts import seed_demo_users as script
 from test_real_data import _book, _open_day
 
 FARHANA = "doctor-farhana"
-PHONES = ["01711000001", "01711000002", "01711000003", "01711000004", "01711000005", "01711000006"]
-ROLES = dict(zip(PHONES, ["patient", "doctor", "receptionist", "pharmacist", "hospitalAdmin", "superAdmin"]))
+PHONES = ["01711000001", "01711000002", "01711000003", "01711000005", "01711000006"]
+ROLES = dict(zip(PHONES, ["patient", "doctor", "receptionist", "hospitalAdmin", "superAdmin"]))
 
 
 @pytest.fixture
@@ -53,7 +53,6 @@ OLD_CAST = {
     "01711000001": ("Rahim Uddin", "rahim@example.com", "male"),
     "01711000002": ("Dr. Farhana Ahmed", "farhana@example.com", "female"),
     "01711000003": ("Nasrin Akter", "", "female"),
-    "01711000004": ("Kamal Hossain", "", "male"),
     "01711000005": ("Tanvir Rahman", "", "male"),
     "01711000006": ("Sabrina Chowdhury", "sabrina@example.com", "female"),
 }
@@ -61,7 +60,7 @@ OLD_CAST = {
 
 def _live_like(database):
     """The live database as found on 2026-12-16: accounts from an older seed with the earlier demo cast (no
-    approval field, front desk and admin linked by name only, pharmacist without pharmacyId), the doctor record
+    approval field, front desk and admin linked by name only), the doctor record
     still named Dr. Farhana Ahmed, and the patient's password changed."""
     seed()
     accounts.ensure_indexes()  # the live database has the email index (server start-up made it)
@@ -69,7 +68,7 @@ def _live_like(database):
         "name": {"en": "Dr. Farhana Ahmed", "bn": "ডা. ফারহানা আহমেদ"}, "initials": {"en": "FA", "bn": "ফা"}}})
     for demo in accounts.DEMO_USERS:
         name, email, gender = OLD_CAST[demo["phone"]]
-        profile = {k: v for k, v in demo.items() if k not in ("pharmacyId",)}
+        profile = dict(demo)
         profile.update(name=name, email=email, gender=gender)
         if demo["role"] in ("receptionist", "hospitalAdmin"):
             profile["hospitalId"] = ""
@@ -79,11 +78,10 @@ def _live_like(database):
             "passwordHash": accounts.hash_password("changed-by-someone" if demo["role"] == "patient" else "demo123")})
 
 
-def test_empty_database_gets_all_six_linked_accounts(database, client):
+def test_empty_database_gets_all_five_linked_accounts(database, client):
     _run(database)
     # The linked records were created from the fictional catalog.
     assert database.hospitals.find_one({"_id": "dhaka-medicare"})
-    assert database.pharmacies.find_one({"_id": "rahman"})
     doctor = database.doctors.find_one({"_id": FARHANA})
     assert doctor["userId"] == "01711000002" and doctor["chambers"] and doctor["slotTimes"]
     for phone in PHONES:
@@ -111,9 +109,6 @@ def test_each_account_home_returns_data(database, client):
         assert client.get(f"/v1/queue/{FARHANA}", headers=staff).json()["items"] != []
     assert client.get("/v1/users/me/workplace", headers=_headers(client, "01711000002")).json()["doctorIds"] == [FARHANA]
 
-    inbox = client.get("/v1/pharmacy/orders", headers=_headers(client, "01711000004")).json()
-    assert inbox["pharmacy"]["id"] == "rahman"
-
     overview = client.get("/v1/admin/overview", headers=_headers(client, "01711000006")).json()
     assert overview["totals"]["hospitals"] >= 3 and overview["totals"]["doctors"] >= 1
     assert client.get("/v1/admin/staff/pending", headers=_headers(client, "01711000005")).status_code == 200
@@ -139,12 +134,10 @@ def test_fixes_the_live_database_state(database, client):
     by_phone = {a["id"]: a for a in actions if a["collection"] == "users"}
     assert by_phone["01711000001"]["password"] is True
     assert by_phone["01711000003"]["set"]["profile.hospitalId"] == "dhaka-medicare"
-    assert by_phone["01711000004"]["set"]["profile.pharmacyId"] == "rahman"
     assert all(a["set"].get("profile.approval") == "approved" for a in by_phone.values())
 
     script.apply(database, actions)
     _login(client, "01711000001")
-    assert database.users.find_one({"_id": "01711000004"})["profile"]["pharmacyId"] == "rahman"
     assert script.plan(database) == []
 
 
@@ -152,8 +145,7 @@ def test_renames_the_earlier_demo_cast(database, client):
     _live_like(database)
     _run(database)
     names = {u["_id"]: u["profile"]["name"] for u in database.users.find({"_id": {"$in": PHONES}})}
-    assert names == dict(zip(PHONES, ["Ezaz", "Dr. Karim", "Mokhles", "Shafiqul Islam", "Habibur Rahman",
-                                      "Nusrat Jahan"]))
+    assert names == dict(zip(PHONES, ["Ezaz", "Dr. Karim", "Mokhles", "Habibur Rahman", "Nusrat Jahan"]))
     karim = database.users.find_one({"_id": "01711000002"})
     assert karim["profile"]["gender"] == "male" and karim["emailLower"] == "karim@example.com"
     # Login by the new email works; the retired one is gone.
@@ -188,7 +180,7 @@ def test_idempotent(database):
     hashes = {u["_id"]: u["passwordHash"] for u in database.users.find()}
     assert script.plan(database) == []
     _run(database)
-    assert _counts(database) == before and database.users.count_documents({}) == 6
+    assert _counts(database) == before and database.users.count_documents({}) == 5
     # Nothing rewritten: not even the password hashes (fresh salt) of accounts already correct.
     assert {u["_id"]: u["passwordHash"] for u in database.users.find()} == hashes
 
@@ -220,3 +212,15 @@ def test_main_applies_and_verifies(database, capsys):
     assert "Verified." in capsys.readouterr().out
     assert script.main([]) == 0
     assert "Nothing to do" in capsys.readouterr().out
+
+
+def test_pharmacist_accounts_are_removed_once(database):
+    """The pharmacist role was removed: start-up deletes old pharmacist accounts and their sessions, once."""
+    database.users.insert_one({"_id": "01711000004", "role": "pharmacist", "profile": {"role": "pharmacist"}})
+    database.sessions.insert_one({"_id": "tok-pharm", "userId": "01711000004"})
+    database.users.insert_one({"_id": "01711000001", "role": "patient", "profile": {"role": "patient"}})
+    seed()
+    assert database.users.find_one({"_id": "01711000004"}) is None
+    assert database.sessions.find_one({"_id": "tok-pharm"}) is None
+    assert database.users.find_one({"_id": "01711000001"})
+    assert database.migrations.find_one({"_id": "no-pharmacist-2026-12"})

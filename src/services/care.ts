@@ -29,7 +29,7 @@ import { addDays, toIsoDate } from '../utils/format';
  * - Backend configured: everything is read from and saved to the server (MongoDB). Errors are thrown as
  *   ApiError; nothing is faked.
  * - No backend (pure demo): a small in-memory store with the demo story, shared by every role on this device
- *   so the hidden role switcher still shows the whole flow.
+ *   so the demo accounts still show the whole flow.
  * Any change calls the `subscribeCare` listeners, so open screens reload.
  */
 
@@ -57,6 +57,9 @@ export type Prescription = {
   courseDays: number;
   patientName: Localized;
   createdAt: string;
+  /** Raised each time the doctor updates a prescription the patient shared (services/consultations.ts). */
+  version?: number;
+  updatedAt?: string | null;
 };
 
 export type PharmacyOption = {
@@ -122,8 +125,6 @@ export type LabReport = {
 
 export type Records = { prescriptions: Prescription[]; orders: PharmacyOrder[]; checkins: CheckIn[]; reports: LabReport[] };
 
-export type PharmacyInbox = { pharmacy: { id: string; name: Localized } | null; orders: PharmacyOrder[] };
-
 export type AdminHospital = { id: string; name: Localized; approved: boolean; doctors: number; patientsToday: number };
 export type AdminOverview = {
   totals: { hospitals: number; doctors: number; patients: number; aiChatsToday: number };
@@ -155,16 +156,23 @@ const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2,
 
 const asLocalized = (text: string | Localized): Localized => (typeof text === 'string' ? { en: text, bn: text } : text);
 
+/** The doctor types one language: unchanged words keep both (same as `keep_translation()` in backend/app/care.py). */
+function keepTranslation(text: string | Localized, before?: Localized | null): Localized {
+  if (typeof text === 'string' && before && (text === before.en || text === before.bn)) return before;
+  return asLocalized(text);
+}
+
 /** The doctor's lines → prescription medicines (same rules as `_rx_medicines()` in backend/app/care.py). */
-function demoMedicines(items: RxItemInput[]): Medicine[] {
+function demoMedicines(items: RxItemInput[], before: Medicine[] = []): Medicine[] {
   return items.flatMap((item, index) => {
     const known = MEDICINES.find((m) => m.id === item.id);
     const name = item.name.trim();
     if (!known && !name) return [];
-    const note = asLocalized(item.note);
+    const id = known ? known.id : `custom-${index + 1}`;
+    const note = keepTranslation(item.note, before.find((m) => m.id === id)?.note);
     const hasNote = note.en.trim().length > 0;
     return [{
-      id: known ? known.id : `custom-${index + 1}`,
+      id,
       name: known ? known.name : { en: name, bn: name },
       dose: item.dose,
       days: item.days,
@@ -189,7 +197,32 @@ function buildDemoRx(input: { diagnosis: Localized; items: RxItemInput[]; tests:
     courseDays: Math.max(0, ...medicines.map((m) => m.days)),
     patientName: DEMO.patient,
     createdAt: now(),
+    version: 1,
   };
+}
+
+/** Pure demo: the prescriptions on this device (the demo patient's). */
+export function demoPrescriptions(): Prescription[] {
+  return local.prescriptions;
+}
+
+/** Pure demo: the doctor updates a shared prescription (same rules as `update_prescription()` in backend/app/followup.py). */
+export function reviseDemoPrescription(
+  rx: Prescription,
+  input: { diagnosis: string; items: RxItemInput[]; tests: string[]; followUpDays: number | null },
+): Prescription {
+  const today = toIsoDate(new Date());
+  const medicines = demoMedicines(input.items, rx.medicines);
+  const longest = Math.max(0, ...medicines.map((m) => m.days));
+  const next: Prescription = {
+    ...rx, medicines, tests: input.tests, diagnosis: keepTranslation(input.diagnosis, rx.diagnosis),
+    courseDays: longest > 0 ? daysBetween(rx.date, today) + longest : 0,
+    followUpDate: input.followUpDays ? toIsoDate(addDays(new Date(), input.followUpDays)) : null,
+    version: (rx.version ?? 1) + 1, updatedAt: now(),
+  };
+  local.prescriptions = local.prescriptions.map((p) => (p.id === rx.id ? next : p));
+  local.orders = local.orders.filter((o) => !(o.prescriptionId === rx.id && o.status === 'requested'));
+  return changed(next);
 }
 
 const local: Records & { consulted: boolean } = {
@@ -220,18 +253,6 @@ function demoOption(pharmacy: (typeof demoPharmacies)[number], medicines: Medici
     total: medicines.length,
     missing: medicines.filter((m) => !(m.id in pharmacy.stock)).map((m) => m.id),
   };
-}
-
-function demoOrder(id: string): PharmacyOrder {
-  const order = local.orders.find((o) => o.id === id);
-  if (!order) throw new ApiError('Order not found', 'http', 404);
-  return order;
-}
-
-function updateDemoOrder(id: string, changes: Partial<PharmacyOrder>): PharmacyOrder {
-  const next = { ...demoOrder(id), ...changes, updatedAt: now() };
-  local.orders = local.orders.map((o) => (o.id === id ? next : o));
-  return next;
 }
 
 /** Pure demo: the patient's live-queue card marks the visit done ("Start consultation" button). */
@@ -436,48 +457,6 @@ export async function fetchNotifications(): Promise<QueueNotice[]> {
 export async function markNotificationRead(id: string): Promise<void> {
   await apiRequest(`/v1/notifications/${enc(id)}/read`, json('POST'), isRecord);
   changed(undefined);
-}
-
-/* --------------------------------- pharmacist --------------------------------- */
-
-export async function fetchPharmacyInbox(): Promise<PharmacyInbox> {
-  if (!isBackendConfigured()) {
-    const first = local.orders[0];
-    return { pharmacy: first ? { id: first.pharmacyId, name: first.pharmacyName } : null, orders: [...local.orders] };
-  }
-  return apiRequest('/v1/pharmacy/orders', json('GET'), hasArray<PharmacyInbox>('orders'));
-}
-
-export async function respondOrder(
-  id: string,
-  status: 'accepted' | 'partial' | 'rejected',
-  unavailableIds: string[] = [],
-): Promise<PharmacyOrder> {
-  if (!isBackendConfigured()) {
-    const order = demoOrder(id);
-    if (order.status !== 'requested') throw new ApiError('This order was already answered', 'http', 409);
-    const ids = order.medicines.map((m) => m.id);
-    let next = status;
-    let unavailable = status === 'partial' ? unavailableIds.filter((i) => ids.includes(i)) : [];
-    if (next === 'partial' && unavailable.length === 0) next = 'accepted';
-    if (next === 'partial' && unavailable.length === ids.length) next = 'rejected';
-    if (next !== 'partial') unavailable = [];
-    const stock = demoPharmacies.find((p) => p.id === order.pharmacyId)?.stock ?? {};
-    const price = ids.filter((i) => !unavailable.includes(i)).reduce((sum, i) => sum + (stock[i] ?? 0), 0);
-    return changed(updateDemoOrder(id, { status: next, unavailableMedicineIds: unavailable, price }));
-  }
-  return changed(await apiRequest(`/v1/pharmacy-orders/${enc(id)}/respond`, json('POST', { status, unavailableIds }), hasId<PharmacyOrder>));
-}
-
-export async function markOrderReady(id: string): Promise<PharmacyOrder> {
-  if (!isBackendConfigured()) {
-    const order = demoOrder(id);
-    if (order.status !== 'accepted' && order.status !== 'partial') {
-      throw new ApiError('Only an accepted order can be marked ready', 'http', 409);
-    }
-    return changed(updateDemoOrder(id, { status: 'ready' }));
-  }
-  return changed(await apiRequest(`/v1/pharmacy-orders/${enc(id)}/ready`, json('POST'), hasId<PharmacyOrder>));
 }
 
 /* -------------------------------- super admin -------------------------------- */

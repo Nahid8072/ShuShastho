@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import * as Speech from 'expo-speech';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -13,12 +13,14 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { AgentCardView, ConfirmCard, type ActionState } from '../components/AgentCards';
 import { ActionButton, AppScreen, AppText, BiText, Card, Field, ScreenHeader } from '../components/ui';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, type Role } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useVoiceInput } from '../hooks/useVoiceInput';
 import colors from '../constants/colors';
-import { isBackendConfigured, isDemoMode, RiskLevel, sendSymptomMessage } from '../services/api';
+import { ApiError, isBackendConfigured, isDemoMode, RiskLevel, sendSymptomMessage } from '../services/api';
+import { cancelAgentAction, confirmAgentAction, sendAgentMessage, type AgentAction, type AgentCard } from '../services/agent';
 import { listPastChats, newConversationId, openPastChat, PastChat, removePastChat, saveLocalChat } from '../services/chatHistory';
 import { delay, matchDepartment, mockAssistantReply } from '../services/mock';
 import { TranslationKey } from '../constants/i18n';
@@ -40,6 +42,24 @@ type Message = {
   /** App department id from the backend, for the booking button. */
   department?: string;
   sources?: { title?: string; titleKey?: TranslationKey; url?: string }[];
+  /** Agent: tool results shown as cards, and changes waiting for the user's confirmation. */
+  cards?: AgentCard[];
+  actions?: AgentAction[];
+};
+
+type ActionView = { state: ActionState; error?: string };
+
+/** Where "back" goes for each role, and the agent's suggestion chips for that role. */
+const ROLE_HOME: Record<Role, Href> = {
+  patient: '/(tabs)', doctor: '/(doctor)', receptionist: '/(receptionist)',
+  hospitalAdmin: '/(hospital-admin)', superAdmin: '/(super-admin)',
+};
+const SUGGESTIONS: Record<Role, TranslationKey[]> = {
+  patient: ['agSugPatient1', 'agSugPatient2', 'agSugPatient3', 'agSugPatient4'],
+  receptionist: ['agSugDesk1', 'agSugDesk2', 'agSugDesk3', 'agSugDesk4'],
+  doctor: ['agSugDoctor1', 'agSugDoctor2', 'agSugDoctor3'],
+  hospitalAdmin: ['agSugAdmin1', 'agSugAdmin2', 'agSugAdmin3'],
+  superAdmin: ['agSugSuper1', 'agSugSuper2', 'agSugAdmin2'],
 };
 
 const RISK_KEYS: Record<RiskLevel, TranslationKey> = {
@@ -53,19 +73,22 @@ export default function AssistantScreen() {
   const { language, t, L } = useLanguage();
   const { session } = useAuth();
   const owner = session?.phone ?? 'guest';
+  const role: Role = session?.role ?? 'patient';
   const [conversationId, setConversationId] = useState(newConversationId);
   const [showHistory, setShowHistory] = useState(false);
   const [pastChats, setPastChats] = useState<PastChat[]>([]);
   const [input, setInput] = useState('');
-  const [consentGiven, setConsentGiven] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Always ask the backend when one is configured: an earlier failure (the offline flag) never stops the chat.
   const connected = isBackendConfigured();
-  // In demo mode nothing leaves the device, so consent is only needed with a real backend.
-  const consentOk = !connected || consentGiven;
+  // Signed in with a backend: the in-app agent (does the user's tasks after they confirm). It falls back to the
+  // symptom chat when the server has AI actions turned off.
+  const [agentOff, setAgentOff] = useState(false);
+  const useAgent = connected && Boolean(session) && !agentOff;
+  const [actionViews, setActionViews] = useState<Record<string, ActionView>>({});
   const onVoiceText = useCallback((text: string) => setInput((current) => (current ? `${current} ${text}` : text)), []);
   const voice = useVoiceInput(language, onVoiceText);
 
@@ -144,6 +167,7 @@ export default function AssistantScreen() {
         requiresUrgentCare: item.requiresUrgentCare,
         specialty: item.specialty,
         department: item.department,
+        cards: item.cards,
       }));
       Speech.stop();
       setMessages(saved);
@@ -164,9 +188,9 @@ export default function AssistantScreen() {
     }
   }
 
-  async function sendMessage() {
-    const message = input.trim();
-    if (!message || sending || !consentOk) return;
+  async function sendMessage(override?: string) {
+    const message = (override ?? input).trim();
+    if (!message || sending) return;
     const userMessageCount = messages.filter((item) => item.role === 'user').length + 1;
     setInput('');
     setError('');
@@ -175,6 +199,26 @@ export default function AssistantScreen() {
     setSending(true);
 
     try {
+      if (useAgent) {
+        try {
+          const reply = await sendAgentMessage({ conversationId, message, language });
+          setConversationId(reply.conversationId);
+          setMessages((current) => [...current, {
+            id: `${Date.now()}-assistant`, role: 'assistant', text: reply.reply,
+            risk: reply.riskLevel === 'emergency' || reply.riskLevel === 'high' ? reply.riskLevel : undefined,
+            requiresUrgentCare: reply.requiresUrgentCare, cards: reply.cards, actions: reply.actions,
+          }]);
+          return;
+        } catch (reason) {
+          if (!(reason instanceof ApiError && reason.code === 'agent_disabled')) {
+            setMessages((current) => current.filter((item) => item.id !== userMessageId));
+            setInput(message);
+            setError(apiErrorText(reason, t));
+            return;
+          }
+          setAgentOff(true); // AI actions are off on the server: answer with the symptom chat instead
+        }
+      }
       let live: Awaited<ReturnType<typeof sendSymptomMessage>> | null = null;
       if (connected) {
         try {
@@ -233,6 +277,35 @@ export default function AssistantScreen() {
     }
   }
 
+  // A prepared change runs only when the user taps "Yes"; the server checks it is theirs and still allowed.
+  async function confirmAction(action: AgentAction) {
+    setActionViews((current) => ({ ...current, [action.id]: { state: 'running' } }));
+    try {
+      const result = await confirmAgentAction(action.id);
+      setActionViews((current) => ({ ...current, [action.id]: { state: 'done' } }));
+      setMessages((current) => [...current, {
+        id: `${Date.now()}-done`, role: 'assistant', text: result.message?.[language] ?? t('agDone'),
+        cards: result.card ? [result.card] : [],
+      }]);
+    } catch (reason) {
+      setActionViews((current) => ({ ...current, [action.id]: { state: 'failed', error: apiErrorText(reason, t) } }));
+    }
+  }
+
+  async function cancelAction(action: AgentAction) {
+    setActionViews((current) => ({ ...current, [action.id]: { state: 'cancelled' } }));
+    await cancelAgentAction(action.id).catch(() => undefined);
+  }
+
+  const bubbleProps = {
+    onSend: (text: string) => { void sendMessage(text); },
+    actionViews,
+    onConfirm: (action: AgentAction) => { void confirmAction(action); },
+    onCancel: (action: AgentAction) => { void cancelAction(action); },
+  };
+  const staffAgent = useAgent && role !== 'patient';
+  const welcomeKey: TranslationKey = !useAgent ? 'assistantWelcome' : staffAgent ? 'agWelcomeStaff' : 'agWelcomePatient';
+
   const historyPanel = (
     <ChatHistoryPanel
       chats={pastChats}
@@ -249,8 +322,8 @@ export default function AssistantScreen() {
     <AppScreen
       scroll={false}
       header={
-        <ScreenHeader title={L('assistantTitle')} onBack={() => goBack('/(tabs)')}>
-          <BiText text={L('assistantDescription')} style={styles.headerSubtitle} />
+        <ScreenHeader title={staffAgent ? L('agTitle') : L('assistantTitle')} onBack={() => goBack(ROLE_HOME[role])}>
+          <BiText text={staffAgent ? L('agSubtitle') : L('assistantDescription')} style={styles.headerSubtitle} />
         </ScreenHeader>
       }
     >
@@ -297,8 +370,23 @@ export default function AssistantScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* Derived from t() at render so it follows the selected language. */}
-          <ChatBubble message={{ id: 'welcome', role: 'assistant', textKey: 'assistantWelcome' }} />
-          {messages.map((message) => <ChatBubble key={message.id} message={message} />)}
+          <ChatBubble message={{ id: 'welcome', role: 'assistant', textKey: welcomeKey }} {...bubbleProps} />
+          {useAgent && messages.length === 0 ? (
+            <View style={styles.suggestions}>
+              {SUGGESTIONS[role].map((key) => (
+                <Pressable
+                  key={key}
+                  accessibilityRole="button"
+                  disabled={sending}
+                  onPress={() => { void sendMessage(t(key)); }}
+                  style={[styles.suggestion, sending && styles.suggestionOff]}
+                >
+                  <AppText style={styles.suggestionText}>{t(key)}</AppText>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+          {messages.map((message) => <ChatBubble key={message.id} message={message} {...bubbleProps} />)}
           {sending && (
             <View style={styles.loadingRow}>
               <ActivityIndicator color={colors.brand} />
@@ -324,7 +412,7 @@ export default function AssistantScreen() {
           ) : null}
           <View style={styles.inputRow}>
             <View style={styles.inputFlex}>
-              <Field value={input} onChangeText={setInput} placeholder={t('messagePlaceholder')} />
+              <Field value={input} onChangeText={setInput} placeholder={t(staffAgent ? 'agPlaceholder' : 'messagePlaceholder')} />
             </View>
             {voice.supported && (
               <Pressable
@@ -342,20 +430,9 @@ export default function AssistantScreen() {
               </Pressable>
             )}
           </View>
-          {connected && (
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: consentGiven }}
-              onPress={() => setConsentGiven((current) => !current)}
-              style={styles.consentRow}
-            >
-              <View style={[styles.checkbox, consentGiven && styles.checkboxChecked]}>
-                {consentGiven ? <Ionicons name="checkmark" size={13} color={colors.surface} /> : null}
-              </View>
-              <AppText style={styles.consentText}>{t('aiConsent')}</AppText>
-            </Pressable>
-          )}
-          <ActionButton label={sending ? '…' : t('send')} onPress={sendMessage} disabled={sending || !input.trim() || !consentOk} />
+          {/* Patients are told where their message goes (no box to tick); staff use it for their own work tasks. */}
+          {connected && role === 'patient' ? <AppText style={styles.shareNote}>{t('aiShareNotice')}</AppText> : null}
+          <ActionButton label={sending ? '…' : t('send')} onPress={() => { void sendMessage(); }} disabled={sending || !input.trim()} />
         </View>
         </View>
         </View>
@@ -454,7 +531,13 @@ function SpeakButton({ text }: { text: string }) {
   );
 }
 
-function ChatBubble({ message }: { message: Message }) {
+function ChatBubble({ message, onSend, actionViews, onConfirm, onCancel }: {
+  message: Message;
+  onSend: (text: string) => void;
+  actionViews: Record<string, ActionView>;
+  onConfirm: (action: AgentAction) => void;
+  onCancel: (action: AgentAction) => void;
+}) {
   const { t } = useLanguage();
   const isAssistant = message.role === 'assistant';
   const text = message.textKey ? t(message.textKey) : message.text;
@@ -477,7 +560,7 @@ function ChatBubble({ message }: { message: Message }) {
         ) : null}
         {isEmergency ? (
           // Shown straight away on a red flag; the press dials with no confirmation step.
-          <ActionButton label={t('call999')} onPress={() => call999()} variant="danger" />
+          <ActionButton label={t('emergencyButton')} onPress={() => call999()} variant="danger" />
         ) : null}
         {specialty ? <AppText style={styles.specialty}>{t('specialistRecommendation')}: {specialty}</AppText> : null}
         {message.sources?.length ? (
@@ -490,6 +573,20 @@ function ChatBubble({ message }: { message: Message }) {
             ))}
           </View>
         ) : null}
+        {message.cards?.map((card, index) => <AgentCardView key={`card-${index}`} card={card} onSend={onSend} />)}
+        {message.actions?.map((action) => {
+          const view = actionViews[action.id] ?? { state: 'pending' as const };
+          return (
+            <ConfirmCard
+              key={action.id}
+              action={action}
+              state={view.state}
+              error={view.error}
+              onConfirm={() => onConfirm(action)}
+              onCancel={() => onCancel(action)}
+            />
+          );
+        })}
         {showBooking ? (
           <ActionButton
             label={message.specialtyKey ? t('bookSpecialist') : t('bookDoctor')}
@@ -566,8 +663,9 @@ const styles = StyleSheet.create({
   pulseDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
   speakButton: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingVertical: 2 },
   speakText: { color: colors.brand, fontSize: 12 },
-  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
-  checkboxChecked: { backgroundColor: colors.brand, borderColor: colors.brand },
-  consentText: { color: colors.muted, fontSize: 11, lineHeight: 16, flex: 1 },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  suggestion: { borderRadius: 20, borderWidth: 1, borderColor: colors.brand, backgroundColor: colors.mint, paddingVertical: 8, paddingHorizontal: 13 },
+  suggestionOff: { opacity: 0.5 },
+  suggestionText: { color: colors.brand, fontSize: 13 },
+  shareNote: { color: colors.muted, fontSize: 11, lineHeight: 16 },
 });

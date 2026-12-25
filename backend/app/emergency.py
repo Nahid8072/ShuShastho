@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
-from .accounts import optional_user
+from .accounts import current_user, optional_user
 from .db import get_db
 
 router = APIRouter(prefix="/v1/emergency", tags=["emergency"])
@@ -47,18 +47,40 @@ def post_alert(body: AlertIn, authorization: str | None = Header(default=None)):
     return create_alert(body, optional_user(authorization))
 
 
-@router.get("/alerts")
-def list_alerts():
+# Not the hospital admin: alerts go to the front desk (the admin sees emergency bed bookings and ambulance requests).
+ALERT_STAFF = ("receptionist", "superAdmin")
+
+
+def require_alert_staff(user: dict) -> dict:
+    """Alerts hold patients' names, phones and locations: the front desk and the super admin only."""
+    if user.get("role") not in ALERT_STAFF:
+        raise HTTPException(403, detail={"error": {"message": "Only the front desk can see alerts",
+                                                   "code": "forbidden"}})
+    return user
+
+
+def list_alert_docs() -> list[dict]:
     return [_out(d) for d in get_db().emergency_alerts.find().sort("createdAt", -1).limit(100)]
 
 
-@router.patch("/alerts/{alert_id}")
-def patch_alert(alert_id: str, body: AlertPatch):
+def set_alert_status(alert_id: str, status: str) -> dict:
     doc = get_db().emergency_alerts.find_one_and_update(
         {"_id": alert_id},
-        {"$set": {"status": body.status, "updatedAt": datetime.now(timezone.utc).isoformat()}},
+        {"$set": {"status": status, "updatedAt": datetime.now(timezone.utc).isoformat()}},
         return_document=True,
     )
     if doc is None:
-        raise HTTPException(404, detail={"error": {"message": "Alert not found"}})
+        raise HTTPException(404, detail={"error": {"message": "Alert not found", "code": "not_found"}})
     return _out(doc)
+
+
+@router.get("/alerts")
+def list_alerts(authorization: str | None = Header(default=None)):
+    require_alert_staff(current_user(authorization))
+    return list_alert_docs()
+
+
+@router.patch("/alerts/{alert_id}")
+def patch_alert(alert_id: str, body: AlertPatch, authorization: str | None = Header(default=None)):
+    require_alert_staff(current_user(authorization))
+    return set_alert_status(alert_id, body.status)

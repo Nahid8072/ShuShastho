@@ -31,6 +31,7 @@ def _rehearsal(client):
         "appointmentId": r.json()["appointmentId"], "medicineIds": ["paracetamol"], "diagnosis": "Viral fever"}).json()
     client.post("/v1/pharmacy-orders", headers=rahim, json={"prescriptionId": rx["id"], "pharmacyId": "rahman"})
     client.post("/v1/emergency/alerts", headers=rahim, json={"message": "chest pain", "source": "sos"})
+    client.post(f"/v1/consultations/{rx['appointmentId']}/messages", headers=rahim, json={"id": "rehearsal-1", "text": "hi"})
     database = db.get_db()
     database.conversations.insert_one({"_id": "c-rahim", "userId": "01711000001", "messages": [{"role": "user", "text": "hi"}]})
     database.conversations.insert_one({"_id": "c-new", "userId": "01999000300", "messages": [{"role": "user", "text": "hi"}]})
@@ -45,6 +46,10 @@ def test_reset_gives_the_starting_state(client):
 
     reset_demo.reset(database)
 
+    # No leftover records, orders, alerts or notices.
+    for name in ("pharmacy_orders", "checkins", "care_chats", "emergency_alerts", "notifications", "bed_requests"):
+        assert database[name].count_documents({}) == 0, name
+
     # Queue back to the start: now serving #12, next booking #17.
     desk = _login(client, "01711000003")
     queue = client.get(f"/v1/queue/{FARHANA}", headers=desk).json()
@@ -52,9 +57,6 @@ def test_reset_gives_the_starting_state(client):
     r, _ = _book(client, rahim, FARHANA)
     assert r.json()["appointment"]["serial"] == 17
 
-    # No leftover records, orders, alerts or notices.
-    for name in ("pharmacy_orders", "checkins", "emergency_alerts", "notifications", "bed_requests"):
-        assert database[name].count_documents({}) == 0, name
     # Only the demo patient's seeded prescription and lab reports are back; the catalog is back.
     assert [d["_id"] for d in database.prescriptions.find()] == ["rx-demo-1"]
     assert client.get("/v1/records/mine", headers=rahim).json()["reports"] != []

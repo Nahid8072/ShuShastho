@@ -79,7 +79,6 @@ export function ProfileView({ children }: { children?: React.ReactNode }) {
       ];
       break;
     case 'receptionist':
-    case 'pharmacist':
       roleRows = [
         { label: t('suOrganization'), value: profile.organization },
         { label: t('suStaffId'), value: profile.staffId },
