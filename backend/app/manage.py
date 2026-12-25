@@ -20,12 +20,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header
 from pydantic import BaseModel, ConfigDict, Field
-from pymongo import ReturnDocument
 
 from . import audit, beds
 from .accounts import (ProfileIn, RegisterIn, _create_account, _err, _valid_email, current_user, hash_password,
                        normalize_phone, temporary_password)
-from .ambulances import ACTIVE, AmbulanceType, VehicleStatus, _release_finished, _request_out, give_back, sync_fleet
+from .ambulances import (AmbulanceType, VehicleStatus, _release_finished, _request_out, assign_vehicle, close_request,
+                         own_vehicle, sync_fleet)
 from .care import _days_label
 from .catalog import SPECIALTY, _initials, ensure_doctor_for_user
 from .clinic import _hospital_for
@@ -434,7 +434,7 @@ def bed_overview(authorization: str | None = Header(default=None)):
 @router.post("/beds/holds/{hold_id}/release")
 def release_bed_hold(hold_id: str, authorization: str | None = Header(default=None)):
     user, hospital_id = _admin(authorization)
-    hold = beds.release_hold(hospital_id, hold_id)
+    hold = beds.release_hold(user, hospital_id, hold_id)
     audit.change(user, "release_bed_hold", hospital_id, hold_id,
                  {"reference": hold["reference"], "bedType": hold["bedType"]})
     return {"hold": hold, **bed_overview(authorization)}
@@ -487,20 +487,6 @@ def vehicle_out(doc: dict) -> dict:
     return {"id": doc["_id"], **{k: doc.get(k) for k in keys}}
 
 
-def _own_vehicle(db, hospital_id: str, vehicle_id: str) -> dict:
-    doc = db.ambulance_vehicles.find_one({"_id": vehicle_id, "hospitalId": hospital_id})
-    if doc is None:
-        raise _err(404, "Vehicle not found at your hospital.", "vehicle_not_found")
-    return doc
-
-
-def _own_request(db, hospital_id: str, request_id: str) -> dict:
-    doc = db.ambulance_requests.find_one({"_id": request_id, "hospitalId": hospital_id})
-    if doc is None:
-        raise _err(404, "Ambulance request not found at your hospital.", "request_not_found")
-    return doc
-
-
 def fleet(hospital_id: str) -> dict:
     """Vehicles (by type, then plate) and the latest 50 requests (newest first) of one hospital."""
     db = get_db()
@@ -537,7 +523,7 @@ def edit_vehicle(vehicle_id: str, body: VehiclePatch, authorization: str | None 
     until that request is done or cancelled."""
     user, hospital_id = _admin(authorization)
     db = get_db()
-    doc = _own_vehicle(db, hospital_id, vehicle_id)
+    doc = own_vehicle(db, hospital_id, vehicle_id)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
     if not changes:
         raise _err(400, "Nothing to change.", "nothing_to_change")
@@ -563,61 +549,18 @@ def edit_vehicle(vehicle_id: str, body: VehiclePatch, authorization: str | None 
 def accept_request(request_id: str, body: AssignIn, authorization: str | None = Header(default=None)):
     """Accept a waiting request by assigning a free vehicle of the requested type."""
     user, hospital_id = _admin(authorization)
-    db = get_db()
-    req = _own_request(db, hospital_id, request_id)
-    if req.get("status") != "booked":
-        raise _err(409, "This request is not waiting for a vehicle.", "request_not_waiting")
-    vehicle = _own_vehicle(db, hospital_id, body.vehicleId)
-    if vehicle["type"] != req.get("type"):
-        raise _err(409, "Assign a vehicle of the requested type.", "vehicle_type_mismatch")
-    claimed = db.ambulance_vehicles.find_one_and_update(
-        {"_id": vehicle["_id"], "status": "available", "currentRequestId": None},
-        {"$set": {"status": "busy", "currentRequestId": request_id}})
-    if claimed is None:
-        raise _err(409, "This vehicle is not free right now.", "vehicle_not_available")
-    updated = db.ambulance_requests.find_one_and_update(
-        {"_id": request_id, "status": "booked"},
-        {"$set": {"status": "assigned", "vehicleId": vehicle["_id"], "plate": vehicle["plate"],
-                  "driverName": vehicle["driverName"], "driverPhone": vehicle["driverPhone"],
-                  "assignedAt": _now(), "assignedBy": user["_id"]}}, return_document=ReturnDocument.AFTER)
-    if updated is None:  # the patient cancelled at the same moment: give the vehicle back
-        db.ambulance_vehicles.update_one({"_id": vehicle["_id"], "currentRequestId": request_id},
-                                         {"$set": {"status": "available", "currentRequestId": None}})
-        raise _err(409, "This request is not waiting for a vehicle.", "request_not_waiting")
-    sync_fleet(db, hospital_id)
-    audit.change(user, "assign_ambulance", hospital_id, request_id,
-                 {"reference": req.get("reference"), "vehicleId": vehicle["_id"], "plate": vehicle["plate"]})
-    return _request_out(updated)
-
-
-def _close(request_id: str, authorization: str | None, outcome: Literal["completed", "cancelled"]) -> dict:
-    user, hospital_id = _admin(authorization)
-    db = get_db()
-    req = _own_request(db, hospital_id, request_id)
-    allowed = ("assigned",) if outcome == "completed" else ACTIVE
-    if req.get("status") not in allowed:
-        code = "request_not_assigned" if outcome == "completed" else "request_not_active"
-        raise _err(409, "This request cannot be changed any more." if outcome == "cancelled"
-                   else "Only a request with a vehicle assigned can be marked done.", code)
-    stamp = "completedAt" if outcome == "completed" else "cancelledAt"
-    closed = db.ambulance_requests.find_one_and_update(
-        {"_id": request_id, "status": {"$in": list(allowed)}},
-        {"$set": {"status": outcome, stamp: _now(), "closedBy": user["_id"]}})
-    if closed is None:
-        raise _err(409, "This request cannot be changed any more.", "request_not_active")
-    give_back(db, closed)
-    audit.change(user, "finish_ambulance" if outcome == "completed" else "cancel_ambulance_request", hospital_id,
-                 request_id, {"reference": req.get("reference"), "vehicleId": req.get("vehicleId")})
-    return _request_out(db.ambulance_requests.find_one({"_id": request_id}))
+    return assign_vehicle(user, hospital_id, request_id, body.vehicleId)
 
 
 @router.post("/ambulances/requests/{request_id}/done")
 def finish_request(request_id: str, authorization: str | None = Header(default=None)):
     """The trip is over: the request is completed and the vehicle is free again."""
-    return _close(request_id, authorization, "completed")
+    user, hospital_id = _admin(authorization)
+    return close_request(user, hospital_id, request_id, "completed")
 
 
 @router.post("/ambulances/requests/{request_id}/cancel")
 def cancel_request(request_id: str, authorization: str | None = Header(default=None)):
     """Cancel a waiting or assigned request (e.g. the patient no longer needs it); any vehicle is freed."""
-    return _close(request_id, authorization, "cancelled")
+    user, hospital_id = _admin(authorization)
+    return close_request(user, hospital_id, request_id, "cancelled")

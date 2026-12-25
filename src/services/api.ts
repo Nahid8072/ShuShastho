@@ -176,6 +176,8 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
 type RequestOptions = {
   /** `auth: false` for log in / sign up / forgot password / health, which have no token yet. */
   auth?: boolean;
+  /** With `auth: false`: still send the user's token when signed in, so the booking belongs to their account. */
+  sendToken?: boolean;
   timeoutMs?: number;
 };
 
@@ -221,7 +223,7 @@ async function request<T>(
 
   const url = `${API_BASE_URL}${path}`;
   const attempt = async () => {
-    let accessToken: string | null | undefined;
+    let accessToken: string | null | undefined = options.sendToken ? authToken : undefined;
     if (auth) {
       try {
         accessToken = await accessTokenProvider?.();
@@ -510,13 +512,13 @@ export function postBedRequest(body: { hospitalId: string; bedType: ApiBedType; 
   return request('/v1/beds/requests', { method: 'POST', body: JSON.stringify(body) },
     (v): v is { request: ApiBedRequest; hospital: ApiBedHospital } =>
       isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isBedHospital(v.hospital),
-    { auth: false });
+    { auth: false, sendToken: true });
 }
 
 /** POST /v1/beds/requests/{id}/cancel: gives the held bed back. */
 export function cancelBedRequest(id: string) {
   return request(`/v1/beds/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
-    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
+    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false, sendToken: true });
 }
 /* ------------------------------ Ambulances ------------------------------ */
 export type ApiAmbulanceType = 'basic' | 'ac' | 'icu';
@@ -534,6 +536,10 @@ export type ApiAmbulanceRequest = {
    *  sent a vehicle (plate and driver below). */
   status: 'booked' | 'assigned' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
   vehicleId?: string | null; plate?: string; driverName?: string;
+  /** Set when the hospital (not the patient) cancelled it. */
+  cancelledBy?: 'hospital';
+  /** Demo mode only: the account on this device that booked it. */
+  bookedBy?: string;
   /** Where to send the vehicle: a map point when known (home pin or the phone's location), else text only. */
   pickupLat?: number | null; pickupLng?: number | null;
   /** home = the patient's saved home address, current = the phone's location, area = typed / picked by hand. */
@@ -558,7 +564,7 @@ export function postAmbulanceRequest(body: {
   return request('/v1/ambulances/requests', { method: 'POST', body: JSON.stringify(body) },
     (v): v is { request: ApiAmbulanceRequest; ambulance: ApiAmbulance } =>
       isRecord(v) && isRecord(v.request) && typeof v.request.reference === 'string' && isAmbulance(v.ambulance),
-    { auth: false });
+    { auth: false, sendToken: true });
 }
 
 /** GET /v1/ambulances/requests: hospital staff's dispatch list (their fleet's bookings with pickup location). */
@@ -567,16 +573,16 @@ export function fetchAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
     isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
 }
 
-/** GET /v1/ambulances/requests/mine: the signed-in user's open bookings (to see the vehicle the hospital sent). */
-export function fetchMyAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
-  return request('/v1/ambulances/requests/mine', { method: 'GET' },
-    isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
+/** GET /v1/ambulances/requests/{id}/status: the patient's own booking, also after it ended (vehicle sent, cancelled). */
+export function fetchAmbulanceBooking(id: string): Promise<ApiAmbulanceRequest> {
+  return request(`/v1/ambulances/requests/${encodeURIComponent(id)}/status`, { method: 'GET' },
+    (v): v is ApiAmbulanceRequest => isRecord(v) && typeof v.id === 'string' && typeof v.status === 'string', { auth: false, sendToken: true });
 }
 
 /** POST /v1/ambulances/requests/{id}/cancel: gives the vehicle back. */
 export function cancelAmbulanceRequest(id: string) {
   return request(`/v1/ambulances/requests/${encodeURIComponent(id)}/cancel`, { method: 'POST' },
-    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false });
+    (v): v is { ok: boolean } => isRecord(v) && v.ok === true, { auth: false, sendToken: true });
 }
 export type ApiSlot = { time: string; available: boolean };
 
@@ -660,6 +666,12 @@ const enc = encodeURIComponent;
 export function fetchQueue(doctorId: string, date?: string): Promise<QueueResponse> {
   const query = date ? `?date=${enc(date)}` : '';
   return request(`/v1/queue/${enc(doctorId)}${query}`, { method: 'GET' }, isQueueResponse);
+}
+
+/** GET /v1/queue/{doctorId}/upcoming: staff only, the doctor's bookings after today, soonest first. */
+export function fetchUpcomingQueue(doctorId: string): Promise<(QueueItem & { date: string })[]> {
+  return request(`/v1/queue/${enc(doctorId)}/upcoming`, { method: 'GET' },
+    isArrayOf<QueueItem & { date: string }>((v) => isRecord(v) && typeof v.appointmentId === 'string' && typeof v.date === 'string'));
 }
 
 export function checkInAppointment(appointmentId: string): Promise<QueueResponse> {

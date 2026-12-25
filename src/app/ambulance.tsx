@@ -2,6 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AmbulanceCancelledNotice } from '../components/AmbulanceCancelledNotice';
 import { AppScreen, AppText, BiText, Card, Field, KanthaCard, ScreenHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -160,6 +161,8 @@ export default function AmbulanceScreen() {
         <Ionicons name="call" size={20} color={colors.surface} />
         <AppText style={styles.call999Text}>{t('emergencyButton')}</AppText>
       </Pressable>
+
+      <AmbulanceCancelledNotice onAmbulanceScreen />
 
       {booking && arrival ? (
         <KanthaCard style={styles.bookedCard}>

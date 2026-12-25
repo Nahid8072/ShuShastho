@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
+import { usePoll } from '../hooks/usePolling';
 import {
   ApiError,
   cancelAmbulanceRequest,
+  fetchAmbulanceBooking,
   fetchAmbulances,
-  fetchMyAmbulanceRequests,
-  hasAuthToken,
   isBackendConfigured,
   isDemoMode,
   postAmbulanceRequest,
@@ -15,6 +15,8 @@ import {
   type ApiPickupSource,
 } from './api';
 import { subscribeRetry } from './connection';
+import { demoProfiles } from './data';
+import { localUser, tellDemo, type DemoUpdate } from './notifications';
 
 /**
  * Ambulance booking data: AC, non-AC and ICU ambulances around Dhaka.
@@ -77,6 +79,16 @@ export function estimateFare(ambulance: Ambulance, km: number | null): number {
   return Math.ceil((ambulance.baseFare + extra) / 50) * 50;
 }
 
+/** Demo mode: the bell of the patient who booked and of the hospital's staff (the server does this otherwise). */
+function tellBooking(booking: AmbulanceBooking, patient: DemoUpdate['patient'], staff: DemoUpdate['staff'], by?: 'patient' | 'hospital') {
+  const name = booking.patientName ?? '';
+  demoProfiles().then((profiles) => tellDemo(profiles, {
+    patient, staff, patientPhone: booking.bookedBy, hospitalId: booking.hospitalId ?? undefined,
+    patientName: name ? { en: name, bn: name } : undefined,
+    note: { by, reference: booking.reference, ambulanceType: booking.type, placeName: booking.ambulanceName, plate: booking.plate ?? undefined },
+  })).catch(() => undefined);
+}
+
 let state: AmbulanceState = {
   status: isDemoMode() ? 'ready' : 'idle',
   ambulances: isDemoMode() ? MOCK_AMBULANCES.map((x) => ({ ...x })) : [],
@@ -105,22 +117,43 @@ function saveBooking(booking: AmbulanceBooking | null) {
 const isActive = (b: AmbulanceBooking | null) =>
   !!b && (b.status === 'booked' || b.status === 'assigned') && new Date(b.endsAt).getTime() > Date.now();
 
+/** The hospital cancelled it and the patient has not closed the notice yet. */
+const isHospitalCancelled = (b: AmbulanceBooking | null) =>
+  b?.status === 'cancelled' && b.cancelledBy === 'hospital' && new Date(b.endsAt).getTime() > Date.now();
+
 /**
- * Signed in: re-read the booking from the server, so the patient sees the vehicle the hospital assigned (plate and
- * driver), or that the hospital finished / cancelled it. Signed-out bookings cannot be looked up and stay as they are.
+ * Re-read the booking from the server, so the patient sees the vehicle the hospital assigned (plate and driver).
+ * Cancelled by the hospital: it is kept, for the notice, until the patient closes it. Ended otherwise: dropped.
  */
 export function refreshBooking(): void {
+  restoreBooking();
   const booking = state.booking;
-  if (!booking || booking.id.startsWith('local-') || !isBackendConfigured() || !hasAuthToken()) return;
-  fetchMyAmbulanceRequests()
-    .then((mine) => {
-      if (state.booking?.id !== booking.id) return;
-      const fresh = mine.find((x) => x.id === booking.id) ?? null;
-      set({ booking: fresh });
-      saveBooking(fresh);
-      if (!fresh) loadAmbulances();
-    })
-    .catch(() => undefined);
+  if (!booking || !isActive(booking) || booking.id.startsWith('local-') || !isBackendConfigured()) return;
+  const update = (fresh: AmbulanceBooking | null) => {
+    if (state.booking?.id !== booking.id) return;
+    const next = isActive(fresh) || isHospitalCancelled(fresh) ? fresh : null;
+    set({ booking: next });
+    saveBooking(next);
+    if (!isActive(next)) loadAmbulances();
+  };
+  fetchAmbulanceBooking(booking.id).then(update).catch((error) => {
+    // The server does not know this booking (any more); every other failure keeps it.
+    if (error instanceof ApiError && error.code === 'booking_not_found') update(null);
+  });
+}
+
+/** The patient closed the "cancelled by the hospital" notice. */
+export function dismissCancelledBooking(): void {
+  if (state.booking?.status !== 'cancelled') return;
+  set({ booking: null });
+  saveBooking(null);
+}
+
+/** The booking the hospital cancelled, for the patient's notice; checked every 15 s while the screen is focused. */
+export function useCancelledBooking(): AmbulanceBooking | null {
+  usePoll(refreshBooking, 15_000);
+  const booking = useSyncExternalStore(subscribe, () => state.booking, () => state.booking);
+  return booking?.cancelledBy === 'hospital' ? booking : null;
 }
 
 let restored = false;
@@ -133,7 +166,8 @@ function restoreBooking() {
       if (isActive(booking)) {
         set({ booking });
         refreshBooking(); // the server may already know more (the hospital sent a vehicle, or the trip ended)
-      } else if (raw) saveBooking(null);
+      } else if (isHospitalCancelled(booking)) set({ booking });
+      else if (raw) saveBooking(null);
     })
     .catch(() => undefined);
 }
@@ -179,12 +213,13 @@ export async function bookAmbulance(
       ambulanceId: ambulance.id, ambulanceName: ambulance.name, type: ambulance.type, driverPhone: ambulance.phone,
       pickup: details.pickup.trim(), etaMinutes: etaMinutes(details.distanceKm), status: 'booked',
       pickupLat: details.point?.lat ?? null, pickupLng: details.point?.lng ?? null, pickupSource: details.source,
-      hospitalId: ambulance.hospitalId, patientName: details.name ?? '', phone: details.phone ?? null,
+      hospitalId: ambulance.hospitalId, patientName: details.name ?? '', phone: details.phone ?? null, bookedBy: localUser(),
       createdAt: now.toISOString(), endsAt: new Date(now.getTime() + TRIP_MINUTES * 60_000).toISOString(),
     };
     changeFree(ambulance.id, -1);
     set({ booking });
     saveBooking(booking);
+    tellBooking(booking, 'ambulance_booked', 'staff_ambulance_new');
     return { ok: true, booking };
   }
   try {
@@ -223,10 +258,37 @@ export async function cancelAmbulance(): Promise<boolean> {
     loadAmbulances();
     return true;
   }
-  if (isActive(booking)) changeFree(booking.ambulanceId, 1);
+  if (isActive(booking)) {
+    changeFree(booking.ambulanceId, 1);
+    if (!isBackendConfigured()) tellBooking(booking, 'ambulance_cancelled', 'staff_ambulance_cancelled', 'patient');
+  }
   set({ booking: null });
   saveBooking(null);
   return true;
+}
+
+/** Demo mode: the fictional vehicle the front desk sends. */
+export const DEMO_VEHICLE = { id: 'demo-vehicle', plate: 'Dhaka Metro-Chha 71-0001', driverName: 'Rafiq Mia' };
+
+/** Demo mode (no backend): the front desk sends the vehicle, so the patient's screen shows its plate and driver. */
+export function dispatchLocalBooking(): void {
+  if (state.booking?.status !== 'booked') return;
+  const booking: AmbulanceBooking = {
+    ...state.booking, status: 'assigned', vehicleId: DEMO_VEHICLE.id, plate: DEMO_VEHICLE.plate, driverName: DEMO_VEHICLE.driverName,
+  };
+  set({ booking });
+  saveBooking(booking);
+  tellBooking(booking, 'ambulance_sent', undefined);
+}
+
+/** Demo mode (no backend): the front desk cancels, so the patient's screen shows the notice. */
+export function cancelLocalBookingByHospital(): void {
+  if (!state.booking || !isActive(state.booking)) return;
+  const booking: AmbulanceBooking = { ...state.booking, status: 'cancelled', cancelledBy: 'hospital' };
+  changeFree(booking.ambulanceId, 1);
+  set({ booking });
+  saveBooking(booking);
+  tellBooking(booking, 'ambulance_cancelled', 'staff_ambulance_cancelled', 'hospital');
 }
 
 function subscribe(listener: () => void) {
@@ -242,18 +304,16 @@ export function useAmbulances(): AmbulanceState & { activeBooking: AmbulanceBook
   useEffect(() => {
     loadAmbulances();
     refreshBooking();
-    const fast = setInterval(refreshBooking, 15_000);
     const timer = setInterval(() => {
       loadAmbulances();
-      if (state.booking && !isActive(state.booking)) {
-        if (!isBackendConfigured()) changeFree(state.booking.ambulanceId, 1);
+      if (state.booking && !isActive(state.booking) && !isHospitalCancelled(state.booking)) {
+        if (!isBackendConfigured() && state.booking.status !== 'cancelled') changeFree(state.booking.ambulanceId, 1);
         set({ booking: null });
         saveBooking(null);
       }
     }, 60_000);
     return () => {
       clearInterval(timer);
-      clearInterval(fast);
     };
   }, []);
   return { ...value, activeBooking: isActive(value.booking) ? value.booking : null };

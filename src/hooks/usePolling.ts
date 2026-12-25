@@ -32,8 +32,12 @@ export function usePoll(task: () => void, ms: number = POLL_MS) {
  * patient's live queue, every STAFF_QUEUE_POLL_MS (15 s) on the staff screens. Retry in the banner reloads too.
  */
 export function useQueuePoll(ms: number = POLL_MS) {
-  const { refresh } = useQueue();
+  const { refresh, doctorId } = useQueue();
   usePoll(refresh, ms);
+  // Another doctor picked (or the staff member's doctor just became known): load that queue now, not at the next poll.
+  useEffect(() => {
+    if (doctorId) refresh();
+  }, [doctorId, refresh]);
 }
 
 /**

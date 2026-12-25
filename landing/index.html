@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>সুস্বাস্থ্য · ShuShastho</title>
+<meta name="description" content="ঘরে বসে ডাক্তারের সিরিয়াল নিন, কত নম্বর চলছে দেখুন। Book a doctor’s serial and follow the queue from home.">
+<meta property="og:title" content="সুস্বাস্থ্য · ShuShastho">
+<meta property="og:description" content="ঘরে বসে ডাক্তারের সিরিয়াল নিন, কত নম্বর চলছে দেখুন।">
+<meta property="og:image" content="https://shushastho-landing.vercel.app/img/og.jpg">
+<meta property="og:url" content="https://shushastho-landing.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#006A4E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='13' fill='%23006A4E'/%3E%3Ccircle cx='21' cy='21' r='13' fill='%23E63946'/%3E%3Cpath d='M21 14.5v13M14.5 21h13' stroke='%23fff' stroke-width='3.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/anek-bangla-bengali-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hind-siliguri-bengali-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anek;src:url(fonts/anek-bangla-bengali-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Anek;src:url(fonts/anek-bangla-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Hind;src:url(fonts/hind-siliguri-bengali-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Hind;src:url(fonts/hind-siliguri-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Hind;src:url(fonts/hind-siliguri-bengali-600-normal.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Hind;src:url(fonts/hind-siliguri-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{color-scheme:light;--green:#006A4E;--deep:#005640;--mint:#DDF1E7;--red:#D22C3A;--ink:#1E2B27;--muted:#4C5B56;--line:#C9D8D1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.65 Hind,'Noto Sans Bengali',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,figure,dl,dd{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{font-family:Anek,Hind,'Noto Sans Bengali',system-ui,sans-serif;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(29px,3.4vw,44px);line-height:1.2}
+h3{font-size:21px;line-height:1.35}
+p{text-wrap:pretty;max-width:36em}img{display:block;max-width:100%;height:auto}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.on-dark :focus-visible{outline-color:#fff}
+.band{padding:clamp(60px,7vw,104px) max(20px,calc((100vw - 1200px)/2))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 24px;border-radius:10px;border:0;font-weight:600;text-decoration:none;background:var(--green);color:#fff}
+.btn:hover{background:var(--deep)}
+.btn.white{background:#fff;color:var(--green)}.btn.white:hover{background:var(--mint)}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
+.nav>div{display:flex;align-items:center;gap:26px;height:72px;padding-inline:max(20px,calc((100vw - 1200px)/2))}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font:700 24px/1 Anek,Hind,sans-serif;margin-right:auto}
+.brand svg{width:38px;height:38px}
+.nav nav{display:flex;gap:26px}.nav nav a{text-decoration:none;font-size:17px;padding-block:10px}.nav nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.lang{display:flex;flex:none;background:var(--deep);border:0;border-radius:10px;padding:4px;min-height:44px;color:#fff}
+.lang span{display:grid;place-items:center;padding:0 12px;border-radius:7px;font-size:15px;font-weight:600}
+html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{background:#fff;color:var(--green)}
+.nav .btn{min-height:44px;padding:6px 18px;white-space:nowrap;flex:none}
+
+/* Hero: flag green, red sun, rice-paste alpana */
+.hero{background:var(--green);color:#fff;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:0;min-height:min(740px,calc(100svh - 72px))}
+.hero h2{font-size:clamp(36px,4.5vw,60px);line-height:1.18}
+.hero p{font-size:clamp(18px,1.5vw,20px);max-width:27em;margin-top:22px}
+.copy{padding-block:56px;position:relative;z-index:2}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px}
+.hero .note{font-size:17px;margin-top:26px}.note a{font-weight:600}
+.stage{position:relative;align-self:stretch;min-height:640px;display:grid;place-items:center}
+.stage canvas,.stage .flat{position:absolute;left:50%;top:50%;width:min(840px,66vw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.stage canvas{opacity:0;transition:opacity .8s}.live canvas{opacity:1}.stage .flat{transition:opacity .8s}.live .flat{opacity:0}
+.sun{position:relative;text-align:center;font-size:21px!important;margin:0!important;line-height:1.3}
+.sun b{display:block;font:800 clamp(88px,9.5vw,132px)/1 Anek,Hind,sans-serif}
+
+/* Live queue */
+.queue{background:var(--mint)}
+.queue h2{font-variant-numeric:tabular-nums}
+.queue h2+p{margin-top:14px}
+.row{display:flex;gap:10px;margin-top:44px}
+.slip{flex:1;background:#fff;border-radius:8px;padding:18px 6px 14px;text-align:center}
+.slip b{display:block;font:700 clamp(26px,3.6vw,46px)/1.1 Anek,Hind,sans-serif}
+.slip small{display:block;font-size:15px;line-height:1.4;min-height:1.4em}
+.slip.done{background:none;color:var(--muted)}
+.slip.now{background:var(--green);color:#fff}
+.slip.me{box-shadow:inset 0 0 0 2.5px var(--red)}
+.slip.me.now{background:var(--red)}
+.turn{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:26px}
+.turn .btn{min-width:210px}
+
+/* Icons, and the round stops used in the diagrams */
+.i{width:26px;height:26px;fill:currentColor;display:block;flex:none}
+.n{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--green);color:var(--green);background:#fff;flex:none}
+
+/* Motive */
+.motive{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:40px}
+.motive h1{font-size:clamp(35px,4.4vw,58px);line-height:1.2}
+.motive p{margin-top:22px;font-size:clamp(18px,1.5vw,20px)}
+.motive .app{width:min(300px,100%);aspect-ratio:1;justify-self:center}
+
+/* Why us: the app in the middle, what it solves floating around it */
+.why{background:#F0F9F4}
+.hub{position:relative;height:640px;margin-top:20px}
+.hub .app{position:absolute;left:50%;top:50%;width:150px;height:150px;translate:-50% -50%}
+.spokes{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--green);stroke-width:2;stroke-dasharray:2 9;stroke-linecap:round}
+.spokes path{vector-effect:non-scaling-stroke}.spokes.m{display:none}
+.hub li{position:absolute;left:var(--x);top:var(--y);width:max-content;max-width:230px;padding:4px;translate:-50% -50%;display:grid;justify-items:center;gap:10px;text-align:center;font-weight:600;line-height:1.4;animation:float 6s ease-in-out var(--d) infinite alternate}
+.hub li span{text-wrap:balance}
+@keyframes float{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:32px}
+.features div{border-top:1px solid var(--line);padding:22px 0 26px;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px}
+.features .i{width:30px;height:30px;color:var(--green);grid-row:span 2}
+.features dt{font:700 21px/1.35 Anek,Hind,sans-serif}.features dd{margin-top:4px}
+
+/* Emergency */
+.sos{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
+.sos .btn{margin-top:26px;color:var(--red)}.sos .btn:hover{background:#FDE7EA}
+
+.sos h3{margin-top:30px;display:flex;align-items:center;gap:12px}.sos h3:first-child{margin-top:4px}.sos .demo{margin-top:30px;font-weight:600}
+
+/* What the AI does */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:44px -14px 0}
+.steps li{position:relative;padding-inline:14px;text-align:center;line-height:1.45;font-weight:600}
+.steps .n{margin:0 auto 14px}
+.steps li span{display:block;text-wrap:balance}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:calc(50% + 30px);right:calc(-50% + 30px);top:29px;height:2px;background:var(--green)}
+.steps li:not(:last-child)::after{content:"";position:absolute;right:calc(-50% + 34px);top:25px;width:10px;height:10px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#ai h3{margin-top:60px}
+.more{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:14px}
+.more li{display:flex;align-items:center;gap:10px}.more .i{color:var(--green)}
+#ai>p{margin-top:36px;max-width:46em}
+
+/* Stakeholders and partner */
+.stake{background:var(--mint)}
+.stake ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:40px}
+.stake .i{width:44px;height:44px;color:var(--green);margin-bottom:14px}
+.stake h3{font-size:24px}.stake p{margin-top:4px}
+/* The partner's own orange, used in this section only */
+.partner{background:#DE6F18;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:32px 48px}
+.partner p{margin-top:10px;font-size:24px;font-weight:600;line-height:1.4}
+.partner a{justify-self:end;width:min(480px,100%);background:#fff;color:#8F400A;border-radius:14px;padding:34px 36px 24px;text-decoration:none;font-weight:600}
+.partner img{width:100%}.partner span{display:block;margin-top:18px;text-decoration:underline;text-underline-offset:5px}
+.partner a:hover span{text-decoration-thickness:2px}
+
+footer{background:var(--green);color:#fff;font-size:17px}
+footer.band{padding-bottom:36px}
+.foot{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr)) minmax(0,1.1fr);gap:40px 48px}
+.fine p{max-width:none}
+footer .brand{font-size:30px;margin:0;width:max-content}footer .brand svg{width:46px;height:46px}
+.foot p{margin-top:18px;max-width:21em}
+.foot h3{font-size:19px;margin-bottom:8px}
+.foot li a{display:inline-block;padding-block:7px;text-decoration:none}.foot li a:hover{text-decoration:underline;text-underline-offset:5px}
+.foot .call{display:inline-flex;align-items:center;gap:12px;font:800 58px/1 Anek,Hind,sans-serif;text-decoration:none}.foot .call .i{width:34px;height:34px}
+.foot .call+p{margin-top:10px}
+.fine{border-top:1px solid #4F9A84;margin-top:48px;padding-top:22px;font-size:16px}
+
+@media(min-width:700px) and (max-width:1290px){.band,.nav>div{padding-inline:44px}}
+@media(max-width:1060px){.nav nav{display:none}}
+@media(max-width:860px){
+ .hero{grid-template-columns:minmax(0,1fr);gap:0}.copy{padding-block:44px 8px}
+ .stage{min-height:0;height:min(440px,104vw)}
+ .stage canvas,.stage .flat{width:min(430px,100vw)}
+ .sos,.motive,.partner,.stake ul{grid-template-columns:minmax(0,1fr)}
+ .partner a{justify-self:start;padding:26px 24px 18px}.partner p{font-size:21px}
+ .motive .app{width:170px;justify-self:start}
+ .steps{grid-template-columns:minmax(0,1fr);margin-inline:0}
+ .steps li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:0 0 30px}.steps li:last-child{padding:0}
+ .steps .n{margin:0}
+ .steps li:not(:last-child)::before{left:29px;right:auto;top:60px;bottom:0;width:2px;height:auto}
+ .steps li:not(:last-child)::after{left:25px;right:auto;top:auto;bottom:3px;transform:rotate(45deg)}
+}
+@media(max-width:1040px){
+ .features{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .hub{height:600px;margin-inline:-8px}.hub .app{width:104px;height:104px}
+ .hub li{left:var(--mx);top:var(--my);max-width:128px;font-size:16px;line-height:1.35;gap:6px}
+ .hub .n{width:54px;height:54px}.spokes.w{display:none}.spokes.m{display:block}
+}
+@media(max-width:1000px){.foot{grid-template-columns:repeat(3,minmax(0,1fr))}.foot>:first-child{grid-column:1/-1}.foot p{max-width:none}}
+@media(max-width:700px){.foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.foot>:last-child{grid-column:1/-1}}
+@media(max-width:560px){.features{grid-template-columns:minmax(0,1fr)}.features div{padding:16px 0 18px}}
+@media(max-width:560px){
+ .nav>div{gap:10px;height:64px}.brand{font-size:20px;gap:8px}.brand svg{width:32px;height:32px}.nav .btn{padding-inline:13px;font-size:16px}.lang span{padding-inline:9px;font-size:14px}
+ .row{gap:5px}.slip{padding-inline:2px}.slip small{font-size:14px}.turn .btn{width:100%}
+}
+@media(max-width:380px){.brand{font-size:18px}.nav>div{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#fff"/><circle cx="21" cy="21" r="13" fill="#E63946"/><path d="M21 14.5v13M14.5 21h13" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/></symbol>
+<symbol id="applogo" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#006A4E"/><circle cx="21" cy="21" r="13" fill="#E63946"/><path d="M21 14.5v13M14.5 21h13" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/></symbol>
+<symbol id="alpana" viewBox="-5 -5 10 10"></symbol>
+<!-- Icons: Ionicons (MIT licence, (c) Ionic), the same set the app uses -->
+<symbol id="i-medkit-outline" viewBox="0 0 512 512"><rect x="32" y="112" width="448" height="352" rx="48" ry="48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/><path d="M144 112V80a32 32 0 0132-32h160a32 32 0 0132 32v32M256 208v160M336 288H176" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-ticket-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-width="32" d="M366.05 146a46.7 46.7 0 01-2.42-63.42 3.87 3.87 0 00-.22-5.26l-44.13-44.18a3.89 3.89 0 00-5.5 0l-70.34 70.34a23.62 23.62 0 00-5.71 9.24h0a23.66 23.66 0 01-14.95 15h0a23.7 23.7 0 00-9.25 5.71L33.14 313.78a3.89 3.89 0 000 5.5l44.13 44.13a3.87 3.87 0 005.26.22 46.69 46.69 0 0165.84 65.84 3.87 3.87 0 00.22 5.26l44.13 44.13a3.89 3.89 0 005.5 0l180.4-180.39a23.7 23.7 0 005.71-9.25h0a23.66 23.66 0 0114.95-15h0a23.62 23.62 0 009.24-5.71l70.34-70.34a3.89 3.89 0 000-5.5l-44.13-44.13a3.87 3.87 0 00-5.26-.22 46.7 46.7 0 01-63.42-2.32z"/><path fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" d="M250.5 140.44l-16.51-16.51M294.52 184.46l-11.01-11M338.54 228.49l-11-11.01M388.07 278.01l-16.51-16.51"/></symbol>
+<symbol id="i-document-text-outline" viewBox="0 0 512 512"><path d="M416 221.25V416a48 48 0 01-48 48H144a48 48 0 01-48-48V96a48 48 0 0148-48h98.75a32 32 0 0122.62 9.37l141.26 141.26a32 32 0 019.37 22.62z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="32"/><path d="M256 56v120a32 32 0 0032 32h120M176 288h160M176 368h160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-business-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M176 416v64M80 32h192a32 32 0 0132 32v412a4 4 0 01-4 4H48h0V64a32 32 0 0132-32zM320 192h112a32 32 0 0132 32v256h0-160 0V208a16 16 0 0116-16z"/><path d="M98.08 431.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM98.08 351.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM98.08 271.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM98.08 191.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM98.08 111.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM178.08 351.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM178.08 271.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM178.08 191.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM178.08 111.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM258.08 431.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM258.08 351.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM258.08 271.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79z"/><ellipse cx="256" cy="176" rx="15.95" ry="16.03" transform="rotate(-45 255.99 175.996)"/><path d="M258.08 111.87a16 16 0 1113.79-13.79 16 16 0 01-13.79 13.79zM400 400a16 16 0 1016 16 16 16 0 00-16-16zM400 320a16 16 0 1016 16 16 16 0 00-16-16zM400 240a16 16 0 1016 16 16 16 0 00-16-16zM336 400a16 16 0 1016 16 16 16 0 00-16-16zM336 320a16 16 0 1016 16 16 16 0 00-16-16zM336 240a16 16 0 1016 16 16 16 0 00-16-16z"/></symbol>
+<symbol id="i-people-outline" viewBox="0 0 512 512"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304z" fill="none" stroke="currentColor" stroke-width="32"/><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="32"/></symbol>
+<symbol id="i-car-outline" viewBox="0 0 512 512"><path d="M80 224l37.78-88.15C123.93 121.5 139.6 112 157.11 112h197.78c17.51 0 33.18 9.5 39.33 23.85L432 224M80 224h352v144H80zM112 368v32H80v-32M432 368v32h-32v-32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="144" cy="288" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="368" cy="288" r="16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-bed-outline" viewBox="0 0 512 512"><path d="M384 240H96V136a40.12 40.12 0 0140-40h240a40.12 40.12 0 0140 40v104zM48 416V304a64.19 64.19 0 0164-64h288a64.19 64.19 0 0164 64v112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M48 416v-8a24.07 24.07 0 0124-24h368a24.07 24.07 0 0124 24v8M112 240v-16a32.09 32.09 0 0132-32h80a32.09 32.09 0 0132 32v16M256 240v-16a32.09 32.09 0 0132-32h80a32.09 32.09 0 0132 32v16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-mic-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M192 448h128M384 208v32c0 70.4-57.6 128-128 128h0c-70.4 0-128-57.6-128-128v-32M256 368v80"/><path d="M256 64a63.68 63.68 0 00-64 64v111c0 35.2 29 65 64 65s64-29 64-65V128c0-36-28-64-64-64z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-search-outline" viewBox="0 0 512 512"><path d="M221.09 64a157.09 157.09 0 10157.09 157.09A157.1 157.1 0 00221.09 64z" fill="none" stroke="currentColor" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="32" d="M338.29 338.29L448 448"/></symbol>
+<symbol id="i-notifications-outline" viewBox="0 0 512 512"><path d="M427.68 351.43C402 320 383.87 304 383.87 217.35 383.87 138 343.35 109.73 310 96c-4.43-1.82-8.6-6-9.95-10.55C294.2 65.54 277.8 48 256 48s-38.21 17.55-44 37.47c-1.35 4.6-5.52 8.71-9.95 10.53-33.39 13.75-73.87 41.92-73.87 121.35C128.13 304 110 320 84.32 351.43 73.68 364.45 83 384 101.61 384h308.88c18.51 0 27.77-19.61 17.19-32.57zM320 384v16a64 64 0 01-128 0v-16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-git-compare-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M304 160l-64-64 64-64M207 352l64 64-64 64"/><circle cx="112" cy="96" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><circle cx="400" cy="416" r="48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M256 96h84a60 60 0 0160 60v212M255 416h-84a60 60 0 01-60-60V144" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-folder-open-outline" viewBox="0 0 512 512"><path d="M64 192v-72a40 40 0 0140-40h75.89a40 40 0 0122.19 6.72l27.84 18.56a40 40 0 0022.19 6.72H408a40 40 0 0140 40v40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M479.9 226.55L463.68 392a40 40 0 01-39.93 40H88.25a40 40 0 01-39.93-40L32.1 226.55A32 32 0 0164 192h384.1a32 32 0 0131.8 34.55z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-language-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M48 112h288M192 64v48M272 448l96-224 96 224M301.5 384h133M281.3 112S257 206 199 277 80 384 80 384"/><path d="M256 336s-35-27-72-75-56-85-56-85" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/></symbol>
+<symbol id="i-pricetag-outline" viewBox="0 0 512 512"><path d="M435.25 48h-122.9a14.46 14.46 0 00-10.2 4.2L56.45 297.9a28.85 28.85 0 000 40.7l117 117a28.85 28.85 0 0040.7 0L459.75 210a14.46 14.46 0 004.2-10.2v-123a28.66 28.66 0 00-28.7-28.8z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M384 160a32 32 0 1132-32 32 32 0 01-32 32z"/></symbol>
+<symbol id="i-time-outline" viewBox="0 0 512 512"><path d="M256 64C150 64 64 150 64 256s86 192 192 192 192-86 192-192S362 64 256 64z" fill="none" stroke="currentColor" stroke-width="32"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M256 128v144h96"/></symbol>
+<symbol id="i-checkmark-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M416 128L192 384l-96-96"/></symbol>
+<symbol id="i-storefront-outline" viewBox="0 0 512 512"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32" d="M448 448V240M64 240v208M382.47 48H129.53c-21.79 0-41.47 12-49.93 30.46L36.3 173c-14.58 31.81 9.63 67.85 47.19 69h2c31.4 0 56.85-25.18 56.85-52.23 0 27 25.46 52.23 56.86 52.23s56.8-23.38 56.8-52.23c0 27 25.45 52.23 56.85 52.23s56.86-23.38 56.86-52.23c0 28.85 25.45 52.23 56.85 52.23h1.95c37.56-1.17 61.77-37.21 47.19-69l-43.3-94.54C423.94 60 404.26 48 382.47 48zM32 464h448M136 288h80a24 24 0 0124 24v88h0-128 0v-88a24 24 0 0124-24zM288 464V312a24 24 0 0124-24h64a24 24 0 0124 24v152"/></symbol>
+<symbol id="i-call" viewBox="0 0 512 512"><path d="M391 480c-19.52 0-46.94-7.06-88-30-49.93-28-88.55-53.85-138.21-103.38C116.91 298.77 93.61 267.79 61 208.45c-36.84-67-30.56-102.12-23.54-117.13C45.82 73.38 58.16 62.65 74.11 52a176.3 176.3 0 0128.64-15.2c1-.43 1.93-.84 2.76-1.21 4.95-2.23 12.45-5.6 21.95-2 6.34 2.38 12 7.25 20.86 16 18.17 17.92 43 57.83 52.16 77.43 6.15 13.21 10.22 21.93 10.23 31.71 0 11.45-5.76 20.28-12.75 29.81-1.31 1.79-2.61 3.5-3.87 5.16-7.61 10-9.28 12.89-8.18 18.05 2.23 10.37 18.86 41.24 46.19 68.51s57.31 42.85 67.72 45.07c5.38 1.15 8.33-.59 18.65-8.47 1.48-1.13 3-2.3 4.59-3.47 10.66-7.93 19.08-13.54 30.26-13.54h.06c9.73 0 18.06 4.22 31.86 11.18 18 9.08 59.11 33.59 77.14 51.78 8.77 8.84 13.66 14.48 16.05 20.81 3.6 9.53.21 17-2 22-.37.83-.78 1.74-1.21 2.75a176.49 176.49 0 01-15.29 28.58c-10.63 15.9-21.4 28.21-39.38 36.58A67.42 67.42 0 01391 480z"/></symbol>
+</defs></svg>
+
+<header class="nav on-dark"><div>
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
+  <nav aria-label="Main">
+    <a href="#features" data-en="Features">ফিচার</a>
+    <a href="#why" data-en="Why us">কেন সুস্বাস্থ্য</a>
+    <a href="#ai" data-en="Our AI">এআই</a>
+    <a href="#emergency" data-en="Emergency">জরুরি</a>
+    <a href="#partner" data-en="Partners">অংশীদার</a>
+  </nav>
+  <button class="lang" id="lang" type="button" aria-label="Switch to English"><span>বাংলা</span><span>EN</span></button>
+  <a class="btn white" href="https://shu-shastho.vercel.app/login" data-en="Log in">লগইন</a>
+</div></header>
+
+<main id="top">
+<section class="motive band">
+  <div>
+    <h1 data-en="Our aim is less running around for people who are ill">আমাদের উদ্দেশ্য: অসুস্থ মানুষের দৌড়াদৌড়ি কমানো</h1>
+    <p data-en="Which doctor to see, when your turn comes, where the medicine is: today people chase each answer in a different place. We are bringing them into one app.">কোন ডাক্তার দেখাবেন, কখন ডাক পড়বে, ওষুধ কোথায় পাবেন: এখন এসব আলাদা আলাদা জায়গায় খুঁজতে হয়। আমরা সব এক অ্যাপে আনছি।</p>
+  </div>
+  <svg role="img" aria-label="ShuShastho" class="app"><use href="#applogo"/></svg>
+</section>
+
+<section class="hero band on-dark">
+  <div class="copy">
+    <h2 data-en="Book a doctor’s serial and follow the queue from home">ঘরে বসে ডাক্তারের সিরিয়াল নিন, কত নম্বর চলছে দেখুন</h2>
+    <p data-en="Not sure which doctor you need? Write your symptoms and the app suggests a department.">কোন ডাক্তার দেখাবেন বুঝতে পারছেন না? লক্ষণ লিখুন, অ্যাপ বলে দেবে কোন বিভাগে যেতে হবে।</p>
+    <div class="cta"><a class="btn white" href="https://shu-shastho.vercel.app/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a><a href="#why" data-en="Why use ShuShastho">সুস্বাস্থ্য কেন ব্যবহার করবেন</a></div>
+    <p class="note"><span data-en="In an emergency, call">জরুরি হলে কল করুন</span> <a href="tel:999" data-en="999">৯৯৯</a></p>
+  </div>
+  <div class="stage" id="stage">
+    <svg class="flat" aria-hidden="true"><use href="#alpana"/></svg>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <p class="sun"><span data-en="Now serving">এখন চলছে</span><b id="sun-now"></b></p>
+  </div>
+</section>
+
+<section class="queue band" id="queue">
+  <h2 id="q-title"></h2>
+  <p data-en="When the doctor calls the next patient, the number changes on your phone. This is an example: press the button to see it.">ডাক্তার পরের রোগীকে ডাকলে আপনার ফোনের নম্বরও বদলে যায়। এটি নমুনা, বোতাম চেপে দেখুন।</p>
+  <div class="row" id="slips" aria-hidden="true"></div>
+  <div class="turn"><button class="btn" id="next" type="button"></button><p id="status" aria-live="polite"></p></div>
+</section>
+
+<section class="band" id="features">
+  <h2 data-en="Features">অ্যাপে যা যা আছে</h2>
+  <dl class="features">
+    <div><svg class="i" aria-hidden="true"><use href="#i-mic-outline"/></svg><dt data-en="Symptom check">লক্ষণ যাচাই</dt><dd data-en="Write in Bangla, Banglish or English, or use the microphone.">বাংলা, বাংলিশ বা ইংরেজিতে লিখুন, অথবা মাইকে বলুন।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-search-outline"/></svg><dt data-en="Doctor search">ডাক্তার খোঁজা</dt><dd data-en="Search by name, specialty or hospital.">নাম, বিভাগ বা হাসপাতাল দিয়ে খুঁজুন।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-people-outline"/></svg><dt data-en="Booking for family">পরিবারের জন্য সিরিয়াল</dt><dd data-en="Book for someone else from your own account.">নিজের অ্যাকাউন্ট থেকেই অন্য কারো সিরিয়াল নিন।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-notifications-outline"/></svg><dt data-en="Notifications">নোটিফিকেশন</dt><dd data-en="Booking, queue and cancellation updates in the app.">বুকিং, সিরিয়াল আর বাতিলের খবর অ্যাপে পাবেন।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-document-text-outline"/></svg><dt data-en="Prescriptions">প্রেসক্রিপশন</dt><dd data-en="Morning, noon and night doses shown separately.">সকাল, দুপুর ও রাতের ডোজ আলাদা করে দেখানো।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-medkit-outline"/></svg><dt data-en="Medicine finder">ওষুধ খোঁজা</dt><dd data-en="See which pharmacy has it and the price, then reserve it.">কোন ফার্মেসিতে আছে, দাম কত দেখে রিজার্ভ করুন।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-git-compare-outline"/></svg><dt data-en="Report comparison">রিপোর্টের তুলনা</dt><dd data-en="Compare a new report with your last one.">নতুন রিপোর্ট আগেরটার সাথে মিলিয়ে দেখুন।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-folder-open-outline"/></svg><dt data-en="Health records">স্বাস্থ্যের রেকর্ড</dt><dd data-en="Visits, reports and medicines in date order.">ভিজিট, রিপোর্ট ও ওষুধ তারিখ ধরে সাজানো।</dd></div>
+    <div><svg class="i" aria-hidden="true"><use href="#i-language-outline"/></svg><dt data-en="Bangla and English">বাংলা ও ইংরেজি</dt><dd data-en="Switch language from any screen.">যেকোনো স্ক্রিন থেকে ভাষা বদলান।</dd></div>
+  </dl>
+</section>
+
+<section class="why band" id="why">
+  <h2 data-en="Why choose ShuShastho">কেন সুস্বাস্থ্য বেছে নেবেন</h2>
+  <div class="hub">
+    <svg class="spokes w" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50L50.0 29.7"/><path d="M50 50L71.8 36.1"/><path d="M50 50L71.8 65.2"/><path d="M50 50L50.0 77.3"/><path d="M50 50L28.2 65.2"/><path d="M50 50L28.2 36.1"/></svg><svg class="spokes m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50L50.0 25.4"/><path d="M50 50L67.2 38.6"/><path d="M50 50L69.1 61.6"/><path d="M50 50L50.0 78.8"/><path d="M50 50L30.9 61.6"/><path d="M50 50L32.8 38.6"/></svg>
+    <svg class="app" aria-hidden="true"><use href="#applogo"/></svg>
+    <ul>
+      <li style="--x:50%;--y:11%;--mx:50%;--my:9%;--d:0.0s"><i class="n"><svg class="i" aria-hidden="true"><use href="#i-ticket-outline"/></svg></i><span data-en="Watch the queue from home">লাইনে না বসে ঘরে থেকে পালা দেখুন</span></li>
+      <li style="--x:83%;--y:29%;--mx:83%;--my:28%;--d:-1.3s"><i class="n"><svg class="i" aria-hidden="true"><use href="#i-medkit-outline"/></svg></i><span data-en="Know which department to visit">কোন বিভাগে যাবেন জানুন</span></li>
+      <li style="--x:83%;--y:73%;--mx:83%;--my:70%;--d:-2.6s"><i class="n"><svg class="i" aria-hidden="true"><use href="#i-pricetag-outline"/></svg></i><span data-en="Check the price, reserve medicine">দাম জেনে ওষুধ রিজার্ভ করুন</span></li>
+      <li style="--x:50%;--y:89%;--mx:50%;--my:90%;--d:-3.9s"><i class="n"><svg class="i" aria-hidden="true"><use href="#i-folder-open-outline"/></svg></i><span data-en="Keep prescriptions and reports">প্রেসক্রিপশন ও রিপোর্ট হারায় না</span></li>
+      <li style="--x:17%;--y:73%;--mx:17%;--my:70%;--d:-5.2s"><i class="n"><svg class="i" aria-hidden="true"><use href="#i-bed-outline"/></svg></i><span data-en="Find free beds and ambulances">খালি বেড ও অ্যাম্বুলেন্স খুঁজুন</span></li>
+      <li style="--x:17%;--y:29%;--mx:17%;--my:28%;--d:-6.5s"><i class="n"><svg class="i" aria-hidden="true"><use href="#i-mic-outline"/></svg></i><span data-en="Get things done by speaking Bangla">বাংলায় বলেই কাজ সারুন</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="ai">
+  <h2 data-en="Our AI can book your serial for you">আমাদের এআই আপনার হয়ে সিরিয়াল নিতে পারে</h2>
+  <ol class="steps">
+    <li><i class="n"><svg class="i" aria-hidden="true"><use href="#i-mic-outline"/></svg></i><span data-en="Say or type “Book Dr. Karim for tomorrow afternoon”">“কাল বিকেলে ডা. করিমের সিরিয়াল নাও” বলুন বা লিখুন</span></li>
+    <li><i class="n"><svg class="i" aria-hidden="true"><use href="#i-time-outline"/></svg></i><span data-en="The AI shows the free times">এআই খালি সময়গুলো দেখায়</span></li>
+    <li><i class="n"><svg class="i" aria-hidden="true"><use href="#i-checkmark-outline"/></svg></i><span data-en="It books only after you press “Yes, do it”">আপনি “হ্যাঁ, করো” চাপলে তবেই বুক করে</span></li>
+    <li><i class="n"><svg class="i" aria-hidden="true"><use href="#i-ticket-outline"/></svg></i><span data-en="You get your serial number">সিরিয়াল নম্বর পেয়ে যান</span></li>
+  </ol>
+  <h3 data-en="You can also ask it to">আরও যা বলতে পারেন</h3>
+  <ul class="more">
+    <li><svg class="i" aria-hidden="true"><use href="#i-people-outline"/></svg><span data-en="Check your place in the queue">লাইনে কত নম্বরে আছি দেখো</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-bed-outline"/></svg><span data-en="Find a free ICU bed nearby">কাছে খালি আইসিইউ বেড খোঁজো</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-car-outline"/></svg><span data-en="Get an ambulance">অ্যাম্বুলেন্স ডাকো</span></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-document-text-outline"/></svg><span data-en="Show your prescription">আমার প্রেসক্রিপশন দেখাও</span></li>
+  </ul>
+  <p data-en="If there is a danger sign, the 999 button appears before the AI answers. The AI does not diagnose or prescribe, and it is not a substitute for a doctor.">বিপদের লক্ষণ পেলে এআইয়ের উত্তরের আগেই ৯৯৯ বোতাম আসে। এআই রোগ নির্ণয় করে না, ওষুধও লেখে না। এটি ডাক্তারের পরামর্শের বিকল্প নয়।</p>
+</section>
+
+<section class="sos band on-dark" id="emergency">
+  <div>
+    <h2 data-en="If someone’s life is in danger, call 999 first">কারও জীবন ঝুঁকিতে থাকলে আগে ৯৯৯ নম্বরে কল করুন</h2>
+    <a class="btn white" href="tel:999" data-en="Call 999">৯৯৯ নম্বরে কল</a>
+  </div>
+  <div>
+    <h3><svg class="i" aria-hidden="true"><use href="#i-bed-outline"/></svg><span data-en="Hospital beds">হাসপাতালের বেড</span></h3>
+    <p data-en="See which hospitals have a general bed, cabin, ICU, CCU or NICU free, and hold one for 30 minutes.">কোন হাসপাতালে সাধারণ বেড, কেবিন, আইসিইউ, সিসিইউ বা এনআইসিইউ খালি আছে দেখুন। একটি বেড ৩০ মিনিট ধরে রাখা যায়।</p>
+    <h3><svg class="i" aria-hidden="true"><use href="#i-car-outline"/></svg><span data-en="Ambulances">অ্যাম্বুলেন্স</span></h3>
+    <p data-en="See how far away each ambulance is, when it can arrive and what it costs.">কোন অ্যাম্বুলেন্স কত দূরে, কতক্ষণে আসবে, ভাড়া কত, দেখে বুক করুন।</p>
+    <p class="demo" data-en="The beds and ambulances in the app are sample data for now. Don’t rely on them in a real emergency.">অ্যাপের বেড ও অ্যাম্বুলেন্সের তথ্য এখনো নমুনা। সত্যিকারের বিপদে এর ওপর ভরসা করবেন না।</p>
+  </div>
+</section>
+
+<section class="stake band" id="partners">
+  <h2 data-en="Our stakeholders">আমাদের স্টেকহোল্ডার</h2>
+  <ul>
+    <li><svg class="i" aria-hidden="true"><use href="#i-business-outline"/></svg><h3 data-en="Hospitals">হাসপাতাল</h3><p data-en="Run the queue, the doctors’ lists and free beds from one place.">রোগীর সিরিয়াল, ডাক্তারের তালিকা আর খালি বেড এক জায়গা থেকে চালায়।</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-storefront-outline"/></svg><h3 data-en="Pharmacies">ফার্মেসি</h3><p data-en="Patients see stock and prices first, then reserve.">কোন ওষুধ আছে, দাম কত, রোগী আগেই দেখে রিজার্ভ করেন।</p></li>
+    <li><svg class="i" aria-hidden="true"><use href="#i-car-outline"/></svg><h3 data-en="Ambulance services">অ্যাম্বুলেন্স সেবা</h3><p data-en="Patients see distance, arrival time and fare, then book.">রোগী দূরত্ব, সময় আর ভাড়া দেখে বুক করেন।</p></li>
+  </ul>
+</section>
+
+<section class="partner band on-dark" id="partner">
+  <div>
+    <h2 data-en="Our key partner">আমাদের প্রধান অংশীদার</h2>
+    <p data-en="United Medical College Hospital, Madani Avenue, Dhaka">ইউনাইটেড মেডিকেল কলেজ হাসপাতাল, মাদানী অ্যাভিনিউ, ঢাকা</p>
+  </div>
+  <a href="https://www.umchbd.com/" target="_blank" rel="noopener"><img src="img/umch-logo.webp" width="854" height="189" loading="lazy" alt="United Medical College Hospital"><span>umchbd.com</span></a>
+</section>
+</main>
+
+<footer class="band on-dark">
+  <div class="foot">
+    <div>
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
+      <p data-en="Doctor, serial, medicine and reports in one app, in Bangla and English.">ডাক্তার, সিরিয়াল, ওষুধ আর রিপোর্ট এক অ্যাপে, বাংলা ও ইংরেজিতে।</p>
+    </div>
+    <nav aria-labelledby="f-page"><h3 id="f-page" data-en="On this page">এই পাতায়</h3><ul>
+      <li><a href="#features" data-en="Features">ফিচার</a></li>
+      <li><a href="#why" data-en="Why ShuShastho">কেন সুস্বাস্থ্য</a></li>
+      <li><a href="#ai" data-en="Our AI">এআই</a></li>
+      <li><a href="#emergency" data-en="Emergency">জরুরি</a></li>
+      <li><a href="#partners" data-en="Partners">অংশীদার</a></li>
+    </ul></nav>
+    <nav aria-labelledby="f-app"><h3 id="f-app" data-en="The app">অ্যাপ</h3><ul>
+      <li><a href="https://shu-shastho.vercel.app/" data-en="Open the app">অ্যাপ খুলুন</a></li>
+      <li><a href="https://shu-shastho.vercel.app/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a></li>
+      <li><a href="https://shu-shastho.vercel.app/login" data-en="Log in">লগইন</a></li>
+    </ul></nav>
+    <div>
+      <h3 data-en="In an emergency">জরুরি হলে</h3>
+      <a class="call" href="tel:999"><svg class="i" aria-hidden="true"><use href="#i-call"/></svg><span data-en="999">৯৯৯</span></a>
+      <p data-en="Police, fire service and ambulance">পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স</p>
+    </div>
+  </div>
+  <div class="fine">
+    <p data-en="ShuShastho is not a substitute for a doctor.">সুস্বাস্থ্য ডাক্তারের পরামর্শের বিকল্প নয়।</p>
+  </div>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const LANGUAGE_KEY = 'shushastho.language';
+let lang = 'bn';
+const num = (v) => lang === 'bn' ? String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : String(v);
+const say = (bn, en) => num(lang === 'bn' ? bn : en);
+
+// Flat alpana: shown first, and kept when 3D is unavailable. Same proportions as landing/scene.mjs.
+const ring = (n, draw, shift = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${((i + shift) * 360) / n})">${draw}</g>`).join('');
+const petal = (y, l, w, fill) => `<path fill="${fill}" d="M0 ${-y}C${w} ${-y - l * .35} ${w * .75} ${-y - l * .8} 0 ${-y - l}C${-w * .75} ${-y - l * .8} ${-w} ${-y - l * .35} 0 ${-y}"/>`;
+const dot = (y, r) => `<circle cy="${-y}" r="${r}" fill="#DDF1E7"/>`;
+$('#alpana').innerHTML = `<circle r="2.1" fill="#E63946"/><g fill="none" stroke="#DDF1E7"><circle r="2.24" stroke-width=".07"/><circle r="3.3" stroke-width=".056"/><circle r="4" stroke-width=".044"/></g>`
+  + ring(8, petal(2.34, .9, .56, '#DDF1E7')) + ring(16, petal(3.38, .55, .34, '#2E9A74')) + ring(8, dot(3.02, .09), .5) + ring(32, dot(4.16, .055));
+
+// Live queue example: now serving 12, the reader is 17 (the app's own demo story).
+const FIRST = 12, MINE = 17;
+let now = FIRST;
+$('#slips').innerHTML = Array.from({ length: MINE - FIRST + 1 }, () => '<div class="slip"><b></b><small></small></div>').join('');
+const drawQueue = () => {
+  const ahead = MINE - now - 1, minutes = (ahead + 1) * 5;
+  $$('.slip').forEach((slip, i) => {
+    const n = FIRST + i;
+    slip.className = `slip${n < now ? ' done' : ''}${n === now ? ' now' : ''}${n === MINE ? ' me' : ''}`;
+    slip.children[0].textContent = num(n);
+    slip.children[1].textContent = n < now ? say('শেষ', 'Seen') : n === now ? say('চলছে', 'Now') : n === MINE ? say('আপনি', 'You') : '';
+  });
+  $('#q-title').textContent = now === MINE
+    ? say(`${MINE} নম্বর চলছে, এবার আপনার পালা`, `Now serving ${MINE}. It’s your turn.`)
+    : say(`আপনার সিরিয়াল ${MINE}, এখন চলছে ${now}`, `You are number ${MINE}. Now serving ${now}.`);
+  $('#status').textContent = now === MINE ? say('ভেতরে যান।', 'Please go in.')
+    : ahead === 0 ? say(`এর পরেই আপনি, আর প্রায় ${minutes} মিনিট।`, `You are next, in about ${minutes} minutes.`)
+      : say(`আপনার আগে ${ahead} জন, আর প্রায় ${minutes} মিনিট।`, `${ahead} ahead of you, about ${minutes} minutes.`);
+  $('#sun-now').textContent = num(now);
+  $('#next').textContent = now === MINE ? say('আবার শুরু করুন', 'Start again') : say('পরের রোগী ডাকুন', 'Call next patient');
+};
+$('#next').addEventListener('click', () => { now = now === MINE ? FIRST : now + 1; drawQueue(); });
+
+// Language: Bangla is in the HTML, English in data-en.
+const texts = $$('[data-en]').map((el) => [el, el.textContent, el.dataset.en]);
+const setLanguage = (next) => {
+  lang = next;
+  document.documentElement.lang = lang;
+  // The app is on another address, so the language travels in the link (read in LanguageContext).
+  $$('a[href^="https://shu-shastho.vercel.app/"]').forEach((a) => { const url = new URL(a.href); url.searchParams.set('lang', lang); a.href = url.href; });
+  texts.forEach(([el, bn, en]) => { el.textContent = lang === 'bn' ? bn : en; });
+  $('#lang').setAttribute('aria-label', lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন');
+  drawQueue();
+};
+let saved;
+try { saved = localStorage.getItem(LANGUAGE_KEY); } catch {}
+setLanguage(saved === 'en' ? 'en' : 'bn');
+$('#lang').addEventListener('click', () => {
+  setLanguage(lang === 'bn' ? 'en' : 'bn');
+  try { localStorage.setItem(LANGUAGE_KEY, lang); } catch {}
+});
+
+// 3D alpana: only after the page has loaded, and not for reduced motion, data saver or missing WebGL.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+  addEventListener('load', () => setTimeout(async () => {
+    try {
+      const { mount } = await import(new URL('scene.js', document.baseURI).href);
+      mount($('#scene'));
+      $('#stage').classList.add('live');
+    } catch { /* the flat alpana stays */ }
+  }, 300));
+}
+}
+</script>
+</body>
+</html>

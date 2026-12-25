@@ -1,10 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { Language, messages, TranslationKey } from '../constants/i18n';
 import type { Localized } from '../services/mock';
 import { toBanglaDigits } from '../utils/format';
 
 const STORAGE_KEY = 'shushastho.language';
+
+/** Web only: the landing page is on its own address and passes the visitor's language as `?lang=bn` or `?lang=en`. */
+function languageFromLink(): Language | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const value = new URLSearchParams(window.location.search).get('lang');
+  return value === 'en' || value === 'bn' ? value : null;
+}
 
 type LanguageContextValue = {
   language: Language;
@@ -33,9 +41,12 @@ export function LanguageProvider({ children }: React.PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
+    const linked = languageFromLink();
+    if (linked) AsyncStorage.setItem(STORAGE_KEY, linked).catch(() => undefined);
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
-        if (active && (saved === 'en' || saved === 'bn')) setLanguageState(saved);
+        const next = linked ?? saved;
+        if (active && (next === 'en' || next === 'bn')) setLanguageState(next);
       })
       .catch(() => undefined)
       .finally(() => {

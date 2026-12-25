@@ -16,6 +16,7 @@ from fastapi import APIRouter, Header
 from pydantic import BaseModel, Field
 from pymongo import ReturnDocument
 
+from . import notify
 from .accounts import current_user
 from .catalog import bookable_doctor
 from .clinic import (DEFAULT_FEE, UrgentReason, _err, _next_serial, _queue, _require_doctor_access, _require_staff,
@@ -512,6 +513,7 @@ def walk_in(doctor_id: str, body: WalkInIn, authorization: str | None = Header(d
         "amount": doctor.get("fee", DEFAULT_FEE), "createdAt": _now(),
     }
     db.queue.insert_one(doc)
+    notify.booked(doc, user)
     queue = apply_priority(doc["_id"], body.urgentReason, "", user) if body.urgentReason else _queue(doctor_id, day, user)
     return {"serialNumber": serial, "appointmentId": doc["_id"], "queue": queue}
 

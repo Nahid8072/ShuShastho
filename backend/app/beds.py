@@ -14,7 +14,7 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from . import audit
+from . import audit, notify
 from .accounts import current_user, optional_user
 from .catalog import HOSPITALS
 from .clinic import _hospital_for
@@ -149,6 +149,7 @@ def request_bed(body: BedRequestIn, authorization: str | None = Header(default=N
         "createdAt": now.isoformat(), "expiresAt": (now + timedelta(minutes=HOLD_MINUTES)).isoformat(),
     }
     db.bed_requests.insert_one(doc)
+    notify.bed_held(doc, user or None)
     return {"request": _request_out(doc), "hospital": _hospital_out(taken)}
 
 
@@ -165,6 +166,7 @@ def cancel_bed(request_id: str, authorization: str | None = Header(default=None)
     if hold is None:
         raise _err(404, "This bed hold is no longer active.", "hold_not_active")
     db.bed_hospitals.update_one({"_id": hold["hospitalId"]}, {"$inc": {f"beds.{hold['bedType']}.available": 1}})
+    notify.bed_cancelled(hold, optional_user(authorization), "patient")
     return {"ok": True}
 
 
@@ -246,7 +248,7 @@ def hospital_holds(hospital_id: str) -> list[dict]:
     return [_hold_out(d) for d in db.bed_requests.find({"hospitalId": hospital_id, "status": "held"}).sort("expiresAt", 1)]
 
 
-def release_hold(hospital_id: str, hold_id: str) -> dict:
+def release_hold(user: dict, hospital_id: str, hold_id: str) -> dict:
     """Give a held bed back (the admin's own hospital only): the hold ends and the bed is free again."""
     db = get_db()
     hold = db.bed_requests.find_one_and_update(
@@ -255,6 +257,7 @@ def release_hold(hospital_id: str, hold_id: str) -> dict:
     if hold is None:
         raise _err(404, "This bed hold is no longer active.", "hold_not_active")
     db.bed_hospitals.update_one({"_id": hospital_id}, {"$inc": {f"beds.{hold['bedType']}.available": 1}})
+    notify.bed_cancelled(hold, user, "hospital")
     return _hold_out({**hold, "status": "released"})
 
 
@@ -303,6 +306,6 @@ def mark_hold_arrived(hold_id: str, authorization: str | None = Header(default=N
 def release_hospital_hold(hold_id: str, authorization: str | None = Header(default=None)):
     """The patient did not come: the hold ends and the bed is free again."""
     user, hospital_id = _hold_staff(authorization)
-    hold = release_hold(hospital_id, hold_id)
+    hold = release_hold(user, hospital_id, hold_id)
     audit.change(user, "release_bed_hold", hospital_id, hold_id, {"reference": hold["reference"], "bedType": hold["bedType"]})
     return hold

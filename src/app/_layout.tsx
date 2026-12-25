@@ -7,6 +7,7 @@ import { AuthProvider, awaitingApproval, mustSetPassword, useAuth } from '../con
 import { DeskProvider } from '../context/DeskContext';
 import { LanguageProvider, useLanguage } from '../context/LanguageContext';
 import { JourneyProvider } from '../context/JourneyContext';
+import { NotificationProvider } from '../context/NotificationContext';
 import { QueueProvider } from '../context/QueueContext';
 import colors from '../constants/colors';
 import { initDemoAuth, warmUpBackend } from '../services/api';
@@ -55,6 +56,7 @@ function AppStack() {
             banner grows to full screen and dissolves into the chat. */}
         <Stack.Protected guard={Boolean(role)} redirectTo="/splash">
           <Stack.Screen name="assistant" options={{ animation: 'fade' }} />
+          <Stack.Screen name="notifications" />
         </Stack.Protected>
         {/* The chat about a finished visit: only that patient and that doctor. */}
         <Stack.Protected guard={patient || role === 'doctor'} redirectTo="/splash">
@@ -112,7 +114,7 @@ export default function RootLayout() {
 }
 
 /**
- * Queue, front desk and journey state belong to one signed-in user: the key re-creates them on every login,
+ * Queue, front desk, journey and notification state belong to one signed-in user: the key re-creates them on every login,
  * logout and role switch, so nobody sees the previous user's serial, queue or prescription.
  */
 function SessionProviders({ children }: React.PropsWithChildren) {
@@ -126,7 +128,9 @@ function SessionProviders({ children }: React.PropsWithChildren) {
   return (
     <QueueProvider key={key} role={role}>
       <DeskProvider>
-        <JourneyProvider role={role}>{children}</JourneyProvider>
+        <JourneyProvider role={role}>
+          <NotificationProvider role={role} phone={session?.phone}>{children}</NotificationProvider>
+        </JourneyProvider>
       </DeskProvider>
     </QueueProvider>
   );

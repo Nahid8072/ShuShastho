@@ -2,6 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { AmbulanceCancelledNotice } from '../../components/AmbulanceCancelledNotice';
 import { AssistantLauncher, LAUNCHER_HEIGHT } from '../../components/AssistantLauncher';
 import { ChatNotice } from '../../components/ChatNotice';
 import { QueueNotices } from '../../components/QueueNotices';
@@ -55,6 +56,7 @@ export default function HomeScreen() {
         </ScreenHeader>
       }
     >
+      <AmbulanceCancelledNotice />
       <QueueNotices />
 
       {/* Booking entry points: a doctor's serial, an emergency bed / ICU / NICU right now, or an ambulance. */}

@@ -15,6 +15,7 @@ import {
   createAppointment as apiCreateAppointment,
   fetchMyAppointments,
   fetchSlots,
+  fetchUpcomingQueue,
   type ApiAppointment,
   type OtpIdentity,
   type OtpPurpose,
@@ -26,6 +27,7 @@ import {
   setAuthToken,
 } from './api';
 import { catalogDoctor, loadCatalog } from './catalog';
+import { localUser, tellDemo } from './notifications';
 import type { Role } from '../context/AuthContext';
 import { normalizePhone, toIsoDate } from '../utils/format';
 import {
@@ -610,6 +612,8 @@ export type Appointment = {
   checkedIn?: boolean;
   /** Replaced by a newer booking of the same demo slot; never shown. */
   hidden?: boolean;
+  /** Demo mode only: the account on this device that booked it. */
+  bookedBy?: string;
   createdAt: string;
 };
 
@@ -633,6 +637,30 @@ export function subscribeAppointments(listener: () => void) {
 
 function notifyAppointments() {
   appointmentListeners.forEach((listener) => listener());
+}
+
+/** Demo mode: the approved accounts on this device, to work out whose bell a local booking belongs to. */
+export async function demoProfiles(): Promise<Profile[]> {
+  return (await readUsers()).map((u) => u.profile).filter((p) => (p.approval ?? 'approved') === 'approved');
+}
+
+/** Demo mode: the bell of the patient, the doctor and the hospital's staff (the server does this otherwise). */
+async function tellAppointment(appointment: Appointment, type: 'booked' | 'cancelled') {
+  const doctor = findDoctor(appointment.doctorId);
+  const owner = appointment.bookedBy ?? DEMO_ACCOUNTS[0].profile.phone;
+  tellDemo(await demoProfiles(), {
+    patient: type === 'booked' ? 'booking_confirmed' : 'booking_cancelled',
+    staff: type === 'booked' ? 'staff_booking_new' : 'staff_booking_cancelled',
+    patientPhone: owner,
+    hospitalId: appointment.hospitalId,
+    // Only the demo doctor's listing has an account.
+    doctorPhone: doctor.id === DEMO.doctorId ? DEMO_ACCOUNTS.find((a) => a.profile.role === 'doctor')?.profile.phone : undefined,
+    patientName: { en: appointment.patient.name, bn: appointment.patient.name === DEMO.patient.en ? DEMO.patient.bn : appointment.patient.name },
+    note: {
+      ...(type === 'cancelled' ? { by: localUser() === owner ? 'patient' as const : 'hospital' as const } : {}),
+      appointmentId: appointment.id, doctorId: doctor.id, doctorName: doctor.name, date: appointment.date, time: appointment.time, serial: appointment.serial,
+    },
+  });
 }
 
 /* Device storage: only used without a backend (pure demo mode). */
@@ -700,6 +728,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
     reason: input.reason,
     payment: input.payment,
     status: 'upcoming',
+    bookedBy: localUser(),
     createdAt: new Date().toISOString(),
   };
   // A new booking of the demo slot (#17) replaces the demo appointment.
@@ -707,6 +736,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
     && !existing.some((a) => a.id === DEMO_APPOINTMENT_ID);
   const stubs = supersedes ? [{ ...demoAppointment(), status: 'cancelled' as const, hidden: true }] : [];
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify([appointment, ...stubs, ...existing]));
+  await tellAppointment(appointment, 'booked');
   notifyAppointments();
   return appointment;
 }
@@ -758,6 +788,38 @@ export async function getMyAppointments(): Promise<Appointment[]> {
   }
 }
 
+/** A booking on the doctor's dashboard: today's waiting patients and the later days. */
+export type DoctorBooking = {
+  /** Missing only in demo mode's built-in waiting room (then it cannot be cancelled). */
+  appointmentId?: string;
+  serial: number;
+  name: Localized;
+  phone: string;
+  age: number;
+  summary: Localized;
+  /** YYYY-MM-DD */
+  date: string;
+  time?: string | null;
+};
+
+/** The doctor's bookings after today, soonest first. Demo mode: the ones made on this device. */
+export async function getUpcomingBookings(doctorId: string): Promise<DoctorBooking[]> {
+  if (!offlineDemo()) {
+    return (await fetchUpcomingQueue(doctorId)).map((i) => ({
+      appointmentId: i.appointmentId, serial: i.serialNumber, name: i.patientName, phone: i.phone, age: i.age,
+      summary: i.summary, date: i.date, time: i.time,
+    }));
+  }
+  const today = toIsoDate(new Date());
+  return (await readAppointments())
+    .filter((a) => a.doctorId === doctorId && a.status === 'upcoming' && !a.hidden && a.date > today)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.serial - b.serial)
+    .map((a) => ({
+      appointmentId: a.id, serial: a.serial, name: { en: a.patient.name, bn: a.patient.name }, phone: a.patient.phone,
+      age: Number(a.patient.age) || 0, summary: { en: a.reason, bn: a.reason }, date: a.date, time: a.time,
+    }));
+}
+
 /** Cancel a future appointment. Backend: POST /v1/appointments/{id}/cancel (throws on failure). */
 export async function cancelAppointment(id: string): Promise<void> {
   if (!offlineDemo()) {
@@ -773,6 +835,8 @@ export async function cancelAppointment(id: string): Promise<void> {
       ? [{ ...demoAppointment(), status: 'cancelled' as const }, ...stored]
       : stored;
   await AsyncStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(next));
+  const cancelled = next.find((a) => a.id === id);
+  if (cancelled && found?.status !== 'cancelled') await tellAppointment(cancelled, 'cancelled');
   notifyAppointments();
 }
 

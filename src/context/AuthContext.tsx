@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { ApiError, hasAuthToken, isBackendConfigured, setBackendRole } from '../services/api';
 import {
   AuthError,
@@ -16,13 +17,15 @@ import {
   type Profile,
 } from '../services/data';
 import type { Localized } from '../services/mock';
+import { setLocalUser } from '../services/notifications';
 
 /**
  * Accounts (frontend demo, local storage; the same calls can go to the backend later):
  * - Sign up: role → details → SMS code (verified by the server; 123456 in pure demo mode) → account created →
  *   that role's home.
  * - Log in: phone or email + password only (no code). Stay logged in: the saved session opens the role's home on the next
- *   app start (no login, no OTP) until Log out.
+ *   app start (no login, no OTP) until Log out. Exception: a web link straight to the login or sign-up page shows that
+ *   page; the saved session stays stored until someone logs in there.
  * - Demo accounts (password demo123) sign in like everyone else; there is no role switcher.
  */
 export type Role = 'patient' | 'doctor' | 'receptionist' | 'hospitalAdmin' | 'superAdmin';
@@ -66,6 +69,13 @@ export type Session = {
 
 const SESSION_KEY = 'shushastho.session';
 
+const AUTH_PATHS = ['/login', '/signup', '/forgot-password'];
+
+/** True when the web app was opened directly on a login or sign-up page (e.g. the landing page's Log in button). */
+function openedOnAuthPage(): boolean {
+  return Platform.OS === 'web' && AUTH_PATHS.includes(window.location.pathname.replace(/\/+$/, ''));
+}
+
 type AuthContextValue = {
   /** False until the saved session has been read (avoids flashing the login screen). */
   ready: boolean;
@@ -105,11 +115,14 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
   const [ready, setReady] = useState(false);
   // Keep the API's demo-login role in step with the session (set during render so child effects see it).
   setBackendRole(session?.role);
+  setLocalUser(session?.phone);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
+        // The person asked for the login form: don't sign them in to whichever account was used here last.
+        if (openedOnAuthPage()) return;
         await restoreAuthToken();
         const saved = await AsyncStorage.getItem(SESSION_KEY);
         if (!saved) return;
