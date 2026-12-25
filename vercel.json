@@ -1,5 +1,9 @@
 {
-  "buildCommand": "npx expo export -p web && mv dist/index.html dist/app.html && cp -r landing/. dist/",
+  "buildCommand": "npx expo export -p web && mv dist/index.html dist/app.html && mkdir -p dist/landing && cp -r landing/. dist/landing/",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/app.html" }]
+  "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "shushastho-landing.vercel.app" }], "destination": "/landing/index.html" },
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "shushastho-landing.vercel.app" }], "destination": "/landing/$1" },
+    { "source": "/(.*)", "destination": "/app.html" }
+  ]
 }
