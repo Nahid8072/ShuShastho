@@ -137,13 +137,14 @@ html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 footer{background:var(--green);color:#fff;font-size:17px}
 footer.band{padding-bottom:36px}
 .foot{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(2,minmax(0,1fr)) minmax(0,1.1fr);gap:40px 48px}
+.fine p{max-width:none}
 footer .brand{font-size:30px;margin:0;width:max-content}footer .brand svg{width:46px;height:46px}
 .foot p{margin-top:18px;max-width:21em}
 .foot h3{font-size:19px;margin-bottom:8px}
 .foot li a{display:inline-block;padding-block:7px;text-decoration:none}.foot li a:hover{text-decoration:underline;text-underline-offset:5px}
 .foot .call{display:inline-flex;align-items:center;gap:12px;font:800 58px/1 Anek,Hind,sans-serif;text-decoration:none}.foot .call .i{width:34px;height:34px}
 .foot .call+p{margin-top:10px}
-.fine{border-top:1px solid #4F9A84;margin-top:48px;padding-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 48px;font-size:16px}
+.fine{border-top:1px solid #4F9A84;margin-top:48px;padding-top:22px;font-size:16px}
 
 @media(min-width:700px) and (max-width:1290px){.band,.nav>div{padding-inline:44px}}
 @media(max-width:1060px){.nav nav{display:none}}
@@ -169,7 +170,7 @@ footer .brand{font-size:30px;margin:0;width:max-content}footer .brand svg{width:
  .hub .n{width:54px;height:54px}.spokes.w{display:none}.spokes.m{display:block}
 }
 @media(max-width:1000px){.foot{grid-template-columns:repeat(3,minmax(0,1fr))}.foot>:first-child{grid-column:1/-1}.foot p{max-width:none}}
-@media(max-width:700px){.fine{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.foot>:last-child{grid-column:1/-1}}
+@media(max-width:700px){.foot{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.foot>:last-child{grid-column:1/-1}}
 @media(max-width:560px){.features{grid-template-columns:minmax(0,1fr)}.features div{padding:16px 0 18px}}
 @media(max-width:560px){
  .nav>div{gap:10px;height:64px}.brand{font-size:20px;gap:8px}.brand svg{width:32px;height:32px}.nav .btn{padding-inline:13px;font-size:16px}.lang span{padding-inline:9px;font-size:14px}
@@ -354,7 +355,6 @@ footer .brand{font-size:30px;margin:0;width:max-content}footer .brand svg{width:
     </div>
   </div>
   <div class="fine">
-    <p data-en="This is a demo project. The doctors, patients, beds, pharmacies and ambulances in the app are sample data.">এটি একটি ডেমো প্রকল্প। অ্যাপের ডাক্তার, রোগী, বেড, ফার্মেসি ও অ্যাম্বুলেন্সের তথ্য নমুনা।</p>
     <p data-en="ShuShastho is not a substitute for a doctor.">সুস্বাস্থ্য ডাক্তারের পরামর্শের বিকল্প নয়।</p>
   </div>
 </footer>
