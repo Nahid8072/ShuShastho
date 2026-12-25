@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Alpana } from '../components/Alpana';
+import { SplashFooter } from '../components/SplashFooter';
 import { ActionButton, AppScreen, AppText, BiText, Logo } from '../components/ui';
 import colors from '../constants/colors';
 import type { Language } from '../constants/i18n';
@@ -21,57 +22,62 @@ export default function SplashScreen() {
     <AppScreen contentStyle={styles.content}>
       <View style={styles.bigAlpana}><Alpana size={380} opacity={0.1} /></View>
 
-      <View style={styles.brandBlock}>
-        <View style={styles.brandRow}>
-          <Logo size={64} />
-          <View>
-            <AppText style={styles.wordmark}>{language === 'bn' ? 'সুস্বাস্থ্য' : 'ShuShastho'}</AppText>
-            {language === 'bn' ? <AppText style={styles.wordmarkSub}>ShuShastho</AppText> : null}
+      <View style={styles.main}>
+        <View style={styles.brandBlock}>
+          <View style={styles.brandRow}>
+            <Logo size={64} />
+            <View>
+              <AppText style={styles.wordmark}>{language === 'bn' ? 'সুস্বাস্থ্য' : 'ShuShastho'}</AppText>
+              {language === 'bn' ? <AppText style={styles.wordmarkSub}>ShuShastho</AppText> : null}
+            </View>
           </View>
+          <BiText text={L('tagline')} style={styles.tagline} subStyle={styles.centerSub} />
         </View>
-        <BiText text={L('tagline')} style={styles.tagline} subStyle={styles.centerSub} />
+
+        <View style={styles.chooser}>
+          <BiText text={L('chooseLanguage')} style={styles.chooseLabel} subStyle={styles.centerSub} />
+          <View style={styles.cards}>
+            {LANGUAGE_CARDS.map((card) => {
+              const selected = language === card.code;
+              return (
+                <Pressable
+                  key={card.code}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${card.name} (${card.sub})`}
+                  onPress={() => setLanguage(card.code)}
+                  style={({ pressed }) => [styles.card, selected && styles.cardSelected, pressed && styles.pressed]}
+                >
+                  <AppText style={[styles.cardName, selected && styles.cardNameSelected]}>{card.name}</AppText>
+                  <AppText style={styles.cardSub}>{card.sub}</AppText>
+                  {selected ? (
+                    <View style={styles.selectedChip}>
+                      <Ionicons name="checkmark" size={13} color={colors.surface} />
+                      <AppText style={styles.selectedText}>{t('optionSelected')}</AppText>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+          <BiText text={L('changeLaterInSettings')} style={styles.changeLater} subStyle={styles.centerSub} />
+        </View>
+
+        <View style={styles.actions}>
+          <ActionButton label={t('logIn')} onPress={() => router.push('/login')} />
+          <ActionButton label={t('createAccount')} onPress={() => router.push('/signup')} variant="secondary" />
+        </View>
       </View>
 
-      <View style={styles.chooser}>
-        <BiText text={L('chooseLanguage')} style={styles.chooseLabel} subStyle={styles.centerSub} />
-        <View style={styles.cards}>
-          {LANGUAGE_CARDS.map((card) => {
-            const selected = language === card.code;
-            return (
-              <Pressable
-                key={card.code}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${card.name} (${card.sub})`}
-                onPress={() => setLanguage(card.code)}
-                style={({ pressed }) => [styles.card, selected && styles.cardSelected, pressed && styles.pressed]}
-              >
-                <AppText style={[styles.cardName, selected && styles.cardNameSelected]}>{card.name}</AppText>
-                <AppText style={styles.cardSub}>{card.sub}</AppText>
-                {selected ? (
-                  <View style={styles.selectedChip}>
-                    <Ionicons name="checkmark" size={13} color={colors.surface} />
-                    <AppText style={styles.selectedText}>{t('optionSelected')}</AppText>
-                  </View>
-                ) : null}
-              </Pressable>
-            );
-          })}
-        </View>
-        <BiText text={L('changeLaterInSettings')} style={styles.changeLater} subStyle={styles.centerSub} />
-      </View>
-
-      <View style={styles.actions}>
-        <ActionButton label={t('logIn')} onPress={() => router.push('/login')} />
-        <ActionButton label={t('createAccount')} onPress={() => router.push('/signup')} variant="secondary" />
-      </View>
+      <SplashFooter />
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
   actions: { gap: 12 },
-  content: { flexGrow: 1, justifyContent: 'center', gap: 28, paddingBottom: 12 },
+  content: { flexGrow: 1, gap: 28, paddingBottom: 16 },
+  main: { flexGrow: 1, justifyContent: 'center', gap: 28 },
   bigAlpana: { position: 'absolute', top: 30, alignSelf: 'center' },
   brandBlock: { alignItems: 'center', gap: 14 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
