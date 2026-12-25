@@ -1,12 +1,12 @@
-// 3D alpana behind the hero phone. Source for public/landing/scene.js; rebuild after editing:
+// 3D alpana behind the hero phone. Source for landing/scene.js; rebuild after editing:
 //   npm i --no-save three@0.180.0 esbuild@0.28.2
-//   npx esbuild landing/scene.mjs --bundle --minify --format=esm --outfile=public/landing/scene.js
+//   npx esbuild landing/scene.mjs --bundle --minify --format=esm --outfile=landing/scene.js
 import {
   AmbientLight, CircleGeometry, Color, DirectionalLight, ExtrudeGeometry, Group, InstancedMesh, Mesh,
   MeshStandardMaterial, Object3D, PerspectiveCamera, Scene, Shape, SphereGeometry, TorusGeometry, WebGLRenderer,
 } from 'three';
 
-/** Same proportions as the flat SVG drawn in landing.html, so the swap to 3D is not noticeable. */
+/** Same proportions as the flat SVG drawn in index.html, so the swap to 3D is not noticeable. */
 const PETAL_RINGS = [
   { count: 8, inner: 2.34, length: 0.9, width: 0.56 },
   { count: 16, inner: 3.38, length: 0.55, width: 0.34 },
