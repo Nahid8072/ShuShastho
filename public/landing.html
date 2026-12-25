@@ -84,9 +84,19 @@ html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 .turn{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:26px}
 .turn .btn{min-width:210px}
 
-/* One patient's visit */
-.visit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:44px}
-.intro{margin-top:12px;color:var(--muted)}
+/* How it works: numbered steps joined by a line */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin-top:44px;counter-reset:step}
+.flow li{counter-increment:step;position:relative;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;font-size:16px;line-height:1.5}
+.flow li::before{content:counter(step);width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font:700 20px/1 Anek,Hind,sans-serif;margin-bottom:18px}
+html[lang=bn] .flow li::before{content:counter(step,bengali)}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:50px;right:-12px;top:19px;height:2px;background:var(--green)}
+.flow h3{font-size:20px;line-height:1.3}.flow p{margin:6px 0 20px}
+.danger{margin-top:36px;color:#A81F2C;font-weight:600;max-width:none}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin-top:32px}
+.features div{border-top:1px solid var(--line);padding:20px 0 26px}
+.features dt{font:700 21px/1.35 Anek,Hind,sans-serif}.features dd{margin-top:4px}
 
 /* Emergency */
 .sos{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);padding-bottom:0;overflow:hidden}
@@ -121,12 +131,17 @@ footer p{margin-top:24px;max-width:50em}
  .staff{grid-template-columns:minmax(0,1fr)}
 }
 /* Narrow screens: the visit reads as a list, picture beside its caption */
-@media(max-width:1000px){.visit{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px}}
-@media(max-width:600px){
- .visit{grid-template-columns:minmax(0,1fr);gap:28px}
- .visit figure{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:18px;align-items:center;max-width:560px}
- .visit figcaption{margin:0}
+/* Below desktop the flow runs down the page: number and line at the left, picture at the right */
+@media(max-width:1000px){
+ .flow{grid-template-columns:minmax(0,1fr);gap:0;max-width:640px}
+ .flow li{grid-template:auto 1fr/40px minmax(0,1fr) minmax(0,38%);grid-row:auto;column-gap:16px;padding-bottom:36px;font-size:17px}
+ .flow li::before{grid-row:1/3}.flow h3{padding-top:6px}.flow p{grid-column:2;margin-bottom:0}
+ .flow img{grid-column:3;grid-row:1/3;aspect-ratio:600/900;object-fit:cover;object-position:top}
+ .flow li:not(:last-child)::after{left:19px;right:auto;top:48px;bottom:8px;width:2px;height:auto}
+ .danger{margin-top:0}
+ .features{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:560px){.features{grid-template-columns:minmax(0,1fr)}.features div{padding:16px 0 18px}}
 @media(max-width:560px){
  .nav>div{gap:10px;height:64px}.brand{font-size:20px;gap:8px}.brand svg{width:32px;height:32px}.nav .btn{padding-inline:13px;font-size:16px}.lang span{padding-inline:9px;font-size:14px}
  .row{gap:5px}.slip{padding-inline:2px}.slip small{font-size:14px}.turn .btn{width:100%}
@@ -143,8 +158,8 @@ footer p{margin-top:24px;max-width:50em}
 <header class="nav on-dark"><div>
   <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
   <nav aria-label="Main">
-    <a href="#queue" data-en="Live queue">লাইভ সিরিয়াল</a>
-    <a href="#visit" data-en="For patients">রোগীর জন্য</a>
+    <a href="#how" data-en="How it works">যেভাবে কাজ করে</a>
+    <a href="#features" data-en="Features">ফিচার</a>
     <a href="#emergency" data-en="Emergency">জরুরি</a>
     <a href="#hospitals" data-en="For hospitals">হাসপাতালের জন্য</a>
     <a href="#ai" data-en="About the AI">এআই নিয়ে</a>
@@ -158,7 +173,7 @@ footer p{margin-top:24px;max-width:50em}
   <div class="copy">
     <h1 data-en="Book a doctor’s serial and follow the queue from home">ঘরে বসে ডাক্তারের সিরিয়াল নিন, কত নম্বর চলছে দেখুন</h1>
     <p data-en="Not sure which doctor you need? Write your symptoms and the app suggests a department.">কোন ডাক্তার দেখাবেন বুঝতে পারছেন না? লক্ষণ লিখুন, অ্যাপ বলে দেবে কোন বিভাগে যেতে হবে।</p>
-    <div class="cta"><a class="btn white" href="/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a><a href="#queue" data-en="See how the queue works">সিরিয়াল কীভাবে চলে দেখুন</a></div>
+    <div class="cta"><a class="btn white" href="/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a><a href="#how" data-en="See how it works">কীভাবে কাজ করে দেখুন</a></div>
     <p class="note"><span data-en="In an emergency, call">জরুরি হলে কল করুন</span> <a href="tel:999" data-en="999">৯৯৯</a></p>
   </div>
   <div class="stage" id="stage">
@@ -168,23 +183,39 @@ footer p{margin-top:24px;max-width:50em}
   </div>
 </section>
 
+<section class="band" id="how">
+  <h2 data-en="How it works">যেভাবে কাজ করে</h2>
+  <ol class="flow">
+    <li><h3 data-en="Enter symptoms">লক্ষণ লিখুন</h3><p data-en="Type or speak. The app suggests which department to visit.">লিখে বা মুখে বলুন। অ্যাপ বলে দেবে কোন বিভাগে যাবেন।</p><img class="shot" loading="lazy" src="landing/img/ai-bn.webp" width="600" height="1298" alt=""></li>
+    <li><h3 data-en="Choose a doctor">ডাক্তার বেছে নিন</h3><p data-en="Compare hospital, rating and fee, then book a time.">হাসপাতাল, রেটিং ও ফি দেখে সময় বেছে সিরিয়াল নিন।</p><img class="shot" loading="lazy" src="landing/img/book-bn.webp" width="600" height="1298" alt=""></li>
+    <li><h3 data-en="Follow the queue">সিরিয়াল দেখুন</h3><p data-en="See the number being served and the estimated wait.">এখন কত নম্বর চলছে আর কতক্ষণ লাগবে, ফোনেই দেখুন।</p><img class="shot" loading="lazy" src="landing/img/queue-bn.webp" width="600" height="1298" alt=""></li>
+    <li><h3 data-en="See the doctor">ডাক্তার দেখান</h3><p data-en="The doctor’s prescription arrives on your phone.">ডাক্তারের লেখা প্রেসক্রিপশন আপনার ফোনে চলে আসে।</p><img class="shot" loading="lazy" src="landing/img/rx-bn.webp" width="600" height="1298" alt=""></li>
+    <li><h3 data-en="Read your report">রিপোর্ট দেখুন</h3><p data-en="It says in plain words what is low, normal or high.">কোনটা কম, কোনটা বেশি, সহজ ভাষায় লেখা থাকে।</p><img class="shot" loading="lazy" src="landing/img/report-bn.webp" width="600" height="1298" alt=""></li>
+    <li><h3 data-en="Check in daily">খোঁজ জানান</h3><p data-en="Log temperature and symptoms. The doctor is alerted to danger signs.">জ্বর ও লক্ষণ লিখে রাখুন। বিপদের লক্ষণ থাকলে ডাক্তার জানতে পারেন।</p><img class="shot" loading="lazy" src="landing/img/checkin-bn.webp" width="600" height="1298" alt=""></li>
+  </ol>
+  <p class="danger"><span data-en="If your symptoms include a danger sign, the app skips these steps and shows the 999 button.">লক্ষণে বিপদের কিছু থাকলে অ্যাপ এসব ধাপ বাদ দিয়ে সরাসরি ৯৯৯ বোতাম দেখায়।</span></p>
+</section>
+
 <section class="queue band" id="queue">
   <h2 id="q-title"></h2>
-  <p data-en="When the doctor calls the next patient, the number changes on your phone. Press the button to see it.">ডাক্তার পরের রোগীকে ডাকলে আপনার ফোনের নম্বরও বদলে যায়। বোতাম চেপে দেখুন।</p>
+  <p data-en="When the doctor calls the next patient, the number changes on your phone. This is an example: press the button to see it.">ডাক্তার পরের রোগীকে ডাকলে আপনার ফোনের নম্বরও বদলে যায়। এটি নমুনা, বোতাম চেপে দেখুন।</p>
   <div class="row" id="slips" aria-hidden="true"></div>
   <div class="turn"><button class="btn" id="next" type="button"></button><p id="status" aria-live="polite"></p></div>
 </section>
 
-<section class="band" id="visit">
-  <h2 data-en="What Ezaz did about a three-day fever">তিন দিনের জ্বরে ইজাজ যা যা করলেন</h2>
-  <p class="intro" data-en="Ezaz is a made-up patient. The screens are from the app.">ইজাজ কাল্পনিক রোগী। ছবিগুলো অ্যাপের স্ক্রিন।</p>
-  <div class="visit">
-    <figure><img class="shot" loading="lazy" src="landing/img/ai-bn.webp" width="600" height="1298" alt=""><figcaption data-en="Wrote about the fever and rash. The app suggested a medicine specialist.">জ্বর আর র‍্যাশের কথা লিখলেন। অ্যাপ মেডিসিন বিশেষজ্ঞ দেখাতে বলল।</figcaption></figure>
-    <figure><img class="shot" loading="lazy" src="landing/img/book-bn.webp" width="600" height="1298" alt=""><figcaption data-en="Booked a serial with Dr. Karim. The fee is ৳800.">ডা. করিমের সিরিয়াল নিলেন। ফি ৮০০ টাকা।</figcaption></figure>
-    <figure><img class="shot" loading="lazy" src="landing/img/rx-bn.webp" width="600" height="1298" alt=""><figcaption data-en="Got the prescription on the phone, with the time for each dose.">প্রেসক্রিপশন ফোনে এল। কোন ওষুধ কখন খাবেন, লেখা আছে।</figcaption></figure>
-    <figure><img class="shot" loading="lazy" src="landing/img/report-bn.webp" width="600" height="1298" alt=""><figcaption data-en="Opened the blood report. Platelets are down 47% since March.">রক্তের রিপোর্ট খুললেন। মার্চের তুলনায় প্লেটিলেট ৪৭% কম।</figcaption></figure>
-    <figure><img class="shot" loading="lazy" src="landing/img/checkin-bn.webp" width="600" height="1298" alt=""><figcaption data-en="Enters temperature and symptoms every day. The doctor is alerted to any danger sign.">রোজ জ্বর আর লক্ষণ লিখে রাখেন। বিপদের কিছু থাকলে ডাক্তার জানতে পারেন।</figcaption></figure>
-  </div>
+<section class="band" id="features">
+  <h2 data-en="Features">অ্যাপে যা যা আছে</h2>
+  <dl class="features">
+    <div><dt data-en="Symptom check">লক্ষণ যাচাই</dt><dd data-en="Write in Bangla, Banglish or English, or use the microphone.">বাংলা, বাংলিশ বা ইংরেজিতে লিখুন, অথবা মাইকে বলুন।</dd></div>
+    <div><dt data-en="Doctor search">ডাক্তার খোঁজা</dt><dd data-en="Search by name, specialty or hospital.">নাম, বিভাগ বা হাসপাতাল দিয়ে খুঁজুন।</dd></div>
+    <div><dt data-en="Booking for family">পরিবারের জন্য সিরিয়াল</dt><dd data-en="Book for someone else from your own account.">নিজের অ্যাকাউন্ট থেকেই অন্য কারো সিরিয়াল নিন।</dd></div>
+    <div><dt data-en="Notifications">নোটিফিকেশন</dt><dd data-en="Booking, queue and cancellation updates in the app.">বুকিং, সিরিয়াল আর বাতিলের খবর অ্যাপে পাবেন।</dd></div>
+    <div><dt data-en="Prescriptions">প্রেসক্রিপশন</dt><dd data-en="Morning, noon and night doses shown separately.">সকাল, দুপুর ও রাতের ডোজ আলাদা করে দেখানো।</dd></div>
+    <div><dt data-en="Medicine finder">ওষুধ খোঁজা</dt><dd data-en="See which pharmacy has it and the price, then reserve it.">কোন ফার্মেসিতে আছে, দাম কত দেখে রিজার্ভ করুন।</dd></div>
+    <div><dt data-en="Report comparison">রিপোর্টের তুলনা</dt><dd data-en="Compare a new report with your last one.">নতুন রিপোর্ট আগেরটার সাথে মিলিয়ে দেখুন।</dd></div>
+    <div><dt data-en="Health records">স্বাস্থ্যের রেকর্ড</dt><dd data-en="Visits, reports and medicines in date order.">ভিজিট, রিপোর্ট ও ওষুধ তারিখ ধরে সাজানো।</dd></div>
+    <div><dt data-en="Bangla and English">বাংলা ও ইংরেজি</dt><dd data-en="Switch language from any screen.">যেকোনো স্ক্রিন থেকে ভাষা বদলান।</dd></div>
+  </dl>
 </section>
 
 <section class="sos band on-dark" id="emergency">
@@ -228,7 +259,6 @@ footer p{margin-top:24px;max-width:50em}
     <h2 data-en="Questions">প্রশ্ন</h2>
     <dl class="qa">
       <div><dt data-en="Do I have to install anything?">কিছু ইনস্টল করতে হবে?</dt><dd data-en="No. It opens in the browser on your phone or computer.">না। ফোন বা কম্পিউটারের ব্রাউজারেই চলে।</dd></div>
-      <div><dt data-en="Can I book for my parents or children?">মা-বাবা বা সন্তানের জন্য সিরিয়াল নেওয়া যায়?</dt><dd data-en="Yes. Choose “for someone else” when booking and enter their details.">যায়। সিরিয়াল নেওয়ার সময় “অন্য কারো জন্য” বেছে নিয়ে তাঁর তথ্য দিন।</dd></div>
       <div><dt data-en="Are the doctors and hospitals real?">ডাক্তার আর হাসপাতাল কি আসল?</dt><dd data-en="Not yet. This is a demo project, and the doctors, hospitals and patients in it are made up.">এখনো না। এটি একটি ডেমো প্রকল্প, এখানকার ডাক্তার, হাসপাতাল ও রোগী কাল্পনিক।</dd></div>
     </dl>
   </div>
