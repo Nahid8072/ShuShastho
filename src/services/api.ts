@@ -405,7 +405,7 @@ const BACKEND_ROLES: readonly BackendRole[] = ['patient', 'receptionist', 'docto
 let backendRole: BackendRole = 'patient';
 let cachedToken: { role: BackendRole; token: string } | null = null;
 
-/** Role switcher: without a user token, requests use the seeded demo account of this role (a real session). */
+/** Demo mode only: without a user token, requests use the seeded demo account of this role. */
 export function setBackendRole(role: string | null | undefined) {
   const next: BackendRole = BACKEND_ROLES.find((r) => r === role) ?? 'patient';
   if (next !== backendRole) cachedToken = null;
@@ -447,21 +447,6 @@ async function getDemoToken(): Promise<string | null> {
   if (!response.ok || !isRecord(body) || typeof body.token !== 'string') return null;
   cachedToken = { role, token: body.token };
   return body.token;
-}
-
-export type DemoSession = { token: string; role: string; profile: Record<string, unknown> };
-
-/**
- * Hidden role switcher with a backend: POST /v1/auth/demo-login returns a real session of the seeded demo
- * account for this role (fictional people stored in MongoDB). The caller keeps the token like a normal login.
- */
-export function apiDemoLogin(role: string): Promise<DemoSession> {
-  return request(
-    '/v1/auth/demo-login',
-    { method: 'POST', body: JSON.stringify({ role }) },
-    (value): value is DemoSession => isRecord(value) && typeof value.token === 'string' && isRecord(value.profile),
-    { auth: false },
-  );
 }
 
 /** Registers the demo-login token as the access token for every API request. */

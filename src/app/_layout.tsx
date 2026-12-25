@@ -3,7 +3,6 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { OfflineBadge } from '../components/OfflineBadge';
-import { RoleSwitcher } from '../components/RoleSwitcher';
 import { AuthProvider, awaitingApproval, mustSetPassword, useAuth } from '../context/AuthContext';
 import { DeskProvider } from '../context/DeskContext';
 import { LanguageProvider, useLanguage } from '../context/LanguageContext';
@@ -81,7 +80,6 @@ function AppStack() {
           <Stack.Screen name="(super-admin)" />
         </Stack.Protected>
       </Stack>
-      <RoleSwitcher />
       <OfflineBadge />
     </>
   );

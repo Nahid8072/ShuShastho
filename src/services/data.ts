@@ -3,7 +3,6 @@ import {
   ApiError,
   apiChangePassword,
   apiDecideStaff,
-  apiDemoLogin,
   apiGetMe,
   apiPendingStaff,
   apiLogin,
@@ -574,24 +573,6 @@ export async function decideStaff(admin: Profile | null, phone: string, approve:
   if (!target || target.profile.approval !== 'pending' || !inScope(admin, target.profile)) return;
   const approval: Approval = approve ? 'approved' : 'rejected';
   await writeUsers(users.map((u) => (u === target ? { ...u, profile: { ...u.profile, approval } } : u)));
-}
-
-/** Demo role switcher without a backend: the device's demo account for a role (undefined for roles without one). */
-export function getDemoProfile(role: Role): Profile | undefined {
-  return DEMO_ACCOUNTS.find((demo) => demo.profile.role === role)?.profile;
-}
-
-/**
- * Demo role switcher with a backend: POST /v1/auth/demo-login signs in as the seeded (fictional) account of this
- * role and returns a real session, so every screen reads that account's own rows from the database. Throws
- * ApiError when the server cannot be reached or has no such account (nothing is signed in then).
- */
-export async function demoLogin(role: Role): Promise<Profile> {
-  const session = await apiDemoLogin(role);
-  const profile: Profile = { ...EMPTY_PROFILE, ...(session.profile as Partial<Profile>) };
-  await saveLocal(profile);
-  await rememberToken(session.token);
-  return profile;
 }
 
 /* ------------------------------- Appointments ------------------------------- */

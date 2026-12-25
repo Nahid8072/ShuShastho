@@ -12,7 +12,6 @@ import {
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useOptionalAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Alpana } from './Alpana';
 import colors from '../constants/colors';
@@ -144,23 +143,16 @@ export function ErrorRetry({ message, onRetry, busy = false, style }: {
 
 /** Green rounded square + red circle (flag) + white plus. */
 export function Logo({ size = 42 }: { size?: number }) {
-  const auth = useOptionalAuth();
   const circle = size * 0.62;
   const bar = size * 0.34;
   const thick = Math.max(3, size * 0.09);
-  // Hidden demo role switcher: long-press the logo (no visual hint on purpose).
   return (
-    <Pressable
-      onLongPress={auth?.openSwitcher}
-      delayLongPress={600}
-      accessible={false}
-      style={[styles.logo, { width: size, height: size, borderRadius: size * 0.33 }]}
-    >
+    <View style={[styles.logo, { width: size, height: size, borderRadius: size * 0.33 }]}>
       <View style={{ width: circle, height: circle, borderRadius: circle / 2, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: bar, height: thick, backgroundColor: colors.surface, borderRadius: thick / 2 }} />
         <View style={{ position: 'absolute', width: thick, height: bar, backgroundColor: colors.surface, borderRadius: thick / 2 }} />
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -224,7 +216,7 @@ export function LanguagePill() {
 export function ScreenHeader({ title, extra, onBack, tone = 'mint', brand = false, children }: {
   /** Omit when `brand` is set. */
   title?: Localized;
-  /** Show the logo + wordmark instead of a title (Home). The logo keeps the hidden role-switcher long-press. */
+  /** Show the logo + wordmark instead of a title (Home). */
   brand?: boolean;
   /** Extra detail appended to the small subtitle line. */
   extra?: string;

@@ -29,7 +29,7 @@ import { addDays, toIsoDate } from '../utils/format';
  * - Backend configured: everything is read from and saved to the server (MongoDB). Errors are thrown as
  *   ApiError; nothing is faked.
  * - No backend (pure demo): a small in-memory store with the demo story, shared by every role on this device
- *   so the hidden role switcher still shows the whole flow.
+ *   so the demo accounts still show the whole flow.
  * Any change calls the `subscribeCare` listeners, so open screens reload.
  */
 

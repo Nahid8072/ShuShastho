@@ -32,7 +32,7 @@ export const DEMO = {
   consultationMs: 2500,
 };
 
-/** Fictional staff accounts for the demo role switcher / mock login. */
+/** Fictional staff accounts for the mock login. */
 export const DEMO_STAFF = {
   doctor: { en: 'Dr. Karim', bn: 'ডা. করিম' } satisfies Localized,
   receptionist: { en: 'Mokhles', bn: 'মোখলেস' } satisfies Localized,
