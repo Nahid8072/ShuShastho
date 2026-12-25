@@ -60,7 +60,7 @@ export default function FrontDeskScreen() {
       <RoleWelcome workplace={workplace} />
       <EmergencyAlerts />
       <EmergencyBedBookings />
-      <AmbulanceRequests />
+      <AmbulanceRequests canDispatch />
       <StaffDoctorPicker />
       <QuickActions
         actions={[

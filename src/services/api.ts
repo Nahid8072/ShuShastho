@@ -534,6 +534,8 @@ export type ApiAmbulanceRequest = {
    *  sent a vehicle (plate and driver below). */
   status: 'booked' | 'assigned' | 'cancelled' | 'completed'; createdAt: string; endsAt: string;
   vehicleId?: string | null; plate?: string; driverName?: string;
+  /** Set when the hospital (not the patient) cancelled it. */
+  cancelledBy?: 'hospital';
   /** Where to send the vehicle: a map point when known (home pin or the phone's location), else text only. */
   pickupLat?: number | null; pickupLng?: number | null;
   /** home = the patient's saved home address, current = the phone's location, area = typed / picked by hand. */
@@ -567,10 +569,10 @@ export function fetchAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
     isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
 }
 
-/** GET /v1/ambulances/requests/mine: the signed-in user's open bookings (to see the vehicle the hospital sent). */
-export function fetchMyAmbulanceRequests(): Promise<ApiAmbulanceRequest[]> {
-  return request('/v1/ambulances/requests/mine', { method: 'GET' },
-    isArrayOf<ApiAmbulanceRequest>((v) => isRecord(v) && typeof v.id === 'string' && typeof v.reference === 'string'));
+/** GET /v1/ambulances/requests/{id}/status: the patient's own booking, also after it ended (vehicle sent, cancelled). */
+export function fetchAmbulanceBooking(id: string): Promise<ApiAmbulanceRequest> {
+  return request(`/v1/ambulances/requests/${encodeURIComponent(id)}/status`, { method: 'GET' },
+    (v): v is ApiAmbulanceRequest => isRecord(v) && typeof v.id === 'string' && typeof v.status === 'string', { auth: false });
 }
 
 /** POST /v1/ambulances/requests/{id}/cancel: gives the vehicle back. */

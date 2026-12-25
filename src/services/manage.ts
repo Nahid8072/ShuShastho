@@ -146,3 +146,21 @@ export const finishRequest = (requestId: string) =>
 
 export const cancelRequest = (requestId: string) =>
   apiRequest(`${BASE}/ambulances/requests/${enc(requestId)}/cancel`, { method: 'POST' }, isRequest);
+
+/* Front desk (and hospital admin): dispatch or cancel a request of their own hospital. */
+
+/** A vehicle that can be sent now. */
+export type FreeVehicle = Pick<Vehicle, 'id' | 'type' | 'plate' | 'driverName'>;
+/** managed false = the hospital keeps no vehicle list: a request is dispatched without choosing a vehicle. */
+export type FreeVehicles = { managed: boolean; vehicles: FreeVehicle[] };
+
+export const loadFreeVehicles = () =>
+  apiRequest('/v1/ambulances/vehicles/free', { method: 'GET' }, (v): v is FreeVehicles =>
+    isRecord(v) && typeof v.managed === 'boolean' && Array.isArray(v.vehicles)
+    && v.vehicles.every((x) => isRecord(x) && typeof x.id === 'string' && typeof x.plate === 'string'));
+
+export const dispatchRequest = (requestId: string, vehicleId?: string) =>
+  apiRequest(`/v1/ambulances/requests/${enc(requestId)}/dispatch`, { method: 'POST', ...body(vehicleId ? { vehicleId } : {}) }, isRequest);
+
+export const cancelHospitalRequest = (requestId: string) =>
+  apiRequest(`/v1/ambulances/requests/${enc(requestId)}/hospital-cancel`, { method: 'POST' }, isRequest);
