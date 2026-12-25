@@ -389,6 +389,25 @@ def test_dispatch_without_a_vehicle_list(client):
     assert _service(client, "amb-city-care")["available"] == before
 
 
+def test_patient_can_see_that_the_hospital_cancelled(client, admin):
+    _add_fleet(client, admin)
+    desk, patient = _login(client, DESK), _login(client, PATIENT)
+    for headers in (patient, {}):  # booked signed in, and signed out
+        booking = client.post(f"{A}/requests", headers=headers, json={"ambulanceId": "amb-dhaka-medicare-ac"}).json()["request"]
+        url = f"{A}/requests/{booking['id']}"
+        assert client.get(f"{url}/status", headers=headers).json()["status"] == "booked"
+        assert client.post(f"{url}/hospital-cancel", headers=desk).status_code == 200
+        seen = client.get(f"{url}/status", headers=headers).json()
+        assert seen["status"] == "cancelled" and seen["cancelledBy"] == "hospital"
+        assert not {"userId", "assignedBy", "closedBy"} & seen.keys()
+    # Cancelled by the patient: no "hospital" mark. Someone else's booking: 404.
+    mine = client.post(f"{A}/requests", headers=patient, json={"ambulanceId": "amb-dhaka-medicare-ac"}).json()["request"]
+    client.post(f"{A}/requests/{mine['id']}/cancel", headers=patient)
+    assert "cancelledBy" not in client.get(f"{A}/requests/{mine['id']}/status", headers=patient).json()
+    r = client.get(f"{A}/requests/{mine['id']}/status")
+    assert r.status_code == 404 and _code(r) == "booking_not_found"
+
+
 def test_dispatch_is_for_the_own_hospitals_desk_only(client, admin):
     ac, _, _ = _add_fleet(client, admin)
     booking = _book(client)

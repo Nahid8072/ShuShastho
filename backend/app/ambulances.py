@@ -187,7 +187,8 @@ def _ambulance_out(doc: dict) -> dict:
 
 
 def _request_out(doc: dict) -> dict:
-    return {**{k: v for k, v in doc.items() if k not in ("_id", "userId")}, "id": doc["_id"]}
+    """Without account ids (they are phone numbers): patients read this too."""
+    return {**{k: v for k, v in doc.items() if k not in ("_id", "userId", "assignedBy", "closedBy")}, "id": doc["_id"]}
 
 
 def eta_minutes(km: float | None) -> int:
@@ -286,6 +287,18 @@ def _may_change(doc: dict, authorization: str | None) -> bool:
     return user is not None and user["_id"] == doc["userId"]
 
 
+@router.get("/requests/{request_id}/status")
+def booking_status(request_id: str, authorization: str | None = Header(default=None)):
+    """One booking for the patient who made it, also after it ended (`cancelledBy` "hospital" = the hospital
+    cancelled it). Same access as cancelling: the same account, or the random id when it was made signed out."""
+    db = get_db()
+    _release_finished(db)
+    booking = db.ambulance_requests.find_one({"_id": request_id})
+    if booking is None or not _may_change(booking, authorization):
+        raise _err(404, "Ambulance booking not found.", "booking_not_found")
+    return _request_out(booking)
+
+
 @router.get("/requests/mine")
 def my_ambulance_bookings(authorization: str | None = Header(default=None)):
     """The signed-in user's active ambulance bookings (newest first)."""
@@ -358,9 +371,11 @@ def close_request(user: dict, hospital_id: str, request_id: str, outcome: Litera
         raise _err(409, "This request cannot be changed any more." if outcome == "cancelled"
                    else "Only a request with a vehicle assigned can be marked done.", code)
     stamp = "completedAt" if outcome == "completed" else "cancelledAt"
+    # The patient's app shows a notice for a request the hospital cancelled (not for one they cancelled themselves).
+    by = {"cancelledBy": "hospital"} if outcome == "cancelled" else {}
     closed = db.ambulance_requests.find_one_and_update(
         {"_id": request_id, "status": {"$in": list(allowed)}},
-        {"$set": {"status": outcome, stamp: _now().isoformat(), "closedBy": user["_id"]}}, return_document=True)
+        {"$set": {"status": outcome, stamp: _now().isoformat(), "closedBy": user["_id"], **by}}, return_document=True)
     if closed is None:
         raise _err(409, "This request cannot be changed any more.", "request_not_active")
     give_back(db, closed)

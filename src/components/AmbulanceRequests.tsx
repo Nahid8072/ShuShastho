@@ -6,7 +6,7 @@ import colors from '../constants/colors';
 import type { TranslationKey } from '../constants/i18n';
 import { useLanguage } from '../context/LanguageContext';
 import { usePoll } from '../hooks/usePolling';
-import { DEMO_VEHICLE, cancelAmbulance, dispatchLocalBooking, useLocalBooking, type AmbulanceBooking } from '../services/ambulances';
+import { DEMO_VEHICLE, cancelLocalBookingByHospital, dispatchLocalBooking, useLocalBooking, type AmbulanceBooking } from '../services/ambulances';
 import { fetchAmbulanceRequests, isBackendConfigured, type ApiPickupSource } from '../services/api';
 import { cancelHospitalRequest, dispatchRequest, loadFreeVehicles, type FreeVehicle, type FreeVehicles } from '../services/manage';
 import { coordsText, mapsUrl } from '../utils/location';
@@ -103,7 +103,7 @@ export function AmbulanceRequests({ manageHref, canDispatch = false }: {
     vehicle?.plate,
   );
   const cancel = (item: AmbulanceBooking) => act(
-    item, () => (isBackendConfigured() ? cancelHospitalRequest(item.id) : cancelAmbulance()), 'mgCancelled');
+    item, async () => (isBackendConfigured() ? cancelHospitalRequest(item.id) : cancelLocalBookingByHospital()), 'mgCancelled');
 
   return (
     <View style={styles.wrap}>
