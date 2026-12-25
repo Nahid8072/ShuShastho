@@ -8,7 +8,7 @@ import { timeLabel } from '../services/mock';
 import { ConfirmButton, SmallButton } from './manage/kit';
 import { AppText } from './ui';
 
-/** Doctor: one booked patient. Tap for the details, to call them or to cancel the booking (needs a second tap). */
+/** Staff: one booked patient. Tap for the details, to call them or to cancel the booking (needs a second tap). */
 export function BookingRow({ booking, open, onToggle, onCancel, divider = false, badge }: {
   booking: DoctorBooking;
   open: boolean;

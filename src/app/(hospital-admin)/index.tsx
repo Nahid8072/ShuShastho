@@ -12,6 +12,7 @@ import { AmbulanceRequests } from '../../components/AmbulanceRequests';
 import { EmergencyBedBookings } from '../../components/EmergencyBedBookings';
 import { useDoctors, useQueuePoll } from '../../hooks/usePolling';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
+import { UpcomingSection, useUpcomingBookings } from '../../components/UpcomingBookings';
 import { useQueue } from '../../context/QueueContext';
 import { MINUTES_PER_PATIENT, STAFF_QUEUE_POLL_MS } from '../../constants/clinical';
 import { apiErrorText } from '../../utils/apiError';
@@ -24,6 +25,7 @@ export default function HospitalAdminScreen() {
   const pending = usePendingStaff();
   const { scrollRef, mark, scrollTo } = useSectionScroll();
   const queue = useQueue();
+  const upcoming = useUpcomingBookings();
   const workplace = useWorkplaceName();
   // This hospital's doctors only (all doctors without a backend / before the workplace has loaded).
   const doctors = useDoctors().filter((doctor) => !queue.staffHospitalId || doctor.hospitalId === queue.staffHospitalId);
@@ -55,6 +57,7 @@ export default function HospitalAdminScreen() {
           { key: 'manage', icon: 'construct-outline', label: t('mgQuick'), onPress: () => router.push('/manage') },
           { key: 'approvals', icon: 'shield-checkmark-outline', label: t('stTitle'), onPress: () => scrollTo('approvals'), count: pending.items?.length ?? 0, alert: true },
           { key: 'doctors', icon: 'medkit-outline', label: t('qaSeeDoctors'), onPress: () => scrollTo('doctors'), count: doctors.length },
+          { key: 'upcoming', icon: 'calendar-number-outline', label: t('drUpcoming'), onPress: () => scrollTo('upcoming'), count: upcoming.list?.length ?? 0 },
           { key: 'profile', icon: 'person-circle-outline', label: t('myProfile'), onPress: () => router.push('/my-profile') },
         ]}
       />
@@ -73,6 +76,8 @@ export default function HospitalAdminScreen() {
         <Kpi label={t('haCashDue')} value={nf(formatTaka(cashDue))} bg={colors.yellow} fg={colors.yellowText} />
       </View>
       <AppText style={styles.note}>{t('haLiveNote')}</AppText>
+
+      <View onLayout={mark('upcoming')}><UpcomingSection state={upcoming} /></View>
 
       <View onLayout={mark('approvals')}>
         <StaffApprovals state={pending} scope="hospital" />
@@ -110,7 +115,7 @@ function Kpi({ label, value, bg, fg }: { label: string; value: string; bg: strin
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 16, gap: 14, width: '100%', maxWidth: 960, alignSelf: 'center' },
+  content: { paddingTop: 16, gap: 14, paddingBottom: 90, width: '100%', maxWidth: 960, alignSelf: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   kpi: { flexGrow: 1, flexBasis: 150, borderRadius: 16, paddingVertical: 16, paddingHorizontal: 14, gap: 2 },
   kpiValue: { fontSize: 28, lineHeight: 38, fontWeight: '700' },

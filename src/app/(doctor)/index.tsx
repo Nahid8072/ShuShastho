@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BookingRow } from '../../components/BookingRow';
-import { ErrorNote, SuccessNote } from '../../components/manage/kit';
 import { AiSummary } from '../../components/AiSummary';
 import { QuickActions, RoleWelcome, useSectionScroll } from '../../components/RoleDashboard';
 import { StaffFooter } from '../../components/StaffFooter';
@@ -13,11 +12,10 @@ import { apiErrorText } from '../../utils/apiError';
 import colors from '../../constants/colors';
 import { useDesk } from '../../context/DeskContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { useQueue } from '../../context/QueueContext';
-import { usePoll, useQueuePoll } from '../../hooks/usePolling';
+import { useQueuePoll } from '../../hooks/usePolling';
 import { isBackendConfigured } from '../../services/api';
-import { cancelAppointment, getUpcomingBookings, type DoctorBooking } from '../../services/data';
-import { MONTHS_SHORT, toIsoDate, WEEKDAYS } from '../../utils/format';
+import { toIsoDate } from '../../utils/format';
+import { CancelNote, UpcomingBookings, useUpcomingBookings } from '../../components/UpcomingBookings';
 import { UrgentBadge } from '../../components/UrgentPicker';
 import { StaffDoctorPicker, useWorkplaceName } from '../../components/StaffDoctorPicker';
 
@@ -35,43 +33,14 @@ export default function DoctorQueueScreen() {
   const [calling, setCalling] = useState(false);
   const [callError, setCallError] = useState('');
 
-  // Bookings after today: the live queue above only holds one day.
-  const { doctorId } = useQueue();
-  const [upcoming, setUpcoming] = useState<{ doctorId: string; list: DoctorBooking[] } | null>(null);
-  const [upcomingError, setUpcomingError] = useState<unknown>(null);
-  const loadUpcoming = useCallback(() => {
-    if (!doctorId) return;
-    getUpcomingBookings(doctorId)
-      .then((list) => {
-        setUpcoming({ doctorId, list });
-        setUpcomingError(null);
-      })
-      .catch(setUpcomingError);
-  }, [doctorId]);
-  usePoll(loadUpcoming, STAFF_QUEUE_POLL_MS);
-  useEffect(loadUpcoming, [loadUpcoming]);
-  const later = upcoming?.doctorId === doctorId ? upcoming.list : null;
+  const upcoming = useUpcomingBookings();
+  const later = upcoming.list;
 
   // The open booking: the one a notification points to, until the doctor opens or closes one here.
   const { booking = '', at = '' } = useLocalSearchParams<{ booking?: string; at?: string }>();
   const [picked, setPicked] = useState<{ at: string; id: string } | null>(null);
   const openId = picked?.at === at ? picked.id : booking;
   const toggle = (id: string) => setPicked({ at, id: openId === id ? '' : id });
-
-  const [cancelled, setCancelled] = useState(false);
-  const [cancelError, setCancelError] = useState('');
-  const cancel = async (id: string) => {
-    setCancelled(false);
-    setCancelError('');
-    try {
-      await cancelAppointment(id);
-      setCancelled(true);
-    } catch (error) {
-      setCancelError(`${t('actionNotSaved')} ${apiErrorText(error, t)}`);
-    }
-    desk.reload();
-    loadUpcoming();
-  };
 
   // In calling order: urgent patients first, then by serial (serial numbers never change).
   const waiting = desk.patients
@@ -94,10 +63,6 @@ export default function DoctorQueueScreen() {
     return () => clearTimeout(timer);
   }, [booking, at, section, scrollTo]);
 
-  const dayLabel = (iso: string) => {
-    const [year, month, day] = iso.split('-').map(Number);
-    return `${WEEKDAYS[language][new Date(year, month - 1, day).getDay()]}, ${nf(day)} ${MONTHS_SHORT[language][month - 1]}`;
-  };
   const today = toIsoDate(new Date());
 
   const open = (serial: number) => router.push({ pathname: '/consult', params: { serial: String(serial) } });
@@ -174,8 +139,7 @@ export default function DoctorQueueScreen() {
       )}
 
       <View onLayout={mark('waiting')}><BiText text={L('drWaitingList')} style={styles.heading} /></View>
-      {cancelled ? <SuccessNote text={t('drCancelled')} /> : null}
-      <ErrorNote text={cancelError} />
+      <CancelNote result={upcoming.result} />
       <Card style={styles.list}>
         {waiting.length === 0 && !queueError ? <AppText style={[styles.meta, styles.pad]}>{t('drNoWaiting')}</AppText> : null}
         {waiting.map((patient, index) => (
@@ -186,31 +150,14 @@ export default function DoctorQueueScreen() {
             badge={patient.priority ? <UrgentBadge reason={patient.priorityReason} /> : null}
             open={openId === (patient.appointmentId ?? `serial-${patient.serial}`)}
             onToggle={() => toggle(patient.appointmentId ?? `serial-${patient.serial}`)}
-            onCancel={cancel}
+            onCancel={upcoming.cancel}
           />
         ))}
       </Card>
 
-      <View onLayout={mark('upcoming')}><BiText text={L('drUpcoming')} style={styles.heading} /></View>
-      {upcomingError && !later ? <ErrorRetry message={`${t('drUpcomingFailed')} ${apiErrorText(upcomingError, t)}`} onRetry={loadUpcoming} /> : null}
-      {later ? (
-        <Card style={styles.list}>
-          {later.length === 0 ? <AppText style={[styles.meta, styles.pad]}>{t('drNoUpcoming')}</AppText> : null}
-          {later.map((b, index) => (
-            <View key={b.appointmentId}>
-              {b.date !== later[index - 1]?.date ? <AppText style={styles.day}>{dayLabel(b.date)}</AppText> : null}
-              <BookingRow
-                booking={b}
-                divider={b.date === later[index - 1]?.date}
-                open={openId === b.appointmentId}
-                onToggle={() => toggle(b.appointmentId ?? '')}
-                onCancel={cancel}
-              />
-            </View>
-          ))}
-        </Card>
-      ) : null}
-
+      <View onLayout={mark('upcoming')} style={styles.section}>
+        <UpcomingBookings state={upcoming} openId={openId} onToggle={toggle} />
+      </View>
     </AppScreen>
   );
 }
@@ -242,6 +189,6 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: 6, paddingVertical: 22 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 24, fontWeight: '700' },
   list: { paddingVertical: 4 },
-  day: { color: colors.brand, fontSize: 13, lineHeight: 20, fontWeight: '700', paddingTop: 10 },
+  section: { gap: 14 },
   pad: { paddingVertical: 12 },
 });
