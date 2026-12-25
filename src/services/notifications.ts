@@ -25,6 +25,7 @@ export type AppNotification = {
   by?: 'patient' | 'hospital';
   /** Staff only; never sent to the super admin. */
   patientName?: Localized;
+  appointmentId?: string;
   doctorId?: string;
   doctorName?: Localized;
   /** YYYY-MM-DD, and 24h "HH:mm" (walk-ins have no time). */

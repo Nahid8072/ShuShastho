@@ -668,6 +668,12 @@ export function fetchQueue(doctorId: string, date?: string): Promise<QueueRespon
   return request(`/v1/queue/${enc(doctorId)}${query}`, { method: 'GET' }, isQueueResponse);
 }
 
+/** GET /v1/queue/{doctorId}/upcoming: staff only, the doctor's bookings after today, soonest first. */
+export function fetchUpcomingQueue(doctorId: string): Promise<(QueueItem & { date: string })[]> {
+  return request(`/v1/queue/${enc(doctorId)}/upcoming`, { method: 'GET' },
+    isArrayOf<QueueItem & { date: string }>((v) => isRecord(v) && typeof v.appointmentId === 'string' && typeof v.date === 'string'));
+}
+
 export function checkInAppointment(appointmentId: string): Promise<QueueResponse> {
   return request(`/v1/queue/${enc(appointmentId)}/check-in`, { method: 'POST' }, isQueueResponse);
 }

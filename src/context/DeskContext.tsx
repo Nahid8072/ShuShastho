@@ -27,6 +27,8 @@ export type VisitStatus = 'done' | 'serving' | 'waiting' | 'noShow';
 
 export type DeskPatient = DemoQueuePatient & {
   appointmentId?: string;
+  /** Booked time, 24h "HH:mm" (none for walk-ins). */
+  time?: string | null;
   /** Demo payment: status "paid" means no cash needs collecting at the desk. */
   payment: PaymentInfo;
   walkIn: boolean;
@@ -48,6 +50,7 @@ type Entry = DemoQueuePatient & {
   priorityAt?: string | null;
   /** The server's status for this row (backend only). */
   serverStatus?: QueueItem['status'];
+  time?: string | null;
 };
 
 /** Calling order: urgent patients first (in the order they were marked), then by serial. */
@@ -121,6 +124,7 @@ export function DeskProvider({ children }: React.PropsWithChildren) {
       priorityReason: item.priorityReason ?? null,
       priorityAt: item.priorityAt ?? null,
       serverStatus: item.status,
+      time: item.time,
       payment: {
         method: item.paymentMethod ?? 'cash_at_chamber',
         status: item.paymentStatus ?? 'pay_at_chamber',
