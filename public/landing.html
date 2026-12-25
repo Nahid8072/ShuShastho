@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>সুস্বাস্থ্য · ShuShastho</title>
+<meta name="description" content="বাংলায় লক্ষণ বলুন, ডাক্তারের সিরিয়াল নিন, ঘরে বসে লাইভ সিরিয়াল দেখুন। Describe symptoms, book a doctor and follow the live queue from home.">
+<meta property="og:title" content="সুস্বাস্থ্য · ShuShastho">
+<meta property="og:description" content="কোন ডাক্তার দেখাবেন, সিরিয়াল কখন আসবে, জানুন ঘরে বসেই।">
+<meta property="og:image" content="https://shu-shastho.vercel.app/landing/img/og.jpg">
+<meta property="og:url" content="https://shu-shastho.vercel.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#006A4E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='13' fill='%23006A4E'/%3E%3Ccircle cx='21' cy='21' r='13' fill='%23E63946'/%3E%3Cpath d='M21 14v14M14 21h14' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+// This page is served at "/". Someone who is already logged in goes straight to the app: /splash is guarded there and
+// opens the home of their own role.
+try { if (localStorage.getItem('shushastho.session')) location.replace('/splash'); } catch {}
+</script>
+<link rel="preload" href="landing/fonts/anek-bangla-bengali-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="landing/fonts/hind-siliguri-bengali-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Anek;src:url(landing/fonts/anek-bangla-bengali-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Anek;src:url(landing/fonts/anek-bangla-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Hind;src:url(landing/fonts/hind-siliguri-bengali-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Hind;src:url(landing/fonts/hind-siliguri-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Hind;src:url(landing/fonts/hind-siliguri-bengali-600-normal.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Hind;src:url(landing/fonts/hind-siliguri-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{color-scheme:light;--green:#006A4E;--deep:#005640;--leaf:#2E9A74;--mint:#F0F9F4;--mint2:#DDF1E7;--mint3:#C3E6D4;--red:#E63946;--redink:#B3202D;--ink:#1E2B27;--muted:#54635E;--line:#DCE8E2;--bg:#F7FCF9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Hind,'Noto Sans Bengali',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,figure,dl,dd{margin:0;padding:0}ul{list-style:none}
+h1,h2,h3{font-family:Anek,Hind,'Noto Sans Bengali',system-ui,sans-serif;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(31px,4.3vw,54px);line-height:1.16;letter-spacing:-.01em}
+h3{font-size:clamp(23px,2.4vw,31px);line-height:1.25}
+p{text-wrap:pretty}img{display:block;max-width:100%;height:auto}a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}
+.on-green :focus-visible,.on-red :focus-visible,.nav :focus-visible{outline-color:#fff}
+.band{padding:clamp(72px,9vw,136px) max(20px,calc((100vw - 1200px)/2))}
+@media(min-width:700px) and (max-width:1290px){.band{padding-inline:44px}}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--muted);max-width:36em;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 26px;border-radius:14px;border:0;font-weight:600;text-decoration:none;background:var(--green);color:#fff;transition:background .2s,transform .2s}
+.btn:hover{background:var(--deep)}.btn:active{transform:scale(.98)}
+.btn.white{background:#fff;color:var(--green)}.btn.white:hover{background:var(--mint2)}
+.btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.45)}.btn.line:hover{background:rgb(255 255 255/.1)}
+.icon{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phone{background:#0F211B;padding:2.6%;border-radius:13.5%/6.4%;box-shadow:0 0 0 1.5px #3d5a50,0 40px 70px -24px rgb(0 32 23/.55);aspect-ratio:600/1270}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:11.5%/5.4%}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
+.nav>div{display:flex;align-items:center;gap:26px;height:72px;padding-inline:max(20px,calc((100vw - 1200px)/2))}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font:700 24px/1 Anek,Hind,sans-serif;margin-right:auto;padding-top:2px}
+.brand svg{width:38px;height:38px;margin-top:-2px}
+.nav nav{display:flex;gap:26px}.nav nav a{text-decoration:none;font-size:16px;padding-block:10px;opacity:.88}.nav nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.lang{display:flex;background:rgb(0 0 0/.2);border:0;border-radius:22px;padding:4px;min-height:44px;color:#fff}
+.lang span{display:grid;place-items:center;padding:0 13px;border-radius:18px;font-size:15px;font-weight:600}
+html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{background:#fff;color:var(--green)}
+.nav .btn{min-height:44px;padding:6px 18px;border-radius:12px;white-space:nowrap;flex:none}.lang{flex:none}
+@media(min-width:700px) and (max-width:1290px){.nav>div{padding-inline:44px}}
+@media(max-width:1060px){.nav nav{display:none}}
+@media(max-width:560px){.nav>div{gap:10px;height:64px}.brand{font-size:21px;gap:9px}.brand svg{width:34px;height:34px}.nav .btn{padding-inline:15px}.lang span{padding-inline:10px}}
+@media(max-width:400px){.brand{font-size:18px;gap:7px}.brand svg{width:30px;height:30px}.nav .btn{padding-inline:12px;font-size:16px}.lang span{padding-inline:8px;font-size:14px}}
+
+/* Hero: flag green, red sun, white alpana */
+.hero{background:var(--green);color:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:0!important;min-height:min(780px,calc(100svh - 72px))}
+.hero h1{font-size:clamp(38px,4.7vw,66px);line-height:1.12;letter-spacing:-.015em}
+.hero .lead{color:#D3EBDF;max-width:26em;margin-top:24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.note{margin-top:22px;color:#BFE0D1;font-size:15px}.note a{color:#fff;font-weight:600}
+.copy{padding-block:56px;position:relative;z-index:2}
+.stage{position:relative;align-self:stretch;min-height:640px;display:grid;place-items:center;perspective:1500px}
+.stage canvas,.stage .flat{position:absolute;left:50%;top:50%;width:min(840px,66vw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.stage canvas{opacity:0;transition:opacity .8s}.live canvas{opacity:1}.stage .flat{transition:opacity .8s}.live .flat{opacity:0}
+.stage .phone{width:clamp(228px,21.5vw,292px);position:relative;transform:rotateY(var(--ry,-9deg)) rotateX(var(--rx,4deg));transition:transform .25s ease-out}
+@media(max-width:860px){
+ .hero{grid-template-columns:minmax(0,1fr);gap:0}.copy{padding-block:48px 8px}
+ .stage{min-height:0;height:470px;align-items:start;padding-top:56px}
+ .stage canvas,.stage .flat{width:620px;top:300px}.stage .phone{width:250px}
+}
+@media(max-width:480px){.cta .btn{width:100%}}
+
+/* Live queue */
+.queue{background:var(--mint2)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.row{display:flex;gap:10px;margin-top:52px}
+.slip{flex:1;background:#fff;border-radius:14px;padding:18px 8px 16px;text-align:center;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .4s,color .4s,opacity .4s;position:relative}
+.slip b{display:block;font:700 clamp(24px,3.4vw,44px)/1.1 Anek,Hind,sans-serif;font-variant-numeric:tabular-nums}
+.slip small{display:block;font-size:14px;line-height:1.35;color:var(--muted);margin-top:4px;min-height:1.4em}
+.slip.done{opacity:.45;transform:translateY(10px)}
+.slip.now{background:var(--green);color:#fff;transform:translateY(-14px)}.slip.now small{color:#D3EBDF}
+.slip.me{box-shadow:inset 0 0 0 2.5px var(--red)}.slip.me small{color:var(--redink);font-weight:600}
+.slip.me.now{background:var(--red)}.slip.me.now small{color:#fff}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;margin-top:20px}
+.panel{background:#fff;border-radius:20px;padding:clamp(20px,2.4vw,32px)}
+.panel.call{background:var(--mint3);display:flex;flex-direction:column;justify-content:space-between;gap:22px;align-items:flex-start}
+.kantha{border:2px dashed var(--leaf)}
+.panel h3{font-size:22px}.panel p{color:var(--muted);font-size:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:12px;margin-top:20px}
+.stats dt{font-size:14px;line-height:1.4;color:var(--muted)}.stats dd{font:700 clamp(25px,2.8vw,38px)/1.2 Anek,Hind,sans-serif;color:var(--green)}
+.example{font-size:14px;color:var(--muted);margin-top:18px}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr)}.row{gap:6px}.slip{padding-inline:2px;border-radius:11px}.slip small{font-size:13px}.stats dd{font-size:23px;white-space:nowrap}.split{grid-template-columns:minmax(0,1fr);gap:14px}.sos .split{gap:32px}}
+
+/* Journey */
+.journey{background:#fff}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(48px,11vw,170px);margin-top:20px}
+.step{min-height:64vh;display:flex;flex-direction:column;justify-content:center;opacity:.5;transition:opacity .4s}
+.step.on{opacity:1}.step h3{font-size:clamp(26px,3vw,40px)}
+.step p{margin-top:14px;font-size:clamp(17px,1.4vw,19px);color:var(--muted);max-width:33em}
+.step .phone{display:none}
+.pin{position:sticky;top:calc(50vh - 290px);height:636px;margin-block:max(0px,calc(32vh - 318px))}
+.pin .phone{position:relative;height:100%;aspect-ratio:auto;padding:9px;border-radius:44px}
+.pin img{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);border-radius:36px;opacity:0;transition:opacity .45s}.pin img.on{opacity:1}
+@media(max-width:860px){
+ .steps{grid-template-columns:minmax(0,1fr);margin-top:40px}.pin{display:none}
+ .step{min-height:0;opacity:1;background:var(--mint);border-radius:24px;padding:30px 24px 0;margin-bottom:18px;overflow:hidden}
+ .step .phone{display:block;width:min(250px,80%);margin:28px auto -190px}
+}
+
+/* Emergency */
+.sos{background:#D22C3A;color:#fff;overflow:hidden;padding-bottom:0!important}
+.dial{display:inline-flex;align-items:center;gap:.18em;text-decoration:none;font:800 clamp(120px,21vw,290px)/.95 Anek,Hind,sans-serif;letter-spacing:-.03em;margin-top:10px}
+.dial svg{width:.42em;height:.42em;stroke-width:1.8;background:#fff;color:var(--red);border-radius:50%;padding:.09em;transition:transform .25s;margin-top:-.12em}.dial:hover svg{transform:rotate(-14deg) scale(1.05)}
+.sos p{font-size:clamp(17px,1.5vw,20px);max-width:32em}
+.sos .split{align-items:end}.sos ul{display:grid;gap:22px;margin-block:36px 44px}
+.sos li strong{display:block;font:700 23px/1.3 Anek,Hind,sans-serif}
+.pair{display:flex;gap:20px;justify-content:center;height:480px}.pair .phone{width:min(260px,48%);align-self:flex-start}.pair .phone:last-child{margin-top:64px}
+.warn{background:#A81F2C;margin-inline:calc(50% - 50vw);padding:16px 20px;text-align:center;position:relative;z-index:1}.warn p{max-width:none;font-size:16px}
+@media(max-width:760px){.pair{height:350px;gap:12px}}
+
+/* Roles */
+.tabs{display:flex;gap:8px;margin-top:36px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:48px;padding:8px 22px;border:0;border-radius:24px;background:var(--mint2);font-weight:600}
+.tabs button[aria-selected=true]{background:var(--green);color:#fff}
+.role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:28px}
+.role[hidden]{display:none}
+.role li{padding-left:34px;position:relative;margin-top:12px}.role li svg{position:absolute;left:0;top:4px;color:var(--leaf)}
+.role img{border-radius:16px;box-shadow:0 0 0 1px var(--line),0 30px 60px -30px rgb(0 60 43/.4)}
+@media(max-width:860px){.role{grid-template-columns:minmax(0,1fr)}}
+
+/* AI safety */
+.safe{background:var(--mint2)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}
+.rules .panel:last-child{background:var(--ink);color:#fff}.rules .panel h3{font-size:clamp(22px,2vw,27px)}
+.rules li{padding-left:36px;position:relative;margin-top:14px}.rules li svg{position:absolute;left:0;top:4px;color:var(--leaf)}.rules .panel:last-child svg{color:#FF8B94}
+.proof{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:56px}
+.proof b{font:800 clamp(76px,11vw,150px)/.9 Anek,Hind,sans-serif;color:var(--green);letter-spacing:-.03em}
+@media(max-width:700px){.rules,.proof{grid-template-columns:minmax(0,1fr)}}
+
+/* Questions */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,6vw,88px)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font:600 20px/1.4 Anek,Hind,sans-serif}
+summary::-webkit-details-marker{display:none}summary svg{color:var(--leaf);transition:transform .25s}details[open] summary svg{transform:rotate(45deg)}
+details p{padding-bottom:22px;color:var(--muted);max-width:40em}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+/* Close */
+.end{background:var(--green);color:#fff;text-align:center;position:relative;overflow:hidden}
+.end h2{font-size:clamp(36px,5.4vw,70px);position:relative}.end .cta{justify-content:center;position:relative}
+.end .flat{position:absolute;width:min(1100px,190vw);aspect-ratio:1;left:50%;top:34%;transform:translateX(-50%);opacity:.22}
+footer{background:var(--deep);color:#CBE5D9;padding-block:44px!important;font-size:16px}
+footer>div{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}footer a{text-decoration:none;padding-block:8px}footer a:hover{text-decoration:underline}
+footer .brand{color:#fff}footer p{margin-top:20px;max-width:56em;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#fff"/><circle cx="21" cy="21" r="13" fill="#E63946"/><path d="M21 14.5v13M14.5 21h13" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="call" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.5 4.2-2 1.6a13 13 0 0 0 6 6l1.6-2 4.2 1.5v2.6a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
+<symbol id="alpana" viewBox="-5 -5 10 10"></symbol>
+</defs></svg>
+
+<header class="nav"><div>
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
+  <nav aria-label="Main">
+    <a href="#queue" data-en="Live queue">লাইভ সিরিয়াল</a>
+    <a href="#journey" data-en="How it works">যেভাবে কাজ করে</a>
+    <a href="#emergency" data-en="Emergency">জরুরি</a>
+    <a href="#hospitals" data-en="For hospitals">হাসপাতালের জন্য</a>
+    <a href="#safety" data-en="AI safety">এআই নিরাপত্তা</a>
+  </nav>
+  <button class="lang" id="lang" type="button" aria-label="Switch to English"><span>বাংলা</span><span>EN</span></button>
+  <a class="btn white" href="/login" data-en="Log in">লগইন</a>
+</div></header>
+
+<main id="top">
+<section class="hero band on-green">
+  <div class="copy">
+    <h1 data-en="Know which doctor to see, and when your turn will come">কোন ডাক্তার দেখাবেন, সিরিয়াল কখন আসবে, জানুন ঘরে বসেই</h1>
+    <p class="lead" data-en="Describe your symptoms in Bangla or English, book a doctor, and follow the queue from home. Your prescriptions and reports stay in the same app.">বাংলায় লক্ষণ বলুন, ডাক্তারের সিরিয়াল নিন, আর ঘরে বসে দেখুন এখন কত নম্বর চলছে। প্রেসক্রিপশন ও রিপোর্টও থাকবে একই অ্যাপে।</p>
+    <div class="cta"><a class="btn white" href="/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a><a class="btn line" href="#queue" data-en="Try the live queue">লাইভ সিরিয়াল দেখুন</a></div>
+    <p class="note"><span data-en="Life in danger? Call">জীবন ঝুঁকিতে? এখনই কল করুন</span> <a href="tel:999" data-en="999">৯৯৯</a></p>
+  </div>
+  <div class="stage" id="stage">
+    <svg class="flat" aria-hidden="true"><use href="#alpana"/></svg>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="phone"><img src="landing/img/home-bn.webp" width="600" height="1298" fetchpriority="high" alt="সুস্বাস্থ্য অ্যাপের হোম স্ক্রিন: সিরিয়াল ১৭, ডা. করিম" data-alt="ShuShastho home screen showing serial 17 with Dr. Karim"></div>
+  </div>
+</section>
+
+<section class="queue band" id="queue">
+  <div class="split">
+    <h2 data-en="Wait at home, not in the waiting room">চেম্বারে নয়, অপেক্ষা করুন ঘরে</h2>
+    <p class="lead" data-en="When the doctor calls the next patient, the number on your phone moves too. Try it: you are number 17.">ডাক্তার পরের রোগীকে ডাকলেই আপনার ফোনের নম্বরও এগোয়। চেপে দেখুন, আপনার সিরিয়াল ১৭।</p>
+  </div>
+  <div class="row" id="slips" aria-hidden="true"></div>
+  <div class="desk">
+    <div class="panel call">
+      <div><h3 data-en="Doctor’s screen">ডাক্তারের স্ক্রিন</h3><p data-en="Dr. Karim, Medicine">ডা. করিম, মেডিসিন</p></div>
+      <button class="btn" id="next" type="button"></button>
+    </div>
+    <div class="panel kantha" aria-live="polite">
+      <h3 id="status"></h3>
+      <dl class="stats">
+        <div><dt data-en="Now serving">এখন চলছে</dt><dd id="q-now"></dd></div>
+        <div><dt data-en="Ahead of you">আপনার আগে</dt><dd id="q-ahead"></dd></div>
+        <div><dt data-en="Estimated wait">সম্ভাব্য অপেক্ষা</dt><dd id="q-wait"></dd></div>
+      </dl>
+    </div>
+  </div>
+  <p class="example" data-en="Example queue. Waiting times in the app are estimates.">এটি একটি নমুনা সিরিয়াল। অ্যাপে দেখানো অপেক্ষার সময় আনুমানিক।</p>
+</section>
+
+<section class="journey band" id="journey">
+  <h2 data-en="From the first fever to feeling well again">জ্বরের প্রথম দিন থেকে সেরে ওঠা পর্যন্ত</h2>
+  <p class="lead" data-en="Follow Ezaz, our sample patient, who has had a fever for three days.">আমাদের নমুনা রোগী ইজাজের তিন দিন ধরে জ্বর। দেখুন অ্যাপ কীভাবে পাশে থাকে।</p>
+  <div class="steps">
+    <div id="steps">
+      <article class="step on" data-shot="ai"><h3 data-en="Say what you feel">কেমন লাগছে, বলুন</h3><p data-en="Type or speak in Bangla, Banglish or English. The assistant asks a follow-up question, shows how urgent it looks, and suggests which specialist to see.">বাংলা, বাংলিশ বা ইংরেজিতে লিখুন, কিংবা মুখে বলুন। সহকারী দরকারি প্রশ্ন করে, কতটা জরুরি তা জানায়, আর কোন বিশেষজ্ঞ দেখাবেন তা বলে।</p></article>
+      <article class="step" data-shot="book"><h3 data-en="Pick a doctor and a time">ডাক্তার ও সময় বেছে নিন</h3><p data-en="Compare specialty, hospital, rating and fee, then take an open time. Book for yourself or for someone in your family.">বিভাগ, হাসপাতাল, রেটিং ও ফি দেখে খালি সময়ে সিরিয়াল নিন। নিজের জন্য, অথবা পরিবারের কারও জন্য।</p></article>
+      <article class="step" data-shot="rx"><h3 data-en="Read the prescription clearly">প্রেসক্রিপশন পড়ুন পরিষ্কার লেখায়</h3><p data-en="The doctor’s prescription reaches your phone with morning, noon and night doses. See which pharmacy has the medicine and at what price, then reserve it.">ডাক্তারের প্রেসক্রিপশন সরাসরি ফোনে আসে, সকাল, দুপুর ও রাতের ডোজ সহ। কোন ফার্মেসিতে ওষুধ আছে, দাম কত, দেখে রিজার্ভ করুন।</p></article>
+      <article class="step" data-shot="report"><h3 data-en="Understand your report">রিপোর্ট বুঝুন সহজ ভাষায়</h3><p data-en="Each result is marked low, normal or high, explained in plain language, and compared with your last report. Share it with your doctor in one tap.">কোনটা কম, কোনটা স্বাভাবিক, কোনটা বেশি, সহজ বাংলায় লেখা থাকে। আগের রিপোর্টের সাথে তুলনা দেখুন, এক চাপে ডাক্তারকে পাঠান।</p></article>
+      <article class="step" data-shot="checkin"><h3 data-en="Check in while you recover">সেরে ওঠার দিনগুলোতেও খোঁজ রাখে</h3><p data-en="Answer a few questions each day. If you tick a danger sign, the app alerts your doctor and shows the 999 button straight away.">প্রতিদিন কয়েকটি ছোট প্রশ্নের উত্তর দিন। বিপদের লক্ষণ থাকলে ডাক্তার সতর্কবার্তা পান, আর সাথে সাথে ৯৯৯ বাটন আসে।</p></article>
+    </div>
+    <div><div class="pin" aria-hidden="true"><div class="phone" id="pin"></div></div></div>
+  </div>
+</section>
+
+<section class="sos band on-red" id="emergency">
+  <h2 data-en="In an emergency, one tap calls">জরুরি অবস্থায় এক চাপেই কল</h2>
+  <a class="dial" href="tel:999" aria-label="999"><span data-en="999">৯৯৯</span><svg class="icon" aria-hidden="true"><use href="#call"/></svg></a>
+  <div class="split">
+    <div>
+      <p data-en="No confirmation, no extra screen. The app dials the national emergency service at once.">কোনো নিশ্চিতকরণ নেই, বাড়তি ধাপ নেই। চাপলেই জাতীয় জরুরি সেবায় কল যায়।</p>
+      <ul>
+        <li><strong data-en="Find a free bed">খালি বেড খুঁজুন</strong><span data-en="General, cabin, ICU, CCU and NICU beds by hospital, with a 30-minute hold.">কোন হাসপাতালে সাধারণ বেড, কেবিন, আইসিইউ, সিসিইউ বা এনআইসিইউ খালি, দেখে ৩০ মিনিটের জন্য ধরে রাখুন।</span></li>
+        <li><strong data-en="Book an ambulance">অ্যাম্বুলেন্স ডাকুন</strong><span data-en="Compare AC, non-AC and ICU ambulances by distance, arrival time and fare.">এসি, নন-এসি বা আইসিইউ অ্যাম্বুলেন্স কত দূরে, কখন পৌঁছাবে, ভাড়া কত, দেখে বুক করুন।</span></li>
+      </ul>
+    </div>
+    <div class="pair">
+      <div class="phone"><img loading="lazy" src="landing/img/beds-bn.webp" width="600" height="1298" alt="জরুরি বেড খোঁজার স্ক্রিন" data-alt="Emergency bed finder screen"></div>
+      <div class="phone"><img loading="lazy" src="landing/img/ambulance-bn.webp" width="600" height="1298" alt="অ্যাম্বুলেন্স বুকিং স্ক্রিন" data-alt="Ambulance booking screen"></div>
+    </div>
+  </div>
+  <div class="warn"><p data-en="This is a demo: beds and ambulances shown in the app are sample data. In a real emergency, call 999.">এটি ডেমো: অ্যাপের বেড ও অ্যাম্বুলেন্সের তথ্য নমুনা। সত্যিকারের জরুরি অবস্থায় ৯৯৯ নম্বরে কল করুন।</p></div>
+</section>
+
+<section class="band" id="hospitals">
+  <h2 data-en="The hospital sees the same queue">হাসপাতালও দেখে একই সিরিয়াল</h2>
+  <p class="lead" data-en="Doctors, the front desk and administrators each get their own screen on any computer. Staff accounts open only after an administrator approves them.">ডাক্তার, রিসেপশন ও অ্যাডমিন, প্রত্যেকের আলাদা স্ক্রিন, যেকোনো কম্পিউটারে। অ্যাডমিন অনুমোদন দিলেই স্টাফ অ্যাকাউন্ট চালু হয়।</p>
+  <div class="tabs" role="tablist" aria-label="Roles">
+    <button role="tab" id="t-doctor" aria-controls="r-doctor" aria-selected="true" data-en="Doctor">ডাক্তার</button>
+    <button role="tab" id="t-desk" aria-controls="r-desk" aria-selected="false" tabindex="-1" data-en="Front desk">রিসেপশন</button>
+    <button role="tab" id="t-admin" aria-controls="r-admin" aria-selected="false" tabindex="-1" data-en="Hospital admin">হাসপাতাল অ্যাডমিন</button>
+  </div>
+  <div class="role" id="r-doctor" role="tabpanel" aria-labelledby="t-doctor">
+    <ul><li data-en="Today’s patients in order">আজকের রোগীর তালিকা, ক্রম অনুযায়ী</li><li data-en="A short AI summary before each visit">প্রতি রোগীর আগে এআইয়ের ছোট সারসংক্ষেপ</li><li data-en="Allergy and interaction checks while prescribing">প্রেসক্রিপশন লেখার সময় অ্যালার্জি ও ওষুধের মিথস্ক্রিয়া যাচাই</li></ul>
+    <img loading="lazy" src="landing/img/doctor-bn.webp" width="1500" height="865" alt="ডাক্তারের আজকের রোগীর স্ক্রিন" data-alt="Doctor’s screen with today’s patients">
+  </div>
+  <div class="role" id="r-desk" role="tabpanel" aria-labelledby="t-desk" hidden>
+    <ul><li data-en="Add walk-in patients to the queue">ওয়াক-ইন রোগীকে সিরিয়ালে যোগ</li><li data-en="Mark urgent cases and no-shows">জরুরি ও অনুপস্থিত রোগী চিহ্নিত করা</li><li data-en="Dispatch or cancel ambulance requests">অ্যাম্বুলেন্সের অনুরোধ পাঠানো বা বাতিল</li></ul>
+    <img loading="lazy" src="landing/img/desk-bn.webp" width="1500" height="865" alt="রিসেপশনের স্ক্রিন" data-alt="Front desk screen">
+  </div>
+  <div class="role" id="r-admin" role="tabpanel" aria-labelledby="t-admin" hidden>
+    <ul><li data-en="Patients, waiting and no-shows today">আজকের রোগী, অপেক্ষমাণ ও অনুপস্থিতির হিসাব</li><li data-en="Doctors, beds and staff in one place">ডাক্তার, বেড ও স্টাফ এক জায়গায়</li><li data-en="Emergency alerts as they arrive">জরুরি সতর্কবার্তা আসার সাথে সাথে</li></ul>
+    <img loading="lazy" src="landing/img/admin-bn.webp" width="1500" height="865" alt="হাসপাতাল অ্যাডমিনের ড্যাশবোর্ড" data-alt="Hospital admin dashboard">
+  </div>
+</section>
+
+<section class="safe band" id="safety">
+  <h2 data-en="The AI guides you. The doctor decides.">এআই পথ দেখায়, সিদ্ধান্ত নেন ডাক্তার</h2>
+  <div class="rules">
+    <div class="panel"><h3 data-en="What it does">যা করে</h3><ul data-icon="check">
+      <li data-en="Checks for danger signs first, before the AI answers">এআই উত্তর দেওয়ার আগেই বিপদের লক্ষণ যাচাই করে</li>
+      <li data-en="Shows the 999 button at once when it finds one">বিপদ পেলে সাথে সাথে ৯৯৯ বাটন দেখায়</li>
+      <li data-en="Names the health guideline behind its advice">কোন স্বাস্থ্য নির্দেশিকা থেকে পরামর্শ, তা জানায়</li></ul></div>
+    <div class="panel"><h3 data-en="What it never does">যা কখনো করে না</h3><ul data-icon="cross">
+      <li data-en="Confirm a diagnosis">রোগ নিশ্চিত করে না</li>
+      <li data-en="Prescribe medicine">ওষুধ লিখে দেয় না</li>
+      <li data-en="Make up doctors, stock or prices">ডাক্তার, ওষুধের মজুদ বা দাম বানিয়ে বলে না</li></ul></div>
+  </div>
+  <div class="proof"><b data-en="79%">৭৯%</b><p class="lead" data-en="In our test on 127 Bangla symptom sentences, the app chose the right department 79% of the time. Simple keyword matching managed 56%. It can still be wrong, so a doctor always has the last word.">লক্ষণের ১২৭টি বাংলা বাক্যে আমাদের পরীক্ষায় অ্যাপ ৭৯% ক্ষেত্রে সঠিক বিভাগ বেছেছে। শুধু শব্দ মিলিয়ে সঠিক হয়েছে ৫৬%। তবু ভুল হতে পারে, তাই শেষ কথা ডাক্তারের।</p></div>
+</section>
+
+<section class="band faq" id="questions">
+  <h2 data-en="Common questions">সাধারণ প্রশ্ন</h2>
+  <div id="qa">
+    <details open><summary data-en="Do I have to install anything?">কিছু ইনস্টল করতে হবে?</summary><p data-en="No. ShuShastho opens in the browser on your phone or computer.">না। ফোন বা কম্পিউটারের ব্রাউজারেই সুস্বাস্থ্য চলে।</p></details>
+    <details><summary data-en="Can the AI replace a doctor?">এআই কি ডাক্তারের বিকল্প?</summary><p data-en="No. It helps you decide how urgent things are and whom to see. It is not a substitute for a doctor.">না। কতটা জরুরি আর কাকে দেখাবেন, তা বুঝতে সাহায্য করে। এটি ডাক্তারের পরামর্শের বিকল্প নয়।</p></details>
+    <details><summary data-en="Can I book for my parents or children?">মা-বাবা বা সন্তানের জন্য সিরিয়াল নেওয়া যায়?</summary><p data-en="Yes. When you book, choose “for someone else” and enter their details.">যায়। সিরিয়াল নেওয়ার সময় অন্যের জন্য বেছে নিয়ে তাঁর তথ্য দিন।</p></details>
+    <details><summary data-en="Are the doctors and hospitals real?">ডাক্তার ও হাসপাতালগুলো কি আসল?</summary><p data-en="Not yet. ShuShastho is a demo project, so the doctors, hospitals and patients shown are fictional.">এখনো নয়। সুস্বাস্থ্য একটি ডেমো প্রকল্প, তাই এখানে দেখানো ডাক্তার, হাসপাতাল ও রোগী কাল্পনিক।</p></details>
+  </div>
+</section>
+
+<section class="end band on-green">
+  <svg class="flat" aria-hidden="true"><use href="#alpana"/></svg>
+  <h2 data-en="Take your next serial from home">পরের সিরিয়ালটা নিন ঘরে বসেই</h2>
+  <div class="cta"><a class="btn white" href="/signup" data-en="Create an account">অ্যাকাউন্ট খুলুন</a><a class="btn line" href="/login" data-en="Log in">লগইন</a></div>
+</section>
+</main>
+
+<footer class="band on-green">
+  <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span data-en="ShuShastho">সুস্বাস্থ্য</span></a>
+  <a href="#journey" data-en="How it works">যেভাবে কাজ করে</a><a href="#hospitals" data-en="For hospitals">হাসপাতালের জন্য</a><a href="#safety" data-en="AI safety">এআই নিরাপত্তা</a><a href="#questions" data-en="Questions">প্রশ্ন</a><a href="tel:999" data-en="Emergency 999">জরুরি ৯৯৯</a></div>
+  <p data-en="Demo project. All doctors, hospitals and patients shown are fictional. AI guidance is not a substitute for a doctor.">ডেমো প্রকল্প। দেখানো সব ডাক্তার, হাসপাতাল ও রোগী কাল্পনিক। এআইয়ের পরামর্শ ডাক্তারের পরামর্শের বিকল্প নয়।</p>
+</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const LANGUAGE_KEY = 'shushastho.language'; // shared with the app (LanguageContext), so the choice carries over
+let lang = 'bn';
+const num = (v) => lang === 'bn' ? String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : String(v);
+const say = (bn, en) => num(lang === 'bn' ? bn : en);
+
+// Flat alpana: shown first, and kept when 3D is unavailable. Same proportions as landing/scene.mjs.
+const ring = (n, draw, shift = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${((i + shift) * 360) / n})">${draw}</g>`).join('');
+const petal = (y, l, w, fill) => `<path fill="${fill}" d="M0 ${-y}C${w} ${-y - l * .35} ${w * .75} ${-y - l * .8} 0 ${-y - l}C${-w * .75} ${-y - l * .8} ${-w} ${-y - l * .35} 0 ${-y}"/>`;
+const dot = (y, r) => `<circle cy="${-y}" r="${r}" fill="#DDF1E7"/>`;
+$('#alpana').innerHTML = `<circle r="2.1" fill="#E63946"/><g fill="none" stroke="#DDF1E7"><circle r="2.24" stroke-width=".07"/><circle r="3.3" stroke-width=".056"/><circle r="4" stroke-width=".044"/></g>`
+  + ring(8, petal(2.34, .9, .56, '#DDF1E7')) + ring(16, petal(3.38, .55, .34, '#2E9A74')) + ring(8, dot(3.02, .09), .5) + ring(32, dot(4.16, .055)) + ring(48, dot(4.48, .04), .5);
+
+// Icons are added here, with the text moved into its own span so that switching language keeps the icon.
+const withIcon = (el, icon, where) => {
+  const text = document.createElement('span');
+  text.textContent = el.textContent;
+  text.setAttribute('data-en', el.getAttribute('data-en'));
+  el.removeAttribute('data-en');
+  el.replaceChildren(text);
+  el.insertAdjacentHTML(where, `<svg class="icon" aria-hidden="true"><use href="#${icon}"/></svg>`);
+};
+$$('.rules li, .role li').forEach((li) => withIcon(li, li.parentNode.dataset.icon || 'check', 'afterbegin'));
+$$('summary').forEach((summary) => withIcon(summary, 'plus', 'beforeend'));
+
+// Journey: the phone stays in place on wide screens and shows the step being read; on phones each step has its own.
+const steps = $$('.step');
+steps.forEach((step, i) => {
+  const src = `landing/img/${step.dataset.shot}-bn.webp`;
+  step.insertAdjacentHTML('beforeend', `<div class="phone"><img loading="lazy" src="${src}" width="600" height="1298" alt=""></div>`);
+  $('#pin').insertAdjacentHTML('beforeend', `<img loading="lazy" src="${src}" class="${i ? '' : 'on'}" alt="">`);
+});
+const pinned = $$('#pin img');
+const reading = new IntersectionObserver((entries) => entries.forEach((entry) => {
+  if (!entry.isIntersecting) return;
+  const at = steps.indexOf(entry.target);
+  steps.forEach((step, i) => step.classList.toggle('on', i === at));
+  pinned.forEach((img, i) => img.classList.toggle('on', i === at));
+}), { rootMargin: '-50% 0px -50% 0px' });
+steps.forEach((step) => reading.observe(step));
+
+// Live queue example: now serving 12, the reader is 17 (the app's own demo story).
+const FIRST = 12, MINE = 17;
+let now = FIRST;
+$('#slips').innerHTML = Array.from({ length: MINE - FIRST + 1 }, () => '<div class="slip"><b></b><small></small></div>').join('');
+const drawQueue = () => {
+  const ahead = Math.max(0, MINE - now - 1), mine = now === MINE;
+  $$('.slip').forEach((slip, i) => {
+    const n = FIRST + i;
+    slip.className = `slip${n < now ? ' done' : ''}${n === now ? ' now' : ''}${n === MINE ? ' me' : ''}`;
+    slip.children[0].textContent = num(n);
+    slip.children[1].textContent = n < now ? say('শেষ', 'Seen') : n === now ? say('চলছে', 'Now') : n === MINE ? say('আপনি', 'You') : '';
+  });
+  $('#status').textContent = mine ? say('আপনার পালা, ভেতরে যান', 'It’s your turn, please go in')
+    : ahead === 0 ? say('এর পরেই আপনি', 'You are next')
+      : ahead <= 2 ? say('এখন রওনা দিন', 'Time to set off') : say('এখনো ঘরেই থাকুন', 'You can stay home for now');
+  $('#q-now').textContent = num(now);
+  $('#q-ahead').textContent = num(ahead);
+  $('#q-wait').textContent = mine ? say('০ মিনিট', '0 min') : say(`${(ahead + 1) * 5} মিনিট`, `${(ahead + 1) * 5} min`);
+  $('#next').textContent = mine ? say('আবার দেখুন', 'Start again') : say('পরের রোগী ডাকুন', 'Call next patient');
+};
+$('#next').addEventListener('click', () => { now = now === MINE ? FIRST : now + 1; drawQueue(); });
+
+// Role tabs
+const tabs = $$('[role=tab]');
+const openTab = (tab) => tabs.forEach((t) => {
+  t.setAttribute('aria-selected', t === tab);
+  t.tabIndex = t === tab ? 0 : -1;
+  document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+});
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => openTab(tab));
+  tab.addEventListener('keydown', (e) => {
+    const move = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!move) return;
+    const next = tabs[(i + move + tabs.length) % tabs.length];
+    openTab(next);
+    next.focus();
+  });
+});
+
+// Language: Bangla is in the HTML, English in data-en / data-alt; screenshots exist in both.
+const texts = $$('[data-en]').map((el) => [el, el.textContent, el.dataset.en]);
+const alts = $$('[data-alt]').map((el) => [el, el.alt, el.dataset.alt]);
+const shots = $$('img[src^="landing/img/"]');
+const setLanguage = (next) => {
+  lang = next;
+  document.documentElement.lang = lang;
+  texts.forEach(([el, bn, en]) => { el.textContent = lang === 'bn' ? bn : en; });
+  alts.forEach(([el, bn, en]) => { el.alt = lang === 'bn' ? bn : en; });
+  shots.forEach((img) => {
+    const src = img.getAttribute('src').replace(/-(bn|en)\.webp$/, `-${lang}.webp`);
+    if (src !== img.getAttribute('src')) img.setAttribute('src', src);
+  });
+  $('#lang').setAttribute('aria-label', lang === 'bn' ? 'Switch to English' : 'বাংলায় দেখুন');
+  drawQueue();
+};
+let saved;
+try { saved = localStorage.getItem(LANGUAGE_KEY); } catch {}
+setLanguage(saved === 'en' ? 'en' : 'bn');
+$('#lang').addEventListener('click', () => {
+  setLanguage(lang === 'bn' ? 'en' : 'bn');
+  try { localStorage.setItem(LANGUAGE_KEY, lang); } catch {}
+});
+
+// 3D alpana: only after the page has loaded, and not for reduced motion, data saver or missing WebGL.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!calm && !navigator.connection?.saveData) {
+  addEventListener('load', () => setTimeout(async () => {
+    try {
+      const { mount } = await import(new URL('landing/scene.js', document.baseURI).href);
+      mount($('#scene'));
+      $('#stage').classList.add('live');
+    } catch { /* the flat alpana stays */ }
+  }, 300));
+  if (matchMedia('(hover: hover)').matches) {
+    addEventListener('pointermove', (e) => {
+      $('#stage').style.setProperty('--ry', `${-9 + (e.clientX / innerWidth - 0.5) * 14}deg`);
+      $('#stage').style.setProperty('--rx', `${4 - (e.clientY / innerHeight - 0.5) * 10}deg`);
+    }, { passive: true });
+  }
+}
+}
+</script>
+</body>
+</html>
