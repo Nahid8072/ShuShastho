@@ -132,8 +132,12 @@ html[lang=bn] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 .stake ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 48px;margin-top:40px}
 .stake .i{width:44px;height:44px;color:var(--green);margin-bottom:14px}
 .stake h3{font-size:24px}.stake p{margin-top:4px}
-.partner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:baseline;gap:14px 48px}
-.partner p{font:700 clamp(25px,3vw,38px)/1.3 Anek,Hind,sans-serif;color:var(--green)}
+/* The partner's own orange, used in this section only */
+.partner{background:#DE6F18;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:32px 48px}
+.partner p{margin-top:10px;font-size:24px;font-weight:600;line-height:1.4}
+.partner a{justify-self:end;width:min(480px,100%);background:#fff;color:#8F400A;border-radius:14px;padding:34px 36px 24px;text-decoration:none;font-weight:600}
+.partner img{width:100%}.partner span{display:block;margin-top:18px;text-decoration:underline;text-underline-offset:5px}
+.partner a:hover span{text-decoration-thickness:2px}
 
 footer{background:var(--green);color:#fff;font-size:17px}
 footer>div{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer a{padding-block:8px}
@@ -146,6 +150,7 @@ footer p{margin-top:24px;max-width:50em}
  .stage{min-height:0;height:min(440px,104vw)}
  .stage canvas,.stage .flat{width:min(430px,100vw)}
  .sos,.motive,.partner,.stake ul{grid-template-columns:minmax(0,1fr)}
+ .partner a{justify-self:start;padding:26px 24px 18px}.partner p{font-size:21px}
  .motive .app{width:170px;justify-self:start}
  .steps{grid-template-columns:minmax(0,1fr);margin-inline:0}
  .steps li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:center;text-align:left;padding:0 0 30px}.steps li:last-child{padding:0}
@@ -202,7 +207,7 @@ footer p{margin-top:24px;max-width:50em}
     <a href="#why" data-en="Why us">কেন সুস্বাস্থ্য</a>
     <a href="#ai" data-en="Our AI">এআই</a>
     <a href="#emergency" data-en="Emergency">জরুরি</a>
-    <a href="#partners" data-en="Partners">অংশীদার</a>
+    <a href="#partner" data-en="Partners">অংশীদার</a>
   </nav>
   <button class="lang" id="lang" type="button" aria-label="Switch to English"><span>বাংলা</span><span>EN</span></button>
   <a class="btn white" href="/login" data-en="Log in">লগইন</a>
@@ -310,9 +315,12 @@ footer p{margin-top:24px;max-width:50em}
   </ul>
 </section>
 
-<section class="partner band">
-  <h2 data-en="Our key partner">আমাদের প্রধান অংশীদার</h2>
-  <p data-en="United Medical College Hospital">ইউনাইটেড মেডিকেল কলেজ হাসপাতাল</p>
+<section class="partner band on-dark" id="partner">
+  <div>
+    <h2 data-en="Our key partner">আমাদের প্রধান অংশীদার</h2>
+    <p data-en="United Medical College Hospital, Madani Avenue, Dhaka">ইউনাইটেড মেডিকেল কলেজ হাসপাতাল, মাদানী অ্যাভিনিউ, ঢাকা</p>
+  </div>
+  <a href="https://www.umchbd.com/" target="_blank" rel="noopener"><img src="landing/img/umch-logo.webp" width="854" height="189" loading="lazy" alt="United Medical College Hospital"><span>umchbd.com</span></a>
 </section>
 </main>
 
