@@ -338,6 +338,73 @@ def test_hospital_without_vehicles_keeps_simple_counts(client):
     assert not ambulances.managed(db.get_db(), "city-care")
 
 
+# ------------------------------------- front desk dispatch -------------------------------------
+
+A = "/v1/ambulances"
+
+
+def _book(client, aid="amb-dhaka-medicare-ac"):
+    return client.post(f"{A}/requests", json={"ambulanceId": aid, "patientName": "Ezaz"}).json()["request"]
+
+
+def test_receptionist_dispatches_and_cancels(client, admin):
+    ac, basic, _ = _add_fleet(client, admin)
+    desk = _login(client, DESK)
+    booking = _book(client)
+    free = client.get(f"{A}/vehicles/free", headers=desk).json()
+    assert free["managed"] is True and {v["id"] for v in free["vehicles"]} >= {ac["id"], basic["id"]}
+
+    url = f"{A}/requests/{booking['id']}"
+    r = client.post(f"{url}/dispatch", headers=desk, json={})
+    assert r.status_code == 400 and _code(r) == "vehicle_required"
+    r = client.post(f"{url}/dispatch", headers=desk, json={"vehicleId": basic["id"]})
+    assert r.status_code == 409 and _code(r) == "vehicle_type_mismatch"
+    r = client.post(f"{url}/dispatch", headers=desk, json={"vehicleId": ac["id"]})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "assigned" and r.json()["plate"] == ac["plate"]
+    assert ac["id"] not in {v["id"] for v in client.get(f"{A}/vehicles/free", headers=desk).json()["vehicles"]}
+    r = client.post(f"{url}/dispatch", headers=desk, json={"vehicleId": ac["id"]})
+    assert r.status_code == 409 and _code(r) == "request_not_waiting"
+
+    r = client.post(f"{url}/hospital-cancel", headers=desk)
+    assert r.status_code == 200 and r.json()["status"] == "cancelled"
+    assert ac["id"] in {v["id"] for v in client.get(f"{A}/vehicles/free", headers=desk).json()["vehicles"]}
+    assert _service(client, "amb-dhaka-medicare-ac")["available"] == 1
+    r = client.post(f"{url}/hospital-cancel", headers=desk)
+    assert r.status_code == 409 and _code(r) == "request_not_active"
+    for tool in ("assign_ambulance", "cancel_ambulance_request"):
+        assert _audit(tool, role="receptionist"), tool
+
+
+def test_dispatch_without_a_vehicle_list(client):
+    """A hospital that keeps no vehicle list: dispatch needs no vehicle, and cancelling gives the count back."""
+    desk = _staff(client, "receptionist", "01999000702", "City Desk", hospitalId="city-care")
+    before = _service(client, "amb-city-care")["available"]
+    booking = _book(client, "amb-city-care")
+    assert client.get(f"{A}/vehicles/free", headers=desk).json() == {"managed": False, "vehicles": []}
+    r = client.post(f"{A}/requests/{booking['id']}/dispatch", headers=desk, json={})
+    assert r.status_code == 200 and r.json()["status"] == "assigned"
+    assert _service(client, "amb-city-care")["available"] == before - 1
+    assert client.post(f"{A}/requests/{booking['id']}/hospital-cancel", headers=desk).status_code == 200
+    assert _service(client, "amb-city-care")["available"] == before
+
+
+def test_dispatch_is_for_the_own_hospitals_desk_only(client, admin):
+    ac, _, _ = _add_fleet(client, admin)
+    booking = _book(client)
+    url = f"{A}/requests/{booking['id']}"
+    other = _staff(client, "receptionist", "01999000702", "City Desk", hospitalId="city-care")
+    assert client.post(f"{url}/dispatch", headers=other, json={"vehicleId": ac["id"]}).status_code == 404
+    assert client.post(f"{url}/hospital-cancel", headers=other).status_code == 404
+    for who in (PATIENT, DOCTOR, SUPER):
+        headers = _login(client, who)
+        assert client.get(f"{A}/vehicles/free", headers=headers).status_code == 403
+        assert client.post(f"{url}/dispatch", headers=headers, json={"vehicleId": ac["id"]}).status_code == 403
+        assert client.post(f"{url}/hospital-cancel", headers=headers).status_code == 403
+    assert client.post(f"{url}/hospital-cancel").status_code == 401
+    assert db.get_db().ambulance_requests.find_one({"_id": booking["id"]})["status"] == "booked"
+
+
 # ------------------------------------- hospital scoping -------------------------------------
 
 def test_admin_of_hospital_a_cannot_touch_hospital_b(client, admin, city_admin):

@@ -17,15 +17,18 @@ manage.py): each vehicle has a type, plate, driver and status (available / busy 
 service counts are worked out from its vehicles (`sync_fleet`): units = vehicles not off, available = vehicles
 available minus requests still waiting for one. A patient's request starts "booked" (waiting); the admin accepts it
 by assigning a vehicle ("assigned": plate and driver are shown to the patient), then marks it done or cancels it.
-Hospitals without a vehicle list keep the simple count (a booking takes one vehicle at once).
+The front desk can dispatch and cancel too (POST /requests/{id}/dispatch and /hospital-cancel), own hospital only.
+Hospitals without a vehicle list keep the simple count (a booking takes one vehicle at once); dispatching there just
+marks the request "assigned", without a plate or driver.
 """
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
+from . import audit
 from .accounts import _err as _account_err, current_user, optional_user
 from .clinic import _hospital_for
 from .db import get_db
@@ -291,3 +294,125 @@ def my_ambulance_bookings(authorization: str | None = Header(default=None)):
     _release_finished(db)
     return [_request_out(d) for d in db.ambulance_requests.find({"userId": user["_id"], "status": {"$in": list(ACTIVE)}})
             .sort("createdAt", -1)]
+
+
+# ------------------- dispatch: assign a vehicle, finish, cancel (one hospital's requests) -------------------
+# Used by the hospital admin's Manage routes (manage.py) and by the front desk routes below. The hospital id always
+# comes from the caller's own profile; another hospital's request or vehicle answers 404.
+
+def own_vehicle(db, hospital_id: str, vehicle_id: str) -> dict:
+    doc = db.ambulance_vehicles.find_one({"_id": vehicle_id, "hospitalId": hospital_id})
+    if doc is None:
+        raise _err(404, "Vehicle not found at your hospital.", "vehicle_not_found")
+    return doc
+
+
+def _own_request(db, hospital_id: str, request_id: str) -> dict:
+    doc = db.ambulance_requests.find_one({"_id": request_id, "hospitalId": hospital_id})
+    if doc is None:
+        raise _err(404, "Ambulance request not found at your hospital.", "request_not_found")
+    return doc
+
+
+def assign_vehicle(user: dict, hospital_id: str, request_id: str, vehicle_id: str | None) -> dict:
+    """Send a free vehicle of the requested type to a waiting request. Only a hospital without a vehicle list may
+    leave the vehicle out: its count already went down when the patient booked."""
+    db = get_db()
+    req = _own_request(db, hospital_id, request_id)
+    if req.get("status") != "booked":
+        raise _err(409, "This request is not waiting for a vehicle.", "request_not_waiting")
+    fields = {"status": "assigned", "assignedAt": _now().isoformat(), "assignedBy": user["_id"]}
+    vehicle = None
+    if vehicle_id is not None:
+        vehicle = own_vehicle(db, hospital_id, vehicle_id)
+        if vehicle["type"] != req.get("type"):
+            raise _err(409, "Assign a vehicle of the requested type.", "vehicle_type_mismatch")
+        claimed = db.ambulance_vehicles.find_one_and_update(
+            {"_id": vehicle["_id"], "status": "available", "currentRequestId": None},
+            {"$set": {"status": "busy", "currentRequestId": request_id}})
+        if claimed is None:
+            raise _err(409, "This vehicle is not free right now.", "vehicle_not_available")
+        fields |= {"vehicleId": vehicle["_id"], "plate": vehicle["plate"], "driverName": vehicle["driverName"],
+                   "driverPhone": vehicle["driverPhone"]}
+    elif managed(db, hospital_id):
+        raise _err(400, "Choose which vehicle to send.", "vehicle_required")
+    updated = db.ambulance_requests.find_one_and_update(
+        {"_id": request_id, "status": "booked"}, {"$set": fields}, return_document=True)
+    if updated is None:  # the patient cancelled at the same moment: give the vehicle back
+        if vehicle:
+            db.ambulance_vehicles.update_one({"_id": vehicle["_id"], "currentRequestId": request_id},
+                                             {"$set": {"status": "available", "currentRequestId": None}})
+        raise _err(409, "This request is not waiting for a vehicle.", "request_not_waiting")
+    sync_fleet(db, hospital_id)
+    audit.change(user, "assign_ambulance", hospital_id, request_id,
+                 {"reference": req.get("reference"), "vehicleId": fields.get("vehicleId"), "plate": fields.get("plate")})
+    return _request_out(updated)
+
+
+def close_request(user: dict, hospital_id: str, request_id: str, outcome: Literal["completed", "cancelled"]) -> dict:
+    db = get_db()
+    req = _own_request(db, hospital_id, request_id)
+    allowed = ("assigned",) if outcome == "completed" else ACTIVE
+    if req.get("status") not in allowed:
+        code = "request_not_assigned" if outcome == "completed" else "request_not_active"
+        raise _err(409, "This request cannot be changed any more." if outcome == "cancelled"
+                   else "Only a request with a vehicle assigned can be marked done.", code)
+    stamp = "completedAt" if outcome == "completed" else "cancelledAt"
+    closed = db.ambulance_requests.find_one_and_update(
+        {"_id": request_id, "status": {"$in": list(allowed)}},
+        {"$set": {"status": outcome, stamp: _now().isoformat(), "closedBy": user["_id"]}}, return_document=True)
+    if closed is None:
+        raise _err(409, "This request cannot be changed any more.", "request_not_active")
+    give_back(db, closed)
+    audit.change(user, "finish_ambulance" if outcome == "completed" else "cancel_ambulance_request", hospital_id,
+                 request_id, {"reference": req.get("reference"), "vehicleId": closed.get("vehicleId")})
+    return _request_out(closed)
+
+
+# ------------------------------ front desk + hospital admin: dispatch ------------------------------
+
+DESK_ROLES = ("receptionist", "hospitalAdmin")
+
+
+class DispatchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    vehicleId: str | None = Field(default=None, min_length=3, max_length=40)
+
+
+def _desk_staff(authorization: str | None) -> tuple[dict, str]:
+    """The signed-in receptionist or hospital admin, and their hospital id (from their own profile)."""
+    user = current_user(authorization)
+    if user.get("role") not in DESK_ROLES:
+        raise _err(403, "Only the front desk and the hospital admin can dispatch ambulances.", "forbidden")
+    hospital_id = _hospital_for(user.get("profile", {}))
+    if hospital_id is None:
+        raise _err(409, "Your profile is not linked to a hospital yet.", "not_linked")
+    return user, hospital_id
+
+
+@router.get("/vehicles/free")
+def free_vehicles(authorization: str | None = Header(default=None)):
+    """The vehicles the caller's hospital can send right now. `managed` is false when it keeps no vehicle list
+    (then a request is dispatched without choosing a vehicle)."""
+    _, hospital_id = _desk_staff(authorization)
+    db = get_db()
+    _release_finished(db)
+    free = db.ambulance_vehicles.find({"hospitalId": hospital_id, "status": "available", "currentRequestId": None})
+    return {"managed": managed(db, hospital_id),
+            "vehicles": [{"id": v["_id"], **{k: v[k] for k in ("type", "plate", "driverName")}}
+                         for v in sorted(free, key=lambda v: v["plate"])]}
+
+
+@router.post("/requests/{request_id}/dispatch")
+def dispatch_request(request_id: str, body: DispatchIn, authorization: str | None = Header(default=None)):
+    """Send an ambulance to a waiting request."""
+    user, hospital_id = _desk_staff(authorization)
+    return assign_vehicle(user, hospital_id, request_id, body.vehicleId)
+
+
+@router.post("/requests/{request_id}/hospital-cancel")
+def hospital_cancel_request(request_id: str, authorization: str | None = Header(default=None)):
+    """The hospital cancels a waiting or dispatched request; its vehicle is free again."""
+    user, hospital_id = _desk_staff(authorization)
+    return close_request(user, hospital_id, request_id, "cancelled")

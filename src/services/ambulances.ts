@@ -229,6 +229,19 @@ export async function cancelAmbulance(): Promise<boolean> {
   return true;
 }
 
+/** Demo mode: the fictional vehicle the front desk sends. */
+export const DEMO_VEHICLE = { id: 'demo-vehicle', plate: 'Dhaka Metro-Chha 71-0001', driverName: 'Rafiq Mia' };
+
+/** Demo mode (no backend): the front desk sends the vehicle, so the patient's screen shows its plate and driver. */
+export function dispatchLocalBooking(): void {
+  if (state.booking?.status !== 'booked') return;
+  const booking: AmbulanceBooking = {
+    ...state.booking, status: 'assigned', vehicleId: DEMO_VEHICLE.id, plate: DEMO_VEHICLE.plate, driverName: DEMO_VEHICLE.driverName,
+  };
+  set({ booking });
+  saveBooking(booking);
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
