@@ -1,6 +1,6 @@
 {
   "expo": {
-    "web": { "output": "single", "bundler": "metro" },
+    "web": { "output": "single", "bundler": "metro", "favicon": "./assets/favicon.png" },
     "name": "ShuShastho",
     "slug": "ShuShastho",
     "scheme": "shushastho",
